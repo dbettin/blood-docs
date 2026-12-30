@@ -1,6 +1,6 @@
 ## Every module
 
-std has 6705 public items in blood 0.0.26, and each one links to its source on GitHub.
+std has 6713 public items in blood 0.0.27, and each one links to its source on GitHub.
 
 | Module | What's there | Items |
 |---|---|---|
@@ -15,7 +15,7 @@ std has 6705 public items in blood 0.0.26, and each one links to its source on G
 | [std/bytes](std-bytes) | std.bytes.Bytes and Reader: building and parsing binary data and text. | 251 |
 | [std/cell](std-cell) | Cell: a value you can change through a borrow, on one thread. | 6 |
 | [std/cli](std-cli) | Command-line parsing: @derive(cli.Command), cli.Value, help, completions and test helpers. | 91 |
-| [std/compress](std-compress) | gzip, Deflate, zlib and Zstandard. | 171 |
+| [std/compress](std-compress) | gzip, Deflate, zlib and Zstandard. | 172 |
 | [std/copy](std-copy) | The Copy, Clone and related marker traits. | 7 |
 | [std/core](std-core) | The Show trait and min, max, clamp. | 5 |
 | [std/cpu](std-cpu) | AVX-512 and AES feature checks for the CPU a program runs on. | 7 |
@@ -35,7 +35,7 @@ std has 6705 public items in blood 0.0.26, and each one links to its source on G
 | [std/log](std-log) | std.Log: structured logging as a service. | 52 |
 | [std/map](std-map) | Map, Set, OrderedMap and SecureMap. | 138 |
 | [std/math](std-math) | Floating-point and integer math. | 110 |
-| [std/mem](std-mem) | Memory: size_of, take, replace, swap, Box and arenas. | 71 |
+| [std/mem](std-mem) | Memory: size_of, take, replace, swap, Box and arenas. | 72 |
 | [std/meta](std-meta) | Compile-time reflection used by @derive. | 203 |
 | [std/mime](std-mime) | MIME types from file extensions. | 5 |
 | [std/num](std-num) | Number parsing, conversions and the Eq, Ord, Hash and Default traits. | 302 |
@@ -45,7 +45,7 @@ std has 6705 public items in blood 0.0.26, and each one links to its source on G
 | [std/os](std-os) | Operating system calls: file descriptors, processes, signals, errno. | 573 |
 | [std/parse](std-parse) | Number and boolean parsing: parse_i64, parse_bool, radix parsing. | 18 |
 | [std/patch](std-patch) | FieldPatch: leave, clear or replace a field in a partial update. | 9 |
-| [std/path](std-path) | Paths: join, normalize, relative, Windows and POSIX flavors. | 106 |
+| [std/path](std-path) | Paths: join, normalize, relative, Windows and POSIX flavors. | 107 |
 | [std/perf](std-perf) | Clocks, allocation counters, benchmarks and statistics. | 137 |
 | [std/rand](std-rand) | Rng and the std.sys.Random service. | 26 |
 | [std/result](std-result) | Result: a value or the error that replaced it. | 11 |
@@ -56,11 +56,11 @@ std has 6705 public items in blood 0.0.26, and each one links to its source on G
 | [std/soa](std-soa) | Struct-of-arrays storage, with @derive(std.SoA). | 2 |
 | [std/sort](std-sort) | Stable sort_by_key for vectors and slices. | 3 |
 | [std/sync](std-sync) | Shared, Mutex, Channel, atomics and other synchronization. | 166 |
-| [std/sys](std-sys) | The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. | 1177 |
+| [std/sys](std-sys) | The services programs use to reach the outside world: files, stdio, environment, clock, network, processes. | 1176 |
 | [std/tape](std-tape) | std.Tape: recorded random input for property tests and replay. | 51 |
 | [std/tasks](std-tasks) | Tasks, pools, par_map, race, timeouts and cancellation. | 66 |
 | [std/test](std-test) | Test helpers: TempDir, MemFs, capture layers. | 130 |
-| [std/text](std-text) | Text: str methods, joining, UTF-8 decoding. | 170 |
+| [std/text](std-text) | Text: str methods, joining, UTF-8 decoding. | 176 |
 | [std/time](std-time) | Dates, times, durations, instants and calendar math. | 54 |
 | [std/tuple](std-tuple) | Tuple helpers. | 0 |
 | [std/unicode](std-unicode) | Grapheme clusters, display width and case folding. | 23 |

@@ -4543,7 +4543,7 @@ fn ex_b_DnsTable_set_error() needs { std.sys.Stdio } fails { std.sys.IoError, st
         std.sys.DnsTable.set("example.test", ["192.0.2.10"])
         std.sys.DnsTable.set_error("flaky.test", std.sys.DnsError.TemporaryFailure { host: "flaky.test" })
         std.sys.Stdio.write_out("example.test -> ${std.sys.Dns.resolve("example.test")?[0]}\n")?
-        let r: str = try { std.sys.Dns.resolve("flaky.test")?[0] } catch {
+        let r: str = try { std.sys.Dns.resolve("flaky.test")?[0].clone() } catch {
             std.sys.DnsError.TemporaryFailure { host } => "temporary failure for $host",
             _ => "other error",
         }

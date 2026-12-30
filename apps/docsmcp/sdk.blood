@@ -471,7 +471,7 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move tour_hosts: Vec
                 defer pool.close()
                 // `SiteFiles` wraps `Endpoint`: a POST to /mcp goes to a worker, other methods to the SDK,
                 // and everything else is the site. `Forward` takes /packages/ before either sees it.
-                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody_mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp", move tour_hosts), packages.Forward(pkgs_port), http.Ticker.None, packages.Loopback, http.PipeLane.Live(packages.pipe_config()) } {
+                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody_mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp", move tour_hosts), packages.Forward(pkgs_port), http.Ticker.None, packages.Loopback, tls.Disabled, http.PipeLane.Live(packages.pipe_config()) } {
                     try {
                         srv.run_on_signals(signals)?
                         ""

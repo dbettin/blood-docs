@@ -3,13 +3,13 @@ title: std/json
 description: JSON encoding, decoding, cursors and pretty printing.
 ---
 
-`std/json` has 275 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/json` has 275 public items in blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
 ## Traits
 
-<div class="ref-item" id="std-Json"><a class="ref-name" href="#std-Json">std.Json</a><a class="ref-of" href="#of-std-Json">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L257" target="_blank" rel="noopener" title="std.Json on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-Json"><a class="ref-name" href="#std-Json">std.Json</a><a class="ref-of" href="#of-std-Json">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L273" target="_blank" rel="noopener" title="std.Json on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub trait std.Json
@@ -64,25 +64,25 @@ past it; bytes that don't fit are counted but not written, so `at > out.len` aft
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-Json-absent" data-of="std.Json"><a class="ref-name" href="#std-Json-absent">std.Json.absent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L261" target="_blank" rel="noopener" title="std.Json.absent on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-Json-absent" data-of="std.Json"><a class="ref-name" href="#std-Json-absent">std.Json.absent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L277" target="_blank" rel="noopener" title="std.Json.absent on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 fn std.Json.absent() -> Self from {} fails { std.json.Bad }
 ```
 
-<div class="ref-item" id="std-Json-from_json" data-of="std.Json"><a class="ref-name" href="#std-Json-from_json">std.Json.from_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L259" target="_blank" rel="noopener" title="std.Json.from_json on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-Json-from_json" data-of="std.Json"><a class="ref-name" href="#std-Json-from_json">std.Json.from_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L275" target="_blank" rel="noopener" title="std.Json.from_json on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 fn std.Json.from_json(bytes: [u8], mut at: u64) -> Self from {} fails { std.json.Bad }
 ```
 
-<div class="ref-item" id="std-Json-from_json_at" data-of="std.Json"><a class="ref-name" href="#std-Json-from_json_at">std.Json.from_json_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L260" target="_blank" rel="noopener" title="std.Json.from_json_at on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-Json-from_json_at" data-of="std.Json"><a class="ref-name" href="#std-Json-from_json_at">std.Json.from_json_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L276" target="_blank" rel="noopener" title="std.Json.from_json_at on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 fn std.Json.from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Self from {} fails { std.json.Bad }
 ```
 
-<div class="ref-item" id="std-Json-to_json" data-of="std.Json"><a class="ref-name" href="#std-Json-to_json">std.Json.to_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L258" target="_blank" rel="noopener" title="std.Json.to_json on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-Json-to_json" data-of="std.Json"><a class="ref-name" href="#std-Json-to_json">std.Json.to_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L274" target="_blank" rel="noopener" title="std.Json.to_json on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 fn std.Json.to_json(x: Self, mut out: [u8], mut at: u64)
@@ -90,7 +90,7 @@ fn std.Json.to_json(x: Self, mut out: [u8], mut at: u64)
 
 </div>
 
-<div class="ref-item" id="std-JsonSchema"><a class="ref-name" href="#std-JsonSchema">std.JsonSchema</a><a class="ref-of" href="#of-std-JsonSchema">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/schema.blood#L49" target="_blank" rel="noopener" title="std.JsonSchema on GitHub">std/json/schema.blood ↗</a></div>
+<div class="ref-item" id="std-JsonSchema"><a class="ref-name" href="#std-JsonSchema">std.JsonSchema</a><a class="ref-of" href="#of-std-JsonSchema">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/schema.blood#L49" target="_blank" rel="noopener" title="std.JsonSchema on GitHub">std/json/schema.blood ↗</a></div>
 
 ```blood sig
 pub trait std.JsonSchema
@@ -107,7 +107,7 @@ or an independent schema resource with a unique `$id` when embedded once).
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-JsonSchema-json_schema" data-of="std.JsonSchema"><a class="ref-name" href="#std-JsonSchema-json_schema">std.JsonSchema.json_schema</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/schema.blood#L50" target="_blank" rel="noopener" title="std.JsonSchema.json_schema on GitHub">std/json/schema.blood ↗</a></div>
+<div class="ref-item" id="std-JsonSchema-json_schema" data-of="std.JsonSchema"><a class="ref-name" href="#std-JsonSchema-json_schema">std.JsonSchema.json_schema</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/schema.blood#L50" target="_blank" rel="noopener" title="std.JsonSchema.json_schema on GitHub">std/json/schema.blood ↗</a></div>
 
 ```blood sig
 fn std.JsonSchema.json_schema() -> std.json.Value
@@ -118,7 +118,7 @@ fn std.JsonSchema.json_schema() -> std.json.Value
 
 ## Structs
 
-<div class="ref-item" id="std-json-Attrs"><a class="ref-name" href="#std-json-Attrs">std.json.Attrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L198" target="_blank" rel="noopener" title="std.json.Attrs on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-Attrs"><a class="ref-name" href="#std-json-Attrs">std.json.Attrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L214" target="_blank" rel="noopener" title="std.json.Attrs on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Attrs { omit_empty: bool, rename: str, alias: str, rename_all: str, rename_all_fields: str, default: bool, flatten: bool, raw: bool, transparent: bool, tag: str, deny_unknown_fields: bool }
@@ -189,7 +189,7 @@ let back = std.json.decode<AttrsUser>("{\"userId\":2,\"mail\":\"x@y.z\"}")?
 std.sys.Stdio.write_out("${back.user_id} ${back.email_address} ${back.login_count}\n")?
 ```
 
-<div class="ref-item" id="std-json-Bad"><a class="ref-name" href="#std-json-Bad">std.json.Bad</a><a class="ref-of" href="#of-std-json-Bad">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L88" target="_blank" rel="noopener" title="std.json.Bad on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-Bad"><a class="ref-name" href="#std-json-Bad">std.json.Bad</a><a class="ref-of" href="#of-std-json-Bad">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L84" target="_blank" rel="noopener" title="std.json.Bad on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Bad { at: u64, field: std.Option<str>, expected: str, found: Token }
@@ -222,13 +222,14 @@ if r is .Some(b) {
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-Bad-format" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-format">std.json.Bad.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L138" target="_blank" rel="noopener" title="std.json.Bad.format on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-Bad-format" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-format">std.json.Bad.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L146" target="_blank" rel="noopener" title="std.json.Bad.format on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Bad.format(b: std.json.Bad) -> str
 ```
 
-One-line human-readable summary of `b` naming `field` (when set), `expected`, `found`, and `at`.
+One-line human-readable summary of `b` naming `field` (when set, JSON-escaped), `expected`,
+`found`, and `at`.
 
 <p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed }">Example</p>
 
@@ -238,15 +239,16 @@ std.sys.Stdio.write_out("${b.format()}\n")?
 std.sys.Stdio.write_out("${std.json.Bad { at: 0, expected: "a JSON value", found: .End }.format()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Bad-format_in" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-format_in">std.json.Bad.format_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L146" target="_blank" rel="noopener" title="std.json.Bad.format_in on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-Bad-format_in" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-format_in">std.json.Bad.format_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L158" target="_blank" rel="noopener" title="std.json.Bad.format_in on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Bad.format_in(b: std.json.Bad, src: [u8]) -> str
 ```
 
 One-line human-readable summary of `b` with one-based `line:column` resolved against `src`.
+Escapes `field` (when set) with JSON string escapes so the summary stays on one line.
 
-<div class="ref-item" id="std-json-Bad-location" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-location">std.json.Bad.location</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L122" target="_blank" rel="noopener" title="std.json.Bad.location on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-Bad-location" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-location">std.json.Bad.location</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L118" target="_blank" rel="noopener" title="std.json.Bad.location on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Bad.location(b: std.json.Bad, src: [u8]) -> std.json.Location
@@ -255,7 +257,7 @@ pub fn std.json.Bad.location(b: std.json.Bad, src: [u8]) -> std.json.Location
 Computes the one-based `line` and byte `column` of `b` in `src` without allocating.
 Scans `src[0..min(b.at, src.len())]` and keeps `offset` equal to `b.at`.
 
-<div class="ref-item" id="std-json-Bad-offset" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-offset">std.json.Bad.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L106" target="_blank" rel="noopener" title="std.json.Bad.offset on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-Bad-offset" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-offset">std.json.Bad.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L102" target="_blank" rel="noopener" title="std.json.Bad.offset on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Bad.offset(b: std.json.Bad) -> u64
@@ -263,7 +265,7 @@ pub fn std.json.Bad.offset(b: std.json.Bad) -> u64
 
 Zero-based byte offset where decoding stopped (`b.at`).
 
-<div class="ref-item" id="std-json-Bad-path" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-path">std.json.Bad.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L113" target="_blank" rel="noopener" title="std.json.Bad.path on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-Bad-path" data-of="std.json.Bad"><a class="ref-name" href="#std-json-Bad-path">std.json.Bad.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L109" target="_blank" rel="noopener" title="std.json.Bad.path on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Bad.path(b: std.json.Bad) -> Option<str>
@@ -274,7 +276,7 @@ Innermost object field name where decoding stopped, or `.None` outside any field
 
 </div>
 
-<div class="ref-item" id="std-json-Cursor"><a class="ref-name" href="#std-json-Cursor">std.json.Cursor</a><a class="ref-of" href="#of-std-json-Cursor">34 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L59" target="_blank" rel="noopener" title="std.json.Cursor on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor"><a class="ref-name" href="#std-json-Cursor">std.json.Cursor</a><a class="ref-of" href="#of-std-json-Cursor">34 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L59" target="_blank" rel="noopener" title="std.json.Cursor on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Cursor
@@ -316,7 +318,7 @@ std.sys.Stdio.write_out("ok: ${c.field("ok")?.as_bool()?}\n")?
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-Cursor-as_bool" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_bool">std.json.Cursor.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L694" target="_blank" rel="noopener" title="std.json.Cursor.as_bool on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-as_bool" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_bool">std.json.Cursor.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L694" target="_blank" rel="noopener" title="std.json.Cursor.as_bool on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.as_bool(c: std.json.Cursor) -> bool fails { std.json.Bad }
@@ -324,7 +326,7 @@ pub fn std.json.Cursor.as_bool(c: std.json.Cursor) -> bool fails { std.json.Bad 
 
 Decodes the JSON boolean at `c`. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-as_f64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_f64">std.json.Cursor.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L805" target="_blank" rel="noopener" title="std.json.Cursor.as_f64 on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-as_f64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_f64">std.json.Cursor.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L805" target="_blank" rel="noopener" title="std.json.Cursor.as_f64 on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.as_f64(c: std.json.Cursor) -> f64 fails { std.json.Bad }
@@ -332,7 +334,7 @@ pub fn std.json.Cursor.as_f64(c: std.json.Cursor) -> f64 fails { std.json.Bad }
 
 Decodes the RFC 8259 number at `c` as an IEEE-754 `f64`. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-as_i64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_i64">std.json.Cursor.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L718" target="_blank" rel="noopener" title="std.json.Cursor.as_i64 on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-as_i64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_i64">std.json.Cursor.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L718" target="_blank" rel="noopener" title="std.json.Cursor.as_i64 on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.as_i64(c: std.json.Cursor) -> i64 fails { std.json.Bad }
@@ -340,7 +342,7 @@ pub fn std.json.Cursor.as_i64(c: std.json.Cursor) -> i64 fails { std.json.Bad }
 
 Decodes the RFC 8259 signed 64-bit integer at `c`. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-as_null" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_null">std.json.Cursor.as_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L662" target="_blank" rel="noopener" title="std.json.Cursor.as_null on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-as_null" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_null">std.json.Cursor.as_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L662" target="_blank" rel="noopener" title="std.json.Cursor.as_null on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.as_null(c: std.json.Cursor) fails { std.json.Bad }
@@ -348,7 +350,7 @@ pub fn std.json.Cursor.as_null(c: std.json.Cursor) fails { std.json.Bad }
 
 Validates that the value at `c` is JSON `null`. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-as_str" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_str">std.json.Cursor.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L840" target="_blank" rel="noopener" title="std.json.Cursor.as_str on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-as_str" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_str">std.json.Cursor.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L840" target="_blank" rel="noopener" title="std.json.Cursor.as_str on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.as_str(c: std.json.Cursor) -> str fails { std.json.Bad }
@@ -368,7 +370,7 @@ let msg = try { c.index(2)?.as_str()? } catch { e => e.format() }
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-as_str_raw" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_str_raw">std.json.Cursor.as_str_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L821" target="_blank" rel="noopener" title="std.json.Cursor.as_str_raw on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-as_str_raw" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_str_raw">std.json.Cursor.as_str_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L821" target="_blank" rel="noopener" title="std.json.Cursor.as_str_raw on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.as_str_raw(c: std.json.Cursor) -> [u8] fails { std.json.Bad }
@@ -379,7 +381,7 @@ zero-copy unquoted raw byte slice. Unpaired UTF-16 surrogate escapes are accepte
 (`std.json.Surrogates.Replace`); [`std.json.Cursor.as_str`](std-json.html#std-json-Cursor-as_str) decodes them to `U+FFFD`, and
 [`std.json.Pull.with_surrogates`](std-json.html#std-json-Pull-with_surrogates) with `.Reject` refuses them. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-as_u64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_u64">std.json.Cursor.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L795" target="_blank" rel="noopener" title="std.json.Cursor.as_u64 on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-as_u64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-as_u64">std.json.Cursor.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L795" target="_blank" rel="noopener" title="std.json.Cursor.as_u64 on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.as_u64(c: std.json.Cursor) -> u64 fails { std.json.Bad }
@@ -398,7 +400,7 @@ for text in ["-0", "1.0", "18446744073709551616"] {
 }
 ```
 
-<div class="ref-item" id="std-json-Cursor-at_end" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-at_end">std.json.Cursor.at_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L562" target="_blank" rel="noopener" title="std.json.Cursor.at_end on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-at_end" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-at_end">std.json.Cursor.at_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L562" target="_blank" rel="noopener" title="std.json.Cursor.at_end on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.at_end(c: std.json.Cursor) -> bool
@@ -406,7 +408,7 @@ pub fn std.json.Cursor.at_end(c: std.json.Cursor) -> bool
 
 True iff only RFC 8259 whitespace (or nothing) remains from the cursor's current offset.
 
-<div class="ref-item" id="std-json-Cursor-bool_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-bool_or">std.json.Cursor.bool_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1015" target="_blank" rel="noopener" title="std.json.Cursor.bool_or on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-bool_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-bool_or">std.json.Cursor.bool_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1015" target="_blank" rel="noopener" title="std.json.Cursor.bool_or on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.bool_or(c: std.json.Cursor, key: str, fallback: bool) -> bool fails { std.json.Bad }
@@ -424,7 +426,7 @@ let msg = try { "${c.bool_or("verbose", false)?}" } catch { e => e.format() }
 std.sys.Stdio.write_out("verbose: $msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-decode" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-decode">std.json.Cursor.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L634" target="_blank" rel="noopener" title="std.json.Cursor.decode on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-decode" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-decode">std.json.Cursor.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L634" target="_blank" rel="noopener" title="std.json.Cursor.decode on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.decode<T: std.Json>(c: std.json.Cursor) -> T fails { std.json.Bad }
@@ -436,7 +438,7 @@ Decodes the complete JSON value at `c` using `T`'s [`std.Json`](std-json.html#st
 concatenation/delimiter contract first and requires `T` to consume the entire bounded value
 (call [`std.json.decode_bytes`](std-json.html#std-json-decode_bytes) to reject subsequent documents).
 
-<div class="ref-item" id="std-json-Cursor-f64_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-f64_or">std.json.Cursor.f64_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1046" target="_blank" rel="noopener" title="std.json.Cursor.f64_or on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-f64_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-f64_or">std.json.Cursor.f64_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1046" target="_blank" rel="noopener" title="std.json.Cursor.f64_or on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.f64_or(c: std.json.Cursor, key: str, fallback: f64) -> f64 fails { std.json.Bad }
@@ -452,7 +454,7 @@ let c = std.json.Cursor.new("{\"scale\":2,\"offset\":null}")
 std.sys.Stdio.write_out("scale ${c.f64_or("scale", 1.0)?}, offset ${c.f64_or("offset", 0.5)?}\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-field">std.json.Cursor.field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L907" target="_blank" rel="noopener" title="std.json.Cursor.field on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-field">std.json.Cursor.field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L907" target="_blank" rel="noopener" title="std.json.Cursor.field on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.field(c: std.json.Cursor, key: str) -> std.json.Cursor fails { std.json.Bad }
@@ -473,7 +475,7 @@ let msg = try { "${c.field("b")?.as_u64()?}" } catch { e => e.format() }
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-get_field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-get_field">std.json.Cursor.get_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L923" target="_blank" rel="noopener" title="std.json.Cursor.get_field on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-get_field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-get_field">std.json.Cursor.get_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L923" target="_blank" rel="noopener" title="std.json.Cursor.get_field on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.get_field(c: std.json.Cursor, key: str) -> Option<std.json.Cursor> fails { std.json.Bad }
@@ -487,7 +489,7 @@ validated (matching `Value.get_first_view`; unlike `Value.get`, `Value.get_view`
 punctuation strictly per RFC 8259 with zero heap allocations, and fails `Bad` if `c` is not
 in value state, is not an object, exceeds `std.json.MAX_DEPTH`, or the JSON is malformed.
 
-<div class="ref-item" id="std-json-Cursor-i64_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-i64_or">std.json.Cursor.i64_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1025" target="_blank" rel="noopener" title="std.json.Cursor.i64_or on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-i64_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-i64_or">std.json.Cursor.i64_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1025" target="_blank" rel="noopener" title="std.json.Cursor.i64_or on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.i64_or(c: std.json.Cursor, key: str, fallback: i64) -> i64 fails { std.json.Bad }
@@ -496,7 +498,7 @@ pub fn std.json.Cursor.i64_or(c: std.json.Cursor, key: str, fallback: i64) -> i6
 Decodes signed 64-bit integer field `key` via `opt_i64`, returning `fallback` when absent or
 `null`. Fails `Bad` on wrong type, overflow, or malformed JSON. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-index" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-index">std.json.Cursor.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1057" target="_blank" rel="noopener" title="std.json.Cursor.index on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-index" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-index">std.json.Cursor.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1057" target="_blank" rel="noopener" title="std.json.Cursor.index on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.index(c: std.json.Cursor, i: u64) -> std.json.Cursor fails { std.json.Bad }
@@ -515,7 +517,7 @@ let msg = try { c.index(3)?.as_str()? } catch { e => e.format() }
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-kind" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-kind">std.json.Cursor.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L570" target="_blank" rel="noopener" title="std.json.Cursor.kind on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-kind" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-kind">std.json.Cursor.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L570" target="_blank" rel="noopener" title="std.json.Cursor.kind on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.kind(c: std.json.Cursor) -> std.json.Kind fails { std.json.Bad }
@@ -535,7 +537,7 @@ let msg = try { "${std.json.Cursor.new("nul").kind()?}" } catch { e => e.format(
 std.sys.Stdio.write_out("nul: $msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-new" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-new">std.json.Cursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L550" target="_blank" rel="noopener" title="std.json.Cursor.new on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-new" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-new">std.json.Cursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L550" target="_blank" rel="noopener" title="std.json.Cursor.new on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.new(src: [u8]) -> std.json.Cursor
@@ -551,7 +553,7 @@ std.sys.Stdio.write_out("offset ${c.offset()}, kind ${c.kind()?}\n")?
 std.sys.Stdio.write_out("second element: ${c.index(1)?.as_u64()?}\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-next_doc" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-next_doc">std.json.Cursor.next_doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1288" target="_blank" rel="noopener" title="std.json.Cursor.next_doc on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-next_doc" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-next_doc">std.json.Cursor.next_doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1288" target="_blank" rel="noopener" title="std.json.Cursor.next_doc on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.next_doc(mut c: std.json.Cursor) -> Option<std.json.Cursor> fails { std.json.Bad }
@@ -562,7 +564,7 @@ a bounded child `Cursor` over that document and advancing `c` past it. Returns `
 once only RFC 8259 whitespace remains. Strictly validates RFC 8259 and `MAX_DEPTH` with zero
 heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-next_elem" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-next_elem">std.json.Cursor.next_elem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1143" target="_blank" rel="noopener" title="std.json.Cursor.next_elem on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-next_elem" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-next_elem">std.json.Cursor.next_elem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1143" target="_blank" rel="noopener" title="std.json.Cursor.next_elem on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.next_elem(mut c: std.json.Cursor) -> Option<std.json.Cursor> fails { std.json.Bad }
@@ -581,7 +583,7 @@ while c.next_elem()? is .Some(e) {
 }
 ```
 
-<div class="ref-item" id="std-json-Cursor-next_field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-next_field">std.json.Cursor.next_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1257" target="_blank" rel="noopener" title="std.json.Cursor.next_field on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-next_field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-next_field">std.json.Cursor.next_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1257" target="_blank" rel="noopener" title="std.json.Cursor.next_field on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.next_field(mut c: std.json.Cursor) -> Option<std.json.Field> fails { std.json.Bad }
@@ -601,7 +603,7 @@ while c.next_field()? is .Some(f) {
 }
 ```
 
-<div class="ref-item" id="std-json-Cursor-offset" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-offset">std.json.Cursor.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L556" target="_blank" rel="noopener" title="std.json.Cursor.offset on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-offset" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-offset">std.json.Cursor.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L556" target="_blank" rel="noopener" title="std.json.Cursor.offset on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.offset(c: std.json.Cursor) -> u64
@@ -609,7 +611,7 @@ pub fn std.json.Cursor.offset(c: std.json.Cursor) -> u64
 
 Current byte offset within the cursor's slice.
 
-<div class="ref-item" id="std-json-Cursor-opt_bool" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_bool">std.json.Cursor.opt_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L963" target="_blank" rel="noopener" title="std.json.Cursor.opt_bool on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-opt_bool" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_bool">std.json.Cursor.opt_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L963" target="_blank" rel="noopener" title="std.json.Cursor.opt_bool on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.opt_bool(c: std.json.Cursor, key: str) -> Option<bool> fails { std.json.Bad }
@@ -618,7 +620,7 @@ pub fn std.json.Cursor.opt_bool(c: std.json.Cursor, key: str) -> Option<bool> fa
 Decodes the optional JSON boolean field `key`, returning `.None` when `key` is absent or
 `null`. Fails `Bad` on wrong type or malformed JSON. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-opt_f64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_f64">std.json.Cursor.opt_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L995" target="_blank" rel="noopener" title="std.json.Cursor.opt_f64 on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-opt_f64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_f64">std.json.Cursor.opt_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L995" target="_blank" rel="noopener" title="std.json.Cursor.opt_f64 on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.opt_f64(c: std.json.Cursor, key: str) -> Option<f64> fails { std.json.Bad }
@@ -634,7 +636,7 @@ let c = std.json.Cursor.new("{\"lat\":59.91,\"alt\":null}")
 std.sys.Stdio.write_out("lat ${c.opt_f64("lat")? ?? 0.0}, alt set: ${c.opt_f64("alt")? is .Some(_)}\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-opt_field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_field">std.json.Cursor.opt_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L932" target="_blank" rel="noopener" title="std.json.Cursor.opt_field on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-opt_field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_field">std.json.Cursor.opt_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L932" target="_blank" rel="noopener" title="std.json.Cursor.opt_field on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.opt_field(c: std.json.Cursor, key: str) -> Option<std.json.Cursor> fails { std.json.Bad }
@@ -652,7 +654,7 @@ if c.opt_field("meta")? is .Some(m) { std.sys.Stdio.write_out("meta.v = ${m.fiel
 std.sys.Stdio.write_out("extra: ${c.opt_field("extra")? is .None}, other: ${c.opt_field("other")? is .None}\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-opt_i64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_i64">std.json.Cursor.opt_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L974" target="_blank" rel="noopener" title="std.json.Cursor.opt_i64 on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-opt_i64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_i64">std.json.Cursor.opt_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L974" target="_blank" rel="noopener" title="std.json.Cursor.opt_i64 on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.opt_i64(c: std.json.Cursor, key: str) -> Option<i64> fails { std.json.Bad }
@@ -662,7 +664,7 @@ Decodes the optional RFC 8259 signed 64-bit integer field `key`, returning `.Non
 is absent or `null`. Fails `Bad` on wrong type, overflow, or malformed JSON. Zero heap
 allocations.
 
-<div class="ref-item" id="std-json-Cursor-opt_str" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_str">std.json.Cursor.opt_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L942" target="_blank" rel="noopener" title="std.json.Cursor.opt_str on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-opt_str" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_str">std.json.Cursor.opt_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L942" target="_blank" rel="noopener" title="std.json.Cursor.opt_str on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.opt_str(c: std.json.Cursor, key: str) -> Option<str> fails { std.json.Bad }
@@ -680,7 +682,7 @@ let msg = try { c.opt_str("age")? ?? "none" } catch { e => e.format() }
 std.sys.Stdio.write_out("age: $msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Cursor-opt_str_raw" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_str_raw">std.json.Cursor.opt_str_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L953" target="_blank" rel="noopener" title="std.json.Cursor.opt_str_raw on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-opt_str_raw" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_str_raw">std.json.Cursor.opt_str_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L953" target="_blank" rel="noopener" title="std.json.Cursor.opt_str_raw on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.opt_str_raw(c: std.json.Cursor, key: str) -> Option<[u8]> fails { std.json.Bad }
@@ -690,7 +692,7 @@ Strictly validates and returns the optional JSON string field `key` as a zero-co
 raw byte slice, returning `.None` when `key` is absent or `null`. Fails `Bad` on wrong type
 or malformed JSON. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-opt_u64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_u64">std.json.Cursor.opt_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L985" target="_blank" rel="noopener" title="std.json.Cursor.opt_u64 on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-opt_u64" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-opt_u64">std.json.Cursor.opt_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L985" target="_blank" rel="noopener" title="std.json.Cursor.opt_u64 on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.opt_u64(c: std.json.Cursor, key: str) -> Option<u64> fails { std.json.Bad }
@@ -709,7 +711,7 @@ for k in ["a", "b", "c"] {
 }
 ```
 
-<div class="ref-item" id="std-json-Cursor-patch_field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-patch_field">std.json.Cursor.patch_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/patch.blood#L48" target="_blank" rel="noopener" title="std.json.Cursor.patch_field on GitHub">std/json/patch.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-patch_field" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-patch_field">std.json.Cursor.patch_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/patch.blood#L48" target="_blank" rel="noopener" title="std.json.Cursor.patch_field on GitHub">std/json/patch.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.patch_field<T: std.Json>(c: Cursor, key: str) -> std.FieldPatch<T> fails { Bad }
@@ -718,7 +720,7 @@ pub fn std.json.Cursor.patch_field<T: std.Json>(c: Cursor, key: str) -> std.Fiel
 Reads object field `key` from `c` as a three-state [`std.FieldPatch`](std-patch.html#std-FieldPatch): `.Unchanged` when the key
 is missing, `.Clear` when its value is JSON `null`, or `.Set(v)` decoded via `std.Json`.
 
-<div class="ref-item" id="std-json-Cursor-raw" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-raw">std.json.Cursor.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L619" target="_blank" rel="noopener" title="std.json.Cursor.raw on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-raw" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-raw">std.json.Cursor.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L619" target="_blank" rel="noopener" title="std.json.Cursor.raw on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.raw(c: std.json.Cursor) -> [u8] fails { std.json.Bad }
@@ -727,7 +729,7 @@ pub fn std.json.Cursor.raw(c: std.json.Cursor) -> [u8] fails { std.json.Bad }
 Validates and returns the exact zero-copy raw JSON byte slice of the value at `c` without
 advancing `c`. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-skip_value" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-skip_value">std.json.Cursor.skip_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L588" target="_blank" rel="noopener" title="std.json.Cursor.skip_value on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-skip_value" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-skip_value">std.json.Cursor.skip_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L588" target="_blank" rel="noopener" title="std.json.Cursor.skip_value on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.skip_value(mut c: std.json.Cursor) fails { std.json.Bad }
@@ -737,7 +739,7 @@ Advances `c` past one complete, strictly validated RFC 8259 value (enforcing `MA
 `c`'s depth-dependent scalar boundary contract), leaving `c` unchanged on failure.
 Zero heap allocations.
 
-<div class="ref-item" id="std-json-Cursor-str_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-str_or">std.json.Cursor.str_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1005" target="_blank" rel="noopener" title="std.json.Cursor.str_or on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-str_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-str_or">std.json.Cursor.str_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1005" target="_blank" rel="noopener" title="std.json.Cursor.str_or on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.str_or(c: std.json.Cursor, key: str, fallback: str) -> str fails { std.json.Bad }
@@ -746,7 +748,7 @@ pub fn std.json.Cursor.str_or(c: std.json.Cursor, key: str, fallback: str) -> st
 Decodes string field `key` via `opt_str`, returning `fallback.clone()` when absent or `null`.
 Fails `Bad` on wrong type or malformed JSON.
 
-<div class="ref-item" id="std-json-Cursor-to_pull" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-to_pull">std.json.Cursor.to_pull</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L654" target="_blank" rel="noopener" title="std.json.Cursor.to_pull on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-to_pull" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-to_pull">std.json.Cursor.to_pull</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L654" target="_blank" rel="noopener" title="std.json.Cursor.to_pull on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.to_pull(c: std.json.Cursor) -> std.json.Pull fails { std.json.Bad }
@@ -759,7 +761,7 @@ nested cursor (`depth > 0`, as returned by `field` or `index`) is bounded and de
 via [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw) first. The returned `Pull` starts at depth 0 over that bounded,
 already depth-checked subtree so `at_end` and `std.json.MAX_DEPTH` hold.
 
-<div class="ref-item" id="std-json-Cursor-u64_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-u64_or">std.json.Cursor.u64_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1036" target="_blank" rel="noopener" title="std.json.Cursor.u64_or on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Cursor-u64_or" data-of="std.json.Cursor"><a class="ref-name" href="#std-json-Cursor-u64_or">std.json.Cursor.u64_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1036" target="_blank" rel="noopener" title="std.json.Cursor.u64_or on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Cursor.u64_or(c: std.json.Cursor, key: str, fallback: u64) -> u64 fails { std.json.Bad }
@@ -783,7 +785,7 @@ std.sys.Stdio.write_out("negative: $msg2\n")?
 
 </div>
 
-<div class="ref-item" id="std-json-DecodedEscape"><a class="ref-name" href="#std-json-DecodedEscape">std.json.DecodedEscape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L443" target="_blank" rel="noopener" title="std.json.DecodedEscape on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-DecodedEscape"><a class="ref-name" href="#std-json-DecodedEscape">std.json.DecodedEscape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L443" target="_blank" rel="noopener" title="std.json.DecodedEscape on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.DecodedEscape { cp: u32, next: u64 }
@@ -791,7 +793,7 @@ pub struct std.json.DecodedEscape { cp: u32, next: u64 }
 
 One decoded JSON backslash escape: its Unicode scalar `cp` and the byte offset `next` past it.
 
-<div class="ref-item" id="std-json-Doc"><a class="ref-name" href="#std-json-Doc">std.json.Doc</a><a class="ref-of" href="#of-std-json-Doc">17 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L257" target="_blank" rel="noopener" title="std.json.Doc on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc"><a class="ref-name" href="#std-json-Doc">std.json.Doc</a><a class="ref-of" href="#of-std-json-Doc">17 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L257" target="_blank" rel="noopener" title="std.json.Doc on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Doc
@@ -818,7 +820,7 @@ if root.get("langs") is .Some(l) && l.at(0) is .Some(first) {
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-Doc-decode" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-decode">std.json.Doc.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L506" target="_blank" rel="noopener" title="std.json.Doc.decode on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-decode" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-decode">std.json.Doc.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L506" target="_blank" rel="noopener" title="std.json.Doc.decode on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.decode<T: std.Json>(doc: Doc) -> T fails { std.json.Bad }
@@ -829,7 +831,7 @@ without re-encoding (delegates to [`std.json.decode_bytes`](std-json.html#std-js
 [`std.json.MAX_DEPTH`](std-json.html#std-json-MAX_DEPTH) and `Surrogates.Replace`; use `Doc.to_value` for documents parsed
 with a deeper `ParseOptions.max_depth`).
 
-<div class="ref-item" id="std-json-Doc-encode" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-encode">std.json.Doc.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/encode.blood#L288" target="_blank" rel="noopener" title="std.json.Doc.encode on GitHub">std/json/encode.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-encode" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-encode">std.json.Doc.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/encode.blood#L288" target="_blank" rel="noopener" title="std.json.Doc.encode on GitHub">std/json/encode.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.encode(doc: Doc) -> str
@@ -840,7 +842,7 @@ members, including duplicate keys, in source order; matches [`std.json.Value.enc
 Integers and verbatim out-of-range numbers keep their exact decimal spelling (`-0` stays
 `-0`); other floats use [`std.json.put_f64`](std-json.html#std-json-put_f64)'s shortest round-trip form.
 
-<div class="ref-item" id="std-json-Doc-encode_into" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-encode_into">std.json.Doc.encode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/encode.blood#L295" target="_blank" rel="noopener" title="std.json.Doc.encode_into on GitHub">std/json/encode.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-encode_into" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-encode_into">std.json.Doc.encode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/encode.blood#L295" target="_blank" rel="noopener" title="std.json.Doc.encode_into on GitHub">std/json/encode.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.encode_into(doc: Doc, mut out: std.bytes.Bytes)
@@ -849,7 +851,7 @@ pub fn std.json.Doc.encode_into(doc: Doc, mut out: std.bytes.Bytes)
 Appends the compact RFC 8259 encoding of `doc` to `out` (matching
 [`std.json.format_pretty_into`](std-json.html#std-json-format_pretty_into)).
 
-<div class="ref-item" id="std-json-Doc-is_empty" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-is_empty">std.json.Doc.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L477" target="_blank" rel="noopener" title="std.json.Doc.is_empty on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-is_empty" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-is_empty">std.json.Doc.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L477" target="_blank" rel="noopener" title="std.json.Doc.is_empty on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.is_empty(doc: Doc) -> bool
@@ -858,7 +860,7 @@ pub fn std.json.Doc.is_empty(doc: Doc) -> bool
 `true` when `doc` holds no parsed value (freshly created with `Doc.new`, cleared with
 `Doc.reset`, or after a failed `parse_into*` call).
 
-<div class="ref-item" id="std-json-Doc-new" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-new">std.json.Doc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L279" target="_blank" rel="noopener" title="std.json.Doc.new on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-new" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-new">std.json.Doc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L279" target="_blank" rel="noopener" title="std.json.Doc.new on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.new() -> Doc
@@ -879,7 +881,7 @@ doc.parse_into("{\"k\": true}")?
 std.sys.Stdio.write_out("${doc.encode()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Doc-parse" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse">std.json.Doc.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L412" target="_blank" rel="noopener" title="std.json.Doc.parse on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-parse" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse">std.json.Doc.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L412" target="_blank" rel="noopener" title="std.json.Doc.parse on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.parse(text: str) -> Doc fails { std.json.Bad }
@@ -897,7 +899,7 @@ let msg = try { let _ = std.json.Doc.parse("[1 2]")?; "ok" } catch { e => e.form
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Doc-parse_bytes" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_bytes">std.json.Doc.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L420" target="_blank" rel="noopener" title="std.json.Doc.parse_bytes on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-parse_bytes" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_bytes">std.json.Doc.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L420" target="_blank" rel="noopener" title="std.json.Doc.parse_bytes on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.parse_bytes(bytes: [u8]) -> Doc fails { std.json.Bad }
@@ -916,7 +918,7 @@ if doc.root().get("ids") is .Some(ids) && ids.at(2) is .Some(last) {
 }
 ```
 
-<div class="ref-item" id="std-json-Doc-parse_bytes_into" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_bytes_into">std.json.Doc.parse_bytes_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L461" target="_blank" rel="noopener" title="std.json.Doc.parse_bytes_into on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-parse_bytes_into" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_bytes_into">std.json.Doc.parse_bytes_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L461" target="_blank" rel="noopener" title="std.json.Doc.parse_bytes_into on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.parse_bytes_into(mut doc: Doc, bytes: [u8]) fails { std.json.Bad }
@@ -926,7 +928,7 @@ Clears `doc` and parses `bytes` with default `ParseOptions` (validating UTF-8 in
 string), reusing `doc`'s retained buffers. See `Doc.parse_bytes_into_with` for failure and
 lifetime semantics.
 
-<div class="ref-item" id="std-json-Doc-parse_bytes_into_with" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_bytes_into_with">std.json.Doc.parse_bytes_into_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L444" target="_blank" rel="noopener" title="std.json.Doc.parse_bytes_into_with on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-parse_bytes_into_with" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_bytes_into_with">std.json.Doc.parse_bytes_into_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L444" target="_blank" rel="noopener" title="std.json.Doc.parse_bytes_into_with on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.parse_bytes_into_with(mut doc: Doc, bytes: [u8], options: ParseOptions) fails { std.json.Bad }
@@ -938,7 +940,7 @@ reusing its tape, unescape, shape, and spill buffers. Does not borrow `bytes`, s
 clear or drop the backing buffer immediately afterward (see `Doc.parse_into_with`). On
 failure, `doc` is left empty with retained capacity preserved.
 
-<div class="ref-item" id="std-json-Doc-parse_bytes_with" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_bytes_with">std.json.Doc.parse_bytes_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L404" target="_blank" rel="noopener" title="std.json.Doc.parse_bytes_with on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-parse_bytes_with" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_bytes_with">std.json.Doc.parse_bytes_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L404" target="_blank" rel="noopener" title="std.json.Doc.parse_bytes_with on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.parse_bytes_with(bytes: [u8], options: ParseOptions) -> Doc fails { std.json.Bad }
@@ -957,7 +959,7 @@ let msg = try { let _ = std.json.Doc.parse_bytes_with(src, std.json.ParseOptions
 std.sys.Stdio.write_out("Reject: $msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Doc-parse_into" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_into">std.json.Doc.parse_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L452" target="_blank" rel="noopener" title="std.json.Doc.parse_into on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-parse_into" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_into">std.json.Doc.parse_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L452" target="_blank" rel="noopener" title="std.json.Doc.parse_into on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.parse_into(mut doc: Doc, text: str) fails { std.json.Bad }
@@ -966,7 +968,7 @@ pub fn std.json.Doc.parse_into(mut doc: Doc, text: str) fails { std.json.Bad }
 Clears `doc` and parses `text` with default `ParseOptions`, reusing `doc`'s retained buffers.
 See `Doc.parse_into_with` for failure and lifetime semantics.
 
-<div class="ref-item" id="std-json-Doc-parse_into_with" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_into_with">std.json.Doc.parse_into_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L433" target="_blank" rel="noopener" title="std.json.Doc.parse_into_with on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-parse_into_with" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_into_with">std.json.Doc.parse_into_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L433" target="_blank" rel="noopener" title="std.json.Doc.parse_into_with on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.parse_into_with(mut doc: Doc, text: str, options: ParseOptions) fails { std.json.Bad }
@@ -991,7 +993,7 @@ let msg = try { doc.parse_into_with("[[[1]]]", opts)?; doc.encode() } catch { e 
 std.sys.Stdio.write_out("$msg, empty: ${doc.is_empty()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Doc-parse_with" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_with">std.json.Doc.parse_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L396" target="_blank" rel="noopener" title="std.json.Doc.parse_with on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-parse_with" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-parse_with">std.json.Doc.parse_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L396" target="_blank" rel="noopener" title="std.json.Doc.parse_with on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.parse_with(text: str, options: ParseOptions) -> Doc fails { std.json.Bad }
@@ -1012,7 +1014,7 @@ let msg = try { let _ = std.json.Doc.parse_with("{\"a\":{}}", opts)?; "ok" } cat
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Doc-raw" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-raw">std.json.Doc.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L493" target="_blank" rel="noopener" title="std.json.Doc.raw on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-raw" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-raw">std.json.Doc.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L493" target="_blank" rel="noopener" title="std.json.Doc.raw on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.raw(doc: Doc) -> [u8] from { doc }
@@ -1021,7 +1023,7 @@ pub fn std.json.Doc.raw(doc: Doc) -> [u8] from { doc }
 Trimmed original validated RFC 8259 byte slice of `doc` (leading and trailing ASCII whitespace
 stripped, matching [`std.json.Cursor.raw`](std-json.html#std-json-Cursor-raw)). Zero heap allocations.
 
-<div class="ref-item" id="std-json-Doc-reset" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-reset">std.json.Doc.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L296" target="_blank" rel="noopener" title="std.json.Doc.reset on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-reset" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-reset">std.json.Doc.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L296" target="_blank" rel="noopener" title="std.json.Doc.reset on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.reset(mut doc: Doc)
@@ -1031,7 +1033,7 @@ Clears all parsed nodes, unescaped strings, shapes, and scratch buffers in `doc`
 retaining their allocated capacity, and drops the reference to its previous source slice.
 Subsequent `Doc.parse_into` / `Doc.parse_bytes_into` calls reuse the retained buffers.
 
-<div class="ref-item" id="std-json-Doc-root" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-root">std.json.Doc.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L486" target="_blank" rel="noopener" title="std.json.Doc.root on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-root" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-root">std.json.Doc.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L486" target="_blank" rel="noopener" title="std.json.Doc.root on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.root(doc: Doc) -> DocNode from { doc }
@@ -1042,7 +1044,7 @@ predicates return `false`, typed getters and lookups return `.None`, cursors are
 `DocNode.raw_bytes` returns an empty slice, and `DocNode.kind` / `DocNode.to_value`
 yield `.Null`.
 
-<div class="ref-item" id="std-json-Doc-to_value" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-to_value">std.json.Doc.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L513" target="_blank" rel="noopener" title="std.json.Doc.to_value on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-Doc-to_value" data-of="std.json.Doc"><a class="ref-name" href="#std-json-Doc-to_value">std.json.Doc.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L513" target="_blank" rel="noopener" title="std.json.Doc.to_value on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Doc.to_value(doc: Doc) -> std.json.Value
@@ -1053,7 +1055,7 @@ and floating-point formatting semantics.
 
 </div>
 
-<div class="ref-item" id="std-json-DocElems"><a class="ref-name" href="#std-json-DocElems">std.json.DocElems</a><a class="ref-of" href="#of-std-json-DocElems">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L248" target="_blank" rel="noopener" title="std.json.DocElems on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocElems"><a class="ref-name" href="#std-json-DocElems">std.json.DocElems</a><a class="ref-of" href="#of-std-json-DocElems">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L248" target="_blank" rel="noopener" title="std.json.DocElems on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.DocElems
@@ -1079,7 +1081,7 @@ std.sys.Stdio.write_out("total $total\n")?
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-DocElems-next" data-of="std.json.DocElems"><a class="ref-name" href="#std-json-DocElems-next">std.json.DocElems.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L637" target="_blank" rel="noopener" title="std.json.DocElems.next on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocElems-next" data-of="std.json.DocElems"><a class="ref-name" href="#std-json-DocElems-next">std.json.DocElems.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L637" target="_blank" rel="noopener" title="std.json.DocElems.next on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocElems.next(mut it: DocElems, n: DocNode) -> Option<DocNode> from { n }
@@ -1091,7 +1093,7 @@ when `n` is a different node in the document, or if `it` does not fit within `n`
 
 </div>
 
-<div class="ref-item" id="std-json-DocField"><a class="ref-name" href="#std-json-DocField">std.json.DocField</a><a class="ref-of" href="#of-std-json-DocField">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L229" target="_blank" rel="noopener" title="std.json.DocField on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocField"><a class="ref-name" href="#std-json-DocField">std.json.DocField</a><a class="ref-of" href="#of-std-json-DocField">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L229" target="_blank" rel="noopener" title="std.json.DocField on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.DocField { value: DocNode, .. }
@@ -1115,7 +1117,7 @@ while it.next(root) is .Some(f) {
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-DocField-key" data-of="std.json.DocField"><a class="ref-name" href="#std-json-DocField-key">std.json.DocField.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L607" target="_blank" rel="noopener" title="std.json.DocField.key on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocField-key" data-of="std.json.DocField"><a class="ref-name" href="#std-json-DocField-key">std.json.DocField.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L607" target="_blank" rel="noopener" title="std.json.DocField.key on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocField.key(f: DocField) -> [u8] from { f }
@@ -1123,7 +1125,7 @@ pub fn std.json.DocField.key(f: DocField) -> [u8] from { f }
 
 Borrowed, already-decoded UTF-8 key bytes of `f` without copying.
 
-<div class="ref-item" id="std-json-DocField-key_eq" data-of="std.json.DocField"><a class="ref-name" href="#std-json-DocField-key_eq">std.json.DocField.key_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L613" target="_blank" rel="noopener" title="std.json.DocField.key_eq on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocField-key_eq" data-of="std.json.DocField"><a class="ref-name" href="#std-json-DocField-key_eq">std.json.DocField.key_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L613" target="_blank" rel="noopener" title="std.json.DocField.key_eq on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocField.key_eq(f: DocField, want: str) -> bool
@@ -1131,7 +1133,7 @@ pub fn std.json.DocField.key_eq(f: DocField, want: str) -> bool
 
 Zero-allocation equality check between `f`'s decoded UTF-8 key and `want`.
 
-<div class="ref-item" id="std-json-DocField-key_str" data-of="std.json.DocField"><a class="ref-name" href="#std-json-DocField-key_str">std.json.DocField.key_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L629" target="_blank" rel="noopener" title="std.json.DocField.key_str on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocField-key_str" data-of="std.json.DocField"><a class="ref-name" href="#std-json-DocField-key_str">std.json.DocField.key_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L629" target="_blank" rel="noopener" title="std.json.DocField.key_str on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocField.key_str(f: DocField) -> str
@@ -1141,7 +1143,7 @@ Copies `f`'s validated, decoded UTF-8 key into an owned `str`.
 
 </div>
 
-<div class="ref-item" id="std-json-DocFields"><a class="ref-name" href="#std-json-DocFields">std.json.DocFields</a><a class="ref-of" href="#of-std-json-DocFields">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L237" target="_blank" rel="noopener" title="std.json.DocFields on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocFields"><a class="ref-name" href="#std-json-DocFields">std.json.DocFields</a><a class="ref-of" href="#of-std-json-DocFields">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L237" target="_blank" rel="noopener" title="std.json.DocFields on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.DocFields
@@ -1154,7 +1156,7 @@ Cursor over an object's members (both plain and shape-compressed). Advance with
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-DocFields-next" data-of="std.json.DocFields"><a class="ref-name" href="#std-json-DocFields-next">std.json.DocFields.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L655" target="_blank" rel="noopener" title="std.json.DocFields.next on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocFields-next" data-of="std.json.DocFields"><a class="ref-name" href="#std-json-DocFields-next">std.json.DocFields.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L655" target="_blank" rel="noopener" title="std.json.DocFields.next on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocFields.next(mut it: DocFields, n: DocNode) -> Option<DocField> from { n }
@@ -1166,7 +1168,7 @@ when `n` is a different node in the document, or if `it` does not fit within `n`
 
 </div>
 
-<div class="ref-item" id="std-json-DocNode"><a class="ref-name" href="#std-json-DocNode">std.json.DocNode</a><a class="ref-of" href="#of-std-json-DocNode">22 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L215" target="_blank" rel="noopener" title="std.json.DocNode on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode"><a class="ref-name" href="#std-json-DocNode">std.json.DocNode</a><a class="ref-of" href="#of-std-json-DocNode">22 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L215" target="_blank" rel="noopener" title="std.json.DocNode on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.DocNode
@@ -1196,13 +1198,13 @@ std.sys.Stdio.write_out("missing key: ${root.get("nope") is .None}\n")?
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-DocNode-as_bool" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_bool">std.json.DocNode.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L530" target="_blank" rel="noopener" title="std.json.DocNode.as_bool on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-as_bool" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_bool">std.json.DocNode.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L530" target="_blank" rel="noopener" title="std.json.DocNode.as_bool on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.as_bool(n: DocNode) -> Option<bool>
 ```
 
-<div class="ref-item" id="std-json-DocNode-as_f64" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_f64">std.json.DocNode.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L537" target="_blank" rel="noopener" title="std.json.DocNode.as_f64 on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-as_f64" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_f64">std.json.DocNode.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L537" target="_blank" rel="noopener" title="std.json.DocNode.as_f64 on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.as_f64(n: DocNode) -> Option<f64>
@@ -1211,7 +1213,7 @@ pub fn std.json.DocNode.as_f64(n: DocNode) -> Option<f64>
 Finite `f64` value for any integer or finite number (`-0` yields `-0.0`; overflow like `1e400`
 yields `.None`).
 
-<div class="ref-item" id="std-json-DocNode-as_i64" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_i64">std.json.DocNode.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L534" target="_blank" rel="noopener" title="std.json.DocNode.as_i64 on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-as_i64" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_i64">std.json.DocNode.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L534" target="_blank" rel="noopener" title="std.json.DocNode.as_i64 on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.as_i64(n: DocNode) -> Option<i64>
@@ -1219,7 +1221,7 @@ pub fn std.json.DocNode.as_i64(n: DocNode) -> Option<i64>
 
 Signed integer value when `n` is an exact integer fitting in `i64` (`-0` yields `0`).
 
-<div class="ref-item" id="std-json-DocNode-as_str" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_str">std.json.DocNode.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L539" target="_blank" rel="noopener" title="std.json.DocNode.as_str on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-as_str" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_str">std.json.DocNode.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L539" target="_blank" rel="noopener" title="std.json.DocNode.as_str on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.as_str(n: DocNode) -> Option<str>
@@ -1227,7 +1229,7 @@ pub fn std.json.DocNode.as_str(n: DocNode) -> Option<str>
 
 Decoded, unescaped string copied into an owned `str` (inline up to 23 bytes).
 
-<div class="ref-item" id="std-json-DocNode-as_str_bytes" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_str_bytes">std.json.DocNode.as_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L541" target="_blank" rel="noopener" title="std.json.DocNode.as_str_bytes on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-as_str_bytes" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_str_bytes">std.json.DocNode.as_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L541" target="_blank" rel="noopener" title="std.json.DocNode.as_str_bytes on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.as_str_bytes(n: DocNode) -> Option<[u8]> from { n }
@@ -1235,7 +1237,7 @@ pub fn std.json.DocNode.as_str_bytes(n: DocNode) -> Option<[u8]> from { n }
 
 Borrowed, decoded UTF-8 bytes of a string node without copying.
 
-<div class="ref-item" id="std-json-DocNode-as_u64" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_u64">std.json.DocNode.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L532" target="_blank" rel="noopener" title="std.json.DocNode.as_u64 on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-as_u64" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-as_u64">std.json.DocNode.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L532" target="_blank" rel="noopener" title="std.json.DocNode.as_u64 on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.as_u64(n: DocNode) -> Option<u64>
@@ -1243,7 +1245,7 @@ pub fn std.json.DocNode.as_u64(n: DocNode) -> Option<u64>
 
 Unsigned integer value when `n` is a non-negative integer fitting in `u64` (rejects `-0`).
 
-<div class="ref-item" id="std-json-DocNode-at" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-at">std.json.DocNode.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L564" target="_blank" rel="noopener" title="std.json.DocNode.at on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-at" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-at">std.json.DocNode.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L564" target="_blank" rel="noopener" title="std.json.DocNode.at on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.at(n: DocNode, index: u64) -> Option<DocNode> from { n }
@@ -1252,7 +1254,7 @@ pub fn std.json.DocNode.at(n: DocNode, index: u64) -> Option<DocNode> from { n }
 Returns element `index` of an array node (matching `Value.at_view`), or `.None` when `n` is
 not an array or `index` is out of bounds.
 
-<div class="ref-item" id="std-json-DocNode-elems" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-elems">std.json.DocNode.elems</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L570" target="_blank" rel="noopener" title="std.json.DocNode.elems on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-elems" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-elems">std.json.DocNode.elems</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L570" target="_blank" rel="noopener" title="std.json.DocNode.elems on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.elems(n: DocNode) -> DocElems
@@ -1261,7 +1263,7 @@ pub fn std.json.DocNode.elems(n: DocNode) -> DocElems
 Cursor over an array node's elements (empty if `n` is not an array). Advance with
 `while it.next(n) is .Some(elem) { .. }`.
 
-<div class="ref-item" id="std-json-DocNode-encode" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-encode">std.json.DocNode.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/encode.blood#L302" target="_blank" rel="noopener" title="std.json.DocNode.encode on GitHub">std/json/encode.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-encode" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-encode">std.json.DocNode.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/encode.blood#L302" target="_blank" rel="noopener" title="std.json.DocNode.encode on GitHub">std/json/encode.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.encode(n: DocNode) -> str
@@ -1270,7 +1272,7 @@ pub fn std.json.DocNode.encode(n: DocNode) -> str
 Encodes the subtree rooted at `n` as compact RFC 8259 JSON. Also yields the exact source
 spelling for out-of-range numbers such as `1e400` or integers past `std.u64.MAX`.
 
-<div class="ref-item" id="std-json-DocNode-encode_into" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-encode_into">std.json.DocNode.encode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/encode.blood#L308" target="_blank" rel="noopener" title="std.json.DocNode.encode_into on GitHub">std/json/encode.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-encode_into" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-encode_into">std.json.DocNode.encode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/encode.blood#L308" target="_blank" rel="noopener" title="std.json.DocNode.encode_into on GitHub">std/json/encode.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.encode_into(n: DocNode, mut out: std.bytes.Bytes)
@@ -1278,7 +1280,7 @@ pub fn std.json.DocNode.encode_into(n: DocNode, mut out: std.bytes.Bytes)
 
 Appends the compact RFC 8259 encoding of the subtree rooted at `n` to `out`.
 
-<div class="ref-item" id="std-json-DocNode-fields" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-fields">std.json.DocNode.fields</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L580" target="_blank" rel="noopener" title="std.json.DocNode.fields on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-fields" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-fields">std.json.DocNode.fields</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L580" target="_blank" rel="noopener" title="std.json.DocNode.fields on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.fields(n: DocNode) -> DocFields
@@ -1287,7 +1289,7 @@ pub fn std.json.DocNode.fields(n: DocNode) -> DocFields
 Cursor over an object node's members in source order (empty if `n` is not an object). Advance
 with `while it.next(n) is .Some(field) { .. }`.
 
-<div class="ref-item" id="std-json-DocNode-get" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-get">std.json.DocNode.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L557" target="_blank" rel="noopener" title="std.json.DocNode.get on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-get" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-get">std.json.DocNode.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L557" target="_blank" rel="noopener" title="std.json.DocNode.get on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.get(n: DocNode, key: str) -> Option<DocNode> from { n }
@@ -1296,43 +1298,43 @@ pub fn std.json.DocNode.get(n: DocNode, key: str) -> Option<DocNode> from { n }
 Looks up `key` in an object node (last-key-wins, matching `Value.get_view`), or `.None` when
 `n` is not an object or `key` is absent.
 
-<div class="ref-item" id="std-json-DocNode-is_array" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_array">std.json.DocNode.is_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L523" target="_blank" rel="noopener" title="std.json.DocNode.is_array on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-is_array" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_array">std.json.DocNode.is_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L523" target="_blank" rel="noopener" title="std.json.DocNode.is_array on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.is_array(n: DocNode) -> bool
 ```
 
-<div class="ref-item" id="std-json-DocNode-is_bool" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_bool">std.json.DocNode.is_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L520" target="_blank" rel="noopener" title="std.json.DocNode.is_bool on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-is_bool" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_bool">std.json.DocNode.is_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L520" target="_blank" rel="noopener" title="std.json.DocNode.is_bool on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.is_bool(n: DocNode) -> bool
 ```
 
-<div class="ref-item" id="std-json-DocNode-is_null" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_null">std.json.DocNode.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L519" target="_blank" rel="noopener" title="std.json.DocNode.is_null on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-is_null" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_null">std.json.DocNode.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L519" target="_blank" rel="noopener" title="std.json.DocNode.is_null on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.is_null(n: DocNode) -> bool
 ```
 
-<div class="ref-item" id="std-json-DocNode-is_number" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_number">std.json.DocNode.is_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L521" target="_blank" rel="noopener" title="std.json.DocNode.is_number on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-is_number" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_number">std.json.DocNode.is_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L521" target="_blank" rel="noopener" title="std.json.DocNode.is_number on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.is_number(n: DocNode) -> bool
 ```
 
-<div class="ref-item" id="std-json-DocNode-is_object" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_object">std.json.DocNode.is_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L524" target="_blank" rel="noopener" title="std.json.DocNode.is_object on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-is_object" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_object">std.json.DocNode.is_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L524" target="_blank" rel="noopener" title="std.json.DocNode.is_object on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.is_object(n: DocNode) -> bool
 ```
 
-<div class="ref-item" id="std-json-DocNode-is_str" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_str">std.json.DocNode.is_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L522" target="_blank" rel="noopener" title="std.json.DocNode.is_str on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-is_str" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-is_str">std.json.DocNode.is_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L522" target="_blank" rel="noopener" title="std.json.DocNode.is_str on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.is_str(n: DocNode) -> bool
 ```
 
-<div class="ref-item" id="std-json-DocNode-kind" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-kind">std.json.DocNode.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L518" target="_blank" rel="noopener" title="std.json.DocNode.kind on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-kind" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-kind">std.json.DocNode.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L518" target="_blank" rel="noopener" title="std.json.DocNode.kind on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.kind(n: DocNode) -> std.json.Kind
@@ -1340,7 +1342,7 @@ pub fn std.json.DocNode.kind(n: DocNode) -> std.json.Kind
 
 The RFC 8259 value kind of `n` (matching [`std.json.Value.kind`](std-json.html#std-json-Value-kind) and [`std.json.Cursor.kind`](std-json.html#std-json-Cursor-kind)).
 
-<div class="ref-item" id="std-json-DocNode-len" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-len">std.json.DocNode.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L528" target="_blank" rel="noopener" title="std.json.DocNode.len on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-len" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-len">std.json.DocNode.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L528" target="_blank" rel="noopener" title="std.json.DocNode.len on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.len(n: DocNode) -> u64
@@ -1349,7 +1351,7 @@ pub fn std.json.DocNode.len(n: DocNode) -> u64
 Byte length for strings, element count for arrays, member count for objects, and `0` for
 `null`, booleans, and numbers (including oversized numbers stored verbatim).
 
-<div class="ref-item" id="std-json-DocNode-raw_bytes" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-raw_bytes">std.json.DocNode.raw_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L552" target="_blank" rel="noopener" title="std.json.DocNode.raw_bytes on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-raw_bytes" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-raw_bytes">std.json.DocNode.raw_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L552" target="_blank" rel="noopener" title="std.json.DocNode.raw_bytes on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.raw_bytes(n: DocNode) -> [u8] from { n }
@@ -1366,7 +1368,7 @@ zero heap allocations (matching `Doc.raw` at the root and [`std.json.Cursor.raw`
   whitespace and formatting (works for both plain and shape-compressed objects at any depth).
 - Empty/reset `Doc`: empty slice (`len == 0`).
 
-<div class="ref-item" id="std-json-DocNode-to_value" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-to_value">std.json.DocNode.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L601" target="_blank" rel="noopener" title="std.json.DocNode.to_value on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-DocNode-to_value" data-of="std.json.DocNode"><a class="ref-name" href="#std-json-DocNode-to_value">std.json.DocNode.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L601" target="_blank" rel="noopener" title="std.json.DocNode.to_value on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.DocNode.to_value(n: DocNode) -> std.json.Value
@@ -1381,7 +1383,7 @@ becomes `1.5`, `1e2` becomes `100.0`, `1.00000000000000000001` becomes `1.0`). D
 
 </div>
 
-<div class="ref-item" id="std-json-Field"><a class="ref-name" href="#std-json-Field">std.json.Field</a><a class="ref-of" href="#of-std-json-Field">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L72" target="_blank" rel="noopener" title="std.json.Field on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Field"><a class="ref-name" href="#std-json-Field">std.json.Field</a><a class="ref-of" href="#of-std-json-Field">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L72" target="_blank" rel="noopener" title="std.json.Field on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Field { key_raw: [u8], value: Cursor }
@@ -1404,7 +1406,7 @@ while c.next_field()? is .Some(f) {
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-Field-key_eq" data-of="std.json.Field"><a class="ref-name" href="#std-json-Field-key_eq">std.json.Field.key_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L221" target="_blank" rel="noopener" title="std.json.Field.key_eq on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Field-key_eq" data-of="std.json.Field"><a class="ref-name" href="#std-json-Field-key_eq">std.json.Field.key_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L221" target="_blank" rel="noopener" title="std.json.Field.key_eq on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Field.key_eq(f: std.json.Field, want: str) -> bool
@@ -1412,7 +1414,7 @@ pub fn std.json.Field.key_eq(f: std.json.Field, want: str) -> bool
 
 Zero-allocation comparison between `f.key_raw` (handling any RFC 8259 escapes) and `want`.
 
-<div class="ref-item" id="std-json-Field-key_str" data-of="std.json.Field"><a class="ref-name" href="#std-json-Field-key_str">std.json.Field.key_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L226" target="_blank" rel="noopener" title="std.json.Field.key_str on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Field-key_str" data-of="std.json.Field"><a class="ref-name" href="#std-json-Field-key_str">std.json.Field.key_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L226" target="_blank" rel="noopener" title="std.json.Field.key_str on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Field.key_str(f: std.json.Field) -> str fails { std.json.Bad }
@@ -1422,7 +1424,7 @@ Decodes and unescapes `f.key_raw` into an owned `str`.
 
 </div>
 
-<div class="ref-item" id="std-json-Framer"><a class="ref-name" href="#std-json-Framer">std.json.Framer</a><a class="ref-of" href="#of-std-json-Framer">11 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L118" target="_blank" rel="noopener" title="std.json.Framer on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer"><a class="ref-name" href="#std-json-Framer">std.json.Framer</a><a class="ref-of" href="#of-std-json-Framer">11 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L118" target="_blank" rel="noopener" title="std.json.Framer on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Framer { buf: std.bytes.Bytes, .. }
@@ -1457,7 +1459,7 @@ std.sys.Stdio.write_out("${f.finish()}\n")?
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-Framer-buffered_len" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-buffered_len">std.json.Framer.buffered_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L187" target="_blank" rel="noopener" title="std.json.Framer.buffered_len on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-buffered_len" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-buffered_len">std.json.Framer.buffered_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L187" target="_blank" rel="noopener" title="std.json.Framer.buffered_len on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.buffered_len(f: Framer) -> u64
@@ -1465,7 +1467,7 @@ pub fn std.json.Framer.buffered_len(f: Framer) -> u64
 
 Bytes currently buffered for an incomplete in-flight value spanning chunks.
 
-<div class="ref-item" id="std-json-Framer-depth" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-depth">std.json.Framer.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L181" target="_blank" rel="noopener" title="std.json.Framer.depth on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-depth" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-depth">std.json.Framer.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L181" target="_blank" rel="noopener" title="std.json.Framer.depth on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.depth(f: Framer) -> u64
@@ -1473,7 +1475,7 @@ pub fn std.json.Framer.depth(f: Framer) -> u64
 
 Current container nesting depth (`0` at top level).
 
-<div class="ref-item" id="std-json-Framer-feed" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-feed">std.json.Framer.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L205" target="_blank" rel="noopener" title="std.json.Framer.feed on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-feed" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-feed">std.json.Framer.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L205" target="_blank" rel="noopener" title="std.json.Framer.feed on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.feed(mut f: Framer, chunk: [u8]) -> FeedResult
@@ -1482,7 +1484,7 @@ pub fn std.json.Framer.feed(mut f: Framer, chunk: [u8]) -> FeedResult
 Feeds a non-final `chunk` of bytes (`eof = false`). Call in a loop advancing by `consumed`
 while `.Value` is returned, until `.NeedMore` or `.Invalid`.
 
-<div class="ref-item" id="std-json-Framer-feed_eof" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-feed_eof">std.json.Framer.feed_eof</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L218" target="_blank" rel="noopener" title="std.json.Framer.feed_eof on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-feed_eof" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-feed_eof">std.json.Framer.feed_eof</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L218" target="_blank" rel="noopener" title="std.json.Framer.feed_eof on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.feed_eof(mut f: Framer, chunk: [u8], eof: bool) -> FeedResult
@@ -1490,7 +1492,7 @@ pub fn std.json.Framer.feed_eof(mut f: Framer, chunk: [u8], eof: bool) -> FeedRe
 
 Feeds `chunk` with an explicit `eof` flag (`true` on the final chunk).
 
-<div class="ref-item" id="std-json-Framer-finish" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-finish">std.json.Framer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L212" target="_blank" rel="noopener" title="std.json.Framer.finish on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-finish" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-finish">std.json.Framer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L212" target="_blank" rel="noopener" title="std.json.Framer.finish on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.finish(mut f: Framer) -> FeedResult
@@ -1499,7 +1501,7 @@ pub fn std.json.Framer.finish(mut f: Framer) -> FeedResult
 Signals end-of-stream. Emits a trailing accepting scalar as `.Value`, returns `.Eof` once
 idle, or returns `.Invalid { reason: .Truncated }` if a value is incomplete.
 
-<div class="ref-item" id="std-json-Framer-is_idle" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-is_idle">std.json.Framer.is_idle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L169" target="_blank" rel="noopener" title="std.json.Framer.is_idle on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-is_idle" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-is_idle">std.json.Framer.is_idle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L169" target="_blank" rel="noopener" title="std.json.Framer.is_idle on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.is_idle(f: Framer) -> bool
@@ -1507,7 +1509,7 @@ pub fn std.json.Framer.is_idle(f: Framer) -> bool
 
 True iff `f` has not failed and is waiting between top-level JSON values.
 
-<div class="ref-item" id="std-json-Framer-new" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-new">std.json.Framer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L133" target="_blank" rel="noopener" title="std.json.Framer.new on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-new" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-new">std.json.Framer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L133" target="_blank" rel="noopener" title="std.json.Framer.new on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.new() -> Framer
@@ -1515,7 +1517,7 @@ pub fn std.json.Framer.new() -> Framer
 
 Creates a `Framer` with default options (`max_depth = std.json.MAX_DEPTH`, unbounded values).
 
-<div class="ref-item" id="std-json-Framer-reset" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-reset">std.json.Framer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L155" target="_blank" rel="noopener" title="std.json.Framer.reset on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-reset" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-reset">std.json.Framer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L155" target="_blank" rel="noopener" title="std.json.Framer.reset on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.reset(mut f: Framer)
@@ -1523,7 +1525,7 @@ pub fn std.json.Framer.reset(mut f: Framer)
 
 Resets `f` to its initial idle state while retaining options and buffer capacity.
 
-<div class="ref-item" id="std-json-Framer-stream_offset" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-stream_offset">std.json.Framer.stream_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L175" target="_blank" rel="noopener" title="std.json.Framer.stream_offset on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-stream_offset" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-stream_offset">std.json.Framer.stream_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L175" target="_blank" rel="noopener" title="std.json.Framer.stream_offset on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.stream_offset(f: Framer) -> u64
@@ -1531,7 +1533,7 @@ pub fn std.json.Framer.stream_offset(f: Framer) -> u64
 
 Total stream bytes consumed since construction or the last `reset()`.
 
-<div class="ref-item" id="std-json-Framer-value" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-value">std.json.Framer.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L195" target="_blank" rel="noopener" title="std.json.Framer.value on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-value" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-value">std.json.Framer.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L195" target="_blank" rel="noopener" title="std.json.Framer.value on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.value(f: Framer, chunk: [u8], span: ValueSpan) -> [u8]
@@ -1541,7 +1543,7 @@ Resolves a `ValueSpan` returned by `feed`, `feed_eof`, or `finish` into its zero
 JSON value slice. Pass the exact same `chunk` slice given to `feed`/`feed_eof` (or `""` after
 `finish()`).
 
-<div class="ref-item" id="std-json-Framer-with_options" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-with_options">std.json.Framer.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L138" target="_blank" rel="noopener" title="std.json.Framer.with_options on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Framer-with_options" data-of="std.json.Framer"><a class="ref-name" href="#std-json-Framer-with_options">std.json.Framer.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L138" target="_blank" rel="noopener" title="std.json.Framer.with_options on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Framer.with_options(options: FramerOptions) -> Framer
@@ -1563,7 +1565,7 @@ std.sys.Stdio.write_out("${f.feed(input[5..input.len])}\n")?
 
 </div>
 
-<div class="ref-item" id="std-json-FramerOptions"><a class="ref-name" href="#std-json-FramerOptions">std.json.FramerOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L32" target="_blank" rel="noopener" title="std.json.FramerOptions on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-FramerOptions"><a class="ref-name" href="#std-json-FramerOptions">std.json.FramerOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L32" target="_blank" rel="noopener" title="std.json.FramerOptions on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.FramerOptions { max_depth: u64, max_value_bytes: std.Option<u64> }
@@ -1583,7 +1585,7 @@ std.sys.Stdio.write_out("${f.feed("[1] [[2]]")}\n")?
 std.sys.Stdio.write_out("${f.feed(" [[2]]")}\n")?
 ```
 
-<div class="ref-item" id="std-json-KeyNeedle"><a class="ref-name" href="#std-json-KeyNeedle">std.json.KeyNeedle</a><a class="ref-of" href="#of-std-json-KeyNeedle">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1407" target="_blank" rel="noopener" title="std.json.KeyNeedle on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-KeyNeedle"><a class="ref-name" href="#std-json-KeyNeedle">std.json.KeyNeedle</a><a class="ref-of" href="#of-std-json-KeyNeedle">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1407" target="_blank" rel="noopener" title="std.json.KeyNeedle on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.KeyNeedle
@@ -1596,7 +1598,7 @@ owned key bytes for escaped or long-key fallback. Keys up to 23 bytes stay inlin
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-KeyNeedle-eq_raw" data-of="std.json.KeyNeedle"><a class="ref-name" href="#std-json-KeyNeedle-eq_raw">std.json.KeyNeedle.eq_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L2284" target="_blank" rel="noopener" title="std.json.KeyNeedle.eq_raw on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-KeyNeedle-eq_raw" data-of="std.json.KeyNeedle"><a class="ref-name" href="#std-json-KeyNeedle-eq_raw">std.json.KeyNeedle.eq_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L2284" target="_blank" rel="noopener" title="std.json.KeyNeedle.eq_raw on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.KeyNeedle.eq_raw(n: std.json.KeyNeedle, raw: [u8]) -> bool
@@ -1605,7 +1607,7 @@ pub fn std.json.KeyNeedle.eq_raw(n: std.json.KeyNeedle, raw: [u8]) -> bool
 Whether a validated raw JSON key body `raw` equals the prepared needle's unescaped key,
 handling arbitrary RFC 8259 escapes and all key lengths. Zero heap allocations.
 
-<div class="ref-item" id="std-json-KeyNeedle-new" data-of="std.json.KeyNeedle"><a class="ref-name" href="#std-json-KeyNeedle-new">std.json.KeyNeedle.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L2260" target="_blank" rel="noopener" title="std.json.KeyNeedle.new on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-KeyNeedle-new" data-of="std.json.KeyNeedle"><a class="ref-name" href="#std-json-KeyNeedle-new">std.json.KeyNeedle.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L2260" target="_blank" rel="noopener" title="std.json.KeyNeedle.new on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.KeyNeedle.new(want: str) -> std.json.KeyNeedle
@@ -1615,7 +1617,7 @@ Prepares a key matcher for `want`. Zero heap allocations for keys up to 23 bytes
 
 </div>
 
-<div class="ref-item" id="std-json-Location"><a class="ref-name" href="#std-json-Location">std.json.Location</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L98" target="_blank" rel="noopener" title="std.json.Location on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-Location"><a class="ref-name" href="#std-json-Location">std.json.Location</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L94" target="_blank" rel="noopener" title="std.json.Location on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Location { offset: u64, line: u64, column: u64 }
@@ -1624,7 +1626,7 @@ pub struct std.json.Location { offset: u64, line: u64, column: u64 }
 Source position of a [`std.json.Bad`](std-json.html#std-json-Bad) error: zero-based byte `offset` plus one-based `line`
 and byte `column` within the document passed to [`std.json.Bad.location`](std-json.html#std-json-Bad-location).
 
-<div class="ref-item" id="std-json-Number"><a class="ref-name" href="#std-json-Number">std.json.Number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L8" target="_blank" rel="noopener" title="std.json.Number on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-Number"><a class="ref-name" href="#std-json-Number">std.json.Number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L8" target="_blank" rel="noopener" title="std.json.Number on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Number { text: str }
@@ -1643,7 +1645,7 @@ std.sys.Stdio.write_out("text ${p.amount.text}, back out ${std.json.encode(p)}\n
 std.sys.Stdio.write_out("${std.json.encode(std.json.Number { text: "01" })}\n")?
 ```
 
-<div class="ref-item" id="std-json-ObjectBuilder"><a class="ref-name" href="#std-json-ObjectBuilder">std.json.ObjectBuilder</a><a class="ref-of" href="#of-std-json-ObjectBuilder">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L1061" target="_blank" rel="noopener" title="std.json.ObjectBuilder on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-ObjectBuilder"><a class="ref-name" href="#std-json-ObjectBuilder">std.json.ObjectBuilder</a><a class="ref-of" href="#of-std-json-ObjectBuilder">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L1061" target="_blank" rel="noopener" title="std.json.ObjectBuilder on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.ObjectBuilder { keys: buf<str>, values: buf<Value> }
@@ -1664,7 +1666,7 @@ std.sys.Stdio.write_out("$v, get: ${v.get("x")?}\n")?
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-ObjectBuilder-finish" data-of="std.json.ObjectBuilder"><a class="ref-name" href="#std-json-ObjectBuilder-finish">std.json.ObjectBuilder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L1076" target="_blank" rel="noopener" title="std.json.ObjectBuilder.finish on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-ObjectBuilder-finish" data-of="std.json.ObjectBuilder"><a class="ref-name" href="#std-json-ObjectBuilder-finish">std.json.ObjectBuilder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L1076" target="_blank" rel="noopener" title="std.json.ObjectBuilder.finish on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.ObjectBuilder.finish(move o: std.json.ObjectBuilder) -> std.json.Value
@@ -1678,7 +1680,7 @@ let empty = b.finish()
 std.sys.Stdio.write_out("$empty is_object: ${empty.is_object()}\n")?
 ```
 
-<div class="ref-item" id="std-json-ObjectBuilder-push" data-of="std.json.ObjectBuilder"><a class="ref-name" href="#std-json-ObjectBuilder-push">std.json.ObjectBuilder.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L1071" target="_blank" rel="noopener" title="std.json.ObjectBuilder.push on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-ObjectBuilder-push" data-of="std.json.ObjectBuilder"><a class="ref-name" href="#std-json-ObjectBuilder-push">std.json.ObjectBuilder.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L1071" target="_blank" rel="noopener" title="std.json.ObjectBuilder.push on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.ObjectBuilder.push(mut o: std.json.ObjectBuilder, key: str, value: std.json.Value)
@@ -1688,7 +1690,7 @@ Adds a member, copying `key` and `value`.
 
 </div>
 
-<div class="ref-item" id="std-json-ParseOptions"><a class="ref-name" href="#std-json-ParseOptions">std.json.ParseOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood#L202" target="_blank" rel="noopener" title="std.json.ParseOptions on GitHub">std/json/doc.blood ↗</a></div>
+<div class="ref-item" id="std-json-ParseOptions"><a class="ref-name" href="#std-json-ParseOptions">std.json.ParseOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood#L202" target="_blank" rel="noopener" title="std.json.ParseOptions on GitHub">std/json/doc.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.ParseOptions { max_depth: u64, surrogates: Surrogates }
@@ -1709,7 +1711,7 @@ let msg = try { let _ = std.json.Doc.parse_with("[[[1]]]", opts)?; "ok" } catch 
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-PrettyOptions"><a class="ref-name" href="#std-json-PrettyOptions">std.json.PrettyOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L909" target="_blank" rel="noopener" title="std.json.PrettyOptions on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-PrettyOptions"><a class="ref-name" href="#std-json-PrettyOptions">std.json.PrettyOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L909" target="_blank" rel="noopener" title="std.json.PrettyOptions on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.PrettyOptions { indent: u64, max_output: u64, escape_non_ascii: bool }
@@ -1729,7 +1731,7 @@ std.sys.Stdio.write_out("${std.json.format_pretty_with(raw, std.json.PrettyOptio
 std.sys.Stdio.write_out("${std.json.format_pretty_with(raw, std.json.PrettyOptions { indent: 0 })?}\n")?
 ```
 
-<div class="ref-item" id="std-json-Pull"><a class="ref-name" href="#std-json-Pull">std.json.Pull</a><a class="ref-of" href="#of-std-json-Pull">22 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1394" target="_blank" rel="noopener" title="std.json.Pull on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull"><a class="ref-name" href="#std-json-Pull">std.json.Pull</a><a class="ref-of" href="#of-std-json-Pull">22 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1394" target="_blank" rel="noopener" title="std.json.Pull on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Pull
@@ -1772,7 +1774,7 @@ std.sys.Stdio.write_out("at end: ${p.at_end()}\n")?
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-Pull-at_end" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-at_end">std.json.Pull.at_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1536" target="_blank" rel="noopener" title="std.json.Pull.at_end on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-at_end" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-at_end">std.json.Pull.at_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1536" target="_blank" rel="noopener" title="std.json.Pull.at_end on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.at_end(p: std.json.Pull) -> bool
@@ -1784,7 +1786,7 @@ container yields `.None` to reject trailing non-whitespace bytes; returns `false
 empty input (including after `next_doc` returns `.None` without ever reading a value),
 while a `next_doc`-positioned document is unread, or inside an unclosed container.
 
-<div class="ref-item" id="std-json-Pull-decode" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-decode">std.json.Pull.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L2116" target="_blank" rel="noopener" title="std.json.Pull.decode on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-decode" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-decode">std.json.Pull.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L2116" target="_blank" rel="noopener" title="std.json.Pull.decode on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.decode<T: std.Json>(mut p: std.json.Pull) -> T fails { std.json.Bad }
@@ -1796,7 +1798,7 @@ enforcing `std.json.MAX_DEPTH` from the parser's current depth. Bounds the value
 [`std.json.Pull.read_raw`](std-json.html#std-json-Pull-read_raw)'s concatenation/delimiter contract first and requires `T` to
 consume the entire bounded value. On failure the parser is unchanged.
 
-<div class="ref-item" id="std-json-Pull-enter_array" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-enter_array">std.json.Pull.enter_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1560" target="_blank" rel="noopener" title="std.json.Pull.enter_array on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-enter_array" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-enter_array">std.json.Pull.enter_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1560" target="_blank" rel="noopener" title="std.json.Pull.enter_array on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.enter_array(mut p: std.json.Pull) fails { std.json.Bad }
@@ -1805,7 +1807,7 @@ pub fn std.json.Pull.enter_array(mut p: std.json.Pull) fails { std.json.Bad }
 Enters a JSON array at a value position, consuming its opening `[` and enforcing
 `std.json.MAX_DEPTH`. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-enter_object" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-enter_object">std.json.Pull.enter_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1576" target="_blank" rel="noopener" title="std.json.Pull.enter_object on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-enter_object" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-enter_object">std.json.Pull.enter_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1576" target="_blank" rel="noopener" title="std.json.Pull.enter_object on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.enter_object(mut p: std.json.Pull) fails { std.json.Bad }
@@ -1814,7 +1816,7 @@ pub fn std.json.Pull.enter_object(mut p: std.json.Pull) fails { std.json.Bad }
 Enters a JSON object at a value position, consuming its opening `{` and enforcing
 `std.json.MAX_DEPTH`. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-new" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-new">std.json.Pull.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1503" target="_blank" rel="noopener" title="std.json.Pull.new on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-new" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-new">std.json.Pull.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1503" target="_blank" rel="noopener" title="std.json.Pull.new on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.new(src: [u8]) -> std.json.Pull
@@ -1835,7 +1837,7 @@ while p.next_elem_kind()? is .Some(_) {
 std.sys.Stdio.write_out("sum $sum, at end: ${p.at_end()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Pull-next_doc" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-next_doc">std.json.Pull.next_doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1639" target="_blank" rel="noopener" title="std.json.Pull.next_doc on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-next_doc" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-next_doc">std.json.Pull.next_doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1639" target="_blank" rel="noopener" title="std.json.Pull.next_doc on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.next_doc(mut p: std.json.Pull) -> Option<std.json.Kind> fails { std.json.Bad }
@@ -1848,7 +1850,7 @@ was ever read). Unlike [`std.json.Cursor.next_doc`](std-json.html#std-json-Curso
 front: consume the positioned value before calling `next_doc` again (calling twice without
 consuming fails `Bad`, matching `next_elem_kind` and `next_field_key`).
 
-<div class="ref-item" id="std-json-Pull-next_elem_kind" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-next_elem_kind">std.json.Pull.next_elem_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1593" target="_blank" rel="noopener" title="std.json.Pull.next_elem_kind on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-next_elem_kind" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-next_elem_kind">std.json.Pull.next_elem_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1593" target="_blank" rel="noopener" title="std.json.Pull.next_elem_kind on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.next_elem_kind(mut p: std.json.Pull) -> Option<std.json.Kind> fails { std.json.Bad }
@@ -1858,7 +1860,7 @@ Peeks the next array element kind, consuming the separator (`,` or closing `]`) 
 leaving the parser positioned at the unread value. Returns `.None` once the closing `]` is
 consumed (matching [`std.json.Pull.next_field_key`](std-json.html#std-json-Pull-next_field_key)). Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-next_field_key" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-next_field_key">std.json.Pull.next_field_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1657" target="_blank" rel="noopener" title="std.json.Pull.next_field_key on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-next_field_key" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-next_field_key">std.json.Pull.next_field_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1657" target="_blank" rel="noopener" title="std.json.Pull.next_field_key on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.next_field_key(mut p: std.json.Pull) -> Option<[u8]> fails { std.json.Bad }
@@ -1867,7 +1869,7 @@ pub fn std.json.Pull.next_field_key(mut p: std.json.Pull) -> Option<[u8]> fails 
 Positions the parser at the next object member's value, returning its raw unquoted key slice.
 Returns `.None` once the closing `}` is consumed. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-next_field_key_bytes" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-next_field_key_bytes">std.json.Pull.next_field_key_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1673" target="_blank" rel="noopener" title="std.json.Pull.next_field_key_bytes on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-next_field_key_bytes" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-next_field_key_bytes">std.json.Pull.next_field_key_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1673" target="_blank" rel="noopener" title="std.json.Pull.next_field_key_bytes on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.next_field_key_bytes(mut p: std.json.Pull, mut scratch: std.bytes.Bytes) -> Option<[u8]> from { p, scratch } fails { std.json.Bad }
@@ -1878,7 +1880,7 @@ Plain keys borrow the input. Escaped keys decode into `scratch`, replacing its
 contents. Lone surrogate escapes follow the parser's `Surrogates` policy. On error the offset stays put
 and `scratch` may contain a partial result.
 
-<div class="ref-item" id="std-json-Pull-offset" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-offset">std.json.Pull.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1526" target="_blank" rel="noopener" title="std.json.Pull.offset on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-offset" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-offset">std.json.Pull.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1526" target="_blank" rel="noopener" title="std.json.Pull.offset on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.offset(p: std.json.Pull) -> u64
@@ -1886,7 +1888,7 @@ pub fn std.json.Pull.offset(p: std.json.Pull) -> u64
 
 Current byte offset within the parser's slice.
 
-<div class="ref-item" id="std-json-Pull-peek_kind" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-peek_kind">std.json.Pull.peek_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1780" target="_blank" rel="noopener" title="std.json.Pull.peek_kind on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-peek_kind" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-peek_kind">std.json.Pull.peek_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1780" target="_blank" rel="noopener" title="std.json.Pull.peek_kind on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.peek_kind(p: std.json.Pull) -> std.json.Kind fails { std.json.Bad }
@@ -1896,7 +1898,7 @@ Peeks the kind of the unread value at the parser's value position without consum
 Validates only the first byte; the matching `read_*`, `enter_*`, or `skip_value` validates the
 token. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-read_bool" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_bool">std.json.Pull.read_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1837" target="_blank" rel="noopener" title="std.json.Pull.read_bool on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-read_bool" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_bool">std.json.Pull.read_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1837" target="_blank" rel="noopener" title="std.json.Pull.read_bool on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.read_bool(mut p: std.json.Pull) -> bool fails { std.json.Bad }
@@ -1904,7 +1906,7 @@ pub fn std.json.Pull.read_bool(mut p: std.json.Pull) -> bool fails { std.json.Ba
 
 Validates and consumes a JSON boolean at the parser's value position. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-read_f64" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_f64">std.json.Pull.read_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1925" target="_blank" rel="noopener" title="std.json.Pull.read_f64 on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-read_f64" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_f64">std.json.Pull.read_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1925" target="_blank" rel="noopener" title="std.json.Pull.read_f64 on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.read_f64(mut p: std.json.Pull) -> f64 fails { std.json.Bad }
@@ -1913,7 +1915,7 @@ pub fn std.json.Pull.read_f64(mut p: std.json.Pull) -> f64 fails { std.json.Bad 
 Validates and consumes a finite RFC 8259 number as IEEE-754 `f64` at the parser's value
 position. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-read_i64" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_i64">std.json.Pull.read_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1899" target="_blank" rel="noopener" title="std.json.Pull.read_i64 on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-read_i64" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_i64">std.json.Pull.read_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1899" target="_blank" rel="noopener" title="std.json.Pull.read_i64 on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.read_i64(mut p: std.json.Pull) -> i64 fails { std.json.Bad }
@@ -1922,7 +1924,7 @@ pub fn std.json.Pull.read_i64(mut p: std.json.Pull) -> i64 fails { std.json.Bad 
 Validates and consumes a signed RFC 8259 integer at the parser's value position. Zero heap
 allocations.
 
-<div class="ref-item" id="std-json-Pull-read_null" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_null">std.json.Pull.read_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1801" target="_blank" rel="noopener" title="std.json.Pull.read_null on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-read_null" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_null">std.json.Pull.read_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1801" target="_blank" rel="noopener" title="std.json.Pull.read_null on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.read_null(mut p: std.json.Pull) fails { std.json.Bad }
@@ -1930,7 +1932,7 @@ pub fn std.json.Pull.read_null(mut p: std.json.Pull) fails { std.json.Bad }
 
 Validates and consumes JSON `null` at the parser's value position. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-read_raw" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_raw">std.json.Pull.read_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L2099" target="_blank" rel="noopener" title="std.json.Pull.read_raw on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-read_raw" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_raw">std.json.Pull.read_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L2099" target="_blank" rel="noopener" title="std.json.Pull.read_raw on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.read_raw(mut p: std.json.Pull) -> [u8] fails { std.json.Bad }
@@ -1941,7 +1943,7 @@ its trimmed raw RFC 8259 byte slice (matching [`std.json.Cursor.raw`](std-json.h
 subtree straight to [`std.json.Value.parse_bytes`](std-json.html#std-json-Value-parse_bytes), [`std.json.Cursor.new`](std-json.html#std-json-Cursor-new), or
 [`std.json.decode_bytes`](std-json.html#std-json-decode_bytes). Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-read_str" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_str">std.json.Pull.read_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L2077" target="_blank" rel="noopener" title="std.json.Pull.read_str on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-read_str" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_str">std.json.Pull.read_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L2077" target="_blank" rel="noopener" title="std.json.Pull.read_str on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.read_str(mut p: std.json.Pull) -> str fails { std.json.Bad }
@@ -1952,7 +1954,7 @@ parser's value position into an owned `str` (inline up to 23 bytes; longer strin
 matching [`std.json.Cursor.as_str`](std-json.html#std-json-Cursor-as_str)). Use [`std.json.Pull.read_str_raw`](std-json.html#std-json-Pull-read_str_raw) for a zero-copy raw
 byte slice.
 
-<div class="ref-item" id="std-json-Pull-read_str_bytes" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_str_bytes">std.json.Pull.read_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1982" target="_blank" rel="noopener" title="std.json.Pull.read_str_bytes on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-read_str_bytes" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_str_bytes">std.json.Pull.read_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1982" target="_blank" rel="noopener" title="std.json.Pull.read_str_bytes on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.read_str_bytes(mut p: std.json.Pull, mut scratch: std.bytes.Bytes) -> [u8] from { p, scratch } fails { std.json.Bad }
@@ -1963,7 +1965,7 @@ borrow the input. Escaped strings reuse `scratch`, replacing its contents. Lone
 surrogate escapes follow the parser's `Surrogates` policy, as in [`std.json.Pull.read_str`](std-json.html#std-json-Pull-read_str). On error
 the parser keeps its offset and `scratch` may contain a partial result.
 
-<div class="ref-item" id="std-json-Pull-read_str_raw" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_str_raw">std.json.Pull.read_str_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1970" target="_blank" rel="noopener" title="std.json.Pull.read_str_raw on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-read_str_raw" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_str_raw">std.json.Pull.read_str_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1970" target="_blank" rel="noopener" title="std.json.Pull.read_str_raw on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.read_str_raw(mut p: std.json.Pull) -> [u8] fails { std.json.Bad }
@@ -1973,7 +1975,7 @@ Validates and consumes a JSON string, returning its zero-copy unquoted raw byte 
 Rejects raw controls, bad escapes, invalid UTF-8, and unpaired surrogates under `Surrogates.Reject`.
 Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-read_u64" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_u64">std.json.Pull.read_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1870" target="_blank" rel="noopener" title="std.json.Pull.read_u64 on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-read_u64" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-read_u64">std.json.Pull.read_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1870" target="_blank" rel="noopener" title="std.json.Pull.read_u64 on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.read_u64(mut p: std.json.Pull) -> u64 fails { std.json.Bad }
@@ -1982,7 +1984,7 @@ pub fn std.json.Pull.read_u64(mut p: std.json.Pull) -> u64 fails { std.json.Bad 
 Validates and consumes an unsigned RFC 8259 integer at the parser's value position (rejecting
 negative numbers, `-0`, fractions, exponents, and overflow). Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-skip_value" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-skip_value">std.json.Pull.skip_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L2152" target="_blank" rel="noopener" title="std.json.Pull.skip_value on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-skip_value" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-skip_value">std.json.Pull.skip_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L2152" target="_blank" rel="noopener" title="std.json.Pull.skip_value on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.skip_value(mut p: std.json.Pull) fails { std.json.Bad }
@@ -1991,7 +1993,7 @@ pub fn std.json.Pull.skip_value(mut p: std.json.Pull) fails { std.json.Bad }
 Skips one complete unread JSON value at the parser's value position, strictly validating
 RFC 8259, UTF-8, escapes (honoring `Surrogates`), and `std.json.MAX_DEPTH`. Zero heap allocations.
 
-<div class="ref-item" id="std-json-Pull-with_surrogates" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-with_surrogates">std.json.Pull.with_surrogates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L1511" target="_blank" rel="noopener" title="std.json.Pull.with_surrogates on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Pull-with_surrogates" data-of="std.json.Pull"><a class="ref-name" href="#std-json-Pull-with_surrogates">std.json.Pull.with_surrogates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L1511" target="_blank" rel="noopener" title="std.json.Pull.with_surrogates on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Pull.with_surrogates(src: [u8], surrogates: std.json.Surrogates) -> std.json.Pull
@@ -2014,7 +2016,7 @@ std.sys.Stdio.write_out("Reject: $msg\n")?
 
 </div>
 
-<div class="ref-item" id="std-json-PutStrOptions"><a class="ref-name" href="#std-json-PutStrOptions">std.json.PutStrOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L637" target="_blank" rel="noopener" title="std.json.PutStrOptions on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-PutStrOptions"><a class="ref-name" href="#std-json-PutStrOptions">std.json.PutStrOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L637" target="_blank" rel="noopener" title="std.json.PutStrOptions on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.PutStrOptions { escape_del: bool, escape_non_ascii: bool }
@@ -2038,7 +2040,7 @@ for o in [plain, ascii] {
 }
 ```
 
-<div class="ref-item" id="std-json-StringSpan"><a class="ref-name" href="#std-json-StringSpan">std.json.StringSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L564" target="_blank" rel="noopener" title="std.json.StringSpan on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-StringSpan"><a class="ref-name" href="#std-json-StringSpan">std.json.StringSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L564" target="_blank" rel="noopener" title="std.json.StringSpan on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.StringSpan { end: u64, has_escape: bool }
@@ -2047,7 +2049,7 @@ pub struct std.json.StringSpan { end: u64, has_escape: bool }
 Result of validating one quoted JSON string: `end` is the byte offset past its closing `"`,
 and `has_escape` is true when the body contains at least one backslash escape.
 
-<div class="ref-item" id="std-json-Writer"><a class="ref-name" href="#std-json-Writer">std.json.Writer</a><a class="ref-of" href="#of-std-json-Writer">42 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L45" target="_blank" rel="noopener" title="std.json.Writer on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer"><a class="ref-name" href="#std-json-Writer">std.json.Writer</a><a class="ref-of" href="#of-std-json-Writer">42 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L45" target="_blank" rel="noopener" title="std.json.Writer on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub struct std.json.Writer
@@ -2075,7 +2077,7 @@ std.sys.Stdio.write_out("${w.finish()}\n")?
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-Writer-array" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-array">std.json.Writer.array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L455" target="_blank" rel="noopener" title="std.json.Writer.array on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-array" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-array">std.json.Writer.array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L455" target="_blank" rel="noopener" title="std.json.Writer.array on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.array(mut w: Writer, body: (mut Writer) -> () fails E) fails E
@@ -2085,7 +2087,7 @@ Writes a JSON array whose elements are emitted by `body`, rolling back on failur
 `body` may not call `Writer.clear`, close this or an enclosing container, leave a nested
 container open on return, or leave `w` without an active array scope.
 
-<div class="ref-item" id="std-json-Writer-begin_array" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-begin_array">std.json.Writer.begin_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L411" target="_blank" rel="noopener" title="std.json.Writer.begin_array on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-begin_array" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-begin_array">std.json.Writer.begin_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L411" target="_blank" rel="noopener" title="std.json.Writer.begin_array on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.begin_array(mut w: Writer)
@@ -2093,7 +2095,7 @@ pub fn std.json.Writer.begin_array(mut w: Writer)
 
 Opens a JSON array (`[`).
 
-<div class="ref-item" id="std-json-Writer-begin_object" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-begin_object">std.json.Writer.begin_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L394" target="_blank" rel="noopener" title="std.json.Writer.begin_object on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-begin_object" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-begin_object">std.json.Writer.begin_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L394" target="_blank" rel="noopener" title="std.json.Writer.begin_object on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.begin_object(mut w: Writer)
@@ -2113,7 +2115,7 @@ w.end_object()
 std.sys.Stdio.write_out("${w.finish()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Writer-bool" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-bool">std.json.Writer.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L489" target="_blank" rel="noopener" title="std.json.Writer.bool on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-bool" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-bool">std.json.Writer.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L489" target="_blank" rel="noopener" title="std.json.Writer.bool on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.bool(mut w: Writer, v: bool)
@@ -2121,7 +2123,7 @@ pub fn std.json.Writer.bool(mut w: Writer, v: bool)
 
 Writes `true` or `false`.
 
-<div class="ref-item" id="std-json-Writer-clear" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-clear">std.json.Writer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L122" target="_blank" rel="noopener" title="std.json.Writer.clear on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-clear" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-clear">std.json.Writer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L122" target="_blank" rel="noopener" title="std.json.Writer.clear on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.clear(mut w: Writer) requires w.scope_depth == 0
@@ -2131,7 +2133,7 @@ Empties the buffer and resets writer state while retaining allocated capacity.
 Requires no active enclosing scope helper (`Writer.object`, `Writer.array`,
 `Writer.field_object`, or `Writer.field_array`).
 
-<div class="ref-item" id="std-json-Writer-depth" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-depth">std.json.Writer.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L103" target="_blank" rel="noopener" title="std.json.Writer.depth on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-depth" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-depth">std.json.Writer.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L103" target="_blank" rel="noopener" title="std.json.Writer.depth on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.depth(w: Writer) -> u64
@@ -2139,7 +2141,7 @@ pub fn std.json.Writer.depth(w: Writer) -> u64
 
 Current container nesting depth (`0` at top level).
 
-<div class="ref-item" id="std-json-Writer-end_array" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-end_array">std.json.Writer.end_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L420" target="_blank" rel="noopener" title="std.json.Writer.end_array on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-end_array" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-end_array">std.json.Writer.end_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L420" target="_blank" rel="noopener" title="std.json.Writer.end_array on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.end_array(mut w: Writer) requires w.depth > w.scope_depth
@@ -2149,7 +2151,7 @@ Closes the innermost JSON array (`]`).
 Cannot close a container opened by an active enclosing scope helper (`Writer.array` or
 `Writer.field_array`).
 
-<div class="ref-item" id="std-json-Writer-end_object" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-end_object">std.json.Writer.end_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L403" target="_blank" rel="noopener" title="std.json.Writer.end_object on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-end_object" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-end_object">std.json.Writer.end_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L403" target="_blank" rel="noopener" title="std.json.Writer.end_object on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.end_object(mut w: Writer) requires w.depth > w.scope_depth
@@ -2172,7 +2174,7 @@ w.end_object()
 std.sys.Stdio.write_out("depth after: ${w.depth()}, ${w.finish()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Writer-f32" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-f32">std.json.Writer.f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L540" target="_blank" rel="noopener" title="std.json.Writer.f32 on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-f32" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-f32">std.json.Writer.f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L540" target="_blank" rel="noopener" title="std.json.Writer.f32 on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.f32(mut w: Writer, v: f32)
@@ -2180,7 +2182,7 @@ pub fn std.json.Writer.f32(mut w: Writer, v: f32)
 
 Writes an `f32` using [`std.json.put_f32`](std-json.html#std-json-put_f32) (`null` for NaN or infinity).
 
-<div class="ref-item" id="std-json-Writer-f64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-f64">std.json.Writer.f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L525" target="_blank" rel="noopener" title="std.json.Writer.f64 on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-f64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-f64">std.json.Writer.f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L525" target="_blank" rel="noopener" title="std.json.Writer.f64 on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.f64(mut w: Writer, v: f64)
@@ -2188,7 +2190,7 @@ pub fn std.json.Writer.f64(mut w: Writer, v: f64)
 
 Writes an `f64` using [`std.json.put_f64`](std-json.html#std-json-put_f64) (`null` for NaN or infinity).
 
-<div class="ref-item" id="std-json-Writer-field" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field">std.json.Writer.field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L668" target="_blank" rel="noopener" title="std.json.Writer.field on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field">std.json.Writer.field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L668" target="_blank" rel="noopener" title="std.json.Writer.field on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field<T: std.Json>(mut w: Writer, name: str, v: T)
@@ -2196,7 +2198,7 @@ pub fn std.json.Writer.field<T: std.Json>(mut w: Writer, name: str, v: T)
 
 Writes `"name":<v>` for any `T: std.Json`.
 
-<div class="ref-item" id="std-json-Writer-field_array" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_array">std.json.Writer.field_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L731" target="_blank" rel="noopener" title="std.json.Writer.field_array on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_array" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_array">std.json.Writer.field_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L731" target="_blank" rel="noopener" title="std.json.Writer.field_array on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_array(mut w: Writer, name: str, body: (mut Writer) -> () fails E) fails E
@@ -2206,7 +2208,7 @@ Writes `"name":[...]` using `body`, rolling back the key and array on failure.
 `body` may not call `Writer.clear`, close this or an enclosing container, leave a nested
 container open on return, or leave `w` without an active array scope.
 
-<div class="ref-item" id="std-json-Writer-field_bool" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_bool">std.json.Writer.field_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L626" target="_blank" rel="noopener" title="std.json.Writer.field_bool on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_bool" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_bool">std.json.Writer.field_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L626" target="_blank" rel="noopener" title="std.json.Writer.field_bool on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_bool(mut w: Writer, name: str, v: bool)
@@ -2214,7 +2216,7 @@ pub fn std.json.Writer.field_bool(mut w: Writer, name: str, v: bool)
 
 Writes `"name":true` or `"name":false`.
 
-<div class="ref-item" id="std-json-Writer-field_f32" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_f32">std.json.Writer.field_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L654" target="_blank" rel="noopener" title="std.json.Writer.field_f32 on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_f32" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_f32">std.json.Writer.field_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L654" target="_blank" rel="noopener" title="std.json.Writer.field_f32 on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_f32(mut w: Writer, name: str, v: f32)
@@ -2222,7 +2224,7 @@ pub fn std.json.Writer.field_f32(mut w: Writer, name: str, v: f32)
 
 Writes `"name":<f32>` (`null` for NaN or infinity).
 
-<div class="ref-item" id="std-json-Writer-field_f64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_f64">std.json.Writer.field_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L647" target="_blank" rel="noopener" title="std.json.Writer.field_f64 on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_f64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_f64">std.json.Writer.field_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L647" target="_blank" rel="noopener" title="std.json.Writer.field_f64 on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_f64(mut w: Writer, name: str, v: f64)
@@ -2230,7 +2232,7 @@ pub fn std.json.Writer.field_f64(mut w: Writer, name: str, v: f64)
 
 Writes `"name":<f64>` (`null` for NaN or infinity).
 
-<div class="ref-item" id="std-json-Writer-field_i64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_i64">std.json.Writer.field_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L633" target="_blank" rel="noopener" title="std.json.Writer.field_i64 on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_i64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_i64">std.json.Writer.field_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L633" target="_blank" rel="noopener" title="std.json.Writer.field_i64 on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_i64(mut w: Writer, name: str, v: i64)
@@ -2238,7 +2240,7 @@ pub fn std.json.Writer.field_i64(mut w: Writer, name: str, v: i64)
 
 Writes `"name":<i64>`.
 
-<div class="ref-item" id="std-json-Writer-field_null" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_null">std.json.Writer.field_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L619" target="_blank" rel="noopener" title="std.json.Writer.field_null on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_null" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_null">std.json.Writer.field_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L619" target="_blank" rel="noopener" title="std.json.Writer.field_null on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_null(mut w: Writer, name: str)
@@ -2246,7 +2248,7 @@ pub fn std.json.Writer.field_null(mut w: Writer, name: str)
 
 Writes `"name":null`.
 
-<div class="ref-item" id="std-json-Writer-field_object" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_object">std.json.Writer.field_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L711" target="_blank" rel="noopener" title="std.json.Writer.field_object on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_object" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_object">std.json.Writer.field_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L711" target="_blank" rel="noopener" title="std.json.Writer.field_object on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_object(mut w: Writer, name: str, body: (mut Writer) -> () fails E) fails E
@@ -2256,7 +2258,7 @@ Writes `"name":{...}` using `body`, rolling back the key and object on failure.
 `body` may not call `Writer.clear`, close this or an enclosing container, leave a nested
 container or key open on return, or leave `w` without an active object scope.
 
-<div class="ref-item" id="std-json-Writer-field_opt" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_opt">std.json.Writer.field_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L675" target="_blank" rel="noopener" title="std.json.Writer.field_opt on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_opt" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_opt">std.json.Writer.field_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L675" target="_blank" rel="noopener" title="std.json.Writer.field_opt on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_opt<T: std.Json>(mut w: Writer, name: str, v: Option<T>) requires w.depth > 0 && w.in_object() && !w.after_key
@@ -2264,7 +2266,7 @@ pub fn std.json.Writer.field_opt<T: std.Json>(mut w: Writer, name: str, v: Optio
 
 Writes `"name":<v>` when `v` is `.Some(x)`, and omits the member completely when `.None`.
 
-<div class="ref-item" id="std-json-Writer-field_patch" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_patch">std.json.Writer.field_patch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L687" target="_blank" rel="noopener" title="std.json.Writer.field_patch on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_patch" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_patch">std.json.Writer.field_patch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L687" target="_blank" rel="noopener" title="std.json.Writer.field_patch on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_patch<T: std.Json>(mut w: Writer, name: str, v: std.FieldPatch<T>) requires w.depth > 0 && w.in_object() && !w.after_key
@@ -2273,7 +2275,7 @@ pub fn std.json.Writer.field_patch<T: std.Json>(mut w: Writer, name: str, v: std
 Writes `"name":null` for `.Clear`, `"name":<x>` for `.Set(x)`, and omits the member for
 `.Unchanged`.
 
-<div class="ref-item" id="std-json-Writer-field_raw" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_raw">std.json.Writer.field_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L699" target="_blank" rel="noopener" title="std.json.Writer.field_raw on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_raw" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_raw">std.json.Writer.field_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L699" target="_blank" rel="noopener" title="std.json.Writer.field_raw on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_raw(mut w: Writer, name: str, json: str) fails { Bad }
@@ -2282,7 +2284,7 @@ pub fn std.json.Writer.field_raw(mut w: Writer, name: str, json: str) fails { Ba
 Validates `json` as one complete RFC 8259 UTF-8 JSON value and writes `"name":<json>`.
 Leaves `w` untouched on failure (no key or comma is emitted).
 
-<div class="ref-item" id="std-json-Writer-field_str" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_str">std.json.Writer.field_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L661" target="_blank" rel="noopener" title="std.json.Writer.field_str on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_str" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_str">std.json.Writer.field_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L661" target="_blank" rel="noopener" title="std.json.Writer.field_str on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_str(mut w: Writer, name: str, v: str)
@@ -2290,7 +2292,7 @@ pub fn std.json.Writer.field_str(mut w: Writer, name: str, v: str)
 
 Writes `"name":"<escaped>"`.
 
-<div class="ref-item" id="std-json-Writer-field_u64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_u64">std.json.Writer.field_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L640" target="_blank" rel="noopener" title="std.json.Writer.field_u64 on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-field_u64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-field_u64">std.json.Writer.field_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L640" target="_blank" rel="noopener" title="std.json.Writer.field_u64 on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.field_u64(mut w: Writer, name: str, v: u64)
@@ -2298,7 +2300,7 @@ pub fn std.json.Writer.field_u64(mut w: Writer, name: str, v: u64)
 
 Writes `"name":<u64>`.
 
-<div class="ref-item" id="std-json-Writer-finish" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-finish">std.json.Writer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L146" target="_blank" rel="noopener" title="std.json.Writer.finish on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-finish" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-finish">std.json.Writer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L146" target="_blank" rel="noopener" title="std.json.Writer.finish on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.finish(move w: Writer) -> str requires w.depth == 0
@@ -2320,7 +2322,7 @@ let s: str = w.finish()
 std.sys.Stdio.write_out("$s (${s.len()} bytes)\n")?
 ```
 
-<div class="ref-item" id="std-json-Writer-finish_bytes" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-finish_bytes">std.json.Writer.finish_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L136" target="_blank" rel="noopener" title="std.json.Writer.finish_bytes on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-finish_bytes" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-finish_bytes">std.json.Writer.finish_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L136" target="_blank" rel="noopener" title="std.json.Writer.finish_bytes on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.finish_bytes(move w: Writer) -> std.bytes.Bytes requires w.depth == 0
@@ -2338,7 +2340,7 @@ let b: std.bytes.Bytes = w.finish_bytes()
 std.sys.Stdio.write_out("${b.len()} bytes: ${b.to_str()?}\n")?
 ```
 
-<div class="ref-item" id="std-json-Writer-from_bytes" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-from_bytes">std.json.Writer.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L73" target="_blank" rel="noopener" title="std.json.Writer.from_bytes on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-from_bytes" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-from_bytes">std.json.Writer.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L73" target="_blank" rel="noopener" title="std.json.Writer.from_bytes on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.from_bytes(move out: std.bytes.Bytes) -> Writer
@@ -2358,7 +2360,7 @@ w.end_object()
 std.sys.Stdio.write_out("${w.finish()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Writer-i64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-i64">std.json.Writer.i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L509" target="_blank" rel="noopener" title="std.json.Writer.i64 on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-i64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-i64">std.json.Writer.i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L509" target="_blank" rel="noopener" title="std.json.Writer.i64 on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.i64(mut w: Writer, v: i64)
@@ -2366,7 +2368,7 @@ pub fn std.json.Writer.i64(mut w: Writer, v: i64)
 
 Writes a signed 64-bit integer in decimal.
 
-<div class="ref-item" id="std-json-Writer-is_empty" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-is_empty">std.json.Writer.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L97" target="_blank" rel="noopener" title="std.json.Writer.is_empty on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-is_empty" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-is_empty">std.json.Writer.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L97" target="_blank" rel="noopener" title="std.json.Writer.is_empty on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.is_empty(w: Writer) -> bool
@@ -2374,7 +2376,7 @@ pub fn std.json.Writer.is_empty(w: Writer) -> bool
 
 True iff the underlying buffer holds zero bytes.
 
-<div class="ref-item" id="std-json-Writer-key" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-key">std.json.Writer.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L428" target="_blank" rel="noopener" title="std.json.Writer.key on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-key" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-key">std.json.Writer.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L428" target="_blank" rel="noopener" title="std.json.Writer.key on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.key(mut w: Writer, name: str)
@@ -2382,7 +2384,7 @@ pub fn std.json.Writer.key(mut w: Writer, name: str)
 
 Writes an object member key `"name":` (RFC 8259 escaped). Must be followed by a value.
 
-<div class="ref-item" id="std-json-Writer-len" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-len">std.json.Writer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L91" target="_blank" rel="noopener" title="std.json.Writer.len on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-len" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-len">std.json.Writer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L91" target="_blank" rel="noopener" title="std.json.Writer.len on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.len(w: Writer) -> u64
@@ -2390,7 +2392,7 @@ pub fn std.json.Writer.len(w: Writer) -> u64
 
 Number of bytes currently in the underlying buffer.
 
-<div class="ref-item" id="std-json-Writer-new" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-new">std.json.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L61" target="_blank" rel="noopener" title="std.json.Writer.new on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-new" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-new">std.json.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L61" target="_blank" rel="noopener" title="std.json.Writer.new on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.new() -> Writer
@@ -2410,7 +2412,7 @@ w.end_array()
 std.sys.Stdio.write_out("${w.finish()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Writer-newline" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-newline">std.json.Writer.newline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L473" target="_blank" rel="noopener" title="std.json.Writer.newline on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-newline" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-newline">std.json.Writer.newline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L473" target="_blank" rel="noopener" title="std.json.Writer.newline on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.newline(mut w: Writer) requires w.depth == 0
@@ -2419,7 +2421,7 @@ pub fn std.json.Writer.newline(mut w: Writer) requires w.depth == 0
 Writes an LF byte (`\n`) at top level (`depth() == 0`) to separate NDJSON records. Without it,
 top-level values run together.
 
-<div class="ref-item" id="std-json-Writer-null" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-null">std.json.Writer.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L481" target="_blank" rel="noopener" title="std.json.Writer.null on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-null" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-null">std.json.Writer.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L481" target="_blank" rel="noopener" title="std.json.Writer.null on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.null(mut w: Writer)
@@ -2427,7 +2429,7 @@ pub fn std.json.Writer.null(mut w: Writer)
 
 Writes `null`.
 
-<div class="ref-item" id="std-json-Writer-object" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-object">std.json.Writer.object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L436" target="_blank" rel="noopener" title="std.json.Writer.object on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-object" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-object">std.json.Writer.object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L436" target="_blank" rel="noopener" title="std.json.Writer.object on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.object(mut w: Writer, body: (mut Writer) -> () fails E) fails E
@@ -2437,7 +2439,7 @@ Writes a JSON object whose members are emitted by `body`, rolling back on failur
 `body` may not call `Writer.clear`, close this or an enclosing container, leave a nested
 container or key open on return, or leave `w` without an active object scope.
 
-<div class="ref-item" id="std-json-Writer-raw" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-raw">std.json.Writer.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L610" target="_blank" rel="noopener" title="std.json.Writer.raw on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-raw" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-raw">std.json.Writer.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L610" target="_blank" rel="noopener" title="std.json.Writer.raw on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.raw(mut w: Writer, json: str) fails { Bad }
@@ -2446,7 +2448,7 @@ pub fn std.json.Writer.raw(mut w: Writer, json: str) fails { Bad }
 Validates that `json` is one complete RFC 8259 UTF-8 JSON value (via [`std.json.put_raw`](std-json.html#std-json-put_raw)) and
 appends it unquoted. Leaves `w` untouched on failure.
 
-<div class="ref-item" id="std-json-Writer-reserve" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-reserve">std.json.Writer.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L115" target="_blank" rel="noopener" title="std.json.Writer.reserve on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-reserve" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-reserve">std.json.Writer.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L115" target="_blank" rel="noopener" title="std.json.Writer.reserve on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.reserve(mut w: Writer, spare: u64)
@@ -2454,7 +2456,7 @@ pub fn std.json.Writer.reserve(mut w: Writer, spare: u64)
 
 Ensures space for at least `spare` additional bytes without reallocating.
 
-<div class="ref-item" id="std-json-Writer-str" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-str">std.json.Writer.str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L555" target="_blank" rel="noopener" title="std.json.Writer.str on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-str" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-str">std.json.Writer.str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L555" target="_blank" rel="noopener" title="std.json.Writer.str on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.str(mut w: Writer, v: str)
@@ -2470,7 +2472,7 @@ w.str("line 1\nline \"2\"")
 std.sys.Stdio.write_out("${w.finish()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Writer-str_with" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-str_with">std.json.Writer.str_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L578" target="_blank" rel="noopener" title="std.json.Writer.str_with on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-str_with" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-str_with">std.json.Writer.str_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L578" target="_blank" rel="noopener" title="std.json.Writer.str_with on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.str_with(mut w: Writer, v: str, options: PutStrOptions)
@@ -2478,7 +2480,7 @@ pub fn std.json.Writer.str_with(mut w: Writer, v: str, options: PutStrOptions)
 
 Writes `v` as a quoted JSON string honoring `options`.
 
-<div class="ref-item" id="std-json-Writer-u64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-u64">std.json.Writer.u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L517" target="_blank" rel="noopener" title="std.json.Writer.u64 on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-u64" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-u64">std.json.Writer.u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L517" target="_blank" rel="noopener" title="std.json.Writer.u64 on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.u64(mut w: Writer, v: u64)
@@ -2486,7 +2488,7 @@ pub fn std.json.Writer.u64(mut w: Writer, v: u64)
 
 Writes an unsigned 64-bit integer in decimal.
 
-<div class="ref-item" id="std-json-Writer-value" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-value">std.json.Writer.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L587" target="_blank" rel="noopener" title="std.json.Writer.value on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-value" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-value">std.json.Writer.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L587" target="_blank" rel="noopener" title="std.json.Writer.value on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.value<T: std.Json>(mut w: Writer, v: T)
@@ -2496,7 +2498,7 @@ Writes any value implementing `std.Json` directly into the writer without an int
 allocation (uses a 256-byte zeroed stack scratch for small values, else two-pass directly into
 the zeroed tail of `w`).
 
-<div class="ref-item" id="std-json-Writer-view_of" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-view_of">std.json.Writer.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L109" target="_blank" rel="noopener" title="std.json.Writer.view_of on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-view_of" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-view_of">std.json.Writer.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L109" target="_blank" rel="noopener" title="std.json.Writer.view_of on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.view_of(w: Writer) -> [u8]
@@ -2504,7 +2506,7 @@ pub fn std.json.Writer.view_of(w: Writer) -> [u8]
 
 Borrowed view of all bytes written so far.
 
-<div class="ref-item" id="std-json-Writer-with_capacity" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-with_capacity">std.json.Writer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood#L67" target="_blank" rel="noopener" title="std.json.Writer.with_capacity on GitHub">std/json/writer.blood ↗</a></div>
+<div class="ref-item" id="std-json-Writer-with_capacity" data-of="std.json.Writer"><a class="ref-name" href="#std-json-Writer-with_capacity">std.json.Writer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood#L67" target="_blank" rel="noopener" title="std.json.Writer.with_capacity on GitHub">std/json/writer.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Writer.with_capacity(cap: u64) -> Writer
@@ -2526,7 +2528,7 @@ std.sys.Stdio.write_out("${w.finish()}\n")?
 
 ## Enums
 
-<div class="ref-item" id="std-json-FeedResult"><a class="ref-name" href="#std-json-FeedResult">std.json.FeedResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L53" target="_blank" rel="noopener" title="std.json.FeedResult on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-FeedResult"><a class="ref-name" href="#std-json-FeedResult">std.json.FeedResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L53" target="_blank" rel="noopener" title="std.json.FeedResult on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub enum std.json.FeedResult { Value { span: ValueSpan, consumed: u64 }, NeedMore, Invalid { at: u64, reason: FramerError }, Eof }
@@ -2539,7 +2541,7 @@ Result of one `Framer.feed`, `Framer.feed_eof`, or `Framer.finish` step.
 - `Invalid { at: u64, reason: FramerError }`: Stream rejected at total stream byte offset `at` with `reason`. Sticky until `reset()`.
 - `Eof`: Clean end-of-stream (`finish()` or `eof = true` with no partial value pending).
 
-<div class="ref-item" id="std-json-FramerError"><a class="ref-name" href="#std-json-FramerError">std.json.FramerError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L19" target="_blank" rel="noopener" title="std.json.FramerError on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-FramerError"><a class="ref-name" href="#std-json-FramerError">std.json.FramerError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L19" target="_blank" rel="noopener" title="std.json.FramerError on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub enum std.json.FramerError { Syntax, Truncated, MaxDepth, ValueTooLarge }
@@ -2552,7 +2554,7 @@ Why `std.json.Framer` rejected a JSON stream.
 - `MaxDepth`: Container nesting exceeded `FramerOptions.max_depth`.
 - `ValueTooLarge`: A single top-level JSON value exceeded `FramerOptions.max_value_bytes`.
 
-<div class="ref-item" id="std-json-Kind"><a class="ref-name" href="#std-json-Kind">std.json.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L19" target="_blank" rel="noopener" title="std.json.Kind on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-Kind"><a class="ref-name" href="#std-json-Kind">std.json.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L19" target="_blank" rel="noopener" title="std.json.Kind on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub enum std.json.Kind { Null, Bool, Number, Str, Array, Object }
@@ -2571,7 +2573,7 @@ for i in 0..v.len() {
 }
 ```
 
-<div class="ref-item" id="std-json-Surrogates"><a class="ref-name" href="#std-json-Surrogates">std.json.Surrogates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L434" target="_blank" rel="noopener" title="std.json.Surrogates on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-Surrogates"><a class="ref-name" href="#std-json-Surrogates">std.json.Surrogates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L434" target="_blank" rel="noopener" title="std.json.Surrogates on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub enum std.json.Surrogates { Replace, Reject }
@@ -2592,7 +2594,7 @@ for m in modes {
 }
 ```
 
-<div class="ref-item" id="std-json-Token"><a class="ref-name" href="#std-json-Token">std.json.Token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L63" target="_blank" rel="noopener" title="std.json.Token on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-Token"><a class="ref-name" href="#std-json-Token">std.json.Token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L59" target="_blank" rel="noopener" title="std.json.Token on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub enum std.json.Token { Open, Close, OpenList, CloseList, Comma, Colon, Str, Number, True, False, Null, End, Missing, Other }
@@ -2615,7 +2617,7 @@ while !(t is .End) {
 std.sys.Stdio.write_out("$t\n")?
 ```
 
-<div class="ref-item" id="std-json-Value"><a class="ref-name" href="#std-json-Value">std.json.Value</a><a class="ref-of" href="#of-std-json-Value">25 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L126" target="_blank" rel="noopener" title="std.json.Value on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value"><a class="ref-name" href="#std-json-Value">std.json.Value</a><a class="ref-of" href="#of-std-json-Value">25 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L126" target="_blank" rel="noopener" title="std.json.Value on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub enum std.json.Value { Null, Bool { value: bool }, Number { value: Number }, Str { value: str }, List { items: buf<std.json.Value> }, Object { keys: buf<str>, values: buf<std.json.Value> } }
@@ -2639,7 +2641,7 @@ std.sys.Stdio.write_out("tags: ${v.get("tags")?}\n")?
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-json-Value-as_bool" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_bool">std.json.Value.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L115" target="_blank" rel="noopener" title="std.json.Value.as_bool on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-as_bool" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_bool">std.json.Value.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L115" target="_blank" rel="noopener" title="std.json.Value.as_bool on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.as_bool(v: Value) -> Option<bool>
@@ -2655,7 +2657,7 @@ std.sys.Stdio.write_out("on: ${v.get("on")?.as_bool() ?? false}\n")?
 std.sys.Stdio.write_out("n is a bool: ${v.get("n")?.as_bool() is .Some(_)}\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-as_f64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_f64">std.json.Value.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L162" target="_blank" rel="noopener" title="std.json.Value.as_f64 on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-as_f64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_f64">std.json.Value.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L162" target="_blank" rel="noopener" title="std.json.Value.as_f64 on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.as_f64(v: Value) -> Option<f64>
@@ -2663,7 +2665,7 @@ pub fn std.json.Value.as_f64(v: Value) -> Option<f64>
 
 Parses `v` as a finite IEEE-754 `f64` when `v` is `Value.Number`, else `.None`.
 
-<div class="ref-item" id="std-json-Value-as_i64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_i64">std.json.Value.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L143" target="_blank" rel="noopener" title="std.json.Value.as_i64 on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-as_i64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_i64">std.json.Value.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L143" target="_blank" rel="noopener" title="std.json.Value.as_i64 on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.as_i64(v: Value) -> Option<i64>
@@ -2682,7 +2684,7 @@ for i in 0..v.len() {
 }
 ```
 
-<div class="ref-item" id="std-json-Value-as_str" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_str">std.json.Value.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L124" target="_blank" rel="noopener" title="std.json.Value.as_str on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-as_str" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_str">std.json.Value.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L124" target="_blank" rel="noopener" title="std.json.Value.as_str on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.as_str(v: Value) -> Option<str>
@@ -2698,7 +2700,7 @@ std.sys.Stdio.write_out("${v.at(0)?.as_str() ?? "not a string"}\n")?
 std.sys.Stdio.write_out("${v.at(1)?.as_str() ?? "not a string"}\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-as_str_view" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_str_view">std.json.Value.as_str_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L133" target="_blank" rel="noopener" title="std.json.Value.as_str_view on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-as_str_view" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_str_view">std.json.Value.as_str_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L133" target="_blank" rel="noopener" title="std.json.Value.as_str_view on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.as_str_view(v: Value) -> Option<view str>
@@ -2707,7 +2709,7 @@ pub fn std.json.Value.as_str_view(v: Value) -> Option<view str>
 Borrows the string without cloning when `v` is `Value.Str`, else `.None` (matching
 [`std.json.Value.as_str`](std-json.html#std-json-Value-as_str)).
 
-<div class="ref-item" id="std-json-Value-as_u64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_u64">std.json.Value.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L153" target="_blank" rel="noopener" title="std.json.Value.as_u64 on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-as_u64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-as_u64">std.json.Value.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L153" target="_blank" rel="noopener" title="std.json.Value.as_u64 on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.as_u64(v: Value) -> Option<u64>
@@ -2725,7 +2727,7 @@ for i in 0..v.len() {
 }
 ```
 
-<div class="ref-item" id="std-json-Value-at" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-at">std.json.Value.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L1080" target="_blank" rel="noopener" title="std.json.Value.at on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-at" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-at">std.json.Value.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L1080" target="_blank" rel="noopener" title="std.json.Value.at on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.at(v: std.json.Value, i: u64) -> std.json.Value fails { NotFound }
@@ -2740,7 +2742,7 @@ let msg = try { "${v.at(2)?}" } catch { _ => "index 2: not found" }
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-at_view" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-at_view">std.json.Value.at_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L205" target="_blank" rel="noopener" title="std.json.Value.at_view on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-at_view" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-at_view">std.json.Value.at_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L205" target="_blank" rel="noopener" title="std.json.Value.at_view on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.at_view(v: Value, i: u64) -> Option<view Value>
@@ -2757,7 +2759,7 @@ if v.at_view(0) is .Some(first) { std.sys.Stdio.write_out("first: $first\n")? }
 std.sys.Stdio.write_out("index 5: ${v.at_view(5) is .None}\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-encode" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-encode">std.json.Value.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L21" target="_blank" rel="noopener" title="std.json.Value.encode on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-encode" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-encode">std.json.Value.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L21" target="_blank" rel="noopener" title="std.json.Value.encode on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.encode(v: Value) -> str
@@ -2772,7 +2774,7 @@ let v = std.json.Value.parse("{ \"a\" : [ 1 , 2 ] , \"b\" : \"x\\u0041\" }")?
 std.sys.Stdio.write_out("${v.encode()}\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-from_f64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-from_f64">std.json.Value.from_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L44" target="_blank" rel="noopener" title="std.json.Value.from_f64 on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-from_f64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-from_f64">std.json.Value.from_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L44" target="_blank" rel="noopener" title="std.json.Value.from_f64 on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.from_f64(n: f64) -> Value
@@ -2789,7 +2791,7 @@ std.sys.Stdio.write_out("${std.json.Value.from_f64(2.0)}\n")?
 std.sys.Stdio.write_out("${std.json.Value.from_f64(std.f64.NAN)}\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-from_i64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-from_i64">std.json.Value.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L27" target="_blank" rel="noopener" title="std.json.Value.from_i64 on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-from_i64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-from_i64">std.json.Value.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L27" target="_blank" rel="noopener" title="std.json.Value.from_i64 on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.from_i64(n: i64) -> Value
@@ -2805,7 +2807,7 @@ std.sys.Stdio.write_out("$v is a number: ${v.is_number()}\n")?
 std.sys.Stdio.write_out("as_u64 fits: ${v.as_u64() is .Some(_)}\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-from_u64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-from_u64">std.json.Value.from_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L35" target="_blank" rel="noopener" title="std.json.Value.from_u64 on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-from_u64" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-from_u64">std.json.Value.from_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L35" target="_blank" rel="noopener" title="std.json.Value.from_u64 on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.from_u64(n: u64) -> Value
@@ -2821,7 +2823,7 @@ std.sys.Stdio.write_out("$v\n")?
 std.sys.Stdio.write_out("as_u64: ${v.as_u64() ?? 0}, as_i64 fits: ${v.as_i64() is .Some(_)}\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-get" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-get">std.json.Value.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L1050" target="_blank" rel="noopener" title="std.json.Value.get on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-get" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-get">std.json.Value.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L1050" target="_blank" rel="noopener" title="std.json.Value.get on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.get(v: std.json.Value, key: str) -> std.json.Value fails { NotFound }
@@ -2836,7 +2838,7 @@ let msg = try { "${v.get("country")?}" } catch { _ => "country: not found" }
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-get_first_view" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-get_first_view">std.json.Value.get_first_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L189" target="_blank" rel="noopener" title="std.json.Value.get_first_view on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-get_first_view" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-get_first_view">std.json.Value.get_first_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L189" target="_blank" rel="noopener" title="std.json.Value.get_first_view on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.get_first_view(v: Value, key: str) -> Option<view Value>
@@ -2847,7 +2849,7 @@ Borrows the first value stored under `key` without cloning, or `.None` when `v` 
 [`std.json.Cursor.get_field`](std-json.html#std-json-Cursor-get_field) and [`std.json.Cursor.field`](std-json.html#std-json-Cursor-field); unlike [`std.json.Value.get_view`](std-json.html#std-json-Value-get_view),
 [`std.json.Value.get`](std-json.html#std-json-Value-get), and [`std.json.DocNode.get`](std-json.html#std-json-DocNode-get), which return the last entry).
 
-<div class="ref-item" id="std-json-Value-get_view" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-get_view">std.json.Value.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L174" target="_blank" rel="noopener" title="std.json.Value.get_view on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-get_view" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-get_view">std.json.Value.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L174" target="_blank" rel="noopener" title="std.json.Value.get_view on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.get_view(v: Value, key: str) -> Option<view Value>
@@ -2868,7 +2870,7 @@ if v.get_view("b") is .Some(b) { std.sys.Stdio.write_out("b: $b\n")? }
 std.sys.Stdio.write_out("c found: ${v.get_view("c") is .Some(_)}\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-is_array" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_array">std.json.Value.is_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L91" target="_blank" rel="noopener" title="std.json.Value.is_array on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-is_array" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_array">std.json.Value.is_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L91" target="_blank" rel="noopener" title="std.json.Value.is_array on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.is_array(v: Value) -> bool
@@ -2876,7 +2878,7 @@ pub fn std.json.Value.is_array(v: Value) -> bool
 
 True iff `v` is `Value.List` (matches `Kind.Array`).
 
-<div class="ref-item" id="std-json-Value-is_bool" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_bool">std.json.Value.is_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L73" target="_blank" rel="noopener" title="std.json.Value.is_bool on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-is_bool" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_bool">std.json.Value.is_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L73" target="_blank" rel="noopener" title="std.json.Value.is_bool on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.is_bool(v: Value) -> bool
@@ -2884,7 +2886,7 @@ pub fn std.json.Value.is_bool(v: Value) -> bool
 
 True iff `v` is `Value.Bool`.
 
-<div class="ref-item" id="std-json-Value-is_null" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_null">std.json.Value.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L67" target="_blank" rel="noopener" title="std.json.Value.is_null on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-is_null" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_null">std.json.Value.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L67" target="_blank" rel="noopener" title="std.json.Value.is_null on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.is_null(v: Value) -> bool
@@ -2892,7 +2894,7 @@ pub fn std.json.Value.is_null(v: Value) -> bool
 
 True iff `v` is `Value.Null`.
 
-<div class="ref-item" id="std-json-Value-is_number" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_number">std.json.Value.is_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L79" target="_blank" rel="noopener" title="std.json.Value.is_number on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-is_number" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_number">std.json.Value.is_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L79" target="_blank" rel="noopener" title="std.json.Value.is_number on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.is_number(v: Value) -> bool
@@ -2900,7 +2902,7 @@ pub fn std.json.Value.is_number(v: Value) -> bool
 
 True iff `v` is `Value.Number`.
 
-<div class="ref-item" id="std-json-Value-is_object" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_object">std.json.Value.is_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L97" target="_blank" rel="noopener" title="std.json.Value.is_object on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-is_object" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_object">std.json.Value.is_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L97" target="_blank" rel="noopener" title="std.json.Value.is_object on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.is_object(v: Value) -> bool
@@ -2908,7 +2910,7 @@ pub fn std.json.Value.is_object(v: Value) -> bool
 
 True iff `v` is `Value.Object`.
 
-<div class="ref-item" id="std-json-Value-is_str" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_str">std.json.Value.is_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L85" target="_blank" rel="noopener" title="std.json.Value.is_str on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-is_str" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-is_str">std.json.Value.is_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L85" target="_blank" rel="noopener" title="std.json.Value.is_str on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.is_str(v: Value) -> bool
@@ -2916,7 +2918,7 @@ pub fn std.json.Value.is_str(v: Value) -> bool
 
 True iff `v` is `Value.Str`.
 
-<div class="ref-item" id="std-json-Value-kind" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-kind">std.json.Value.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L54" target="_blank" rel="noopener" title="std.json.Value.kind on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-kind" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-kind">std.json.Value.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L54" target="_blank" rel="noopener" title="std.json.Value.kind on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.kind(v: Value) -> Kind
@@ -2924,7 +2926,7 @@ pub fn std.json.Value.kind(v: Value) -> Kind
 
 The RFC 8259 value kind of `v`.
 
-<div class="ref-item" id="std-json-Value-len" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-len">std.json.Value.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L104" target="_blank" rel="noopener" title="std.json.Value.len on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-len" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-len">std.json.Value.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L104" target="_blank" rel="noopener" title="std.json.Value.len on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.len(v: Value) -> u64
@@ -2941,7 +2943,7 @@ for text in ["\"héllo\"", "[1, [2, 3]]", "{\"a\":1,\"b\":2}", "42"] {
 }
 ```
 
-<div class="ref-item" id="std-json-Value-parse" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-parse">std.json.Value.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L9" target="_blank" rel="noopener" title="std.json.Value.parse on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-parse" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-parse">std.json.Value.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L9" target="_blank" rel="noopener" title="std.json.Value.parse on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.parse(text: str) -> Value fails { Bad }
@@ -2958,7 +2960,7 @@ let msg = try { "${std.json.Value.parse("[1, 2,]")?}" } catch { e => e.format() 
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-Value-parse_bytes" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-parse_bytes">std.json.Value.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood#L15" target="_blank" rel="noopener" title="std.json.Value.parse_bytes on GitHub">std/json/value.blood ↗</a></div>
+<div class="ref-item" id="std-json-Value-parse_bytes" data-of="std.json.Value"><a class="ref-name" href="#std-json-Value-parse_bytes">std.json.Value.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood#L15" target="_blank" rel="noopener" title="std.json.Value.parse_bytes on GitHub">std/json/value.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.Value.parse_bytes(bytes: [u8]) -> Value fails { Bad }
@@ -2978,7 +2980,7 @@ std.sys.Stdio.write_out("$msg\n")?
 
 </div>
 
-<div class="ref-item" id="std-json-ValueSpan"><a class="ref-name" href="#std-json-ValueSpan">std.json.ValueSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood#L43" target="_blank" rel="noopener" title="std.json.ValueSpan on GitHub">std/json/framer.blood ↗</a></div>
+<div class="ref-item" id="std-json-ValueSpan"><a class="ref-name" href="#std-json-ValueSpan">std.json.ValueSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood#L43" target="_blank" rel="noopener" title="std.json.ValueSpan on GitHub">std/json/framer.blood ↗</a></div>
 
 ```blood sig
 pub enum std.json.ValueSpan { Chunk { from: u64, to: u64 }, Buffered { len: u64 } }
@@ -2993,7 +2995,7 @@ the zero-copy `[u8]` slice.
 
 ## Functions
 
-<div class="ref-item" id="std-json_digits"><a class="ref-name" href="#std-json_digits">std.json_digits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L1211" target="_blank" rel="noopener" title="std.json_digits on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json_digits"><a class="ref-name" href="#std-json_digits">std.json_digits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L1211" target="_blank" rel="noopener" title="std.json_digits on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 fn std.json_digits(bytes: [u8], from: u64, nd: u64, w: u64) -> (u64, u64)
@@ -3003,7 +3005,7 @@ Append decimal digits at `from` to the `nd` digits already in `w`.
 Returns (digits consumed, exact significand). Zero consumed means there
 were no digits or the combined run exceeded 19 digits. 10^19 - 1 fits in u64.
 
-<div class="ref-item" id="std-json-bytes_encoded_len"><a class="ref-name" href="#std-json-bytes_encoded_len">std.json.bytes_encoded_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L607" target="_blank" rel="noopener" title="std.json.bytes_encoded_len on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-bytes_encoded_len"><a class="ref-name" href="#std-json-bytes_encoded_len">std.json.bytes_encoded_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L607" target="_blank" rel="noopener" title="std.json.bytes_encoded_len on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.bytes_encoded_len(bytes: [u8]) -> u64
@@ -3018,7 +3020,7 @@ let raw: [u8] = "é\t"
 std.sys.Stdio.write_out("${raw.len} bytes in, ${std.json.bytes_encoded_len(raw)} bytes as a JSON string\n")?
 ```
 
-<div class="ref-item" id="std-json-check_depth_at"><a class="ref-name" href="#std-json-check_depth_at">std.json.check_depth_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L1749" target="_blank" rel="noopener" title="std.json.check_depth_at on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-check_depth_at"><a class="ref-name" href="#std-json-check_depth_at">std.json.check_depth_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L1749" target="_blank" rel="noopener" title="std.json.check_depth_at on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.check_depth_at(bytes: [u8], start: u64, base_depth: u64) fails { std.json.Bad }
@@ -3038,7 +3040,7 @@ let msg = try { std.json.check_depth_at(src, 2, 126)?; "ok" } catch { e => e.for
 std.sys.Stdio.write_out("3 levels inside 126: $msg\n")?
 ```
 
-<div class="ref-item" id="std-json-decode"><a class="ref-name" href="#std-json-decode">std.json.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L1219" target="_blank" rel="noopener" title="std.json.decode on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-decode"><a class="ref-name" href="#std-json-decode">std.json.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L1234" target="_blank" rel="noopener" title="std.json.decode on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.decode<T: std.Json>(text: str) -> T fails { std.json.Bad }
@@ -3061,7 +3063,7 @@ let msg = try { let t = std.json.decode<DecServer>("{\"port\":80}")?; t.host } c
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-decode_bytes"><a class="ref-name" href="#std-json-decode_bytes">std.json.decode_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L1210" target="_blank" rel="noopener" title="std.json.decode_bytes on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-decode_bytes"><a class="ref-name" href="#std-json-decode_bytes">std.json.decode_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L1225" target="_blank" rel="noopener" title="std.json.decode_bytes on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.decode_bytes<T: std.Json>(bytes: [u8]) -> T fails { std.json.Bad }
@@ -3079,7 +3081,7 @@ let msg = try { "${std.json.decode_bytes<u64>("1 2")?}" } catch { e => e.format(
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-decode_escape_at"><a class="ref-name" href="#std-json-decode_escape_at">std.json.decode_escape_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L530" target="_blank" rel="noopener" title="std.json.decode_escape_at on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-decode_escape_at"><a class="ref-name" href="#std-json-decode_escape_at">std.json.decode_escape_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L530" target="_blank" rel="noopener" title="std.json.decode_escape_at on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.decode_escape_at(bytes: [u8], at: u64, surrogates: std.json.Surrogates) -> Option<std.json.DecodedEscape>
@@ -3097,7 +3099,7 @@ std.sys.Stdio.write_out("${std.json.decode_escape_at("\\ud800", 0, .Replace)}\n"
 std.sys.Stdio.write_out("${std.json.decode_escape_at("\\ud800", 0, .Reject)}\n")?
 ```
 
-<div class="ref-item" id="std-json-decode_hex4"><a class="ref-name" href="#std-json-decode_hex4">std.json.decode_hex4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L426" target="_blank" rel="noopener" title="std.json.decode_hex4 on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-decode_hex4"><a class="ref-name" href="#std-json-decode_hex4">std.json.decode_hex4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L426" target="_blank" rel="noopener" title="std.json.decode_hex4 on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.decode_hex4(bytes: [u8], at: u64) -> Option<u32>
@@ -3114,7 +3116,7 @@ if std.json.decode_hex4(src, 2) is .Some(v) { std.sys.Stdio.write_out("00E9 = $v
 std.sys.Stdio.write_out("from byte 3: ${std.json.decode_hex4(src, 3) is .None}\n")?
 ```
 
-<div class="ref-item" id="std-json-decode_value_bytes"><a class="ref-name" href="#std-json-decode_value_bytes">std.json.decode_value_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L1040" target="_blank" rel="noopener" title="std.json.decode_value_bytes on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-decode_value_bytes"><a class="ref-name" href="#std-json-decode_value_bytes">std.json.decode_value_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L1040" target="_blank" rel="noopener" title="std.json.decode_value_bytes on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.decode_value_bytes(bytes: [u8], max_depth: u64) -> std.json.Value fails { std.json.Bad }
@@ -3135,7 +3137,7 @@ let msg = try { "${std.json.decode<std.json.Value>(deep)?}" } catch { e => e.for
 std.sys.Stdio.write_out("with decode: $msg\n")?
 ```
 
-<div class="ref-item" id="std-json-encode"><a class="ref-name" href="#std-json-encode">std.json.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L1144" target="_blank" rel="noopener" title="std.json.encode on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-encode"><a class="ref-name" href="#std-json-encode">std.json.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L1159" target="_blank" rel="noopener" title="std.json.encode on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.encode<T: std.Json>(x: T) -> str
@@ -3166,7 +3168,7 @@ std.sys.Stdio.write_out("${std.json.encode(xs)}\n")?
 std.sys.Stdio.write_out("${std.json.encode("tab\there")}\n")?
 ```
 
-<div class="ref-item" id="std-json-encode_pretty"><a class="ref-name" href="#std-json-encode_pretty">std.json.encode_pretty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L1338" target="_blank" rel="noopener" title="std.json.encode_pretty on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-encode_pretty"><a class="ref-name" href="#std-json-encode_pretty">std.json.encode_pretty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L1338" target="_blank" rel="noopener" title="std.json.encode_pretty on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.encode_pretty<T: std.Json>(x: T) -> str
@@ -3186,7 +3188,7 @@ let tags: Vec<str> = ["new", "sale"]
 std.sys.Stdio.write_out("${std.json.encode_pretty(PrettyItem { id: 7, tags })}\n")?
 ```
 
-<div class="ref-item" id="std-json-encode_pretty_into"><a class="ref-name" href="#std-json-encode_pretty_into">std.json.encode_pretty_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L1288" target="_blank" rel="noopener" title="std.json.encode_pretty_into on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-encode_pretty_into"><a class="ref-name" href="#std-json-encode_pretty_into">std.json.encode_pretty_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L1288" target="_blank" rel="noopener" title="std.json.encode_pretty_into on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.encode_pretty_into<T: std.Json>(x: T, options: std.json.PrettyOptions, mut out: std.bytes.Bytes)
@@ -3211,7 +3213,7 @@ std.json.encode_pretty_into(ids, std.json.PrettyOptions { indent: 3 }, mut out)
 std.sys.Stdio.write_out("${out.to_str()?}\n")?
 ```
 
-<div class="ref-item" id="std-json-encode_pretty_with"><a class="ref-name" href="#std-json-encode_pretty_with">std.json.encode_pretty_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L1316" target="_blank" rel="noopener" title="std.json.encode_pretty_with on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-encode_pretty_with"><a class="ref-name" href="#std-json-encode_pretty_with">std.json.encode_pretty_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L1316" target="_blank" rel="noopener" title="std.json.encode_pretty_with on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.encode_pretty_with<T: std.Json>(x: T, options: std.json.PrettyOptions) -> str
@@ -3227,7 +3229,7 @@ scalar as lowercase `\uXXXX` or a UTF-16 surrogate pair (matching
 unterminated string by a custom `std.Json` impl, so the output remains ASCII (the infallible
 fallback may exceed `options.max_output`).
 
-<div class="ref-item" id="std-json-find_escape"><a class="ref-name" href="#std-json-find_escape">std.json.find_escape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L87" target="_blank" rel="noopener" title="std.json.find_escape on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-find_escape"><a class="ref-name" href="#std-json-find_escape">std.json.find_escape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L87" target="_blank" rel="noopener" title="std.json.find_escape on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.find_escape(bytes: [u8], from: u64) -> u64
@@ -3246,7 +3248,7 @@ std.sys.Stdio.write_out("first byte to escape: ${std.json.find_escape(s, 0)}\n")
 std.sys.Stdio.write_out("none in \"plain\": ${std.json.find_escape("plain", 0)}\n")?
 ```
 
-<div class="ref-item" id="std-json-format_pretty"><a class="ref-name" href="#std-json-format_pretty">std.json.format_pretty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L1262" target="_blank" rel="noopener" title="std.json.format_pretty on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-format_pretty"><a class="ref-name" href="#std-json-format_pretty">std.json.format_pretty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L1262" target="_blank" rel="noopener" title="std.json.format_pretty on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.format_pretty(raw: str) -> str fails { std.json.Bad }
@@ -3263,7 +3265,7 @@ let msg = try { std.json.format_pretty("{\"a\":}")? } catch { e => e.format() }
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-format_pretty_into"><a class="ref-name" href="#std-json-format_pretty_into">std.json.format_pretty_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L1239" target="_blank" rel="noopener" title="std.json.format_pretty_into on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-format_pretty_into"><a class="ref-name" href="#std-json-format_pretty_into">std.json.format_pretty_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L1239" target="_blank" rel="noopener" title="std.json.format_pretty_into on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.format_pretty_into(raw: [u8], options: std.json.PrettyOptions, mut out: std.bytes.Bytes) fails { std.json.Bad }
@@ -3283,7 +3285,7 @@ let r = try { std.json.format_pretty_into("{oops}", std.json.PrettyOptions {}, m
 std.sys.Stdio.write_out("${out.to_str()?}\n$r\n")?
 ```
 
-<div class="ref-item" id="std-json-format_pretty_with"><a class="ref-name" href="#std-json-format_pretty_with">std.json.format_pretty_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L1250" target="_blank" rel="noopener" title="std.json.format_pretty_with on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-format_pretty_with"><a class="ref-name" href="#std-json-format_pretty_with">std.json.format_pretty_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L1250" target="_blank" rel="noopener" title="std.json.format_pretty_with on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.format_pretty_with(raw: str, options: std.json.PrettyOptions) -> str fails { std.json.Bad }
@@ -3303,7 +3305,7 @@ let msg = try { std.json.format_pretty_with("[1] [2]", opts)? } catch { e => e.f
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-get_str"><a class="ref-name" href="#std-json-get_str">std.json.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L546" target="_blank" rel="noopener" title="std.json.get_str on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-get_str"><a class="ref-name" href="#std-json-get_str">std.json.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L562" target="_blank" rel="noopener" title="std.json.get_str on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.get_str(bytes: [u8], mut at: u64) -> str fails { std.json.Bad }
@@ -3320,7 +3322,7 @@ let s = std.json.get_str(src, mut at)?
 std.sys.Stdio.write_out("${s.len()} bytes: ${std.json.encode(s)}, at is now $at\n")?
 ```
 
-<div class="ref-item" id="std-json-get_str_bytes"><a class="ref-name" href="#std-json-get_str_bytes">std.json.get_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L562" target="_blank" rel="noopener" title="std.json.get_str_bytes on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-get_str_bytes"><a class="ref-name" href="#std-json-get_str_bytes">std.json.get_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L578" target="_blank" rel="noopener" title="std.json.get_str_bytes on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.get_str_bytes(bytes: [u8], mut at: u64) -> std.bytes.Bytes fails { std.json.Bad }
@@ -3346,7 +3348,7 @@ let msg = try { std.json.get_str(src, mut at2)? } catch { e => e.format() }
 std.sys.Stdio.write_out("get_str: $msg\n")?
 ```
 
-<div class="ref-item" id="std-json-is_simple_escape"><a class="ref-name" href="#std-json-is_simple_escape">std.json.is_simple_escape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L16" target="_blank" rel="noopener" title="std.json.is_simple_escape on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-is_simple_escape"><a class="ref-name" href="#std-json-is_simple_escape">std.json.is_simple_escape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L16" target="_blank" rel="noopener" title="std.json.is_simple_escape on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.is_simple_escape(c: u8) -> bool
@@ -3361,7 +3363,7 @@ let bytes: [u8; 5] = ['n', 't', '/', 'u', 'x']
 for c in bytes { std.sys.Stdio.write_out("\\${std.text.from_utf8_lossy([c])}: ${std.json.is_simple_escape(c)}\n")? }
 ```
 
-<div class="ref-item" id="std-json-is_ws"><a class="ref-name" href="#std-json-is_ws">std.json.is_ws</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L10" target="_blank" rel="noopener" title="std.json.is_ws on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-is_ws"><a class="ref-name" href="#std-json-is_ws">std.json.is_ws</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L10" target="_blank" rel="noopener" title="std.json.is_ws on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.is_ws(c: u8) -> bool
@@ -3376,7 +3378,7 @@ let bytes: [u8; 5] = [' ', '\t', '\r', 0x0b, 0xa0]
 for c in bytes { std.sys.Stdio.write_out("byte $c: ${std.json.is_ws(c)}\n")? }
 ```
 
-<div class="ref-item" id="std-json-key_eq"><a class="ref-name" href="#std-json-key_eq">std.json.key_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L207" target="_blank" rel="noopener" title="std.json.key_eq on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-key_eq"><a class="ref-name" href="#std-json-key_eq">std.json.key_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L207" target="_blank" rel="noopener" title="std.json.key_eq on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.key_eq(raw: [u8], want: str) -> bool
@@ -3394,7 +3396,7 @@ std.sys.Stdio.write_out("${std.json.key_eq("caf\\u00e9", "café")}\n")?
 std.sys.Stdio.write_out("${std.json.key_eq("cafe", "café")}\n")?
 ```
 
-<div class="ref-item" id="std-json-key_str"><a class="ref-name" href="#std-json-key_str">std.json.key_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood#L215" target="_blank" rel="noopener" title="std.json.key_str on GitHub">std/json/cursor.blood ↗</a></div>
+<div class="ref-item" id="std-json-key_str"><a class="ref-name" href="#std-json-key_str">std.json.key_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood#L215" target="_blank" rel="noopener" title="std.json.key_str on GitHub">std/json/cursor.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.key_str(raw: [u8]) -> str fails { std.json.Bad }
@@ -3412,7 +3414,7 @@ let msg = try { std.json.key_str("bad\\q")? } catch { e => e.format() }
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-lex"><a class="ref-name" href="#std-json-lex">std.json.lex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L908" target="_blank" rel="noopener" title="std.json.lex on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-lex"><a class="ref-name" href="#std-json-lex">std.json.lex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L908" target="_blank" rel="noopener" title="std.json.lex on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.lex(bytes: [u8], mut at: u64) -> std.json.Token
@@ -3431,7 +3433,7 @@ std.sys.Stdio.write_out("${std.json.lex(src, mut at)} at $at\n")?
 std.sys.Stdio.write_out("${std.json.lex(src, mut at)} at $at\n")?
 ```
 
-<div class="ref-item" id="std-json-object"><a class="ref-name" href="#std-json-object">std.json.object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L1066" target="_blank" rel="noopener" title="std.json.object on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-object"><a class="ref-name" href="#std-json-object">std.json.object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L1066" target="_blank" rel="noopener" title="std.json.object on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.object() -> std.json.ObjectBuilder
@@ -3446,7 +3448,7 @@ o.push("age", std.json.Value.from_u64(31))
 std.sys.Stdio.write_out("${o.finish()}\n")?
 ```
 
-<div class="ref-item" id="std-json-push_escape_byte"><a class="ref-name" href="#std-json-push_escape_byte">std.json.push_escape_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L620" target="_blank" rel="noopener" title="std.json.push_escape_byte on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-push_escape_byte"><a class="ref-name" href="#std-json-push_escape_byte">std.json.push_escape_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L620" target="_blank" rel="noopener" title="std.json.push_escape_byte on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.push_escape_byte(mut out: std.bytes.Bytes, c: u8)
@@ -3464,7 +3466,7 @@ for c in bytes { std.json.push_escape_byte(mut out, c) }
 std.sys.Stdio.write_out("${out.to_str()?}\n")?
 ```
 
-<div class="ref-item" id="std-json-push_escape_byte_with"><a class="ref-name" href="#std-json-push_escape_byte_with">std.json.push_escape_byte_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L649" target="_blank" rel="noopener" title="std.json.push_escape_byte_with on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-push_escape_byte_with"><a class="ref-name" href="#std-json-push_escape_byte_with">std.json.push_escape_byte_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L649" target="_blank" rel="noopener" title="std.json.push_escape_byte_with on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.push_escape_byte_with(mut out: std.bytes.Bytes, c: u8, escape_del: bool)
@@ -3485,7 +3487,7 @@ std.json.push_escape_byte_with(mut out, 'z', true)
 std.sys.Stdio.write_out("${out.to_str()?}\n")?
 ```
 
-<div class="ref-item" id="std-json-push_str"><a class="ref-name" href="#std-json-push_str">std.json.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L844" target="_blank" rel="noopener" title="std.json.push_str on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-push_str"><a class="ref-name" href="#std-json-push_str">std.json.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L844" target="_blank" rel="noopener" title="std.json.push_str on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.push_str(mut out: std.bytes.Bytes, s: str)
@@ -3502,7 +3504,7 @@ std.json.push_str(mut out, "say \"hi\"\n")
 std.sys.Stdio.write_out("${out.to_str()?}\n")?
 ```
 
-<div class="ref-item" id="std-json-push_str_bytes"><a class="ref-name" href="#std-json-push_str_bytes">std.json.push_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L811" target="_blank" rel="noopener" title="std.json.push_str_bytes on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-push_str_bytes"><a class="ref-name" href="#std-json-push_str_bytes">std.json.push_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L811" target="_blank" rel="noopener" title="std.json.push_str_bytes on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.push_str_bytes(mut out: std.bytes.Bytes, bytes: [u8])
@@ -3521,7 +3523,7 @@ std.json.push_str_bytes(mut out, raw)
 std.sys.Stdio.write_out("${out.to_str()?}\n")?
 ```
 
-<div class="ref-item" id="std-json-push_str_bytes_with"><a class="ref-name" href="#std-json-push_str_bytes_with">std.json.push_str_bytes_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L850" target="_blank" rel="noopener" title="std.json.push_str_bytes_with on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-push_str_bytes_with"><a class="ref-name" href="#std-json-push_str_bytes_with">std.json.push_str_bytes_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L850" target="_blank" rel="noopener" title="std.json.push_str_bytes_with on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.push_str_bytes_with(mut out: std.bytes.Bytes, bytes: [u8], options: std.json.PutStrOptions)
@@ -3529,7 +3531,7 @@ pub fn std.json.push_str_bytes_with(mut out: std.bytes.Bytes, bytes: [u8], optio
 
 Appends valid UTF-8 `bytes` as a quoted JSON string (`"..."`) into `out` honoring `options`.
 
-<div class="ref-item" id="std-json-push_str_with"><a class="ref-name" href="#std-json-push_str_with">std.json.push_str_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L895" target="_blank" rel="noopener" title="std.json.push_str_with on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-push_str_with"><a class="ref-name" href="#std-json-push_str_with">std.json.push_str_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L895" target="_blank" rel="noopener" title="std.json.push_str_with on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.push_str_with(mut out: std.bytes.Bytes, s: str, options: std.json.PutStrOptions)
@@ -3547,7 +3549,7 @@ std.json.push_str_with(mut out, "del\x7f", std.json.PutStrOptions { escape_del: 
 std.sys.Stdio.write_out("${out.to_str()?}\n")?
 ```
 
-<div class="ref-item" id="std-json-put"><a class="ref-name" href="#std-json-put">std.json.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L154" target="_blank" rel="noopener" title="std.json.put on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-put"><a class="ref-name" href="#std-json-put">std.json.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L154" target="_blank" rel="noopener" title="std.json.put on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.put(mut out: [u8], mut at: u64, s: str)
@@ -3566,7 +3568,7 @@ std.json.put(mut out, mut at, "42}")
 std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])}\n")?
 ```
 
-<div class="ref-item" id="std-json-put_f32"><a class="ref-name" href="#std-json-put_f32">std.json.put_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L282" target="_blank" rel="noopener" title="std.json.put_f32 on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-put_f32"><a class="ref-name" href="#std-json-put_f32">std.json.put_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L282" target="_blank" rel="noopener" title="std.json.put_f32 on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.put_f32(mut out: [u8], mut at: u64, x: f32)
@@ -3588,7 +3590,7 @@ std.json.put_f64(mut out, mut at, 0.1f32.to_f64())
 std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])}\n")?
 ```
 
-<div class="ref-item" id="std-json-put_f64"><a class="ref-name" href="#std-json-put_f64">std.json.put_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L259" target="_blank" rel="noopener" title="std.json.put_f64 on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-put_f64"><a class="ref-name" href="#std-json-put_f64">std.json.put_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L259" target="_blank" rel="noopener" title="std.json.put_f64 on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.put_f64(mut out: [u8], mut at: u64, x: f64)
@@ -3611,7 +3613,7 @@ for x in [100.0f64, 0.1 + 0.2, 0.00012, 1.5e-7, 1e16, std.f64.NAN] {
 std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])}\n")?
 ```
 
-<div class="ref-item" id="std-json-put_raw"><a class="ref-name" href="#std-json-put_raw">std.json.put_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L163" target="_blank" rel="noopener" title="std.json.put_raw on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-put_raw"><a class="ref-name" href="#std-json-put_raw">std.json.put_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L163" target="_blank" rel="noopener" title="std.json.put_raw on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.put_raw(mut out: [u8], mut at: u64, s: str) fails { std.json.Bad }
@@ -3623,7 +3625,7 @@ well-formed JSON value in UTF-8 with nothing but whitespace after it, so a raw f
 never splice broken text — or a second value that injects a member — into a document.
 Nothing is written on refusal, so `at` does not move.
 
-<div class="ref-item" id="std-json-put_raw_or_null"><a class="ref-name" href="#std-json-put_raw_or_null">std.json.put_raw_or_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L177" target="_blank" rel="noopener" title="std.json.put_raw_or_null on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-put_raw_or_null"><a class="ref-name" href="#std-json-put_raw_or_null">std.json.put_raw_or_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L177" target="_blank" rel="noopener" title="std.json.put_raw_or_null on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.put_raw_or_null(mut out: [u8], mut at: u64, s: str)
@@ -3646,7 +3648,7 @@ std.json.put_raw_or_null(mut out, mut at, "1, 2")
 std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])}\n")?
 ```
 
-<div class="ref-item" id="std-json-put_str"><a class="ref-name" href="#std-json-put_str">std.json.put_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L594" target="_blank" rel="noopener" title="std.json.put_str on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-put_str"><a class="ref-name" href="#std-json-put_str">std.json.put_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L594" target="_blank" rel="noopener" title="std.json.put_str on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.put_str(mut out: [u8], mut at: u64, s: str)
@@ -3664,7 +3666,7 @@ std.json.put_str(mut out, mut at, "a\tb")
 std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])} ($at bytes)\n")?
 ```
 
-<div class="ref-item" id="std-json-put_str_bytes"><a class="ref-name" href="#std-json-put_str_bytes">std.json.put_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L588" target="_blank" rel="noopener" title="std.json.put_str_bytes on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-put_str_bytes"><a class="ref-name" href="#std-json-put_str_bytes">std.json.put_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L588" target="_blank" rel="noopener" title="std.json.put_str_bytes on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.put_str_bytes(mut out: [u8], mut at: u64, bytes: [u8])
@@ -3674,7 +3676,7 @@ Writes valid UTF-8 `bytes` as a quoted RFC 8259 JSON string into `out` at `at`, 
 `0x00..0x1f`, `"`, and `\` (leaving `0x7f` and valid UTF-8 bytes unescaped). Runs `>= 32`
 bytes scan via 128-byte SIMD; shorter strings complete in a single fused SWAR/SIMD scan-and-copy.
 
-<div class="ref-item" id="std-json-raw_value_at"><a class="ref-name" href="#std-json-raw_value_at">std.json.raw_value_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L1710" target="_blank" rel="noopener" title="std.json.raw_value_at on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-raw_value_at"><a class="ref-name" href="#std-json-raw_value_at">std.json.raw_value_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L1710" target="_blank" rel="noopener" title="std.json.raw_value_at on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.raw_value_at(bytes: [u8], mut at: u64, depth: u64) -> str fails { std.json.Bad }
@@ -3696,7 +3698,7 @@ std.sys.Stdio.write_out("${raw}\n")?
 std.sys.Stdio.write_out("at is now $at\n")?
 ```
 
-<div class="ref-item" id="std-json-scan_string_span"><a class="ref-name" href="#std-json-scan_string_span">std.json.scan_string_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L670" target="_blank" rel="noopener" title="std.json.scan_string_span on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-scan_string_span"><a class="ref-name" href="#std-json-scan_string_span">std.json.scan_string_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L670" target="_blank" rel="noopener" title="std.json.scan_string_span on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.scan_string_span(bytes: [u8], at: u64, surrogates: std.json.Surrogates) -> Option<std.json.StringSpan>
@@ -3706,7 +3708,7 @@ Validates one quoted JSON string opening at `bytes[at]` without allocating: reje
 control bytes (`< 0x20`), invalid or truncated escapes, invalid UTF-8, unclosed quotes, and
 unpaired surrogate escapes when `surrogates` is `Surrogates.Reject`.
 
-<div class="ref-item" id="std-json-skip_unit_variant"><a class="ref-name" href="#std-json-skip_unit_variant">std.json.skip_unit_variant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood#L1080" target="_blank" rel="noopener" title="std.json.skip_unit_variant on GitHub">std/json.blood ↗</a></div>
+<div class="ref-item" id="std-json-skip_unit_variant"><a class="ref-name" href="#std-json-skip_unit_variant">std.json.skip_unit_variant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood#L1096" target="_blank" rel="noopener" title="std.json.skip_unit_variant on GitHub">std/json.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.skip_unit_variant(bytes: [u8], mut at: u64, depth: u64, name: str) fails { std.json.Bad }
@@ -3731,7 +3733,7 @@ let msg = try { std.json.skip_unit_variant("{\"Off\":5}", mut at2, 0, "Mode")?; 
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-skip_value"><a class="ref-name" href="#std-json-skip_value">std.json.skip_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L1701" target="_blank" rel="noopener" title="std.json.skip_value on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-skip_value"><a class="ref-name" href="#std-json-skip_value">std.json.skip_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L1701" target="_blank" rel="noopener" title="std.json.skip_value on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.skip_value(bytes: [u8], mut at: u64) fails { std.json.Bad }
@@ -3751,7 +3753,7 @@ let msg = try { std.json.skip_value("[1, 2", mut bad)?; "ok" } catch { e => e.fo
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-json-skip_value_at"><a class="ref-name" href="#std-json-skip_value_at">std.json.skip_value_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L1696" target="_blank" rel="noopener" title="std.json.skip_value_at on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-skip_value_at"><a class="ref-name" href="#std-json-skip_value_at">std.json.skip_value_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L1696" target="_blank" rel="noopener" title="std.json.skip_value_at on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.skip_value_at(bytes: [u8], mut at: u64, base_depth: u64) fails { std.json.Bad }
@@ -3773,7 +3775,7 @@ let msg = try { std.json.skip_value_at(src, mut at2, 127)?; "ok" } catch { e => 
 std.sys.Stdio.write_out("from depth 127: $msg\n")?
 ```
 
-<div class="ref-item" id="std-json-skip_ws"><a class="ref-name" href="#std-json-skip_ws">std.json.skip_ws</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L261" target="_blank" rel="noopener" title="std.json.skip_ws on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-skip_ws"><a class="ref-name" href="#std-json-skip_ws">std.json.skip_ws</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L261" target="_blank" rel="noopener" title="std.json.skip_ws on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.skip_ws(bytes: [u8], at: u64) -> u64
@@ -3788,7 +3790,7 @@ std.sys.Stdio.write_out("value starts at byte $at\n")?
 std.sys.Stdio.write_out("already there: ${std.json.skip_ws(src, at)}\n")?
 ```
 
-<div class="ref-item" id="std-json-stop_at"><a class="ref-name" href="#std-json-stop_at">std.json.stop_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood#L336" target="_blank" rel="noopener" title="std.json.stop_at on GitHub">std/json/parse.blood ↗</a></div>
+<div class="ref-item" id="std-json-stop_at"><a class="ref-name" href="#std-json-stop_at">std.json.stop_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood#L336" target="_blank" rel="noopener" title="std.json.stop_at on GitHub">std/json/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.stop_at(bytes: [u8], from: u64) -> u64
@@ -3803,7 +3805,7 @@ std.sys.Stdio.write_out("${std.json.stop_at(s, 4)}\n")?
 std.sys.Stdio.write_out("${std.json.stop_at("plain", 0)}\n")?
 ```
 
-<div class="ref-item" id="std-json-str_encoded_len"><a class="ref-name" href="#std-json-str_encoded_len">std.json.str_encoded_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L613" target="_blank" rel="noopener" title="std.json.str_encoded_len on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-str_encoded_len"><a class="ref-name" href="#std-json-str_encoded_len">std.json.str_encoded_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L613" target="_blank" rel="noopener" title="std.json.str_encoded_len on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.str_encoded_len(s: str) -> u64
@@ -3818,7 +3820,7 @@ std.sys.Stdio.write_out("${std.json.str_encoded_len("abc")}\n")?
 std.sys.Stdio.write_out("${std.json.str_encoded_len("a\"b\n")} = len of ${std.json.encode("a\"b\n")}\n")?
 ```
 
-<div class="ref-item" id="std-json-try_push_str_bytes_spare"><a class="ref-name" href="#std-json-try_push_str_bytes_spare">std.json.try_push_str_bytes_spare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L773" target="_blank" rel="noopener" title="std.json.try_push_str_bytes_spare on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-try_push_str_bytes_spare"><a class="ref-name" href="#std-json-try_push_str_bytes_spare">std.json.try_push_str_bytes_spare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L773" target="_blank" rel="noopener" title="std.json.try_push_str_bytes_spare on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub fn std.json.try_push_str_bytes_spare(mut w: std.bytes.SpareWriter, bytes: [u8]) -> bool
@@ -3842,7 +3844,7 @@ std.sys.Stdio.write_out("fit: $ok, wrote $n2\n")?
 
 ## Constants
 
-<div class="ref-item" id="std-json-DEFAULT_MAX_PRETTY_OUTPUT"><a class="ref-name" href="#std-json-DEFAULT_MAX_PRETTY_OUTPUT">std.json.DEFAULT_MAX_PRETTY_OUTPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L905" target="_blank" rel="noopener" title="std.json.DEFAULT_MAX_PRETTY_OUTPUT on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-DEFAULT_MAX_PRETTY_OUTPUT"><a class="ref-name" href="#std-json-DEFAULT_MAX_PRETTY_OUTPUT">std.json.DEFAULT_MAX_PRETTY_OUTPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L905" target="_blank" rel="noopener" title="std.json.DEFAULT_MAX_PRETTY_OUTPUT on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub const std.json.DEFAULT_MAX_PRETTY_OUTPUT: u64
@@ -3858,7 +3860,7 @@ let n = std.json.DEFAULT_MAX_PRETTY_OUTPUT
 std.sys.Stdio.write_out("$n bytes = ${n / 1024 / 1024} MiB\n")?
 ```
 
-<div class="ref-item" id="std-json-MAX_DEPTH"><a class="ref-name" href="#std-json-MAX_DEPTH">std.json.MAX_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L137" target="_blank" rel="noopener" title="std.json.MAX_DEPTH on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-MAX_DEPTH"><a class="ref-name" href="#std-json-MAX_DEPTH">std.json.MAX_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L137" target="_blank" rel="noopener" title="std.json.MAX_DEPTH on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub const std.json.MAX_DEPTH: u64
@@ -3878,7 +3880,7 @@ let msg = try { "${std.json.Value.parse(deep)?}" } catch { e => e.format() }
 std.sys.Stdio.write_out("129 levels: $msg\n")?
 ```
 
-<div class="ref-item" id="std-json-MAX_PRETTY_INDENT"><a class="ref-name" href="#std-json-MAX_PRETTY_INDENT">std.json.MAX_PRETTY_INDENT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood#L901" target="_blank" rel="noopener" title="std.json.MAX_PRETTY_INDENT on GitHub">std/json/emit.blood ↗</a></div>
+<div class="ref-item" id="std-json-MAX_PRETTY_INDENT"><a class="ref-name" href="#std-json-MAX_PRETTY_INDENT">std.json.MAX_PRETTY_INDENT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood#L901" target="_blank" rel="noopener" title="std.json.MAX_PRETTY_INDENT on GitHub">std/json/emit.blood ↗</a></div>
 
 ```blood sig
 pub const std.json.MAX_PRETTY_INDENT: u64
@@ -3887,7 +3889,7 @@ pub const std.json.MAX_PRETTY_INDENT: u64
 Largest per-level indentation width `std.json.PrettyOptions.indent` honors before clamping,
 preventing an untrusted or huge indent value from causing unbounded output allocation or CPU work.
 
-<div class="ref-item" id="std-json-MAX_VALUE_DEPTH"><a class="ref-name" href="#std-json-MAX_VALUE_DEPTH">std.json.MAX_VALUE_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood#L145" target="_blank" rel="noopener" title="std.json.MAX_VALUE_DEPTH on GitHub">std/json/dom.blood ↗</a></div>
+<div class="ref-item" id="std-json-MAX_VALUE_DEPTH"><a class="ref-name" href="#std-json-MAX_VALUE_DEPTH">std.json.MAX_VALUE_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood#L145" target="_blank" rel="noopener" title="std.json.MAX_VALUE_DEPTH on GitHub">std/json/dom.blood ↗</a></div>
 
 ```blood sig
 pub const std.json.MAX_VALUE_DEPTH: u64
@@ -3920,15 +3922,15 @@ std.sys.Stdio.write_out("$msg\n")?
 
 | File | Items |
 |---|---|
-| [std/json.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json.blood) | 20 |
-| [std/json/cursor.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/cursor.blood) | 66 |
-| [std/json/doc.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/doc.blood) | 46 |
-| [std/json/dom.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/dom.blood) | 11 |
-| [std/json/emit.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/emit.blood) | 27 |
-| [std/json/encode.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/encode.blood) | 4 |
-| [std/json/framer.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/framer.blood) | 16 |
-| [std/json/parse.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/parse.blood) | 16 |
-| [std/json/patch.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/patch.blood) | 1 |
-| [std/json/schema.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/schema.blood) | 2 |
-| [std/json/value.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/value.blood) | 23 |
-| [std/json/writer.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/json/writer.blood) | 43 |
+| [std/json.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json.blood) | 20 |
+| [std/json/cursor.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/cursor.blood) | 66 |
+| [std/json/doc.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/doc.blood) | 46 |
+| [std/json/dom.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/dom.blood) | 11 |
+| [std/json/emit.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/emit.blood) | 27 |
+| [std/json/encode.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/encode.blood) | 4 |
+| [std/json/framer.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/framer.blood) | 16 |
+| [std/json/parse.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/parse.blood) | 16 |
+| [std/json/patch.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/patch.blood) | 1 |
+| [std/json/schema.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/schema.blood) | 2 |
+| [std/json/value.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/value.blood) | 23 |
+| [std/json/writer.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/json/writer.blood) | 43 |
