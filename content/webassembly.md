@@ -86,7 +86,7 @@ $ wasmtime app.wasm
 hello from wapp
 ```
 
-The binary is 4,656 bytes and imports only `fd_write` and `proc_exit`. In 0.0.21 the WASI target supports standard I/O through `std.sys.Stdio` and nothing else. Other system calls fail when the module is linked. Reading a file stops with `wasm-ld-19: error: lto.tmp: undefined symbol: open`, and calling `std.sys.Clock.now()` stops with `undefined symbol: __wasi_clock_time_get`.
+The binary is 3,201 bytes and imports only `fd_write` and `proc_exit`. In 0.0.26 the WASI target supports standard I/O through `std.sys.Stdio` and nothing else. Other system calls fail when the module is linked. Reading a file stops with `wasm-ld-19: error: lto.tmp: undefined symbol: open`, and calling `std.sys.Clock.now()` stops with `undefined symbol: __wasi_clock_time_get`.
 
 For anything more, build for `wasm32-unknown-unknown` and pass data through exports, as above. You can also put file and network access behind [services](effects) (interfaces your code lists in `needs`) and have the host provide them.
 

@@ -75,6 +75,10 @@ A rule on a function. `requires` must be true when it's called, and `ensures` mu
 
 A small type, such as a number, that's copied when you assign it instead of moved. <span class="more">[Copy, affine and linear](types#copy-affine-and-linear) · [The Swift Programming Language: Value types](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/classesandstructures#Structures-and-Enumerations-Are-Value-Types)</span>
 
+### Cross-compile
+
+To build a program on one kind of machine for another, such as an arm64 Linux program on an x86-64 laptop. You add `--target` to `blood build`. <span class="more">[Cross-compile overview](cross-compile-overview) · [Wikipedia: Cross compiler](https://en.wikipedia.org/wiki/Cross_compiler)</span>
+
 ## D
 
 ### defer
@@ -141,6 +145,10 @@ An implementation of a service. The file service has one layer for the real disk
 
 A type whose values must be used up exactly once. An open file is linear, so code that forgets to close it doesn't compile. <span class="more">[Linear types](linear-types) · [Yoshua Wuyts: Linear types assume convergence](https://blog.yoshuawuyts.com/linear-types-assume-convergence/)</span>
 
+### Linker
+
+The tool that joins compiled object files and libraries into one program. For Linux, Windows and WebAssembly, Blood uses LLVM's linker, `lld`. <span class="more">[What you need to install](cross-compile-overview#what-you-need-to-install) · [LLD, the LLVM linker](https://lld.llvm.org/)</span>
+
 ### Lock file
 
 `package.lock`, which records the exact version of everything a project depends on. <span class="more">[package.lock](package-format#package-lock) · [Andrew Nesbitt: In defence of lockfiles](https://nesbitt.io/2026/12/07/in-defence-of-lockfiles.html)</span>
@@ -162,6 +170,10 @@ Checking every state a design can reach, to find an order of events that breaks 
 ### Move
 
 Handing a value to a new owner, written `move xs`. After that, the compiler refuses code that uses the old name. <span class="more">[Three ways to pass a value](ownership#three-ways-to-pass-a-value) · [The Rust Book: Move](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#variables-and-data-interacting-with-move)</span>
+
+### musl
+
+A small C library for Linux that can be built into a program. A Blood program built for a musl target is one static file that runs on any Linux with the same CPU. <span class="more">[Static Linux binaries with musl](targets#static-linux-binaries-with-musl) · [musl libc](https://musl.libc.org/)</span>
 
 ### Mutex
 
@@ -261,6 +273,10 @@ A type made of named fields, such as a `Point` with an `x` and a `y`. <span clas
 
 The rule that a task belongs to the block that started it, and the block waits for it. <span class="more">[Structured concurrency](structured-concurrency) · [LWN: Zig explores structured concurrency](https://lwn.net/Articles/1068409/)</span>
 
+### Sysroot
+
+A folder laid out like another system's root, with its C headers and libraries. A cross build links against it instead of your machine's own files. <span class="more">[What you need to install](cross-compile-overview#what-you-need-to-install) · [Clang: Target-specific libraries](https://clang.llvm.org/docs/CrossCompilation.html#target-specific-libraries)</span>
+
 ## T
 
 ### Target
@@ -279,6 +295,10 @@ A set of functions a type can implement. A type with the `Ord` trait can be comp
 
 A bug that stops the program and prints where, such as an index out of range. <span class="more">[Traps](errors#traps) · [Joe Duffy: Bugs aren't recoverable errors](https://joeduffyblog.com/2016/02/07/the-error-model/#bugs-arent-recoverable-errors)</span>
 
+### Triple
+
+LLVM's full name for a target, such as `aarch64-unknown-linux-gnu`. It names the CPU, the vendor, the system and the C library. `--target` takes a triple as well as a short name like `linux-arm64`. <span class="more">[Pick a target](cross-compile-overview#pick-a-target) · [Clang: Target triple](https://clang.llvm.org/docs/CrossCompilation.html#target-triple)</span>
+
 ### Typed hole
 
 A placeholder such as `?1: u64` that you write where code is missing. The compiler lists the variables that would fit there. <span class="more">[Typed holes](diagnostics#typed-holes) · [GHC User's Guide: Typed holes](https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/typed_holes.html)</span>
@@ -290,6 +310,10 @@ A placeholder such as `?1: u64` that you write where code is missing. The compil
 A read-only borrow kept in a variable, as in `let w = v[0]`. You can't change what it points at until you've finished with it. <span class="more">[Views](ownership#views) · [The Swift Programming Language: Conflicting access to memory](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/memorysafety#Understanding-Conflicting-Access-to-Memory)</span>
 
 ## W
+
+### WASI
+
+A standard set of system calls for WebAssembly programs that run outside a browser, under a runtime such as wasmtime. Blood's `wasm32-wasi` programs can print, and little else so far. <span class="more">[WASI](webassembly#wasi) · [WASI.dev](https://wasi.dev/)</span>
 
 ### WebAssembly
 
