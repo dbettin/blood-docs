@@ -20,6 +20,15 @@ Start with the [introduction](introduction), or take the [tour](tour) if you'd r
 
 The [package search](packages/) covers Blood's own packages and the ones people have put on GitHub. You can read a package's source there and rate it. The [benchmarks](benchmarks) come from the numbers the Blood project publishes.
 
+## The Blood sites
+
+- [blooddocs.dev](https://blooddocs.dev) has the docs for the language and the standard library. Every example is tested against the current Blood release.
+- [lab.blooddocs.dev](https://lab.blooddocs.dev) is the Lab, where you write and run Blood in the browser.
+- [tour.blooddocs.dev](https://tour.blooddocs.dev) is the tour: 26 short lessons and 28 deep dives, each with a program you can run.
+- [blooddocs.dev/packages](https://blooddocs.dev/packages/) searches Blood packages and shows each one's API docs and source.
+- [mcp.blooddocs.dev](https://mcp.blooddocs.dev) has the docs for Bloody MCP, an SDK for MCP servers and clients in Blood. Its `/mcp` is the docs MCP server.
+- [hemopedia.blooddocs.dev](https://hemopedia.blooddocs.dev) is hemopedia, which builds API docs for any Blood project.
+
 ## How the pages are tested
 
 Every sample marked <span class="badge ok">tested</span> is compiled and its tests are run before the site is published. A job looks for a new Blood release every hour and tests every sample against it. If any fail, the site stays on the old release until they're fixed. The [changelog](changes) shows what each release changed.
