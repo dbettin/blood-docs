@@ -7,6 +7,7 @@ test "parse_info reads lang, title, refused and mode like snippets.mjs" {
     assert parse_info(" blood show title=\"main.blood\" ") == Info { lang: "blood", title: "main.blood", refused: "", mode: .Show }
     assert parse_info("blood refused=live_view,typed_hole") == Info { lang: "blood", title: "", refused: "live_view,typed_hole", mode: .Refused }
     assert parse_info("blood refused=\"a b\" title=\"\"") == Info { lang: "blood", title: "", refused: "a b", mode: .Refused }
+    assert parse_info("blood local") == Info { lang: "blood", title: "", refused: "", mode: .Check, local: true }
     assert parse_info("sh") == Info { lang: "sh", title: "", refused: "", mode: .None }
     assert parse_info("") == Info { lang: "", title: "", refused: "", mode: .None }
 }
