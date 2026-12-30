@@ -321,7 +321,7 @@ pub fn changes_html(site: pagelib.Site, abouts: Map<str, str>, h: docslib.Histor
     let out = std.bytes.Bytes.new()
     let newest = h.releases[0].version.clone()
     let u = h.unreleased
-    out.push_str("<main id=\"main\" class=\"content changes-page\">\n  <div class=\"page-head\"><div class=\"eyebrow\">Releases</div></div>\n  <h1>Changelog</h1>\n  <p class=\"lede\">Pick a release to see what changed in the language, the standard library and the packages that come with Blood. These docs match Blood ${site.version}.</p>\n")
+    out.push_str("<main id=\"main\" class=\"content changes-page\">\n  <div class=\"page-head\"><div class=\"eyebrow\">Releases</div></div>\n  <h1>Changelog</h1>\n  <p class=\"lede\">Changelog for the latest release of Blood. We track releases daily. Pick a release to see what changed in the language, the standard library and the packages that come with Blood. These docs match Blood ${site.version}.</p>\n")
     if h.held != "" {
         out.push_str("  <aside class=\"callout note\"><p>")
         pagelib.push_esc(mut out, h.held)
