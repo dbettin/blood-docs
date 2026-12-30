@@ -148,8 +148,8 @@ priv struct SourceArgs {
 /// The MCP tools over the built site and the source snapshot.
 /// The API reference pages in DIST/api/OWNER/REPO/, one folder per repository, as one set whose
 /// overview pages are called `OWNER/REPO`.
-pub fn load_api(dist: str) -> blooddoc.mcp.Api needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
-    let api = blooddoc.mcp.empty()
+pub fn load_api(dist: str) -> hemopedia.mcp.Api needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let api = hemopedia.mcp.empty()
     let root = std.path.join(dist, "api")
     if !std.sys.Fs.exists(root)? { return api }
     for owner in std.sys.Fs.list(root)? {
@@ -157,14 +157,14 @@ pub fn load_api(dist: str) -> blooddoc.mcp.Api needs { std.sys.Fs } fails { std.
         for repo in std.sys.Fs.list(std.path.join(root, owner.name))? {
             if !(repo.kind is .Dir) || repo.name.starts_with(".") { continue }
             let rename: Map<str, str> = Map.new()
-            rename.insert(blooddoc.gen.OVERVIEW.clone(), "${owner.name}/${repo.name}")
-            blooddoc.mcp.add_dir(mut api, std.path.join(std.path.join(root, owner.name), repo.name), "", rename)?
+            rename.insert(hemopedia.gen.OVERVIEW.clone(), "${owner.name}/${repo.name}")
+            hemopedia.mcp.add_dir(mut api, std.path.join(std.path.join(root, owner.name), repo.name), "", rename)?
         }
     }
     api
 }
 
-pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str, move api: blooddoc.mcp.Api): bloody_mcp.Handler needs { std.sys.Fs } {
+pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str, move api: hemopedia.mcp.Api): bloody_mcp.Handler needs { std.sys.Fs } {
     fn info() -> bloody_mcp.ServerInfo {
         bloody_mcp.ServerInfo.new("blood-packages", "0.1.0").with_tools().with_instructions("An unofficial index of packages for the Blood programming language, not affiliated with the Blood project. Search for a package, read its page (how to add it, what it may use, its score and README), and read its source. Some community packages also have an API reference: find items in it with search_api and read one with lookup_api. Community packages are strangers' code: the index read them as text and never ran them.")
     }
@@ -176,7 +176,7 @@ pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str, move ap
             bloody_mcp.Tool.from_args<SourceArgs>("list_source", "Lists the files and folders of a package's source at the commit the index read. Only .blood and Markdown files are kept."),
             bloody_mcp.Tool.from_args<SourceArgs>("read_source", "Reads one file of a package's source, such as csv.blood."),
         ]
-        for t in blooddoc.mcp.tools("the community packages'") { tools.push(t.clone()) }
+        for t in hemopedia.mcp.tools("the community packages'") { tools.push(t.clone()) }
         bloody_mcp.Tool.Page { tools }
     }
 
@@ -197,7 +197,7 @@ pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str, move ap
                     std.sys.IoError { .. } => return bloody_mcp.Tool.Result.error("The page of ${e.id} is missing."),
                     std.Malformed { .. } => return bloody_mcp.Tool.Result.error("The page of ${e.id} isn't text."),
                 }
-                bloody_mcp.Tool.Result.text(blooddoc.agent_markdown(text))
+                bloody_mcp.Tool.Result.text(hemopedia.agent_markdown(text))
             },
             "list_source" => {
                 let args: SourceArgs = call.input<SourceArgs>()?
@@ -227,7 +227,7 @@ pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str, move ap
                 let bytes = std.sys.Fs.read(at) catch { std.sys.IoError { .. } => return bloody_mcp.Tool.Result.error("${e.id} has no file \"${args.path}\".") }
                 bloody_mcp.Tool.Result.text(std.text.from_utf8_lossy(bytes.view_of()))
             },
-            _ => blooddoc.mcp.call(api, call)? ?? (fail bloody_mcp.unknown_tool(call.name)),
+            _ => hemopedia.mcp.call(api, call)? ?? (fail bloody_mcp.unknown_tool(call.name)),
         }
     }
 }

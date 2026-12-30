@@ -1,6 +1,6 @@
-namespace blooddoc.mcp
+namespace hemopedia.mcp
 
-// API docs that `blooddoc.gen` wrote, for agents over MCP: find an item by name, look it up with
+// API docs that `hemopedia.gen` wrote, for agents over MCP: find an item by name, look it up with
 // its signature, doc comment and example, and read a package's whole page. `tools` and `call`
 // add the tools to a server that has its own; `Server` is a server of its own.
 
@@ -10,7 +10,7 @@ pub struct Page {
     pub slug: str
     pub title: str
     pub description: str
-    /// As `blooddoc.gen` wrote it, with the HTML the layout needs.
+    /// As `hemopedia.gen` wrote it, with the HTML the layout needs.
     pub markdown: str
     /// Where the page is on the web, or "".
     pub url: str
@@ -26,7 +26,7 @@ pub struct Entry {
     pub text: str
 }
 
-/// A set of API docs in memory, from one or more folders `blooddoc.gen` wrote.
+/// A set of API docs in memory, from one or more folders `hemopedia.gen` wrote.
 pub struct Api {
     pub pages: Vec<Page>
     pub items: Vec<Entry>
@@ -48,7 +48,7 @@ priv fn front(md: str) -> (str, str) {
     (title, description)
 }
 
-/// Adds the docs `blooddoc.gen` wrote into `dir`. A page's URL is `web` and its slug, such as
+/// Adds the docs `hemopedia.gen` wrote into `dir`. A page's URL is `web` and its slug, such as
 /// `https://example.com/api/csv.html`; `web` "" leaves pages without one. With `rename`, a page
 /// whose slug it has is called what it maps to, so several projects' docs can share one Api
 /// without their overview pages clashing; pages it leaves out keep their slug.
@@ -150,9 +150,9 @@ priv fn guide_section(p: Page, name: str) -> Option<str> {
 /// a guide's heading, the text under it.
 pub fn item_markdown(api: Api, e: Entry) -> str {
     let .Some(p) = find_page(api, e.page) else { return "## ${e.name}\n\n${e.text}\n" }
-    let body = blooddoc.item_section(p.markdown, e.id) ?? (guide_section(p, e.name) ?? e.text.clone())
+    let body = hemopedia.item_section(p.markdown, e.id) ?? (guide_section(p, e.name) ?? e.text.clone())
     let at = if p.url == "" { "" } else { " (${p.url}#${e.id})" }
-    "## ${e.name}\n\nIn `${p.title}`$at.\n\n${blooddoc.agent_markdown(body).trim()}\n"
+    "## ${e.name}\n\nIn `${p.title}`$at.\n\n${hemopedia.agent_markdown(body).trim()}\n"
 }
 
 @derive(std.Json, bloody_mcp.Args)
@@ -230,19 +230,19 @@ pub fn call(api: Api, call: bloody_mcp.Tool.Call) -> Option<bloody_mcp.Tool.Resu
     if call.name == READ {
         let args: ReadArgs = call.input<ReadArgs>()?
         let found = find_page(api, args.page)
-        if found.is_none() { found = find_page(api, blooddoc.anchor(args.page.trim())) }
+        if found.is_none() { found = find_page(api, hemopedia.anchor(args.page.trim())) }
         let .Some(p) = found else {
             let names: Vec<str> = []
             for p in api.pages { names.push("`${p.title}`") }
             return .Some(bloody_mcp.Tool.Result.error("No page \"${args.page}\". The pages are ${std.text.join(names, ", ")}."))
         }
         let body = p.markdown[(p.markdown.find_from("\n---\n", 4) ?? 0) + 5..p.markdown.len()].clone()
-        return .Some(bloody_mcp.Tool.Result.text("# ${p.title}\n\n${blooddoc.agent_markdown(body).trim()}\n"))
+        return .Some(bloody_mcp.Tool.Result.text("# ${p.title}\n\n${hemopedia.agent_markdown(body).trim()}\n"))
     }
     .None
 }
 
-/// A server for one project's API docs, as `blooddoc mcp` runs it.
+/// A server for one project's API docs, as `hemopedia mcp` runs it.
 pub layer Server(move api: Api, move name: str): bloody_mcp.Handler {
     fn info() -> bloody_mcp.ServerInfo {
         bloody_mcp.ServerInfo {
@@ -255,6 +255,6 @@ pub layer Server(move api: Api, move name: str): bloody_mcp.Handler {
     }
 
     fn call_tool(call: bloody_mcp.Tool.Call, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Result fails { jsonrpc.RpcError } {
-        blooddoc.mcp.call(api, call)? ?? (fail bloody_mcp.unknown_tool(call.name))
+        hemopedia.mcp.call(api, call)? ?? (fail bloody_mcp.unknown_tool(call.name))
     }
 }

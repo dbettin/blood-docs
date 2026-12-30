@@ -1,4 +1,4 @@
-namespace blooddoc
+namespace hemopedia
 
 // Examples come from a Blood file that builds and runs: one function per item, named by the doc
 // comment above it, and a `main` that runs them all.

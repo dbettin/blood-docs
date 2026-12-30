@@ -69,7 +69,7 @@ pub fn sources_for(slug: str, file: str, body: str, version: str) -> Vec<pagelib
     if slug == "mcp" {
         out.push(f("MCP tools", "apps/docsmcp/sdk.blood"))
         out.push(f("Docs index", "apps/docsmcp/docs.blood"))
-        out.push(f("Markdown for agents", "pkg/blooddoc/agent.blood"))
+        out.push(f("Markdown for agents", "pkg/hemopedia/agent.blood"))
         out.push(f("Server", "apps/docsmcp/main.blood"))
     } else if slug == "std" {
         out.push(f("Module list", "gen/std/modules.md"))

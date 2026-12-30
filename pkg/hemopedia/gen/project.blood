@@ -1,4 +1,4 @@
-namespace blooddoc.gen
+namespace hemopedia.gen
 
 // A project's API docs, like `cargo doc`: one page per package in a workspace or package folder,
 // each with every public item, its doc comment, its example and a link to its source, plus an
@@ -18,7 +18,7 @@ pub struct Options {
     pub repo: str
     /// The tag or commit links and install commands pin, such as `v1.2.0`.
     pub rev: str
-    /// A folder of the project with examples, read as `blooddoc.examples` reads a file; "" or a
+    /// A folder of the project with examples, read as `hemopedia.examples` reads a file; "" or a
     /// missing folder for none.
     pub examples: str
     /// Links for names outside the project, such as std's: full name to URL.
@@ -113,7 +113,7 @@ pub fn find_packages(root: str, dir: str, mut out: Vec<Package>) needs { std.sys
 
 /// A package's page slug: `bloody_mcp.http` is `bloody_mcp-http`.
 pub fn page_slug(name: str) -> str {
-    blooddoc.anchor(name)
+    hemopedia.anchor(name)
 }
 
 /// `owner/repo` for a GitHub URL such as `https://github.com/owner/repo.git` or
@@ -196,11 +196,11 @@ pub fn clear_output(out: str) needs { std.sys.Fs } fails { std.sys.IoError, Fail
 }
 
 /// Reads the examples in every `.blood` file under `dir`, by item.
-priv fn add_examples(mut into: Map<str, blooddoc.Example>, dir: str) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+priv fn add_examples(mut into: Map<str, hemopedia.Example>, dir: str) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     for e in std.sys.Fs.list(dir)? {
         let path = std.path.join(dir, e.name)
         if e.kind is .Dir && !e.name.starts_with(".") { add_examples(mut into, path)? } else if e.name.ends_with(".blood") {
-            for (name, ex) in blooddoc.examples(std.sys.Fs.read_text(path)?, "").entries() { into.insert(name.clone(), ex.clone()) }
+            for (name, ex) in hemopedia.examples(std.sys.Fs.read_text(path)?, "").entries() { into.insert(name.clone(), ex.clone()) }
         }
     }
 }
@@ -228,7 +228,7 @@ pub fn generate(root: str, out: str, o: Options) -> Generated needs { std.sys.Fs
     let lines: Map<str, u64> = Map.new()
     for p in packages { add_tree(mut lines, root, p.dir)? }
     let src = Source { repo: o.repo.clone(), rev: if o.rev == "" { "HEAD" } else { o.rev.clone() }, lines }
-    let examples: Map<str, blooddoc.Example> = Map.new()
+    let examples: Map<str, hemopedia.Example> = Map.new()
     let ex_dir = std.path.join(root, o.examples)
     if o.examples != "" && std.sys.Fs.exists(ex_dir)? { add_examples(mut examples, ex_dir)? }
 
@@ -286,11 +286,11 @@ pub fn generate(root: str, out: str, o: Options) -> Generated needs { std.sys.Fs
         let md = front_matter(p.name, "${if p.about == "" { "The ${p.name} package." } else { p.about.clone() }} $count public items.")
         if p.about != "" { md.push(untrusted(p.about)) }
         let install = install_command(o, p)
-        if install != "" { md.push("${blooddoc.fence(install)}sh\n$install\n${blooddoc.fence(install)}\n\n") }
+        if install != "" { md.push("${hemopedia.fence(install)}sh\n$install\n${hemopedia.fence(install)}\n\n") }
         md.push("## API\n\nGenerated with `blood map` and `blood show` from $version. Parameters borrow unless the signature says `mut` or `move`.\n\n")
         // An example adds its item's package, which Run asks the compile server for by name.
-        let mine: Map<str, blooddoc.Example> = Map.new()
-        for x in xs { if examples.lookup(x.name) is .Some(e) { mine.insert(x.name.clone(), blooddoc.Example { dep: p.name.clone(), add: install.clone(), ..e }) } }
+        let mine: Map<str, hemopedia.Example> = Map.new()
+        for x in xs { if examples.lookup(x.name) is .Some(e) { mine.insert(x.name.clone(), hemopedia.Example { dep: p.name.clone(), add: install.clone(), ..e }) } }
         md.push(if xs.is_empty() { "This package has no public items.\n" } else { item_sections(xs, g.home, src, mine, false) })
         write(std.path.join(out, "$slug.md"), md)?
         slugs.push(slug.clone())

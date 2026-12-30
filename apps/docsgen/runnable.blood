@@ -23,7 +23,7 @@ pub fn strip_namespace(code: str) -> str {
     }
     for s in starts {
         let j = s
-        while j < n && blooddoc.gen.is_space(code.byte(j)) { j += 1 }
+        while j < n && hemopedia.gen.is_space(code.byte(j)) { j += 1 }
         if !code[j..n].starts_with("namespace ") { continue }
         let k = j + 10
         let name_start = k
@@ -32,7 +32,7 @@ pub fn strip_namespace(code: str) -> str {
         if k < n && code.byte(k) == ';' { k += 1 }
         let e = k
         let last_nl: Option<u64> = .None
-        while e < n && blooddoc.gen.is_space(code.byte(e)) {
+        while e < n && hemopedia.gen.is_space(code.byte(e)) {
             if code.byte(e) == '\n' { last_nl = .Some(e) }
             e += 1
         }
@@ -79,7 +79,7 @@ pub fn first_log_line(log: str) -> str {
     }
     marked.push(line[rest..line.len()])
     let j: u64 = 0
-    while j < marked.len() && blooddoc.gen.is_space(marked.byte(j)) { j += 1 }
+    while j < marked.len() && hemopedia.gen.is_space(marked.byte(j)) { j += 1 }
     let e = j
     while e < marked.len() && marked.byte(e) >= '0' && marked.byte(e) <= '9' { e += 1 }
     if e > j && marked[e..marked.len()].starts_with(" |") {
@@ -105,15 +105,15 @@ priv fn utf16_prefix(s: str, n: u64) -> str {
 pub fn try_build(play_dir: str, code: str) -> Option<str> needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
     if utf16_len(code) > MAX_PROGRAM { return .Some("program too long (32 KB max)") }
     std.sys.Fs.make_dir_all(play_dir)?
-    blooddoc.gen.write(std.path.join(play_dir, "package.blood"), docslib.play_manifest([], []))?
-    blooddoc.gen.write(std.path.join(play_dir, "main.blood"), "namespace play\n\n${docslib.playable(strip_namespace(code))}")?
+    hemopedia.gen.write(std.path.join(play_dir, "package.blood"), docslib.play_manifest([], []))?
+    hemopedia.gen.write(std.path.join(play_dir, "main.blood"), "namespace play\n\n${docslib.playable(strip_namespace(code))}")?
     for step in docslib.PLAY_STEPS {
-        let cmd = std.sys.command(blooddoc.gen.blood_path())
+        let cmd = std.sys.command(hemopedia.gen.blood_path())
         for a in step.split(" ") { std.sys.arg(mut cmd, a) }
         std.sys.in_dir(mut cmd, play_dir)
         cmd.stdout = .Capture
         cmd.stderr = .Capture
-        cmd.env = .Some(blooddoc.gen.environment(true))
+        cmd.env = .Some(hemopedia.gen.environment(true))
         std.sys.timeout(mut cmd, COMPILE_TIMEOUT_NS)
         let out = std.sys.Process.run_status(cmd)?
         if out.timed_out || out.stdout.len() > MAX_LOG || out.stderr.len() > MAX_LOG { return .Some("compile timed out after 60 s") }
@@ -131,7 +131,7 @@ pub fn runnable_json(ids: [str]) -> str {
     let rows: Vec<str> = []
     for id in ids {
         let row = "  "
-        blooddoc.gen.push_json_str(mut row, id)
+        hemopedia.gen.push_json_str(mut row, id)
         row.push(": true")
         rows.push(row)
     }
@@ -170,6 +170,6 @@ pub fn gen_runnable(root: str, play_dir: str) -> str needs { std.sys.Fs, std.sys
             if seen.insert(s.id.clone()) { ids.push(s.id.clone()) }
         }
     }
-    blooddoc.gen.write(std.path.join(std.path.join(root, "data"), "runnable.json"), runnable_json(ids))?
+    hemopedia.gen.write(std.path.join(std.path.join(root, "data"), "runnable.json"), runnable_json(ids))?
     "${ids.len()} runnable blocks"
 }

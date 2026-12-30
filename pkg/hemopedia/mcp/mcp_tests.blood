@@ -1,4 +1,4 @@
-namespace blooddoc.mcp
+namespace hemopedia.mcp
 
 priv fn sample() -> Api {
     let md = "---\ntitle: thing.http\ndescription: HTTP.\n---\n\n## API\n\n<div class=\"ref-start\"></div>\n\n## Structs\n\n<div class=\"ref-item\" id=\"thing-http-Client\"><a class=\"ref-name\" href=\"#thing-http-Client\">thing.http.Client</a></div>\n\n```blood sig\npub struct thing.http.Client\n```\n\nA client.\n\n<div class=\"ref-item\" id=\"thing-http-Client-call\" data-of=\"thing.http.Client\"><a class=\"ref-name\" href=\"#thing-http-Client-call\">thing.http.Client.call</a></div>\n\n```blood sig\npub fn thing.http.Client.call(c: Client) -> str\n```\n\nCalls it.\n"

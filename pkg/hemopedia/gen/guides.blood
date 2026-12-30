@@ -1,4 +1,4 @@
-namespace blooddoc.gen
+namespace hemopedia.gen
 
 // A project's guides: Markdown files that become pages next to the API's. Links between them, to
 // packages and to images work inside the site, and their headings are in the search index.

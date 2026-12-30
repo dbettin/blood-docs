@@ -1,4 +1,4 @@
-namespace blooddoc
+namespace hemopedia
 
 test "locale_compare sorts as localeCompare does" {
     let names: Vec<str> = ["std.Map2", "std.mapx", "std.map.x", "std.Map", "std.map_x", "std.map"]

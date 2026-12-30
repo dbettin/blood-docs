@@ -9,8 +9,8 @@ Package {
     entry: "docsgen.main"
     deps: [
         Dep { name: "docslib" }
-        Dep { name: "blooddoc" }
-        Dep { name: "blooddoc.gen" }
+        Dep { name: "hemopedia" }
+        Dep { name: "hemopedia.gen" }
         Dep { name: "apidocs" }
     ]
 }

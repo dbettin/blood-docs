@@ -1,8 +1,8 @@
-namespace blooddoc.gen
+namespace hemopedia.gen
 
-// What the `blooddoc` command does; `blooddoc_cli` runs it.
+// What the `hemopedia` command does; `hemopedia_cli` runs it.
 
-const USAGE: str = "usage: blooddoc [PROJECT [OUT]] [--repo URL] [--rev REV] [--guide FILE]... [--style DIR] [--examples DIR] [--build URL] [--markdown]
+const USAGE: str = "usage: hemopedia [PROJECT [OUT]] [--repo URL] [--rev REV] [--guide FILE]... [--style DIR] [--examples DIR] [--build URL] [--markdown]
 
 Writes API docs for the Blood workspace or package in PROJECT (default .) into OUT (default
 PROJECT/docs/api): a page per package as Markdown and HTML, index.json and llms.txt. Open
@@ -86,7 +86,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
             return 0
         },
         .Err(why) => {
-            std.sys.Stdio.eprintln("blooddoc: $why\n\n$USAGE")
+            std.sys.Stdio.eprintln("hemopedia: $why\n\n$USAGE")
             return 2
         },
     }
@@ -98,23 +98,23 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
         let total: u64 = 0
         for n in g.counts { total += n }
         let open = if a.markdown { "$OVERVIEW.md" } else { "$OVERVIEW.html" }
-        std.sys.Stdio.write_out("blooddoc: ${if g.guides.is_empty() { "" } else { "${g.guides.len()} guides, " }}${g.packages.len()} packages, $total public items: ${std.path.join(a.out, open)}\n")?
+        std.sys.Stdio.write_out("hemopedia: ${if g.guides.is_empty() { "" } else { "${g.guides.len()} guides, " }}${g.packages.len()} packages, $total public items: ${std.path.join(a.out, open)}\n")?
         0
     } catch {
         std.sys.IoError { kind, path } => {
-            std.sys.Stdio.eprintln("blooddoc: ${std.text.show(kind)}: $path")
+            std.sys.Stdio.eprintln("hemopedia: ${std.text.show(kind)}: $path")
             1
         }
         std.Malformed { .. } => {
-            std.sys.Stdio.eprintln("blooddoc: a file or command output is not valid UTF-8")
+            std.sys.Stdio.eprintln("hemopedia: a file or command output is not valid UTF-8")
             1
         }
         std.json.Bad { at, expected, .. } => {
-            std.sys.Stdio.eprintln("blooddoc: bad JSON from blood at byte $at: expected $expected")
+            std.sys.Stdio.eprintln("hemopedia: bad JSON from blood at byte $at: expected $expected")
             1
         }
         Failed { why } => {
-            std.sys.Stdio.eprintln("blooddoc: $why")
+            std.sys.Stdio.eprintln("hemopedia: $why")
             1
         }
     }

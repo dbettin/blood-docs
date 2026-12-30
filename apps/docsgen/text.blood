@@ -6,7 +6,7 @@ namespace docsgen
 pub fn trim_end(s: str) -> str {
     let b: [u8] = s
     let z = b.len()
-    while z > 0 && blooddoc.gen.is_space(b[z - 1]) { z -= 1 }
+    while z > 0 && hemopedia.gen.is_space(b[z - 1]) { z -= 1 }
     std.text.from_utf8_lossy(b[0..z])
 }
 

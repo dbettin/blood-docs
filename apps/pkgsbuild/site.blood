@@ -118,7 +118,7 @@ priv fn package_markdown(l: pkglib.Listing, s: pkglib.Score, body: str) -> str {
     if needs_grants(l) { out.push_str("$GRANTS_NOTE\n\n") }
     if l.unaudited { out.push_str("**Careful:** this package is, or builds on, Blood's unaudited cryptography or TLS. Don't use it in production.\n\n") }
     if l.early { out.push_str("**Early:** Blood marks it early, in its package list or the package's own README: the least tested and used.\n\n") }
-    if l.kind == "community" { out.push_str(if body.contains(blooddoc.START) { "Community package from GitHub. This site never ran it, and read its API with the compiler's `blood map` for the reference below.\n\n" } else { "Community package from GitHub. This site read its source as text and never compiled or ran it.\n\n" }) }
+    if l.kind == "community" { out.push_str(if body.contains(hemopedia.START) { "Community package from GitHub. This site never ran it, and read its API with the compiler's `blood map` for the reference below.\n\n" } else { "Community package from GitHub. This site read its source as text and never compiled or ran it.\n\n" }) }
     out.push_str("- Source: https://github.com/${l.repo}${if l.path == "" { "" } else { "/tree/${l.rev}/${l.path}" }}\n")
     out.push_str("- Version: ${if l.tag != "" { l.tag.clone() } else if l.older_tag != "" { "commit ${l.rev} (newer than tag ${l.older_tag})" } else { "no tag, commit ${l.rev}" }}\n")
     out.push_str("- License: ${if l.license != "" { l.license.clone() } else { "none detected" }}\n")
@@ -250,7 +250,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     if std.sys.Fs.exists(dist)? { std.sys.Fs.remove_tree(dist)? }
     std.sys.Fs.make_dir_all(dist)?
     copy_tree(std.path.join(root, "assets"), std.path.join(dist, "assets"))?
-    // The community API pages as blooddoc.gen wrote them, which the MCP server reads.
+    // The community API pages as hemopedia.gen wrote them, which the MCP server reads.
     if std.sys.Fs.exists(std.path.join(root, "gen/api"))? { copy_tree(std.path.join(root, "gen/api"), std.path.join(dist, "api"))? }
     // Which of them the docs' playground may add; its server reads this file.
     write(std.path.join(dist, "api/play.json"), std.json.encode(play_packages(root, community)?))?
@@ -258,10 +258,13 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     for name in ["site.css", "reference.js", "favicon.svg"] {
         let _ = std.sys.Fs.copy_file(std.path.join(from, "assets/$name"), std.path.join(dist, "assets/$name"))?
     }
-    write(std.path.join(dist, "assets/blooddoc.css"), blooddoc.CSS)?
-    write(std.path.join(dist, "assets/blooddoc.js"), blooddoc.JS)?
+    write(std.path.join(dist, "assets/hemopedia.css"), hemopedia.CSS)?
+    write(std.path.join(dist, "assets/hemopedia.js"), hemopedia.JS)?
+    // hemopedia was called blooddoc; a page cached from then still loads these.
+    write(std.path.join(dist, "assets/blooddoc.css"), hemopedia.CSS)?
+    write(std.path.join(dist, "assets/blooddoc.js"), hemopedia.JS)?
     // web_build adds hashed copies of the stylesheets and the script, which pages link. The plain
-    // copies stay for blooddoc and for the server's source pages.
+    // copies stay for hemopedia and for the server's source pages.
     let ws = pages_into(dist, base)
     let files = Files {
         css: [ws.add_asset("site.css", std.path.join(from, "assets/site.css"))?, ws.add_asset("pkgs.css", std.path.join(root, "assets/pkgs.css"))?],
@@ -310,7 +313,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
             for t in a.toc { r.toc.push(t.clone()) }
             body.push("\n\n$api_md\n")
         }
-        let has_api = r.html.contains(blooddoc.START)
+        let has_api = r.html.contains(hemopedia.START)
         if has_api {
             // The list of items comes right after the last "API" heading, in the contents too. A
             // README can have one of its own before it.
@@ -325,7 +328,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         }
         let whose = if l.readme_from_root { "The README of the whole repository, " } else { "From " }
         let readme_note = if l.kind == "community" { "<h2 id=\"readme\"><a class=\"anchor\" href=\"#readme\" aria-hidden=\"true\" tabindex=\"-1\">#</a>README</h2>\n<p class=\"from\">$whose<a href=\"https://github.com/${pagelib.esc(l.repo)}\" target=\"_blank\" rel=\"noopener\">${pagelib.esc(l.repo)}</a> at its default branch. Images and HTML in it are left out.</p>\n" } else { "" }
-        let article = "${package_head(base, l, s, md, pages, has_api)}$readme_note${fix_relative(blooddoc.page(r.html, blooddoc.Options { prefixes: ["${l.name}."], build: "/api/build", assets: "$base/assets/" }), l)}\n${score_table(base, s)}"
+        let article = "${package_head(base, l, s, md, pages, has_api)}$readme_note${fix_relative(hemopedia.page(r.html, hemopedia.Options { prefixes: ["${l.name}."], build: "/api/build", assets: "$base/assets/" }), l)}\n${score_table(base, s)}"
         let toc: Vec<pagelib.TocEntry> = []
         for t in r.toc { toc.push(t.clone()) }
         toc.push(pagelib.TocEntry { depth: 2, id: "score", html: "Score" })

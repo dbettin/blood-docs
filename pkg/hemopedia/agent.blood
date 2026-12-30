@@ -1,4 +1,4 @@
-namespace blooddoc
+namespace hemopedia
 
 // Reference pages as agents get them: the HTML `markdown` writes for the layout, such as item
 // headers, and the HTML a site's other pages carry, such as diagrams, becomes plain Markdown.

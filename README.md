@@ -50,7 +50,7 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 | Package | What it does |
 |---|---|
 | `pkg/docslib` | Sidebar order, code-block parsing, syntax highlighting and the playground's package, shared by the others |
-| `pkg/blooddoc` | API docs for any Blood project, like `cargo doc`: the reference's layout, the generator the std and package pages come from, the `blooddoc` command and MCP tools for agents. Packages of their own: [its README](pkg/blooddoc/README.md) |
+| `pkg/hemopedia` | API docs for any Blood project, like `cargo doc`: the reference's layout, the generator the std and package pages come from, the `hemopedia` command and MCP tools for agents. Packages of their own: [its README](pkg/hemopedia/README.md) |
 | `pkg/pagelib` | Markdown to HTML, the links on names and the frame around every page, shared with the package site |
 | `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt`, `sitemap.xml` and the View source copies in `source/` |
 | `apps/docsverify` | Compiles every example and runs its tests |
@@ -59,7 +59,7 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 | `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
 | `apps/docsmcp` | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
 
-Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `pagelib.frame` draws the top bar, sidebar and footer with its views, and its `web_build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `pagelib.render` and `blooddoc`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
+Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `pagelib.frame` draws the top bar, sidebar and footer with its views, and its `web_build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `pagelib.render` and `hemopedia`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
 
 `gen/` holds pages generated from the installed compiler. Rebuild them with:
 

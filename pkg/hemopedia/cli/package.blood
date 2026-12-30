@@ -1,0 +1,15 @@
+/// `hemopedia_cli`: the `hemopedia` command. `hemopedia [PROJECT [OUT]]` writes a Blood project's API
+/// docs, and `hemopedia mcp [OUT]` serves them to an agent over stdio. Run it with
+/// `blood run hemopedia_cli.main -- ARGS`, or build it once with
+/// `blood build hemopedia_cli.main -o hemopedia`. `hemopedia --help` lists the flags.
+Package {
+    name: "hemopedia_cli"
+    src: "."
+    entry: "hemopedia_cli.main"
+    deps: [
+        Dep { name: "hemopedia.gen", caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "hemopedia.mcp", caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "133dbf54d3cbd421cb2e9d8eedcc2becc9763625", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody_mcp.stdio", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "133dbf54d3cbd421cb2e9d8eedcc2becc9763625", path: "pkg/bloody_mcp/stdio" }, caps: [.Clock, .Process, .Random, .Scheduler, .Stdio] }
+    ]
+}

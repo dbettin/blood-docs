@@ -1,8 +1,8 @@
-namespace blooddoc
+namespace hemopedia
 
-/// The stylesheet `page`'s HTML needs, as `assets/blooddoc.css`. It reads the site's colors and
+/// The stylesheet `page`'s HTML needs, as `assets/hemopedia.css`. It reads the site's colors and
 /// fonts (`--panel`, `--ink`, `--mono`, `--sans` and the like) and falls back to dark ones.
-pub const CSS: str = r##"/* blooddoc: API reference pages. https://github.com/dbettin/blood-docs/tree/main/pkg/blooddoc */
+pub const CSS: str = r##"/* hemopedia: API reference pages. https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia */
 :root {
   --bd-bg: var(--bg, #0a0a0a); --bd-card: var(--panel, #141414); --bd-well: var(--code-bg, var(--bg-2, #0f0f0f)); --bd-chip: var(--panel-2, #1a1a1a);
   --bd-line: var(--line, #242424); --bd-line-2: var(--line-2, #333);

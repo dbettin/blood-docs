@@ -13,9 +13,9 @@ Package {
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "133dbf54d3cbd421cb2e9d8eedcc2becc9763625", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
         Dep { name: "jsonrpc", source: .Blood }
-        Dep { name: "blooddoc.mcp", caps: [.Clock, .Random, .Scheduler] }
-        Dep { name: "blooddoc.gen" }
-        Dep { name: "blooddoc" }
+        Dep { name: "hemopedia.mcp", caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "hemopedia.gen" }
+        Dep { name: "hemopedia" }
         Dep { name: "bloody_mcp.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "133dbf54d3cbd421cb2e9d8eedcc2becc9763625", path: "pkg/bloody_mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
 }

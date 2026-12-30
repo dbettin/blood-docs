@@ -1,4 +1,4 @@
-namespace blooddoc.gen
+namespace hemopedia.gen
 
 // Running `blood` and the other tools the generator needs.
 

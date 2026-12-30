@@ -1,4 +1,4 @@
-namespace blooddoc.gen
+namespace hemopedia.gen
 
 // String helpers for the compiler's output.
 
