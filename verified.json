@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
-  "at": "2026-12-29T21:15:26.602Z",
+  "at": "2026-12-30T00:50:10.646Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -1213,6 +1213,11 @@
       "tests": 1
     },
     "patterns-93871e5dc8": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "performance-overview-7b5a1095c4": {
       "ok": true,
       "kind": "check",
       "tests": 1
