@@ -75,7 +75,7 @@ blood pkg add verify --test                        # into test_deps
 | `--dry-run` | Show the change without writing it |
 | `--offline` | Use only the local cache |
 
-When a package needs capabilities you haven't granted, `add` changes nothing, prints the lines to paste and exits 3. `--caps` covers only the `Dep` line, so you still paste the grants yourself. Adding `sql.sqlite` with blood 0.0.27 printed this:
+When a package needs capabilities you haven't granted, `add` changes nothing, prints the lines to paste and exits 3. `--caps` covers only the `Dep` line, so you still paste the grants yourself. Adding `sql.sqlite` with blood 0.0.28 printed this:
 
 ```text
 pkg: authority approval required (no files modified)
@@ -129,7 +129,7 @@ The hashes are shortened here, but Blood prints them in full.
 ```text
 $ blood pkg info http
 http 0.1.0
-  source: https://github.com/anomalyco/blood.git, tag=v0.0.27, rev=635fdfc3b31d, path=pkg/http, blake3:f5ffc6d8…
+  source: https://github.com/anomalyco/blood.git, tag=v0.0.28, rev=c3b7430d145e, path=pkg/http, blake3:f5ffc6d8…
   deps: [html, schedule, tls, tls.io]
   test_deps: [verify]
   caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -154,7 +154,7 @@ Others add it with `blood pkg add github:you/mylib@v0.1.0`, plus `--path` for a 
 Since 0.0.23, each release refuses a pin older than itself, and the command exits 2:
 
 ```text
-blood: ./package.blood pins Blood 0.0.23, which is older than the minimum allowed checkout pin 0.0.26; raise the pin, or set BLOOD_TOOLCHAIN=0.0.23 (or BLOOD_TOOLCHAIN=local) if you trust this checkout; to upgrade, run `BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.27 --from 0.0.23` (see `BLOOD_TOOLCHAIN=local blood guide upgrading`)
+blood: ./package.blood pins Blood 0.0.23, which is older than the minimum allowed checkout pin 0.0.26; raise the pin, or set BLOOD_TOOLCHAIN=0.0.23 (or BLOOD_TOOLCHAIN=local) if you trust this checkout; to upgrade, run `BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.28 --from 0.0.23` (see `BLOOD_TOOLCHAIN=local blood guide upgrading`)
 ```
 
 To raise the pin, run `blood toolchain use {{VERSION}}`. Check the version you pass, because `blood toolchain use` writes an older one without complaint. Set `BLOOD_TOOLCHAIN` only for a checkout you trust. When the version changes, caches rebuild on their own.

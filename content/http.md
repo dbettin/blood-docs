@@ -399,11 +399,11 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict, tls.Error, tls.Server
 }
 ```
 
-This needs `blood pkg add tls` as well. `tls.Unaudited` is the only `tls.Tls` layer that can serve: `tls.openssl` is a client only. `tls.Server` is linear, so the `catch` closes it when binding fails. The handle is shareable: pass `handle.share()` to another task to read `port()`, call `shutdown()`, or `wait()` for the end. Bind port `0` and `handle.port()` tells you the port the system picked. `server.run()` serves plain HTTP the same way.
+This needs `blood pkg add tls` as well. Since 0.0.28 two `tls.Tls` layers can serve: `tls.Unaudited` and `tls.awslc.Sys, tls.awslc.Live`, which does the TLS in [AWS-LC](security#using-aws-lc-instead). `tls.Server` is linear, so the `catch` closes it when binding fails. The handle is shareable: pass `handle.share()` to another task to read `port()`, call `shutdown()`, or `wait()` for the end. Bind port `0` and `handle.port()` tells you the port the system picked. `server.run()` serves plain HTTP the same way.
 
 `run_tls` speaks HTTP/1.1 only. For HTTP/2, set `alpn: ["h2", "http/1.1"]` and accept each connection with `http.accept_tls(fd, server, config, deadline)`. It returns `.Http2 { peer }`, an `H2Socket` you answer streams on, or `.Http1 { peer }` for a client without `h2`. `H2Socket.accept` serves HTTP/2 without TLS to clients that know to expect it. Both are a lower level than `BoundServer`: you run the accept loop yourself.
 
-The TLS is Blood's own, in `pkg/tls`, and nobody has audited it. It has no TLS 1.2 and doesn't check whether a certificate was revoked.
+With `tls.Unaudited` the TLS is Blood's own, in `pkg/tls`, and nobody has audited it. Neither layer has TLS 1.2: a client that offers only TLS 1.2 gets a `protocol version` alert. Blood's own TLS doesn't check whether a certificate was revoked.
 
 ### Unix sockets
 
@@ -504,7 +504,7 @@ test "a repository is read from the response" {
 }
 ```
 
-`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool, and a `tls.Tls` layer for HTTPS: `provide { tls.Unaudited, http.Client.Host } { ... }`. Since 0.0.27 the client does its TLS through whichever layer you provide, and without one `blood check` refuses the program with `missing_provider`. Provide it once at `main` or in a test, not around one helper: `tls.Unaudited` keeps its connections per `provide` block, so a wrapped helper compiles and then fails to connect. [Security](security#using-openssl-instead) lists the layers. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses; a config setting allows each one. It tries a host's IPv4 addresses first, then its IPv6 ones. The HTTP/2 client and `http.ClientFetch` connect over IPv4 only.
+`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool, and a `tls.Tls` layer for HTTPS: `provide { tls.Unaudited, http.Client.Host } { ... }`. Since 0.0.27 the client does its TLS through whichever layer you provide, and without one `blood check` refuses the program with `missing_provider`. Provide it once at `main` or in a test, not around one helper: `tls.Unaudited` keeps its connections per `provide` block, so a wrapped helper compiles and then fails to connect. [Security](security#using-aws-lc-instead) lists the layers. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses; a config setting allows each one. It tries a host's IPv4 addresses first, then its IPv6 ones. The HTTP/2 client and `http.ClientFetch` connect over IPv4 only.
 
 Timeouts and size limits go on the request: `.with_timeout(http.ClientTimeout { total_ms: 5_000 })` and `.with_max_response_bytes(n)`. A response body is capped at 8 MiB unless you change it. `http.Client.execute_all(reqs, max_in_flight)` sends many requests and returns one result per request, in order. To send one request at a time without a task pool, provide `std.sys.Host`, `http.DnsLookup` and `http.ClientFetch(http.ClientFetchConfig.default())` instead of `http.Client.Host`.
 

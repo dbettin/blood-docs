@@ -14,7 +14,7 @@ A Blood package is a folder with a `package.blood` in it. The file holds the pac
 | [Git sources](#git-sources) | `url` `tag` `branch` `rev` `path` `version` `hash` |
 | [Grant](#grant) | `via` `source` `caps` `allow_ffi` `allow_callbacks` |
 | [Capabilities](#capabilities) | `.Fs` `.Net` `.Process` `.Env` `.Stdio` `.Tty` `.Clock` `.Random` `.Db` `.Scheduler` |
-| [Ffi and Link](#ffi-and-link) | `symbols` `common` `macos` `linux` `windows` `c_sources` `include_dirs` `c_flags` `libs` `lib_dirs` `frameworks` `ld_flags` |
+| [Ffi and Link](#ffi-and-link) | `symbols` `common` `macos` `linux` `windows` `archives` `c_sources` `include_dirs` `c_flags` `libs` `lib_dirs` `frameworks` `ld_flags` |
 | [Windows](#windows-executable-details) | `icon` `product` `description` `company` `copyright` |
 | [Batch](#batch) | `name` `include` `exclude` `marks` |
 | [workspace.blood](#workspace-blood) | `members` `toolchain` `grants` `default` |
@@ -63,7 +63,7 @@ Package {
     name: "app"
     version: "0.3.0"
     entry: "app.main"
-    toolchain: "0.0.27"
+    toolchain: "0.0.28"
     deps: [
         Dep { name: "regex", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
@@ -207,8 +207,11 @@ ffi: Ffi {
 | `symbols` | Every C name the package's [`extern service`](ffi) and `@export` items may use, exactly or with a trailing `*` |
 | `common` | How to link on every system |
 | `macos`, `linux`, `windows` | Added to `common` on that system |
+| `archives` | Prebuilt C libraries to download, one `Archive { target, url, sha256 }` for each target, such as `"linux-x64"` or `"macos-arm64"`. The `url` is an `https://` `.tar.gz` or `.zip`. Blood downloads only the archive for the target it builds, checks the SHA-256, and links what its `include/` and `lib/` folders hold. Since 0.0.27 |
 
 A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
+
+A build for a target with no entry in `archives` stops with "declares no prebuilt native archive for target". Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin the same SHA-256 share one download. `blood pkg fetch` downloads them ahead of time. `--frozen` and `BLOOD_OFFLINE=1` never download one. Since 0.0.28, `blood --read-only-store test` and `build` do. `crypto.awslc` and `tls.awslc` get AWS-LC this way.
 
 | `Link` field | Takes |
 |---|---|
@@ -286,7 +289,7 @@ A file goes in the first batch whose patterns match it. A pattern that matches n
 ```blood show title="workspace.blood"
 Workspace {
     members: ["app", "pkg/*"]
-    toolchain: "0.0.27"
+    toolchain: "0.0.28"
     grants: [Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }]
 }
 ```

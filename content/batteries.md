@@ -95,8 +95,8 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 - [`mcp`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp) *(early)*: Model Context Protocol servers, and [`mcp.stdio`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/stdio) to run one over standard I/O. Since 0.0.27 it also has a client, [`mcp.client`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/client), which [`mcp.process`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/process) connects to a server it starts as a subprocess; Streamable HTTP for both sides in [`mcp.http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/http); OAuth helpers in [`mcp.oauth`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/oauth); the Events, Skills and Tasks extensions in [`mcp.events`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/events), [`mcp.skills`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/skills) and [`mcp.tasks`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/tasks); and an in-memory client and server pair for tests in [`mcp.testing`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/testing)
 - [`quic`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/quic) *(early)*: QUIC v1 through ngtcp2 and OpenSSL, on macOS and Linux only. It has no 0-RTT, client certificates, Retry tokens or client connection migration yet, and one `Server` runs on one socket and one thread
 - [`tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls): TLS 1.3 and certificate checks, without sockets
+- [`tls.awslc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/awslc) *(early)*: TLS 1.3 clients and servers on AWS-LC, linked statically. New in 0.0.28, replacing `tls.openssl`
 - [`tls.io`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/io): TLS 1.3 over sockets
-- [`tls.openssl`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/openssl) *(early)*: A TLS client on OpenSSL 3, Linux only
 
 ## Text and search
 
@@ -132,7 +132,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 
 - [`bls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/bls) *(early)*: BLS12-381 signatures, through the native `blst` library
 - [`crypto`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/crypto) *(early)*: One interface for cryptography, so you can swap the library behind it
-- [`crypto.openssl`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/crypto/openssl) *(early)*: `crypto` on OpenSSL 3, Linux only
+- [`crypto.awslc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/crypto/awslc) *(early)*: `crypto` on AWS-LC and the reference Argon2, linked statically. New in 0.0.28, replacing `crypto.openssl`
 - [`kzg`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/kzg) *(early)*: KZG polynomial commitments, through `blst`
 - [`merkle`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/merkle) *(early)*: Merkle trees and inclusion proofs
 - [`secp256k1`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/secp256k1) *(early)*: ECDSA verification and key recovery, through `libsecp256k1`

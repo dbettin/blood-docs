@@ -106,6 +106,8 @@ When `on` needs to do more than change the state, it adds commands to the `ui.Cm
 
 You set most animation in the style. `Style.transition` animates changes from one frame to the next. `fade_enter` and `fade_exit` animate an element as it appears and as it disappears. `v.spring_size()` springs a fixed width or height to its new value; the progress bar in the picture uses it. Call it right after a leaf such as `v.rect`, first inside a group, or right after a group closes. If you need an animated number to draw with yourself, use `v.spring(name, target, token)`. Apps follow the system's reduced-motion setting, and `w.prefer(.Reduced)` turns reduced motion on.
 
+Since 0.0.28 a mouse wheel that moves in notches scrolls `v.scroll` and `v.list` smoothly, where it used to jump a whole notch at once. Each step eases to its target and stops on a whole device pixel. A trackpad still scrolls exactly as far as the fingers move, and with reduced motion on the wheel jumps as before. The curve is `motion.WheelEase` in the `motion` package, which you can use for scrolling you draw yourself.
+
 ## Skipping unchanged parts
 
 `draw` runs on every frame. If part of the screen depends on only a little data, wrap it in `v.memo(key, deps, body)`. That part is reused from the last frame, and `body` runs again only when `deps` changes. `body` has to be a plain `fn`. It can't capture local variables or use services, so everything it reads comes in through `deps`.

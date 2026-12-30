@@ -1,7 +1,7 @@
 /// The site's programs are in `apps/` and the library they share is in `pkg/`.
 Workspace {
     members: ["pkg/**", "apps/*", "examples"]
-    toolchain: "0.0.27"
+    toolchain: "0.0.28"
     grants: [
         Grant { source: .Blood, via: ["http", "schedule"], caps: [.Clock] }
         Grant { source: .Blood, via: ["http", "tls.io"], caps: [.Fs, .Net] }
