@@ -1,0 +1,33 @@
+namespace pkgsbuild
+
+priv fn listing(id: str, name: str, deps: Vec<str>) -> pkglib.Listing {
+    let parts = id.split("/")
+    pkglib.Listing { id: id.clone(), kind: "community", name: name.clone(), repo: "${parts[0]}/${parts[1]}", rev: "r1", deps: deps.clone() }
+}
+
+test "the playground takes packages whose community deps it also takes" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.new()?
+        defer tmp.close_quiet()
+        let root = tmp.join("site")?
+        for repo in ["d/hemopedia", "d/net"] {
+            let dir = std.path.join(std.path.join(root, "gen/api"), repo)
+            std.sys.Fs.make_dir_all(dir)?
+            std.sys.write_text(std.path.join(dir, "index.json"), "{}")?
+        }
+        let native = listing("d/net/pkg/sock", "sock", [])
+        native.native = true
+        let got = play_packages(root, [
+            listing("d/hemopedia/pkg/hemopedia", "hemopedia", ["git:d/hemopedia/pkg/hemopedia/text"]),
+            listing("d/hemopedia/pkg/hemopedia/text", "hemopedia.text", ["blood:md"]),
+            native,
+            listing("d/net/pkg/client", "client", ["git:d/net/pkg/sock"]),
+            listing("d/net/pkg/web", "web", ["blood:http"]),
+        ])?
+        let names: Vec<str> = []
+        for p in got.packages { names.push(p.name.clone()) }
+        names.sort()
+        assert names == ["hemopedia", "hemopedia.text"]
+        for p in got.packages { assert p.deps == (if p.name == "hemopedia" { [] } else { ["md"] }) }
+    }
+}

@@ -132,13 +132,17 @@ priv fn add_search_page(json: str, code: bool, mut out: Set<str>) -> u64 fails {
 }
 
 /// Every repository that might hold a Blood package: code search for package.blood files,
-/// repository searches, the awesome-blood lists, and the ones found before.
+/// repository searches, the awesome-blood lists, the ones found before, and the ones in
+/// api-docs.txt. Code search can take days to find a new repository, and one that gets API pages
+/// must be scanned for them to appear.
 priv fn candidates(root: str) -> Set<str> needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let repos: Set<str> = Set.new()
-    let known = std.path.join(root, "data/repos.txt")
-    if std.sys.Fs.exists(known)? {
-        for line in std.sys.Fs.read_text(known)?.lines() {
-            if line.trim() != "" { let _ = repos.insert(line.trim()) }
+    for list in ["data/repos.txt", "data/api-docs.txt"] {
+        let path = std.path.join(root, list)
+        if !std.sys.Fs.exists(path)? { continue }
+        for line in std.sys.Fs.read_text(path)?.lines() {
+            let repo = (line[0..line.find("#") ?? line.len()]).trim()
+            if repo.split("/").len() == 2 { let _ = repos.insert(repo) }
         }
     }
     // Code search returns at most 1,000 hits, and a different subset each time.
