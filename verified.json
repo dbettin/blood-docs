@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
-  "at": "2026-12-29T21:15:26.602Z",
+  "at": "2026-12-30T00:58:55.837Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -591,6 +591,16 @@
       "ok": true,
       "kind": "check",
       "tests": 1
+    },
+    "ffi-overview-45eade8c4c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
+    "ffi-overview-654b5a4d3b": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
     },
     "ffi-9a0f09281a": {
       "ok": true,
@@ -1791,6 +1801,13 @@
       "kind": "refused",
       "codes": [
         "invalid_error_type"
+      ]
+    },
+    "ffi-overview-f8ba9c0fc0": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "layer_service_mismatch"
       ]
     },
     "ffi-2098b1c495": {
