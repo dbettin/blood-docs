@@ -7,6 +7,20 @@ namespace pkgsgen
 /// Repositories with more packages than this hold generated or vendored ones and are left out.
 priv const MAX_PER_REPO: u64 = 40
 
+/// A clone holding more than this once it keeps only its `.blood` and `.md` files is left out, so
+/// that one repository can't fill the disk the sites share.
+priv const MAX_CLONE_BYTES: u64 = 200_000_000
+
+/// The bytes in the files under `dir`, not following symlinks.
+pub fn tree_bytes(dir: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let n: u64 = 0
+    for e in std.sys.Fs.list(dir)? {
+        let path = std.path.join(dir, e.name)
+        if e.kind is .Dir { n += tree_bytes(path)? } else if e.kind is .File { n += std.sys.Fs.lstat(path)?.len }
+    }
+    n
+}
+
 /// What GitHub says about one repository.
 pub struct RepoFacts {
     pub full: str
@@ -242,7 +256,10 @@ priv fn fetch_repo(full: str, oid: str, dir: str) -> str needs { std.sys.Fs, std
             std.sys.IoError { .. } => ""
         }
         let lines = text.lines()
-        if lines.len() >= 2 && lines[0] == oid { return lines[1].clone() }
+        // A clone emptied under older rules for leaving a repository out is read again.
+        let emptied = !std.sys.Fs.list(dir)?.any({ e => e.name != CLONE_MARK })
+        let current = !emptied || (lines.len() >= 3 && lines[2] == LEFT_OUT_RULES)
+        if lines.len() >= 2 && lines[0] == oid && current { return lines[1].clone() }
     }
     if std.sys.Fs.exists(dir)? { std.sys.Fs.remove_tree(dir)? }
     std.sys.Fs.make_dir_all(std.path.parent(dir) ?? ".")?
@@ -271,14 +288,21 @@ pub fn slim_clone(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
     }
 }
 
-/// Empties the clone of a repository that holds no package, keeping its marker so an unchanged
-/// repository isn't cloned again.
+/// Names the rules for leaving a repository out in the marker of an emptied clone. Change it with
+/// those rules, so that clones emptied under the old ones are read again.
+priv const LEFT_OUT_RULES: str = "left out: no packages, over 100, a copy of Blood, over 200 MB"
+
+/// Empties the clone of a repository the site leaves out, keeping its marker so an unchanged
+/// repository isn't cloned again while the rules stay the same.
 priv fn empty_clone(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
     for e in std.sys.Fs.list(dir)? {
         if e.name == CLONE_MARK { continue }
         let path = std.path.join(dir, e.name)
         if e.kind is .Dir { std.sys.Fs.remove_tree(path)? } else { std.sys.Fs.remove(path)? }
     }
+    let mark = std.path.join(dir, CLONE_MARK)
+    let lines = try { std.sys.Fs.read_text(mark)?.lines() } catch { std.Malformed { .. } => [], _ => ? }
+    if lines.len() >= 2 { std.sys.write_text(mark, "${lines[0]}\n${lines[1]}\n$LEFT_OUT_RULES\n")? }
 }
 
 /// The README in `dir`, by any capitalisation of README.md, or "".
@@ -415,6 +439,12 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
                 std.sys.Stdio.eprintln("pkgsgen: skipping ${f.full}: ${std.text.show(kind)} $path")
                 continue
             }
+        }
+        let bytes = tree_bytes(dir)?
+        if bytes > MAX_CLONE_BYTES {
+            std.sys.Stdio.eprintln("pkgsgen: skipping ${f.full}: ${bytes / 1_000_000} MB of source, more than ${MAX_CLONE_BYTES / 1_000_000} MB")
+            empty_clone(dir)?
+            continue
         }
         let found: Vec<(str, Manifest)> = []
         find_manifests(dir, mut found)?

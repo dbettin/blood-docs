@@ -100,8 +100,13 @@ cat > /usr/local/sbin/blood-docs-disk <<'U'
 #!/bin/sh
 set -eu
 p=/var/lib/blood-packages
-# Space on disk, not file lengths: src holds over 200,000 small files.
-size() { s=0; for d in "$@"; do [ -e "$d" ] && s=$((s + $(du -sB1 "$d" | cut -f1))); done; echo $s; }
+# Space on disk, not file lengths: src holds over 200,000 small files. du counts a file with two
+# names once, at the first, so with the clone cache first, src counts only what it doesn't share.
+size() {
+  set -- $(for d in "$@"; do [ -e "$d" ] && echo "$d"; done)
+  [ $# -gt 0 ] || { echo 0; return; }
+  du -sB1 $p/cache "$@" | tail -n +2 | awk '{ s += $1 } END { print s + 0 }'
+}
 live=$(size $p/src $p/dist $p/site); next=$(size $p/src.next $p/dist.next $p/site.next)
 needs=$((live > next ? live - next : 0))
 free=$(df -B1 --output=avail /var/lib/blood-docs | tail -n 1 | tr -d ' ')
