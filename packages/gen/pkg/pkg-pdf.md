@@ -7,7 +7,7 @@ description: Reads, splits and merges PDFs, and extracts raw text. 58 public ite
 blood pkg add pdf
 ```
 
-This page has the README from [pkg/pdf](https://github.com/anomalyco/blood/tree/v0.0.26/pkg/pdf) at v0.0.26, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/pdf](https://github.com/anomalyco/blood/tree/v0.0.27/pkg/pdf) at v0.0.27, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Foundational pure-Blood PDF 1.4–1.7 library for lexing, parsing, structural validation, bounded raw text extraction, and page split/merge serialization over in-memory byte slices.
 
@@ -80,43 +80,43 @@ When splitting or merging, `append_doc_pages` pre-marks unselected pages, interi
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="pdf-ArenaMark"><a class="ref-name" href="#pdf-ArenaMark">pdf.ArenaMark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L125" target="_blank" rel="noopener" title="pdf.ArenaMark on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-ArenaMark"><a class="ref-name" href="#pdf-ArenaMark">pdf.ArenaMark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L125" target="_blank" rel="noopener" title="pdf.ArenaMark on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.ArenaMark { objs: u64, items: u64, entries: u64, pool: u64 }
 ```
 
-<div class="ref-item" id="pdf-ByteSpan"><a class="ref-name" href="#pdf-ByteSpan">pdf.ByteSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L72" target="_blank" rel="noopener" title="pdf.ByteSpan on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-ByteSpan"><a class="ref-name" href="#pdf-ByteSpan">pdf.ByteSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L72" target="_blank" rel="noopener" title="pdf.ByteSpan on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.ByteSpan { src: SpanSrc, start: u64, len: u64 }
 ```
 
-<div class="ref-item" id="pdf-CheckSummary"><a class="ref-name" href="#pdf-CheckSummary">pdf.CheckSummary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse.blood#L790" target="_blank" rel="noopener" title="pdf.CheckSummary on GitHub">pkg/pdf/parse.blood ↗</a></div>
+<div class="ref-item" id="pdf-CheckSummary"><a class="ref-name" href="#pdf-CheckSummary">pdf.CheckSummary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse.blood#L790" target="_blank" rel="noopener" title="pdf.CheckSummary on GitHub">pkg/pdf/parse.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.CheckSummary { version: Version, pages: u64, objects: u64, streams: u64, compressed_objects: u64 }
 ```
 
-<div class="ref-item" id="pdf-DictEntry"><a class="ref-name" href="#pdf-DictEntry">pdf.DictEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L85" target="_blank" rel="noopener" title="pdf.DictEntry on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-DictEntry"><a class="ref-name" href="#pdf-DictEntry">pdf.DictEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L85" target="_blank" rel="noopener" title="pdf.DictEntry on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.DictEntry { key: ByteSpan, val: ObjId }
 ```
 
-<div class="ref-item" id="pdf-Doc"><a class="ref-name" href="#pdf-Doc">pdf.Doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse.blood#L48" target="_blank" rel="noopener" title="pdf.Doc on GitHub">pkg/pdf/parse.blood ↗</a></div>
+<div class="ref-item" id="pdf-Doc"><a class="ref-name" href="#pdf-Doc">pdf.Doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse.blood#L48" target="_blank" rel="noopener" title="pdf.Doc on GitHub">pkg/pdf/parse.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.Doc { version: Version, file_size: u64, root_ref: std.Option<(u32, u16)>, info_ref: std.Option<(u32, u16)>, declared_size: u64, xref_count: u64, has_xref_stream: bool, arena: ObjArena, objstm_pool: std.bytes.Bytes, .. }
 ```
 
-<div class="ref-item" id="pdf-Lexer"><a class="ref-name" href="#pdf-Lexer">pdf.Lexer</a><a class="ref-of" href="#of-pdf-Lexer">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/lexer.blood#L35" target="_blank" rel="noopener" title="pdf.Lexer on GitHub">pkg/pdf/lexer.blood ↗</a></div>
+<div class="ref-item" id="pdf-Lexer"><a class="ref-name" href="#pdf-Lexer">pdf.Lexer</a><a class="ref-of" href="#of-pdf-Lexer">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/lexer.blood#L35" target="_blank" rel="noopener" title="pdf.Lexer on GitHub">pkg/pdf/lexer.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.Lexer
@@ -126,7 +126,7 @@ pub struct pdf.Lexer
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pdf-Lexer-new" data-of="pdf.Lexer"><a class="ref-name" href="#pdf-Lexer-new">pdf.Lexer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/lexer.blood#L40" target="_blank" rel="noopener" title="pdf.Lexer.new on GitHub">pkg/pdf/lexer.blood ↗</a></div>
+<div class="ref-item" id="pdf-Lexer-new" data-of="pdf.Lexer"><a class="ref-name" href="#pdf-Lexer-new">pdf.Lexer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/lexer.blood#L40" target="_blank" rel="noopener" title="pdf.Lexer.new on GitHub">pkg/pdf/lexer.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.Lexer.new(start: u64, end: u64) -> Lexer
@@ -134,7 +134,7 @@ pub fn pdf.Lexer.new(start: u64, end: u64) -> Lexer
 
 </div>
 
-<div class="ref-item" id="pdf-ObjArena"><a class="ref-name" href="#pdf-ObjArena">pdf.ObjArena</a><a class="ref-of" href="#of-pdf-ObjArena">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L104" target="_blank" rel="noopener" title="pdf.ObjArena on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-ObjArena"><a class="ref-name" href="#pdf-ObjArena">pdf.ObjArena</a><a class="ref-of" href="#of-pdf-ObjArena">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L104" target="_blank" rel="noopener" title="pdf.ObjArena on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.ObjArena
@@ -144,7 +144,7 @@ pub struct pdf.ObjArena
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pdf-ObjArena-entries" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-entries">pdf.ObjArena.entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L180" target="_blank" rel="noopener" title="pdf.ObjArena.entries on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-ObjArena-entries" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-entries">pdf.ObjArena.entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L180" target="_blank" rel="noopener" title="pdf.ObjArena.entries on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.ObjArena.entries(a: ObjArena) -> [DictEntry] from { a }
@@ -152,7 +152,7 @@ pub fn pdf.ObjArena.entries(a: ObjArena) -> [DictEntry] from { a }
 
 Read-only view of dictionary entries indexed by `Obj.Dict { start, len }`.
 
-<div class="ref-item" id="pdf-ObjArena-items" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-items">pdf.ObjArena.items</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L174" target="_blank" rel="noopener" title="pdf.ObjArena.items on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-ObjArena-items" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-items">pdf.ObjArena.items</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L174" target="_blank" rel="noopener" title="pdf.ObjArena.items on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.ObjArena.items(a: ObjArena) -> [ObjId] from { a }
@@ -160,13 +160,13 @@ pub fn pdf.ObjArena.items(a: ObjArena) -> [ObjId] from { a }
 
 Read-only view of array element ids indexed by `Obj.Array { start, len }`.
 
-<div class="ref-item" id="pdf-ObjArena-new" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-new">pdf.ObjArena.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L113" target="_blank" rel="noopener" title="pdf.ObjArena.new on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-ObjArena-new" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-new">pdf.ObjArena.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L113" target="_blank" rel="noopener" title="pdf.ObjArena.new on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.ObjArena.new() -> ObjArena
 ```
 
-<div class="ref-item" id="pdf-ObjArena-pool" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-pool">pdf.ObjArena.pool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L168" target="_blank" rel="noopener" title="pdf.ObjArena.pool on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-ObjArena-pool" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-pool">pdf.ObjArena.pool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L168" target="_blank" rel="noopener" title="pdf.ObjArena.pool on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.ObjArena.pool(a: ObjArena) -> [u8] from { a }
@@ -176,25 +176,25 @@ Read-only view of decoded object bytes referenced by `SpanSrc.Pool` spans.
 
 </div>
 
-<div class="ref-item" id="pdf-ObjId"><a class="ref-name" href="#pdf-ObjId">pdf.ObjId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L80" target="_blank" rel="noopener" title="pdf.ObjId on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-ObjId"><a class="ref-name" href="#pdf-ObjId">pdf.ObjId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L80" target="_blank" rel="noopener" title="pdf.ObjId on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.ObjId
 ```
 
-<div class="ref-item" id="pdf-PageInfo"><a class="ref-name" href="#pdf-PageInfo">pdf.PageInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/pages.blood#L6" target="_blank" rel="noopener" title="pdf.PageInfo on GitHub">pkg/pdf/pages.blood ↗</a></div>
+<div class="ref-item" id="pdf-PageInfo"><a class="ref-name" href="#pdf-PageInfo">pdf.PageInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/pages.blood#L6" target="_blank" rel="noopener" title="pdf.PageInfo on GitHub">pkg/pdf/pages.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.PageInfo { obj_num: u32, gen: u16, has_mediabox: bool, has_cropbox: bool, has_resources: bool, has_rotate: bool, inh_mediabox: std.Option<ObjId>, inh_cropbox: std.Option<ObjId>, inh_resources: std.Option<ObjId>, inh_rotate: std.Option<i64> }
 ```
 
-<div class="ref-item" id="pdf-Version"><a class="ref-name" href="#pdf-Version">pdf.Version</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse.blood#L8" target="_blank" rel="noopener" title="pdf.Version on GitHub">pkg/pdf/parse.blood ↗</a></div>
+<div class="ref-item" id="pdf-Version"><a class="ref-name" href="#pdf-Version">pdf.Version</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse.blood#L8" target="_blank" rel="noopener" title="pdf.Version on GitHub">pkg/pdf/parse.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.Version { major: u8, minor: u8 }
 ```
 
-<div class="ref-item" id="pdf-Writer"><a class="ref-name" href="#pdf-Writer">pdf.Writer</a><a class="ref-of" href="#of-pdf-Writer">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/write.blood#L38" target="_blank" rel="noopener" title="pdf.Writer on GitHub">pkg/pdf/write.blood ↗</a></div>
+<div class="ref-item" id="pdf-Writer"><a class="ref-name" href="#pdf-Writer">pdf.Writer</a><a class="ref-of" href="#of-pdf-Writer">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/write.blood#L38" target="_blank" rel="noopener" title="pdf.Writer on GitHub">pkg/pdf/write.blood ↗</a></div>
 
 ```blood sig
 pub struct pdf.Writer { out: std.bytes.Bytes, .. }
@@ -204,7 +204,7 @@ pub struct pdf.Writer { out: std.bytes.Bytes, .. }
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pdf-Writer-new" data-of="pdf.Writer"><a class="ref-name" href="#pdf-Writer-new">pdf.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/write.blood#L52" target="_blank" rel="noopener" title="pdf.Writer.new on GitHub">pkg/pdf/write.blood ↗</a></div>
+<div class="ref-item" id="pdf-Writer-new" data-of="pdf.Writer"><a class="ref-name" href="#pdf-Writer-new">pdf.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/write.blood#L52" target="_blank" rel="noopener" title="pdf.Writer.new on GitHub">pkg/pdf/write.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.Writer.new(estimated_bytes: u64) -> Writer
@@ -215,19 +215,19 @@ pub fn pdf.Writer.new(estimated_bytes: u64) -> Writer
 
 ## Enums
 
-<div class="ref-item" id="pdf-Error"><a class="ref-name" href="#pdf-Error">pdf.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L24" target="_blank" rel="noopener" title="pdf.Error on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-Error"><a class="ref-name" href="#pdf-Error">pdf.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L24" target="_blank" rel="noopener" title="pdf.Error on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub enum pdf.Error { InvalidHeader, MissingStartXref, InvalidXref { at: u64 }, InvalidTrailer, InvalidObject { obj_num: u64, at: u64 }, InvalidStream { obj_num: u64 }, UnexpectedEof { at: u64 }, DepthLimitExceeded, CycleDetected { obj_num: u64 }, ObjectNotFound { obj_num: u64 }, BadDecompress { msg: str }, Unsupported { what: str }, InvalidPageTree { msg: str }, InvalidPageRange { msg: str }, LimitExceeded { what: str }, Syntax { at: u64, msg: str } }
 ```
 
-<div class="ref-item" id="pdf-Obj"><a class="ref-name" href="#pdf-Obj">pdf.Obj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L91" target="_blank" rel="noopener" title="pdf.Obj on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-Obj"><a class="ref-name" href="#pdf-Obj">pdf.Obj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L91" target="_blank" rel="noopener" title="pdf.Obj on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub enum pdf.Obj { Null, Bool (bool), Int (i64), Real (ByteSpan), Str (ByteSpan), Name (ByteSpan), Array { start: u32, len: u32 }, Dict { start: u32, len: u32 }, Ref { num: u32, gen: u16 }, Stream { dict: ObjId, data_src: SpanSrc, data_start: u64, data_len: u64 } }
 ```
 
-<div class="ref-item" id="pdf-SpanSrc"><a class="ref-name" href="#pdf-SpanSrc">pdf.SpanSrc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L65" target="_blank" rel="noopener" title="pdf.SpanSrc on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-SpanSrc"><a class="ref-name" href="#pdf-SpanSrc">pdf.SpanSrc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L65" target="_blank" rel="noopener" title="pdf.SpanSrc on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub enum pdf.SpanSrc { Main, Pool, ObjStm }
@@ -236,109 +236,109 @@ pub enum pdf.SpanSrc { Main, Pool, ObjStm }
 
 ## Functions
 
-<div class="ref-item" id="pdf-append_doc_pages"><a class="ref-name" href="#pdf-append_doc_pages">pdf.append_doc_pages</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/write.blood#L116" target="_blank" rel="noopener" title="pdf.append_doc_pages on GitHub">pkg/pdf/write.blood ↗</a></div>
+<div class="ref-item" id="pdf-append_doc_pages"><a class="ref-name" href="#pdf-append_doc_pages">pdf.append_doc_pages</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/write.blood#L116" target="_blank" rel="noopener" title="pdf.append_doc_pages on GitHub">pkg/pdf/write.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.append_doc_pages(mut w: Writer, data: [u8], mut doc: Doc, pages: [PageInfo], selected: [u64]) fails { Error }
 ```
 
-<div class="ref-item" id="pdf-arena_get"><a class="ref-name" href="#pdf-arena_get">pdf.arena_get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L160" target="_blank" rel="noopener" title="pdf.arena_get on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-arena_get"><a class="ref-name" href="#pdf-arena_get">pdf.arena_get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L160" target="_blank" rel="noopener" title="pdf.arena_get on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.arena_get(a: ObjArena, id: ObjId) -> Obj
 ```
 
-<div class="ref-item" id="pdf-arena_mark"><a class="ref-name" href="#pdf-arena_mark">pdf.arena_mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L132" target="_blank" rel="noopener" title="pdf.arena_mark on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-arena_mark"><a class="ref-name" href="#pdf-arena_mark">pdf.arena_mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L132" target="_blank" rel="noopener" title="pdf.arena_mark on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.arena_mark(a: ObjArena) -> ArenaMark
 ```
 
-<div class="ref-item" id="pdf-arena_push"><a class="ref-name" href="#pdf-arena_push">pdf.arena_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L149" target="_blank" rel="noopener" title="pdf.arena_push on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-arena_push"><a class="ref-name" href="#pdf-arena_push">pdf.arena_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L149" target="_blank" rel="noopener" title="pdf.arena_push on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.arena_push(mut a: ObjArena, obj: Obj) -> ObjId fails { Error }
 ```
 
-<div class="ref-item" id="pdf-arena_restore"><a class="ref-name" href="#pdf-arena_restore">pdf.arena_restore</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L141" target="_blank" rel="noopener" title="pdf.arena_restore on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-arena_restore"><a class="ref-name" href="#pdf-arena_restore">pdf.arena_restore</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L141" target="_blank" rel="noopener" title="pdf.arena_restore on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.arena_restore(mut a: ObjArena, m: ArenaMark)
 ```
 
-<div class="ref-item" id="pdf-check_doc"><a class="ref-name" href="#pdf-check_doc">pdf.check_doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse.blood#L813" target="_blank" rel="noopener" title="pdf.check_doc on GitHub">pkg/pdf/parse.blood ↗</a></div>
+<div class="ref-item" id="pdf-check_doc"><a class="ref-name" href="#pdf-check_doc">pdf.check_doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse.blood#L813" target="_blank" rel="noopener" title="pdf.check_doc on GitHub">pkg/pdf/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.check_doc(data: [u8], mut doc: Doc) -> CheckSummary fails { Error }
 ```
 
-<div class="ref-item" id="pdf-collect_pages"><a class="ref-name" href="#pdf-collect_pages">pdf.collect_pages</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/pages.blood#L78" target="_blank" rel="noopener" title="pdf.collect_pages on GitHub">pkg/pdf/pages.blood ↗</a></div>
+<div class="ref-item" id="pdf-collect_pages"><a class="ref-name" href="#pdf-collect_pages">pdf.collect_pages</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/pages.blood#L78" target="_blank" rel="noopener" title="pdf.collect_pages on GitHub">pkg/pdf/pages.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.collect_pages(data: [u8], mut doc: Doc) -> Vec<PageInfo> fails { Error }
 ```
 
-<div class="ref-item" id="pdf-collect_pages_strict"><a class="ref-name" href="#pdf-collect_pages_strict">pdf.collect_pages_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/pages.blood#L82" target="_blank" rel="noopener" title="pdf.collect_pages_strict on GitHub">pkg/pdf/pages.blood ↗</a></div>
+<div class="ref-item" id="pdf-collect_pages_strict"><a class="ref-name" href="#pdf-collect_pages_strict">pdf.collect_pages_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/pages.blood#L82" target="_blank" rel="noopener" title="pdf.collect_pages_strict on GitHub">pkg/pdf/pages.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.collect_pages_strict(data: [u8], mut doc: Doc) -> Vec<PageInfo> fails { Error }
 ```
 
-<div class="ref-item" id="pdf-decode_stream_with_dict"><a class="ref-name" href="#pdf-decode_stream_with_dict">pdf.decode_stream_with_dict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse/filters.blood#L107" target="_blank" rel="noopener" title="pdf.decode_stream_with_dict on GitHub">pkg/pdf/parse/filters.blood ↗</a></div>
+<div class="ref-item" id="pdf-decode_stream_with_dict"><a class="ref-name" href="#pdf-decode_stream_with_dict">pdf.decode_stream_with_dict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse/filters.blood#L107" target="_blank" rel="noopener" title="pdf.decode_stream_with_dict on GitHub">pkg/pdf/parse/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.decode_stream_with_dict(main: [u8], arena: ObjArena, objstm: [u8], dict_id: ObjId, raw: [u8], limit: u64) -> Vec<u8> fails { Error }
 ```
 
-<div class="ref-item" id="pdf-dict_get"><a class="ref-name" href="#pdf-dict_get">pdf.dict_get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L297" target="_blank" rel="noopener" title="pdf.dict_get on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-dict_get"><a class="ref-name" href="#pdf-dict_get">pdf.dict_get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L297" target="_blank" rel="noopener" title="pdf.dict_get on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.dict_get(main: [u8], a: ObjArena, objstm: [u8], dict_id: ObjId, key_lit: [u8]) -> Option<ObjId>
 ```
 
-<div class="ref-item" id="pdf-extract_all_text"><a class="ref-name" href="#pdf-extract_all_text">pdf.extract_all_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/text.blood#L76" target="_blank" rel="noopener" title="pdf.extract_all_text on GitHub">pkg/pdf/text.blood ↗</a></div>
+<div class="ref-item" id="pdf-extract_all_text"><a class="ref-name" href="#pdf-extract_all_text">pdf.extract_all_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/text.blood#L76" target="_blank" rel="noopener" title="pdf.extract_all_text on GitHub">pkg/pdf/text.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.extract_all_text(data: [u8], mut doc: Doc, pages: [PageInfo], mut out: std.bytes.Bytes) fails { Error }
 ```
 
-<div class="ref-item" id="pdf-extract_all_text_with_limits"><a class="ref-name" href="#pdf-extract_all_text_with_limits">pdf.extract_all_text_with_limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/text.blood#L85" target="_blank" rel="noopener" title="pdf.extract_all_text_with_limits on GitHub">pkg/pdf/text.blood ↗</a></div>
+<div class="ref-item" id="pdf-extract_all_text_with_limits"><a class="ref-name" href="#pdf-extract_all_text_with_limits">pdf.extract_all_text_with_limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/text.blood#L85" target="_blank" rel="noopener" title="pdf.extract_all_text_with_limits on GitHub">pkg/pdf/text.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.extract_all_text_with_limits(data: [u8], mut doc: Doc, pages: [PageInfo], mut out: std.bytes.Bytes, max_decode: u64, max_out: u64) fails { Error }
 ```
 
-<div class="ref-item" id="pdf-finish_pdf"><a class="ref-name" href="#pdf-finish_pdf">pdf.finish_pdf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/write.blood#L701" target="_blank" rel="noopener" title="pdf.finish_pdf on GitHub">pkg/pdf/write.blood ↗</a></div>
+<div class="ref-item" id="pdf-finish_pdf"><a class="ref-name" href="#pdf-finish_pdf">pdf.finish_pdf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/write.blood#L701" target="_blank" rel="noopener" title="pdf.finish_pdf on GitHub">pkg/pdf/write.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.finish_pdf(mut w: Writer) fails { Error }
 ```
 
-<div class="ref-item" id="pdf-format_pdf_error"><a class="ref-name" href="#pdf-format_pdf_error">pdf.format_pdf_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L43" target="_blank" rel="noopener" title="pdf.format_pdf_error on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-format_pdf_error"><a class="ref-name" href="#pdf-format_pdf_error">pdf.format_pdf_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L43" target="_blank" rel="noopener" title="pdf.format_pdf_error on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.format_pdf_error(e: Error) -> str
 ```
 
-<div class="ref-item" id="pdf-get_obj"><a class="ref-name" href="#pdf-get_obj">pdf.get_obj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse.blood#L495" target="_blank" rel="noopener" title="pdf.get_obj on GitHub">pkg/pdf/parse.blood ↗</a></div>
+<div class="ref-item" id="pdf-get_obj"><a class="ref-name" href="#pdf-get_obj">pdf.get_obj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse.blood#L495" target="_blank" rel="noopener" title="pdf.get_obj on GitHub">pkg/pdf/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.get_obj(data: [u8], mut doc: Doc, obj_num: u32) -> ObjId fails { Error }
 ```
 
-<div class="ref-item" id="pdf-obj_is_name"><a class="ref-name" href="#pdf-obj_is_name">pdf.obj_is_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L315" target="_blank" rel="noopener" title="pdf.obj_is_name on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-obj_is_name"><a class="ref-name" href="#pdf-obj_is_name">pdf.obj_is_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L315" target="_blank" rel="noopener" title="pdf.obj_is_name on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.obj_is_name(main: [u8], a: ObjArena, objstm: [u8], id: ObjId, lit: [u8]) -> bool
 ```
 
-<div class="ref-item" id="pdf-parse_doc"><a class="ref-name" href="#pdf-parse_doc">pdf.parse_doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse.blood#L118" target="_blank" rel="noopener" title="pdf.parse_doc on GitHub">pkg/pdf/parse.blood ↗</a></div>
+<div class="ref-item" id="pdf-parse_doc"><a class="ref-name" href="#pdf-parse_doc">pdf.parse_doc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse.blood#L118" target="_blank" rel="noopener" title="pdf.parse_doc on GitHub">pkg/pdf/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.parse_doc(data: [u8]) -> Doc fails { Error }
 ```
 
-<div class="ref-item" id="pdf-parse_page_spec"><a class="ref-name" href="#pdf-parse_page_spec">pdf.parse_page_spec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/pages.blood#L268" target="_blank" rel="noopener" title="pdf.parse_page_spec on GitHub">pkg/pdf/pages.blood ↗</a></div>
+<div class="ref-item" id="pdf-parse_page_spec"><a class="ref-name" href="#pdf-parse_page_spec">pdf.parse_page_spec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/pages.blood#L268" target="_blank" rel="noopener" title="pdf.parse_page_spec on GitHub">pkg/pdf/pages.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.parse_page_spec(spec: str, total_pages: u64) -> Vec<u64> fails { Error }
@@ -347,37 +347,37 @@ pub fn pdf.parse_page_spec(spec: str, total_pages: u64) -> Vec<u64> fails { Erro
 Parses a 1-based page specification like `1-50`, `1,3,5-10`, `5-`, or `1-z`
 into 0-based page indices.
 
-<div class="ref-item" id="pdf-parse_value"><a class="ref-name" href="#pdf-parse_value">pdf.parse_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse.blood#L315" target="_blank" rel="noopener" title="pdf.parse_value on GitHub">pkg/pdf/parse.blood ↗</a></div>
+<div class="ref-item" id="pdf-parse_value"><a class="ref-name" href="#pdf-parse_value">pdf.parse_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse.blood#L315" target="_blank" rel="noopener" title="pdf.parse_value on GitHub">pkg/pdf/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.parse_value(main: [u8], objstm: [u8], src_kind: SpanSrc, mut lex: Lexer, mut arena: ObjArena, depth: u64) -> ObjId fails { Error }
 ```
 
-<div class="ref-item" id="pdf-push_span"><a class="ref-name" href="#pdf-push_span">pdf.push_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L202" target="_blank" rel="noopener" title="pdf.push_span on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-push_span"><a class="ref-name" href="#pdf-push_span">pdf.push_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L202" target="_blank" rel="noopener" title="pdf.push_span on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.push_span(mut out: std.bytes.Bytes, main: [u8], pool: [u8], objstm: [u8], s: ByteSpan)
 ```
 
-<div class="ref-item" id="pdf-quick_page_count"><a class="ref-name" href="#pdf-quick_page_count">pdf.quick_page_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/pages.blood#L27" target="_blank" rel="noopener" title="pdf.quick_page_count on GitHub">pkg/pdf/pages.blood ↗</a></div>
+<div class="ref-item" id="pdf-quick_page_count"><a class="ref-name" href="#pdf-quick_page_count">pdf.quick_page_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/pages.blood#L27" target="_blank" rel="noopener" title="pdf.quick_page_count on GitHub">pkg/pdf/pages.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.quick_page_count(data: [u8], mut doc: Doc) -> u64 fails { Error }
 ```
 
-<div class="ref-item" id="pdf-resolve_obj"><a class="ref-name" href="#pdf-resolve_obj">pdf.resolve_obj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse.blood#L611" target="_blank" rel="noopener" title="pdf.resolve_obj on GitHub">pkg/pdf/parse.blood ↗</a></div>
+<div class="ref-item" id="pdf-resolve_obj"><a class="ref-name" href="#pdf-resolve_obj">pdf.resolve_obj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse.blood#L611" target="_blank" rel="noopener" title="pdf.resolve_obj on GitHub">pkg/pdf/parse.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.resolve_obj(data: [u8], mut doc: Doc, id: ObjId) -> ObjId fails { Error }
 ```
 
-<div class="ref-item" id="pdf-span_eq"><a class="ref-name" href="#pdf-span_eq">pdf.span_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L192" target="_blank" rel="noopener" title="pdf.span_eq on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-span_eq"><a class="ref-name" href="#pdf-span_eq">pdf.span_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L192" target="_blank" rel="noopener" title="pdf.span_eq on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.span_eq(main: [u8], pool: [u8], objstm: [u8], s: ByteSpan, lit: [u8]) -> bool
 ```
 
-<div class="ref-item" id="pdf-span_to_str_lossy"><a class="ref-name" href="#pdf-span_to_str_lossy">pdf.span_to_str_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L210" target="_blank" rel="noopener" title="pdf.span_to_str_lossy on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-span_to_str_lossy"><a class="ref-name" href="#pdf-span_to_str_lossy">pdf.span_to_str_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L210" target="_blank" rel="noopener" title="pdf.span_to_str_lossy on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub fn pdf.span_to_str_lossy(main: [u8], pool: [u8], objstm: [u8], s: ByteSpan) -> str
@@ -386,73 +386,73 @@ pub fn pdf.span_to_str_lossy(main: [u8], pool: [u8], objstm: [u8], s: ByteSpan) 
 
 ## Constants
 
-<div class="ref-item" id="pdf-MAX_DEFLATE_BLOCKS"><a class="ref-name" href="#pdf-MAX_DEFLATE_BLOCKS">pdf.MAX_DEFLATE_BLOCKS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L18" target="_blank" rel="noopener" title="pdf.MAX_DEFLATE_BLOCKS on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_DEFLATE_BLOCKS"><a class="ref-name" href="#pdf-MAX_DEFLATE_BLOCKS">pdf.MAX_DEFLATE_BLOCKS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L18" target="_blank" rel="noopener" title="pdf.MAX_DEFLATE_BLOCKS on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_DEFLATE_BLOCKS: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_DEPTH"><a class="ref-name" href="#pdf-MAX_DEPTH">pdf.MAX_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L7" target="_blank" rel="noopener" title="pdf.MAX_DEPTH on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_DEPTH"><a class="ref-name" href="#pdf-MAX_DEPTH">pdf.MAX_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L7" target="_blank" rel="noopener" title="pdf.MAX_DEPTH on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_DEPTH: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_DOC_TEXT_DECODE"><a class="ref-name" href="#pdf-MAX_DOC_TEXT_DECODE">pdf.MAX_DOC_TEXT_DECODE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L14" target="_blank" rel="noopener" title="pdf.MAX_DOC_TEXT_DECODE on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_DOC_TEXT_DECODE"><a class="ref-name" href="#pdf-MAX_DOC_TEXT_DECODE">pdf.MAX_DOC_TEXT_DECODE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L14" target="_blank" rel="noopener" title="pdf.MAX_DOC_TEXT_DECODE on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_DOC_TEXT_DECODE: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_DOC_TEXT_OUTPUT"><a class="ref-name" href="#pdf-MAX_DOC_TEXT_OUTPUT">pdf.MAX_DOC_TEXT_OUTPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L15" target="_blank" rel="noopener" title="pdf.MAX_DOC_TEXT_OUTPUT on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_DOC_TEXT_OUTPUT"><a class="ref-name" href="#pdf-MAX_DOC_TEXT_OUTPUT">pdf.MAX_DOC_TEXT_OUTPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L15" target="_blank" rel="noopener" title="pdf.MAX_DOC_TEXT_OUTPUT on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_DOC_TEXT_OUTPUT: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_FILE_SIZE"><a class="ref-name" href="#pdf-MAX_FILE_SIZE">pdf.MAX_FILE_SIZE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L4" target="_blank" rel="noopener" title="pdf.MAX_FILE_SIZE on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_FILE_SIZE"><a class="ref-name" href="#pdf-MAX_FILE_SIZE">pdf.MAX_FILE_SIZE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L4" target="_blank" rel="noopener" title="pdf.MAX_FILE_SIZE on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_FILE_SIZE: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_OBJSTM_N"><a class="ref-name" href="#pdf-MAX_OBJSTM_N">pdf.MAX_OBJSTM_N</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L10" target="_blank" rel="noopener" title="pdf.MAX_OBJSTM_N on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_OBJSTM_N"><a class="ref-name" href="#pdf-MAX_OBJSTM_N">pdf.MAX_OBJSTM_N</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L10" target="_blank" rel="noopener" title="pdf.MAX_OBJSTM_N on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_OBJSTM_N: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_OBJSTM_SIZE"><a class="ref-name" href="#pdf-MAX_OBJSTM_SIZE">pdf.MAX_OBJSTM_SIZE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L9" target="_blank" rel="noopener" title="pdf.MAX_OBJSTM_SIZE on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_OBJSTM_SIZE"><a class="ref-name" href="#pdf-MAX_OBJSTM_SIZE">pdf.MAX_OBJSTM_SIZE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L9" target="_blank" rel="noopener" title="pdf.MAX_OBJSTM_SIZE on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_OBJSTM_SIZE: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_PAGES"><a class="ref-name" href="#pdf-MAX_PAGES">pdf.MAX_PAGES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L17" target="_blank" rel="noopener" title="pdf.MAX_PAGES on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_PAGES"><a class="ref-name" href="#pdf-MAX_PAGES">pdf.MAX_PAGES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L17" target="_blank" rel="noopener" title="pdf.MAX_PAGES on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_PAGES: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_PAREN_DEPTH"><a class="ref-name" href="#pdf-MAX_PAREN_DEPTH">pdf.MAX_PAREN_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L8" target="_blank" rel="noopener" title="pdf.MAX_PAREN_DEPTH on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_PAREN_DEPTH"><a class="ref-name" href="#pdf-MAX_PAREN_DEPTH">pdf.MAX_PAREN_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L8" target="_blank" rel="noopener" title="pdf.MAX_PAREN_DEPTH on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_PAREN_DEPTH: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_PREALLOC"><a class="ref-name" href="#pdf-MAX_PREALLOC">pdf.MAX_PREALLOC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L16" target="_blank" rel="noopener" title="pdf.MAX_PREALLOC on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_PREALLOC"><a class="ref-name" href="#pdf-MAX_PREALLOC">pdf.MAX_PREALLOC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L16" target="_blank" rel="noopener" title="pdf.MAX_PREALLOC on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_PREALLOC: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_STREAM_DECODE"><a class="ref-name" href="#pdf-MAX_STREAM_DECODE">pdf.MAX_STREAM_DECODE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L13" target="_blank" rel="noopener" title="pdf.MAX_STREAM_DECODE on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_STREAM_DECODE"><a class="ref-name" href="#pdf-MAX_STREAM_DECODE">pdf.MAX_STREAM_DECODE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L13" target="_blank" rel="noopener" title="pdf.MAX_STREAM_DECODE on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_STREAM_DECODE: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_TOTAL_OBJSTM_SLOTS"><a class="ref-name" href="#pdf-MAX_TOTAL_OBJSTM_SLOTS">pdf.MAX_TOTAL_OBJSTM_SLOTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L12" target="_blank" rel="noopener" title="pdf.MAX_TOTAL_OBJSTM_SLOTS on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_TOTAL_OBJSTM_SLOTS"><a class="ref-name" href="#pdf-MAX_TOTAL_OBJSTM_SLOTS">pdf.MAX_TOTAL_OBJSTM_SLOTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L12" target="_blank" rel="noopener" title="pdf.MAX_TOTAL_OBJSTM_SLOTS on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_TOTAL_OBJSTM_SLOTS: u64
@@ -460,13 +460,13 @@ pub const pdf.MAX_TOTAL_OBJSTM_SLOTS: u64
 
 Cumulative entries across all loaded object streams. Matches `MAX_XREF_SIZE`, the most objects a file can index.
 
-<div class="ref-item" id="pdf-MAX_XREF_CHAIN"><a class="ref-name" href="#pdf-MAX_XREF_CHAIN">pdf.MAX_XREF_CHAIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L6" target="_blank" rel="noopener" title="pdf.MAX_XREF_CHAIN on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_XREF_CHAIN"><a class="ref-name" href="#pdf-MAX_XREF_CHAIN">pdf.MAX_XREF_CHAIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L6" target="_blank" rel="noopener" title="pdf.MAX_XREF_CHAIN on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_XREF_CHAIN: u64
 ```
 
-<div class="ref-item" id="pdf-MAX_XREF_SIZE"><a class="ref-name" href="#pdf-MAX_XREF_SIZE">pdf.MAX_XREF_SIZE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood#L5" target="_blank" rel="noopener" title="pdf.MAX_XREF_SIZE on GitHub">pkg/pdf/obj.blood ↗</a></div>
+<div class="ref-item" id="pdf-MAX_XREF_SIZE"><a class="ref-name" href="#pdf-MAX_XREF_SIZE">pdf.MAX_XREF_SIZE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood#L5" target="_blank" rel="noopener" title="pdf.MAX_XREF_SIZE on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub const pdf.MAX_XREF_SIZE: u64
@@ -482,10 +482,10 @@ pub const pdf.MAX_XREF_SIZE: u64
 
 | File | Items |
 |---|---|
-| [pkg/pdf/lexer.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/lexer.blood) | 2 |
-| [pkg/pdf/obj.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/obj.blood) | 36 |
-| [pkg/pdf/pages.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/pages.blood) | 5 |
-| [pkg/pdf/parse.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse.blood) | 8 |
-| [pkg/pdf/parse/filters.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/parse/filters.blood) | 1 |
-| [pkg/pdf/text.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/text.blood) | 2 |
-| [pkg/pdf/write.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/pdf/write.blood) | 4 |
+| [pkg/pdf/lexer.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/lexer.blood) | 2 |
+| [pkg/pdf/obj.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/obj.blood) | 36 |
+| [pkg/pdf/pages.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/pages.blood) | 5 |
+| [pkg/pdf/parse.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse.blood) | 8 |
+| [pkg/pdf/parse/filters.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/parse/filters.blood) | 1 |
+| [pkg/pdf/text.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/text.blood) | 2 |
+| [pkg/pdf/write.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/pdf/write.blood) | 4 |

@@ -14,7 +14,7 @@ pub const JS: str = r##"// hemopedia: API reference pages. https://github.com/db
 
   // The filter narrows the index and the cards together; a method that matches keeps its card.
   const box = $('.bd-filter', glance)
-  const rows = $$('.bd-index tr', glance)
+  const rows = $$('.bd-index tr[data-n]', glance)
   const cards = $$('.bd-item')
   box.hidden = false
   // What a screen reader hears: how many items the filter left, and what a button just did.
@@ -27,6 +27,7 @@ pub const JS: str = r##"// hemopedia: API reference pages. https://github.com/db
     const words = box.value.toLowerCase().split(/\s+/).filter(Boolean)
     const hit = (n) => words.every((w) => n.includes(w))
     for (const r of rows) r.classList.toggle('bd-hide', !hit(r.dataset.n))
+    for (const g of $$('.bd-index tbody', glance)) g.classList.toggle('bd-hide', !$('tr[data-n]:not(.bd-hide)', g))
     for (const c of cards) {
       const own = hit(c.dataset.n) || $$('.bd-m', c).some((m) => hit(m.dataset.n))
       c.classList.toggle('bd-hide', words.length > 0 && !own)

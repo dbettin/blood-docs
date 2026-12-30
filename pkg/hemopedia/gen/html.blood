@@ -7,32 +7,32 @@ namespace hemopedia.gen
 /// asks for light.
 pub const SHELL_CSS: str = r##"/* hemopedia.gen: the page around hemopedia's cards. */
 :root {
-  --mono: "Open Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; --sans: var(--mono);
+  --mono: "OpenMono Kinky", ui-monospace, "SF Mono", Menlo, Consolas, monospace; --sans: var(--mono); --cond: "OpenMono Cond", var(--mono);
   --bg: #0a0a0a; --bg-2: #0f0f0f; --panel: #141414; --panel-2: #1a1a1a; --line: #242424; --line-2: #333;
   --ink: #ededed; --ink-2: #a8a8a8; --ink-3: #8f8f8f; --red: #dc1f3a; --red-ink: #ff5c73; --red-soft: rgba(220, 31, 58, .14);
-  --ok: #5fd18b; --ok-soft: rgba(95, 209, 139, .12);
+  --ok: #5fd18b; --ok-soft: rgba(95, 209, 139, .12); --glow: 0 0 0 1px rgba(220, 31, 58, .07), 0 8px 32px rgba(220, 31, 58, .13);
   --c-kw: #ff5a72; --c-ty: #f6b7c6; --c-str: #e3bf7f; --c-num: #84cfc6; --c-com: #8b8b8b; --c-attr: #c6a3ff; --c-fn: #fff; --c-op: #9a9a9a;
   color-scheme: dark;
 }
 [data-theme="light"] {
   --bg: #f7f4ee; --bg-2: #f1ede5; --panel: #fffdf9; --panel-2: #f4efe6; --line: #e4ddd1; --line-2: #d3cabb;
   --ink: #161412; --ink-2: #57524b; --ink-3: #6b655c; --red: #c8102e; --red-ink: #a80e28; --red-soft: rgba(200, 16, 46, .09);
-  --ok: #16683a; --ok-soft: rgba(31, 138, 76, .1);
+  --ok: #16683a; --ok-soft: rgba(31, 138, 76, .1); --glow: 0 0 0 1px rgba(200, 16, 46, .05), 0 8px 28px rgba(200, 16, 46, .1);
   --c-kw: #c8102e; --c-ty: #8a2d52; --c-str: #855708; --c-num: #11736a; --c-com: #6e675d; --c-attr: #6b3fc4; --c-fn: #161412; --c-op: #6b655c;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { scroll-padding-top: 77px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 var(--sans); }
 a { color: var(--red-ink); text-underline-offset: 3px; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--red-ink); outline-offset: 2px; }
 .skip { position: absolute; left: 8px; top: -48px; padding: 8px 12px; background: var(--panel); border-radius: 6px; z-index: 10; }
 .skip:focus { top: 8px; }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
-.brand { font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
-.brand span { color: var(--ink-3); font-weight: 400; }
+.brand { font: 500 24px/1 var(--cond); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand span { margin-left: 8px; padding-left: 12px; border-left: 1px solid var(--line-2); color: var(--ink-3); font: 400 13px/1 var(--mono); letter-spacing: .12em; }
 .find { position: relative; flex: 1; max-width: 520px; margin-left: auto; }
-.find input { width: 100%; font: 14px var(--mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 12px; }
+.find input { width: 100%; font: 14px var(--mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line-2); border-radius: 3px; padding: 8px 12px; }
 .find ul { position: absolute; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; max-height: 70vh; overflow: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
 .find li a { display: block; padding: 7px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
 .find li a b { font-weight: 600; overflow-wrap: anywhere; }
@@ -41,21 +41,27 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .find p { margin: 0; padding: 8px 10px; color: var(--ink-3); }
 .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
 .side { position: sticky; top: 57px; align-self: start; max-height: calc(100vh - 57px); overflow: auto; padding: 24px 16px 24px 20px; border-right: 1px solid var(--line); }
-.side h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.side h2 { margin: 0 0 8px; font: 500 14px/1.2 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 .side ul { margin: 0; padding: 0; list-style: none; }
-.side a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-size: 14px; overflow-wrap: break-word; }
+.side a { display: block; padding: 4px 8px; color: var(--ink-2); text-decoration: none; font-size: 14px; overflow-wrap: break-word; }
 .side a:hover { color: var(--ink); background: var(--panel); }
-.side a[aria-current="page"] { color: var(--ink); background: var(--red-soft); }
+.side a[aria-current="page"] { color: #fff; background: var(--red); }
 main { min-width: 0; padding: 28px 40px 64px; }
-main h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.2; overflow-wrap: anywhere; }
-main h2 { margin: 40px 0 12px; font-size: 21px; }
-main h3 { margin: 28px 0 10px; font-size: 17px; }
-figure.code { margin: 18px 0 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+main :is(h1, h2, h3) { font-family: var(--cond); font-weight: 500; letter-spacing: .04em; }
+main h1 { margin: 0 0 12px; font-size: 38px; line-height: 1.2; overflow-wrap: anywhere; }
+.guide main h1 { text-transform: uppercase; }
+main h1[align="center"] { font-size: clamp(38px, 5vw, 58px); }
+main h1:not([align])::after { content: ""; display: block; height: 4px; margin-top: 16px; background: linear-gradient(90deg, var(--red) 0 72px, var(--line) 72px); }
+main h2 { display: table; margin: 40px 0 12px; padding: 4px 12px; font-size: 23px; line-height: 1.3; text-transform: uppercase; background: var(--red); color: #fff; }
+main h2 :is(a, code) { color: inherit; background: none; }
+main h3 { margin: 28px 0 10px; font-size: 18px; }
+main :is(.bd-glance, .bd-item) { border-radius: 3px; box-shadow: var(--glow); }
+figure.code { margin: 18px 0 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 3px; box-shadow: var(--glow); overflow: hidden; }
 figure.code figcaption { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); font: 12px/1 var(--mono); color: var(--ink-3); background: var(--bg-2); }
 figure.code .copy { margin-left: auto; background: none; border: 0; color: var(--ink-2); font: 12px var(--mono); cursor: pointer; padding: 2px 4px; }
 figure.code .copy:hover { color: var(--ink); }
 figure.code pre { margin: 0; border: 0; border-radius: 0; }
-main pre { overflow-x: auto; padding: 14px 16px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; font: 13.5px/1.6 var(--mono); }
+main pre { overflow-x: auto; padding: 14px 16px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 3px; font: 13.5px/1.6 var(--mono); }
 main code { font-family: var(--mono); font-size: .92em; }
 main :not(pre) > code { padding: 1px 5px; background: var(--panel-2); border-radius: 4px; overflow-wrap: anywhere; }
 main table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; display: block; overflow-x: auto; }
@@ -80,14 +86,18 @@ a.name:hover { text-decoration: underline; }
 @media (min-width: 1180px) {
   .guide .layout { grid-template-columns: 240px minmax(0, 1fr) 220px; }
   .guide .toc { display: block; position: sticky; top: 57px; align-self: start; max-height: calc(100vh - 57px); overflow: auto; padding: 32px 20px; font-size: 13px; }
-  .toc h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .toc h2 { margin: 0 0 8px; font: 500 14px/1.2 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
   .toc ul { margin: 0; padding: 0; list-style: none; }
   .toc a { display: block; padding: 3px 0; color: var(--ink-2); text-decoration: none; }
   .toc a:hover { color: var(--ink); }
   .toc .d3 { padding-left: 14px; }
 }
-footer { padding: 24px 40px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 24px 40px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+.badge { display: block; }
+.badge svg { display: block; }
+.badge:hover svg { filter: brightness(1.12); }
 @media (max-width: 820px) {
+  html { scroll-padding-top: 126px; }
   .top { flex-wrap: wrap; padding: 10px 14px; }
   .find { flex-basis: 100%; max-width: none; }
   .layout { display: block; }
@@ -99,7 +109,8 @@ footer { padding: 24px 40px; border-top: 1px solid var(--line); color: var(--ink
   .js .has-menu .side:not(.open) { display: none; }
   .has-menu .side ul { display: block; }
   main { padding: 20px 14px 48px; }
-  main h1 { font-size: 24px; }
+  .brand span { display: none; }
+  main h1 { font-size: 30px; }
   footer { padding: 20px 14px; }
 }
 "##
@@ -186,7 +197,7 @@ pub fn shell(g: Generated, slug: str, title: str, article: str, toc: [pagelib.To
     out.push_str("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
     out.push_str("<title>${esc(if slug == OVERVIEW { heading.clone() } else { "$title · ${g.title} $what" })}</title>")
     out.push_str("<script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light'</script>")
-    out.push_str("<link rel=\"stylesheet\" href=\"assets/shell.css\"><script src=\"assets/search.js\" defer></script><script src=\"assets/shell.js\" defer></script>")
+    out.push_str("<link rel=\"stylesheet\" href=\"assets/fonts.css\"><link rel=\"stylesheet\" href=\"assets/shell.css\"><script src=\"assets/search.js\" defer></script><script src=\"assets/shell.js\" defer></script>")
     if styled { out.push_str("<link rel=\"stylesheet\" href=\"assets/style/style.css\">") }
     if whole { out.push_str("<script>document.documentElement.classList.add('js')</script>") }
     let guide = slug == OVERVIEW || g.guides.any({ x => x.slug == slug })
@@ -224,7 +235,7 @@ pub fn shell(g: Generated, slug: str, title: str, article: str, toc: [pagelib.To
         }
         out.push_str("</nav>")
     }
-    out.push_str("</div><footer>Generated from the source with ${esc(g.version)} by hemopedia.</footer></body></html>\n")
+    out.push_str("</div><footer><span>Generated from the source with ${esc(g.version)}.</span><a class=\"badge\" href=\"https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia\">${hemopedia.BADGE}</a></footer></body></html>\n")
     std.text.from_utf8_lossy(out.view_of())
 }
 
@@ -272,6 +283,7 @@ pub fn write_html(out: str, g: Generated, build: str, style: str = "") needs { s
     std.sys.Fs.make_dir_all(assets)?
     write(std.path.join(assets, "hemopedia.css"), hemopedia.CSS)?
     write(std.path.join(assets, "hemopedia.js"), hemopedia.JS)?
+    write(std.path.join(assets, "fonts.css"), FONTS_CSS)?
     write(std.path.join(assets, "shell.css"), SHELL_CSS)?
     write(std.path.join(assets, "shell.js"), SHELL_JS)?
     write(std.path.join(assets, "search.js"), "window.hemopediaIndex = $items;\n")?

@@ -73,7 +73,7 @@ test "examples become a runnable block, with the code above main kept apart" {
 
 test "the index lists top-level items by kind, and trait impls group by type" {
     let out = page(rendered(), Options { prefixes: ["std."], build: "", assets: "" })
-    assert out.contains("<tr data-n=\"std.bag\"><td><span class=\"bd-kind k-struct\">struct</span></td><td><a href=\"#std-Bag\">Bag</a> <span class=\"bd-count\">+1</span></td><td>A bag.</td></tr>")
+    assert out.contains("<tr class=\"bd-group\"><th colspan=\"3\" scope=\"rowgroup\"><a class=\"bd-kind k-struct\" href=\"#structs\">Structs</a><b>1</b></th></tr><tr data-n=\"std.bag\"><td><a href=\"#std-Bag\">Bag</a></td><td>A bag.</td><td><span class=\"bd-count\" title=\"1 more inside\">+1</span></td></tr></tbody>")
     assert out.contains("<a class=\"bd-chip\" href=\"#traits\"><span class=\"bd-kind k-trait\">Traits</span><b>1</b></a>")
     assert out.contains("placeholder=\"Filter 4 items\"")
     assert out.contains("<h3 class=\"bd-owner\" id=\"of-std-u8\">std.u8</h3>")
