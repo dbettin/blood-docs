@@ -1,4 +1,4 @@
-// What the tour and the playground share: running a program into the output pane, the list that
+// What the tour and the Lab share: running a program into the output pane, the list that
 // opens from the bar, Hemo-chan's moods and the theme button.
 window.BloodStage = (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)')

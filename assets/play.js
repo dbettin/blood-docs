@@ -1,4 +1,4 @@
-// The playground: an editor that fills the window beside its output, a list of examples and the
+// The Lab: an editor that fills the window beside its output, a list of examples and the
 // programs you saved, and links that carry a program to someone else.
 (() => {
   const EXAMPLES = {
@@ -60,7 +60,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   const $ = (id) => document.getElementById(id)
   const reset = $('play-reset'), name = $('play-name'), src = $('play-src'), saveBtn = $('play-save'), shareBtn = $('play-share')
 
-  // `#tour=errors` was the tour inside the playground.
+  // `#tour=errors` was the tour inside the Lab.
   if (location.hash.startsWith('#tour=')) { location.replace(`tour/#${location.hash.slice(6)}`); return }
 
   S.theme($('play-theme'))
@@ -318,7 +318,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   })
   $('play-copy-md').addEventListener('click', async () => {
     const n = shareName()
-    const md = `\`\`\`blood\n${ed.get().replace(/\n+$/, '')}\n\`\`\`\n\n[${n ? `Run “${n}”` : 'Run it'} in the Blood playground](${linkEl.value})\n`
+    const md = `\`\`\`blood\n${ed.get().replace(/\n+$/, '')}\n\`\`\`\n\n[${n ? `Run “${n}”` : 'Run it'} in the Blood Lab](${linkEl.value})\n`
     const ok = await copy(md)
     said(ok ? 'Markdown copied to your clipboard' : "This browser wouldn't copy it", !ok)
   })

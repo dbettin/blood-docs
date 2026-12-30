@@ -1,7 +1,7 @@
 // View source, on every page with a .src-btn: a dialog with the files that make the page, from
 // the #page-source data the build writes. A file of this repository loads from
 // /source/PATH.html, which the docs build highlights. A package's own files load from the package
-// site's source browser, and its links open inside the dialog. In the playground and the tour, the
+// site's source browser, and its links open inside the dialog. In the Lab and the tour, the
 // program in the editor comes first. While the dialog is open the page behind is inert, Tab stays
 // inside, Escape closes it and focus goes back to the button. The styles are at the end.
 (() => {

@@ -34,6 +34,7 @@ pub struct Shell {
 
 /// The address of `to`, a docs page or a part of the package site, on the page `s`.
 priv fn at(s: Shell, to: str) -> str {
+    if to.starts_with("https://") { return to.clone() }
     if to.starts_with(docslib.PACKAGES_URL) { "${s.packages}${to[docslib.PACKAGES_URL.len()..to.len()]}" } else { "${s.docs}$to" }
 }
 
@@ -97,13 +98,13 @@ priv fn new_tab_mark(mut v: web.View<()>) {
 
 /// The links of the top bar, also shown at the top of the sidebar on phones.
 priv fn top_links(mut v: web.View<()>, s: Shell) {
-    let links: [(str, str)] = [("reference.html", "Reference"), (docslib.PACKAGES_URL, "Packages"), ("playground.html", "Playground"), ("mcp.html", "MCP")]
+    let links: [(str, str)] = [("reference.html", "Reference"), (docslib.PACKAGES_URL, "Packages"), (docslib.LAB_URL, "Lab"), ("mcp.html", "MCP")]
     for (to, label) in links {
         v.link(at(s, to)) { v =>
             // The MCP link stays in the top bar on small screens, where the others move to the sidebar.
             if to == "mcp.html" { v.class("top-mcp"); v.attr("title", "Connect an agent to these docs over MCP") }
-            if to == "${s.current}.html" || (to == docslib.PACKAGES_URL && s.current.starts_with(to)) { v.attr("aria-current", "page") }
-            let app = is_app(to.replace(".html", ""))
+            if to == docslib.page_href(s.current) || (to == docslib.PACKAGES_URL && s.current.starts_with(to)) { v.attr("aria-current", "page") }
+            let app = to == docslib.LAB_URL || is_app(to.replace(".html", ""))
             if app { new_tab(mut v) }
             v.text(label)
             if app { new_tab_mark(mut v) }
@@ -149,7 +150,7 @@ priv fn nav_item(mut v: web.View<()>, s: Shell, slug: str, titles: Map<str, str>
     }
     let .Some(title) = titles.lookup(slug) else { return }
     v.li { v =>
-        v.link("${s.docs}${docslib.page_href(slug)}") { v =>
+        v.link(at(s, docslib.page_href(slug))) { v =>
             if slug == s.current { v.attr("aria-current", "page") }
             let label = docslib.nav_label(slug, title)
             if label != title { v.attr("title", title) }
@@ -324,7 +325,7 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                 }
                 v.link("https://hemopedia.blooddocs.dev") { v => v.class("foot-made"); raw(mut v, hemopedia.BADGE) }
             }
-            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search")])
+            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), (docslib.LAB_URL, "Lab"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
             foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub"), ("${d}about.html#community", "Community")])
         }

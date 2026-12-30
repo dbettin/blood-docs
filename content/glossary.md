@@ -351,7 +351,7 @@ A standard set of system calls for WebAssembly programs that run outside a brows
 
 ### WebAssembly
 
-A format for programs that run in a web browser. The [playground](playground) compiles your code to it. <span class="more">[WebAssembly](webassembly) · [MDN: WebAssembly concepts](https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Concepts)</span>
+A format for programs that run in a web browser. The [Lab](https://lab.blooddocs.dev/) compiles your code to it. <span class="more">[WebAssembly](webassembly) · [MDN: WebAssembly concepts](https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Concepts)</span>
 
 ### Workspace
 

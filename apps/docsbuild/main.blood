@@ -126,6 +126,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         verified: load_verified(root)?,
         runnable: load_runnable(root)?,
         names: load_names(root, std_ref)?,
+        lab: docslib.LAB_URL,
     }
     let modules: Vec<str> = if std_ref is .Some(r) { r.pages.clone() } else { [] }
     let nav = docslib.nav_with(modules, load_packages(root)?)
