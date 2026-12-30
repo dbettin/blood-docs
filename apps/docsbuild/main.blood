@@ -7,7 +7,7 @@ namespace docsbuild
 priv const ORIGIN: str = "https://blood-docs.exe.xyz"
 
 /// The files in assets/ a page can ask for. web_build gives each a name with its hash.
-priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "keys.js", "source.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
+priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "talk.js", "keys.js", "source.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
 
 /// The files of a page that runs `names` after site.js, then keys.js, the keyboard shortcuts, and
 /// source.js, the View source dialog. `js` maps each script and Hemo-chan's files to their hashed
@@ -208,7 +208,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         let prev: Option<view Page> = if i > 0 { pages.get_view(i - 1) } else { .None }
         let next = pages.get_view(i + 1)
         let is_ref = list_of(page.slug) is .Some(_)
-        let extra: Vec<str> = if is_ref { ["reference.js"] } else { [] }
+        let extra: Vec<str> = if is_ref { ["reference.js"] } else if page.slug == "mcp" { ["talk.js"] } else { [] }
         shell.body_class = if is_ref { if docslib.is_module(page.slug) { "ref-page std-page" } else { "ref-page" } } else { "" }
         // The Reference page stands alone: the top bar leads to it, and it is the list itself.
         if page.slug == "reference" { shell.body_class = "ref-page standalone" }
