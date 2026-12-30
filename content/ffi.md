@@ -48,7 +48,7 @@ void stats_each(const double *xs, size_t n, void (*visit)(double, void *), void 
 
 This is [`examples/c-library`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/c-library) from the Blood repository. Its test passes with blood 0.0.21. `blood run` prints `mean 5.0, with 1 of 3 above it`.
 
-You can tell from the `needs { Stats }` on `above_mean` that it calls C. A test that shouldn't run the C code can provide a Blood layer for `Stats` instead, meaning a second implementation of the service written in Blood.
+You can tell from the `needs { Stats }` on `above_mean` that it calls C. A Blood layer can't stand in for an `extern service`, so a test that shouldn't run the C code needs the C calls behind a service of your own. [Tests without the C library](ffi-overview#tests-without-the-c-library) shows how.
 
 ### Calling C from worker threads
 
