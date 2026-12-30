@@ -7,7 +7,7 @@ description: K-means clustering. 18 public items.
 blood pkg add kmeans
 ```
 
-This page has the README from [pkg/kmeans](https://github.com/anomalyco/blood/tree/v0.0.27/pkg/kmeans) at v0.0.27, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/kmeans](https://github.com/anomalyco/blood/tree/v0.0.28/pkg/kmeans) at v0.0.28, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 k-means clustering over row-major `f32` or `f64` samples, in pure Blood: no FFI, no `unsafe`. The
 work is spread over `std.tasks.Tasks`, so the package declares `caps: [.Scheduler]`. It covers what
@@ -89,13 +89,13 @@ reference via `blood test pkg/kmeans/`.
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.28. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="kmeans-Assignment"><a class="ref-name" href="#kmeans-Assignment">kmeans.Assignment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L110" target="_blank" rel="noopener" title="kmeans.Assignment on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Assignment"><a class="ref-name" href="#kmeans-Assignment">kmeans.Assignment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L110" target="_blank" rel="noopener" title="kmeans.Assignment on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub struct kmeans.Assignment { labels: std.Vec<u32>, distances: std.Vec<f64> }
@@ -103,7 +103,7 @@ pub struct kmeans.Assignment { labels: std.Vec<u32>, distances: std.Vec<f64> }
 
 Nearest-centroid labels for new samples (`predict`).
 
-<div class="ref-item" id="kmeans-Model"><a class="ref-name" href="#kmeans-Model">kmeans.Model</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L88" target="_blank" rel="noopener" title="kmeans.Model on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Model"><a class="ref-name" href="#kmeans-Model">kmeans.Model</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L88" target="_blank" rel="noopener" title="kmeans.Model on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub struct kmeans.Model { k: u64, dims: u64, precision: Precision, metric: Metric, centroids: std.Vec<f64>, counts: std.Vec<u64>, labels: std.Vec<u32>, distances: std.Vec<f64>, inertia: f64, iterations: u64, history: std.Vec<f64>, stopped: Stopped }
@@ -118,7 +118,7 @@ A fitted clustering. `centroids` is row-major `k * dims`; an `f32` fit's values 
 - `inertia: f64`: The sum of `distances`.
 - `history: std.Vec<f64>`: The distance sum each iteration reported to `Options.stop`, in order.
 
-<div class="ref-item" id="kmeans-Options"><a class="ref-name" href="#kmeans-Options">kmeans.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L61" target="_blank" rel="noopener" title="kmeans.Options on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Options"><a class="ref-name" href="#kmeans-Options">kmeans.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L61" target="_blank" rel="noopener" title="kmeans.Options on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub struct kmeans.Options { k: u64, algorithm: Algorithm, init: Init, metric: Metric, max_iter: u64, stop: Stop, seed: u64, threads: u64 }
@@ -131,7 +131,7 @@ One fit's knobs. Defaults follow the Rust crate's `KMeansConfig::default()`.
 
 ## Enums
 
-<div class="ref-item" id="kmeans-Algorithm"><a class="ref-name" href="#kmeans-Algorithm">kmeans.Algorithm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L11" target="_blank" rel="noopener" title="kmeans.Algorithm on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Algorithm"><a class="ref-name" href="#kmeans-Algorithm">kmeans.Algorithm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L11" target="_blank" rel="noopener" title="kmeans.Algorithm on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub enum kmeans.Algorithm { Lloyd, MiniBatch { batch: u64 } }
@@ -142,7 +142,7 @@ Which k-means variant runs.
 - `Lloyd`: Full-batch Lloyd: every sample is reassigned and every centroid recomputed per iteration.
 - `MiniBatch { batch: u64 }`: Mini-batch k-means (Sculley 2010) over contiguous `batch`-row windows of one seeded shuffle, with per-centroid learning rate `1 / count`. `1 <= batch <= rows`.
 
-<div class="ref-item" id="kmeans-Error"><a class="ref-name" href="#kmeans-Error">kmeans.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L117" target="_blank" rel="noopener" title="kmeans.Error on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Error"><a class="ref-name" href="#kmeans-Error">kmeans.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L117" target="_blank" rel="noopener" title="kmeans.Error on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub enum kmeans.Error { Shape { len: u64, dims: u64 }, BadK { k: u64, rows: u64 }, BadBatch { batch: u64, rows: u64 }, NonFinite { index: u64 }, BadCentroids { len: u64, want: u64 }, BadOption, Overflow { iteration: u64 } }
@@ -158,7 +158,7 @@ Why a fit or prediction was refused. Nothing is computed for refused input.
 - `BadOption`: Invalid options, model shape or replay. Histogram strides are 1..=64.
 - `Overflow { iteration: u64 }`: A distance or centroid left the finite range during iteration `iteration`.
 
-<div class="ref-item" id="kmeans-Init"><a class="ref-name" href="#kmeans-Init">kmeans.Init</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L21" target="_blank" rel="noopener" title="kmeans.Init on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Init"><a class="ref-name" href="#kmeans-Init">kmeans.Init</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L21" target="_blank" rel="noopener" title="kmeans.Init on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub enum kmeans.Init { PlusPlus, RandomSample, RandomPartition, Given }
@@ -171,7 +171,7 @@ Where the first centroids come from.
 - `RandomPartition`: Every sample labelled uniformly in `0..k`; each centroid is its part's mean (zero when the part is empty, as the Rust crate leaves it).
 - `Given`: The `k * dims` row-major centroids passed to `fit_from` / `fit_from_f32`.
 
-<div class="ref-item" id="kmeans-Metric"><a class="ref-name" href="#kmeans-Metric">kmeans.Metric</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L36" target="_blank" rel="noopener" title="kmeans.Metric on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Metric"><a class="ref-name" href="#kmeans-Metric">kmeans.Metric</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L36" target="_blank" rel="noopener" title="kmeans.Metric on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub enum kmeans.Metric { Euclidean, Histogram { pad_to: u64 } }
@@ -182,7 +182,7 @@ The distance a sample keeps to a centroid.
 - `Euclidean`: Squared Euclidean distance.
 - `Histogram { pad_to: u64 }`: L1 distance between the running sums (cumulative histograms) of the two rows. The Rust crate pads rows to a multiple of its SIMD lane count and so counts the last cumulative difference once more per padding slot; `pad_to: 8` reproduces `KMeans<_, 8, _>`, and the default `1` is the plain metric.
 
-<div class="ref-item" id="kmeans-Precision"><a class="ref-name" href="#kmeans-Precision">kmeans.Precision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L84" target="_blank" rel="noopener" title="kmeans.Precision on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Precision"><a class="ref-name" href="#kmeans-Precision">kmeans.Precision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L84" target="_blank" rel="noopener" title="kmeans.Precision on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub enum kmeans.Precision { F32, F64 }
@@ -190,7 +190,7 @@ pub enum kmeans.Precision { F32, F64 }
 
 The input element type a fit ran in.
 
-<div class="ref-item" id="kmeans-Stop"><a class="ref-name" href="#kmeans-Stop">kmeans.Stop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L49" target="_blank" rel="noopener" title="kmeans.Stop on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Stop"><a class="ref-name" href="#kmeans-Stop">kmeans.Stop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L49" target="_blank" rel="noopener" title="kmeans.Stop on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub enum kmeans.Stop { NoImprovement { threshold: f64 }, NoImprovementFor { x: u64, threshold: f64, abort_on_negative: bool }, Never }
@@ -203,7 +203,7 @@ distance sum minus this one's (`+inf` before the first).
 - `NoImprovementFor { x: u64, threshold: f64, abort_on_negative: bool }`: Stop after `x` consecutive iterations with `improvement <= threshold`, or at once on a negative improvement when `abort_on_negative`.
 - `Never`: Run exactly `max_iter` iterations.
 
-<div class="ref-item" id="kmeans-Stopped"><a class="ref-name" href="#kmeans-Stopped">kmeans.Stopped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L75" target="_blank" rel="noopener" title="kmeans.Stopped on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-Stopped"><a class="ref-name" href="#kmeans-Stopped">kmeans.Stopped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L75" target="_blank" rel="noopener" title="kmeans.Stopped on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub enum kmeans.Stopped { Converged, MaxIter }
@@ -217,7 +217,7 @@ Why the iteration ended.
 
 ## Functions
 
-<div class="ref-item" id="kmeans-fit"><a class="ref-name" href="#kmeans-fit">kmeans.fit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L135" target="_blank" rel="noopener" title="kmeans.fit on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-fit"><a class="ref-name" href="#kmeans-fit">kmeans.fit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L135" target="_blank" rel="noopener" title="kmeans.fit on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub fn kmeans.fit(values: [f64], dims: u64, opts: Options) -> Model needs { std.tasks.Tasks } fails { Error }
@@ -225,7 +225,7 @@ pub fn kmeans.fit(values: [f64], dims: u64, opts: Options) -> Model needs { std.
 
 Fits `opts.k` clusters to `values` (`rows * dims`, row-major) from `opts.init`.
 
-<div class="ref-item" id="kmeans-fit_f32"><a class="ref-name" href="#kmeans-fit_f32">kmeans.fit_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L141" target="_blank" rel="noopener" title="kmeans.fit_f32 on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-fit_f32"><a class="ref-name" href="#kmeans-fit_f32">kmeans.fit_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L141" target="_blank" rel="noopener" title="kmeans.fit_f32 on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub fn kmeans.fit_f32(values: [f32], dims: u64, opts: Options) -> Model needs { std.tasks.Tasks } fails { Error }
@@ -233,7 +233,7 @@ pub fn kmeans.fit_f32(values: [f32], dims: u64, opts: Options) -> Model needs { 
 
 `fit` in `f32`: distances run in `f32`, partial centroid sums reduce in `f64`.
 
-<div class="ref-item" id="kmeans-fit_from"><a class="ref-name" href="#kmeans-fit_from">kmeans.fit_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L148" target="_blank" rel="noopener" title="kmeans.fit_from on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-fit_from"><a class="ref-name" href="#kmeans-fit_from">kmeans.fit_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L148" target="_blank" rel="noopener" title="kmeans.fit_from on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub fn kmeans.fit_from(values: [f64], dims: u64, centroids: [f64], opts: Options) -> Model needs { std.tasks.Tasks } fails { Error }
@@ -242,7 +242,7 @@ pub fn kmeans.fit_from(values: [f64], dims: u64, centroids: [f64], opts: Options
 `fit` starting from `centroids` (`k * dims`) when `opts.init` is `Init.Given`; other inits
 ignore `centroids`.
 
-<div class="ref-item" id="kmeans-fit_from_f32"><a class="ref-name" href="#kmeans-fit_from_f32">kmeans.fit_from_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L163" target="_blank" rel="noopener" title="kmeans.fit_from_f32 on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-fit_from_f32"><a class="ref-name" href="#kmeans-fit_from_f32">kmeans.fit_from_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L163" target="_blank" rel="noopener" title="kmeans.fit_from_f32 on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub fn kmeans.fit_from_f32(values: [f32], dims: u64, centroids: [f32], opts: Options) -> Model needs { std.tasks.Tasks } fails { Error }
@@ -250,7 +250,7 @@ pub fn kmeans.fit_from_f32(values: [f32], dims: u64, centroids: [f32], opts: Opt
 
 `fit_from` in `f32`.
 
-<div class="ref-item" id="kmeans-fit_replay"><a class="ref-name" href="#kmeans-fit_replay">kmeans.fit_replay</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L182" target="_blank" rel="noopener" title="kmeans.fit_replay on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-fit_replay"><a class="ref-name" href="#kmeans-fit_replay">kmeans.fit_replay</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L182" target="_blank" rel="noopener" title="kmeans.fit_replay on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub fn kmeans.fit_replay(values: [f64], dims: u64, centroids: [f64], order: [u32], starts: [u64], opts: Options) -> Model needs { std.tasks.Tasks } fails { Error }
@@ -262,7 +262,7 @@ Mini-batch `fit_from` that replays a recorded sampling schedule instead of drawi
 `min(opts.max_iter, starts.len())` iterations at most. Used to compare against another
 implementation step for step.
 
-<div class="ref-item" id="kmeans-fit_replay_f32"><a class="ref-name" href="#kmeans-fit_replay_f32">kmeans.fit_replay_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L192" target="_blank" rel="noopener" title="kmeans.fit_replay_f32 on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-fit_replay_f32"><a class="ref-name" href="#kmeans-fit_replay_f32">kmeans.fit_replay_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L192" target="_blank" rel="noopener" title="kmeans.fit_replay_f32 on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub fn kmeans.fit_replay_f32(values: [f32], dims: u64, centroids: [f32], order: [u32], starts: [u64], opts: Options) -> Model needs { std.tasks.Tasks } fails { Error }
@@ -270,7 +270,7 @@ pub fn kmeans.fit_replay_f32(values: [f32], dims: u64, centroids: [f32], order: 
 
 `fit_replay` in `f32`.
 
-<div class="ref-item" id="kmeans-predict"><a class="ref-name" href="#kmeans-predict">kmeans.predict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L202" target="_blank" rel="noopener" title="kmeans.predict on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-predict"><a class="ref-name" href="#kmeans-predict">kmeans.predict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L202" target="_blank" rel="noopener" title="kmeans.predict on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub fn kmeans.predict(m: Model, values: [f64]) -> Assignment needs { std.tasks.Tasks } fails { Error }
@@ -278,7 +278,7 @@ pub fn kmeans.predict(m: Model, values: [f64]) -> Assignment needs { std.tasks.T
 
 Labels every row of `values` with its nearest centroid of `m` (lowest index on a tie).
 
-<div class="ref-item" id="kmeans-predict_f32"><a class="ref-name" href="#kmeans-predict_f32">kmeans.predict_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood#L217" target="_blank" rel="noopener" title="kmeans.predict_f32 on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
+<div class="ref-item" id="kmeans-predict_f32"><a class="ref-name" href="#kmeans-predict_f32">kmeans.predict_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood#L217" target="_blank" rel="noopener" title="kmeans.predict_f32 on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
 ```blood sig
 pub fn kmeans.predict_f32(m: Model, values: [f32]) -> Assignment needs { std.tasks.Tasks } fails { Error }
@@ -296,5 +296,5 @@ pub fn kmeans.predict_f32(m: Model, values: [f32]) -> Assignment needs { std.tas
 
 | File | Items |
 |---|---|
-| [pkg/kmeans/engine.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/engine.blood) | 0 |
-| [pkg/kmeans/kmeans.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/kmeans/kmeans.blood) | 18 |
+| [pkg/kmeans/engine.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/engine.blood) | 0 |
+| [pkg/kmeans/kmeans.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/kmeans/kmeans.blood) | 18 |

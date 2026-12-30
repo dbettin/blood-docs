@@ -3,19 +3,19 @@ title: std/ws
 description: The compiler's diagnostic and trace types, the shape of `blood --json` diagnostics.
 ---
 
-`std/ws` has 8 public items in blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/ws` has 8 public items in blood 0.0.28. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="ws-Diagnostic"><a class="ref-name" href="#ws-Diagnostic">ws.Diagnostic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/ws/api.blood#L32" target="_blank" rel="noopener" title="ws.Diagnostic on GitHub">std/ws/api.blood ↗</a></div>
+<div class="ref-item" id="ws-Diagnostic"><a class="ref-name" href="#ws-Diagnostic">ws.Diagnostic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/std/ws/api.blood#L32" target="_blank" rel="noopener" title="ws.Diagnostic on GitHub">std/ws/api.blood ↗</a></div>
 
 ```blood sig
 pub struct ws.Diagnostic { code: str, stage: Stage, severity: Severity, symbol: std.Option<str>, message: str, span: std.Option<FileSpan>, notes: std.Vec<str>, fix: std.Option<str>, blocked_callers: u32 }
 ```
 
-<div class="ref-item" id="ws-FileSpan"><a class="ref-name" href="#ws-FileSpan">ws.FileSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/ws/api.blood#L22" target="_blank" rel="noopener" title="ws.FileSpan on GitHub">std/ws/api.blood ↗</a></div>
+<div class="ref-item" id="ws-FileSpan"><a class="ref-name" href="#ws-FileSpan">ws.FileSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/std/ws/api.blood#L22" target="_blank" rel="noopener" title="ws.FileSpan on GitHub">std/ws/api.blood ↗</a></div>
 
 ```blood sig
 pub struct ws.FileSpan { file: std.Option<str>, byte_lo: std.Option<u32>, byte_hi: std.Option<u32>, line: std.Option<u32>, col: std.Option<u32>, snippet: std.Option<str> }
@@ -23,13 +23,13 @@ pub struct ws.FileSpan { file: std.Option<str>, byte_lo: std.Option<u32>, byte_h
 
 Optional source location: 1-based `line` and `col` and half-open `[byte_lo, byte_hi)` byte offsets in `file`.
 
-<div class="ref-item" id="ws-LocalVal"><a class="ref-name" href="#ws-LocalVal">ws.LocalVal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/ws/api.blood#L45" target="_blank" rel="noopener" title="ws.LocalVal on GitHub">std/ws/api.blood ↗</a></div>
+<div class="ref-item" id="ws-LocalVal"><a class="ref-name" href="#ws-LocalVal">ws.LocalVal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/std/ws/api.blood#L45" target="_blank" rel="noopener" title="ws.LocalVal on GitHub">std/ws/api.blood ↗</a></div>
 
 ```blood sig
 pub struct ws.LocalVal { name: str, value: str }
 ```
 
-<div class="ref-item" id="ws-TraceFrame"><a class="ref-name" href="#ws-TraceFrame">ws.TraceFrame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/ws/api.blood#L49" target="_blank" rel="noopener" title="ws.TraceFrame on GitHub">std/ws/api.blood ↗</a></div>
+<div class="ref-item" id="ws-TraceFrame"><a class="ref-name" href="#ws-TraceFrame">ws.TraceFrame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/std/ws/api.blood#L49" target="_blank" rel="noopener" title="ws.TraceFrame on GitHub">std/ws/api.blood ↗</a></div>
 
 ```blood sig
 pub struct ws.TraceFrame { symbol: str, span: std.Option<FileSpan>, locals: std.Vec<LocalVal> }
@@ -37,7 +37,7 @@ pub struct ws.TraceFrame { symbol: str, span: std.Option<FileSpan>, locals: std.
 
 One live frame of a traced run, innermost first: where it stood and its named locals.
 
-<div class="ref-item" id="ws-TraceStep"><a class="ref-name" href="#ws-TraceStep">ws.TraceStep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/ws/api.blood#L56" target="_blank" rel="noopener" title="ws.TraceStep on GitHub">std/ws/api.blood ↗</a></div>
+<div class="ref-item" id="ws-TraceStep"><a class="ref-name" href="#ws-TraceStep">ws.TraceStep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/std/ws/api.blood#L56" target="_blank" rel="noopener" title="ws.TraceStep on GitHub">std/ws/api.blood ↗</a></div>
 
 ```blood sig
 pub struct ws.TraceStep { step: u64, kind: TraceKind, symbol: str, span: std.Option<FileSpan> }
@@ -46,13 +46,13 @@ pub struct ws.TraceStep { step: u64, kind: TraceKind, symbol: str, span: std.Opt
 
 ## Enums
 
-<div class="ref-item" id="ws-Severity"><a class="ref-name" href="#ws-Severity">ws.Severity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/ws/api.blood#L4" target="_blank" rel="noopener" title="ws.Severity on GitHub">std/ws/api.blood ↗</a></div>
+<div class="ref-item" id="ws-Severity"><a class="ref-name" href="#ws-Severity">ws.Severity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/std/ws/api.blood#L4" target="_blank" rel="noopener" title="ws.Severity on GitHub">std/ws/api.blood ↗</a></div>
 
 ```blood sig
 pub enum ws.Severity { Error, Warning, Advice }
 ```
 
-<div class="ref-item" id="ws-Stage"><a class="ref-name" href="#ws-Stage">ws.Stage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/ws/api.blood#L8" target="_blank" rel="noopener" title="ws.Stage on GitHub">std/ws/api.blood ↗</a></div>
+<div class="ref-item" id="ws-Stage"><a class="ref-name" href="#ws-Stage">ws.Stage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/std/ws/api.blood#L8" target="_blank" rel="noopener" title="ws.Stage on GitHub">std/ws/api.blood ↗</a></div>
 
 ```blood sig
 pub enum ws.Stage { Load, Sig, Check, Contract, Expand, Access, Lower, Solve, Lint }
@@ -60,7 +60,7 @@ pub enum ws.Stage { Load, Sig, Check, Contract, Expand, Access, Lower, Solve, Li
 
 Compiler or lint stage that produced a diagnostic.
 
-<div class="ref-item" id="ws-TraceKind"><a class="ref-name" href="#ws-TraceKind">ws.TraceKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/std/ws/api.blood#L53" target="_blank" rel="noopener" title="ws.TraceKind on GitHub">std/ws/api.blood ↗</a></div>
+<div class="ref-item" id="ws-TraceKind"><a class="ref-name" href="#ws-TraceKind">ws.TraceKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/std/ws/api.blood#L53" target="_blank" rel="noopener" title="ws.TraceKind on GitHub">std/ws/api.blood ↗</a></div>
 
 ```blood sig
 pub enum ws.TraceKind { Step, Branch { to_bb: u32 }, Call, Return }
@@ -78,4 +78,4 @@ The VM ring and the workspace wire format share the same branch destination.
 
 | File | Items |
 |---|---|
-| [std/ws/api.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/ws/api.blood) | 8 |
+| [std/ws/api.blood](https://github.com/anomalyco/blood/blob/v0.0.28/std/ws/api.blood) | 8 |

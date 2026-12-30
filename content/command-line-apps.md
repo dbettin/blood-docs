@@ -203,7 +203,7 @@ Usage: shot [OPTIONS] <COMMAND>
 For more information, try '--help'.
 ```
 
-If you parse without `cli.run`, the failure is a `cli.Usage`. Its `code` is 0 for help, version and completions, and 2 for a mistake. `cli.report(u)` prints it to the right stream and returns that code.
+If you parse without `cli.run`, the failure is a `cli.Usage`. Its `code` is 0 for help, version and completions, and 2 for a mistake. `cli.report(u)` prints it to the right stream and returns that code. Since 0.0.28 it returns 1 instead when it can't write help, version or completions to stdout, as with `--help > /dev/full`. A pipe closed by the reader still returns 0 once the program [ignores SIGPIPE](#piping-into-head).
 
 To refuse a line for a reason of your own, call `cli.refuse("...")`. It returns a `cli.Usage` that you then `fail` with.
 

@@ -295,7 +295,7 @@ In Go, a slice through the middle of a character gives bytes that aren't valid U
 
 ## What's missing
 
-As of Blood 0.0.27, these aren't in std:
+As of Blood 0.0.28, these aren't in std:
 
 - Normalization to NFC, NFD, NFKC or NFKD. Blood 0.0.27 adds `std.text.decompose`, `compose` and `combining_class` for single scalars, which a whole-string normalizer can be built on, but no function that normalizes a `str`.
 - Full case mapping and full case folding, so `ß` doesn't become `SS` and a final `Σ` lowercases to `σ` instead of `ς`. There are no locale rules either, such as Turkish dotted and dotless `i`.

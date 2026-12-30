@@ -20,28 +20,30 @@ Blood is designed so that safe code can't corrupt memory and a dependency can't 
 
 Nobody independent has audited `std.crypto`, BLAKE3 in `std.hash`, or the `tls`, `tls.io`, `http.tls`, `crypto`, `jwt`, `bls`, `kzg`, `merkle` and `secp256k1` packages. Expect their APIs to change. Blood's CI runs them against known test vectors and checks that they run in constant time, but those checks have gaps: arm64 has no dynamic constant-time test, `--dev` builds have none at all, and Argon2 isn't covered. Never put real secrets through a `--dev` build.
 
-For a production server, end TLS in front of Blood (with a proxy like Caddy or nginx, or Cloudflare) or [use OpenSSL](#using-openssl-instead) through its C library. `blood update` doesn't use Blood's TLS either; it downloads with `curl` or `gh`.
+For a production server, end TLS in front of Blood (with a proxy like Caddy or nginx, or Cloudflare) or [use AWS-LC](#using-aws-lc-instead) through its C library. `blood update` doesn't use Blood's TLS either; it downloads with `curl` or `gh`.
 
 Blood's own TLS speaks TLS 1.3 only, with no TLS 1.2, and doesn't check whether a certificate was revoked.
 
-## Using OpenSSL instead
+## Using AWS-LC instead
 
-The `crypto` package (HMAC, PBKDF2, Argon2, Ed25519 and AES-GCM) and the `tls` package work through services, `crypto.Crypto` and `tls.Tls`. Neither has a default layer, so whoever runs the program picks the backend with `provide`, and the code that hashes or encrypts doesn't change:
+The `crypto` package (HMAC, PBKDF2, Argon2, Ed25519 and AES-GCM) and the `tls` package work through services, `crypto.Crypto` and `tls.Tls`. A service is an interface your code calls, and a layer is one implementation of it. Neither has a default layer, so whoever runs the program picks the backend with `provide`, and the code that hashes or encrypts doesn't change:
 
 | Backend | Layers to provide | What it is |
 |---|---|---|
 | Blood's own | `crypto.Unaudited`, `tls.Unaudited` | Pure Blood. `crypto.Unaudited` calls `std.crypto`. Unaudited, as the name says |
-| OpenSSL 3 | `crypto.openssl.Sys, crypto.openssl.Live`, `tls.openssl.Sys, tls.openssl.Live` | Calls the system's `libcrypto` and `libssl`, version 3.0 or later |
+| AWS-LC | `crypto.awslc.Sys, crypto.awslc.Live`, `tls.awslc.Sys, tls.awslc.Live` | Amazon's fork of BoringSSL, plus the reference Argon2, linked into your program. New in 0.0.28 |
 | None | `tls.Disabled` | Refuses every TLS connection with `tls.Error.Disabled`. For a program that only speaks plain HTTP, such as a server behind a proxy, and for tests. New in 0.0.27 |
 
-The OpenSSL packages run C code, so you add them with `--allow-ffi`:
+In 0.0.28 `crypto.awslc` and `tls.awslc` replaced `crypto.openssl` and `tls.openssl`, which called the system's OpenSSL 3 on Linux only. You don't install AWS-LC. The first build for a target downloads a prebuilt archive of it, checks the archive's SHA-256 against the one the package pins, and links it statically, so the program doesn't load `libssl` or `libcrypto` at run time. Archives exist for `linux-x64`, `linux-arm64`, `macos-arm64`, `macos-x64`, `windows-x64`, `ios-arm64`, `ios-sim-arm64` and `android-arm64`. Building for any other target, such as a musl one, `windows-arm64` or WebAssembly, stops with "package 'crypto.awslc' declares no prebuilt native archive for target 'wasm32-wasi'".
+
+The packages run C code, so you add them with `--allow-ffi`:
 
 ```sh
 blood pkg add crypto
-blood pkg add crypto.openssl --allow-ffi
+blood pkg add crypto.awslc --allow-ffi
 ```
 
-Without `allow_ffi: true` on the dependency, `blood pkg lock` refuses it with "requires allow_ffi: true". That flag gives OpenSSL and the packages' C shims every privilege your program has. Then provide both layers where your program starts:
+Without `allow_ffi: true` on the dependency, `blood pkg lock` refuses it with "requires allow_ffi: true". That flag gives AWS-LC and the packages' C shims every privilege your program has. Then provide both layers where your program starts:
 
 ```blood show title="main.blood"
 fn sign(key: [u8], body: [u8]) -> [u8; 32] needs { crypto.Crypto } fails { crypto.Error } {
@@ -49,22 +51,22 @@ fn sign(key: [u8], body: [u8]) -> [u8; 32] needs { crypto.Crypto } fails { crypt
 }
 
 pub fn main() needs { std.sys.Stdio } fails { crypto.Error, std.sys.IoError } {
-    let tag = provide { crypto.openssl.Sys, crypto.openssl.Live } {
+    let tag = provide { crypto.awslc.Sys, crypto.awslc.Live } {
         sign(b"key", b"message")?
     }
     std.sys.Stdio.write_out("tag starts with ${tag[0]}\n")?
 }
 ```
 
-In a test you can provide `crypto.Unaudited` instead and get the same tag. Forget the `provide` and `blood check` stops with `service_wiring`. For TLS, add `tls` with `--caps Fs` and `tls.openssl` with `--allow-ffi --caps Fs,Random`, then provide `tls.openssl.Sys, tls.openssl.Live`.
+It prints `tag starts with 110`. In a test you can provide `crypto.Unaudited` instead and get the same tag. Forget the `provide` and `blood check` stops with `service_wiring`. For TLS, add `tls` with `--caps Fs` and `tls.awslc` with `--allow-ffi --caps Fs,Random`, then provide `tls.awslc.Sys, tls.awslc.Live`. `--frozen` and `BLOOD_OFFLINE=1` never download, and a build without the archive stops with "prebuilt native archive '…' for target 'linux-x64' is not cached". Run `blood pkg fetch` while you're online to get it first.
 
-The OpenSSL backends have limits of their own:
+The AWS-LC backends have limits of their own:
 
-- They build on Linux only. There's no macOS, Windows or WebAssembly support yet.
-- They never fall back to Blood's code or to plain text. Whatever OpenSSL can't do fails: `crypto.argon2` always fails with `crypto.Error.Unsupported`.
-- `tls.openssl` is a client only, and also TLS 1.3 only. It reads no OpenSSL config file and no system CA files: it trusts only the roots in the `tls.TrustStore` you pass.
-- Ed25519 verification follows OpenSSL's rules, which accept some odd public keys that `crypto.Unaudited` rejects. If keys come from people you don't trust, check them first.
-- The Blood bindings to OpenSSL are unaudited too, and they make no FIPS claim.
+- They never fall back to Blood's code or to plain text. Whatever AWS-LC can't do fails. It has no RSA-PSS certificate keys (the `RsaPssPss` signature schemes), so passing one in `sig_schemes` fails with `tls.Error.Protocol`.
+- `tls.awslc` serves as well as connects, but only TLS 1.3, and it sends no session tickets. It reads no OpenSSL config file and no system CA files: a client trusts only the roots in the `tls.TrustStore` you pass.
+- `crypto.awslc` computes Argon2, one lane after another on the calling thread, and gets the same bytes as `crypto.Unaudited`. PBKDF2 with more than 2,147,483,647 iterations fails with `crypto.Error.InvalidParams`.
+- Ed25519 verification follows AWS-LC's rules, which accept some odd public keys that `crypto.Unaudited` rejects. If keys come from people you don't trust, check them first.
+- The Blood bindings to AWS-LC are unaudited too, and they make no FIPS claim.
 
 Since 0.0.27 the packages that open connections use these services too. `http` (its client and `run_tls`), `grpc`, `otel.grpc`, `pg`, `sql.pg`, `redis` and `ui.terminal` need `tls.Tls`, and `jwt` and the password exchange in `pg` and `sql.pg` need `crypto.Crypto`. Provide a layer for each once, in `main` or in a test, and add `needs { tls.Tls }` to helpers in between. Wrapping a single helper in `provide { tls.Unaudited }` compiles, but `tls.Unaudited` keeps its connections per `provide` block, so they fail at run time. A package that names `tls.Tls` or provides a layer for it needs its own `Dep` on `tls`: `blood pkg add tls --caps Fs`.
 

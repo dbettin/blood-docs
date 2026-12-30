@@ -110,7 +110,11 @@ The first three are also on Open VSX, which is where Cursor, Windsurf and VSCodi
 
 [Blood Language](https://plugins.jetbrains.com/plugin/37676-blood-language) is a community plugin for IntelliJ IDEA, Android Studio and the other JetBrains IDEs from 2026.2 on. Install it from **Settings | Plugins | Marketplace**. It runs the `blood` on your `PATH` for compiler errors as you type and for tests, which it shows as a tree you can rerun.
 
-It doesn't use `blood lsp`. The plugin finds names itself, so it has completion, rename, find usages and quick fixes that add a missing service to `needs` or a missing error to `fails`. Its README says that, because it doesn't infer types the way the compiler does, a method call can lead to several definitions or to none. Eugene Petrenko writes it, [on GitHub](https://github.com/jonnyzzz/ij-blood). It wasn't tested for these docs.
+It doesn't use `blood lsp`. The plugin finds names itself, which gives it completion, rename and find usages. Completion fits the place you type: inside `needs { }` it offers only services, and inside `fails { }` only errors. Quick fixes add everything a function's `needs` or `fails` lacks, fill in missing `match` arms, or wrap a failing call in `try` and `catch`.
+
+Version 1.150 added Extract Function, Change Signature, Implement Trait and Call Hierarchy. It also shows the warnings of `blood lint` once a file has no errors. Version 1.151 writes the type of a `let` that doesn't state one in gray. New versions come out on [GitHub](https://github.com/jonnyzzz/ij-blood/releases) first and can take two working days to reach the Marketplace.
+
+The plugin doesn't infer types the way the compiler does. Its README says a method call can then lead to several definitions or to none, and Extract Function refuses code whose types it isn't sure of. Eugene Petrenko writes it, [on GitHub](https://github.com/jonnyzzz/ij-blood). It wasn't tested for these docs.
 
 ## Zed
 

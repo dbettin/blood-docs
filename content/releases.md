@@ -11,7 +11,7 @@ Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`,
 
 ## Known bugs
 
-These bugs are still in blood 0.0.27.
+These bugs are still in blood 0.0.28.
 
 If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug. Later notes dropped it, but it's still there:
 
@@ -77,6 +77,26 @@ Every release ships its notes next to the compiler, so you can read them offline
 ```sh
 ls ~/.blood/toolchains/v{{VERSION}}/share/migrations/
 ```
+
+### To 0.0.28
+
+If a manifest depends on `crypto.openssl` or `tls.openssl`, change those `Dep` lines first. Otherwise `blood pkg update` stops with "official package 'crypto.openssl' not found". Then run:
+
+```sh
+blood pkg update
+blood rewrite --to 0.0.28 --from 0.0.27
+```
+
+`blood rewrite` edits nothing for this release. It prints a note at each use of a removed layer, with the line and column.
+
+| Change | What to do |
+|---|---|
+| `crypto.openssl` and `tls.openssl` are gone. | Depend on `crypto.awslc` and `tls.awslc` with the same `allow_ffi` and `caps`, and provide `crypto.awslc.Sys, crypto.awslc.Live` and `tls.awslc.Sys, tls.awslc.Live`. The first build downloads AWS-LC. [Security](security#using-aws-lc-instead) has the details. |
+| `crypto.awslc` computes Argon2, which `crypto.openssl` refused with `crypto.Error.Unsupported`, and it refuses PBKDF2 above 2,147,483,647 iterations with `InvalidParams`. | Drop any fallback you wrote for the missing Argon2. |
+| `std.cli.report` returns 1 when it can't write help, version or completions to stdout, except for a closed pipe. It returned 0. | Nothing, unless a script relied on the 0. |
+| `otel.http` and `otel.grpc` send `User-Agent: OTel-OTLP-Exporter-blood/0.0.28` when you don't set one. | Set your own `User-Agent` header to send something else. |
+| `ui.Input.Wheel` has two new fields, `notch` and `page`, both `false` by default. | Nothing: existing `Wheel { ... }` literals and patterns still compile. |
+| Under `"lexicon": true`, `banned_knob_name` also flags names ending in `Ctx`, `Ctrl` and `Err`, and checks private types, services and traits too. | Spell the names out: `Context`, `Control`, `Error`. |
 
 ### To 0.0.27
 
@@ -326,6 +346,18 @@ Report ordinary bugs as [GitHub issues](https://github.com/anomalyco/blood/issue
 Open a release to see its main changes.
 
 <details class="rel" open>
+<summary><b>0.0.28</b> · 2026-12-30 · AWS-LC, smooth wheel scrolling</summary>
+
+- `crypto.awslc` and `tls.awslc` replace the OpenSSL packages. AWS-LC is linked statically on Linux, macOS, Windows, iOS and Android, and `tls.awslc` can serve TLS 1.3 as well as connect.
+- `crypto.awslc` computes Argon2 instead of refusing it.
+- `ui` eases scrolling with a notched mouse wheel. The curves are in `motion.WheelEase` and `motion.WheelCurve`.
+- `otel` sends a default `User-Agent`, `otel.USER_AGENT`, with every export.
+- `mcp.http.Server` gets `with_session` and `request_id`, and `mcp.oauth` lists the URLs to try for protected resource metadata.
+- `blood lint` flags `Ctx`, `Ctrl` and `Err` at the end of names when `lexicon` is on.
+
+</details>
+
+<details class="rel">
 <summary><b>0.0.27</b> · 2026-12-30 · explicit TLS, MCP clients</summary>
 
 - TLS and cryptography are services: `main` picks `tls.Unaudited`, `tls.openssl` or the new `tls.Disabled`, and `crypto.Unaudited` or `crypto.openssl`.

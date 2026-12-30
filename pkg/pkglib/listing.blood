@@ -3,7 +3,7 @@ namespace pkglib
 // One package on the site, and the score worked out from facts anyone can check.
 
 /// The Blood release the site describes.
-pub const BLOOD_VERSION: str = "0.0.27"
+pub const BLOOD_VERSION: str = "0.0.28"
 
 /// A package: where it lives, how to add it and what a scan of its source found.
 @derive(std.Json)

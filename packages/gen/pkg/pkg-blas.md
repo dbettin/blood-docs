@@ -7,7 +7,7 @@ description: Early. Vector and matrix routines, in Blood or on Accelerate and Op
 blood pkg add blas
 ```
 
-This page has the README from [pkg/blas](https://github.com/anomalyco/blood/tree/v0.0.27/pkg/blas) at v0.0.27, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/blas](https://github.com/anomalyco/blood/tree/v0.0.28/pkg/blas) at v0.0.28, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|
@@ -23,7 +23,7 @@ under `namespace blas`.
 - **Pure and portable:** `caps: []`, zero `std.Unsafe`, zero FFI, and zero dependencies beyond
   `std`.
 - **Native acceleration:** For LP64 CBLAS bindings (Apple Accelerate on macOS, OpenBLAS on Linux),
-  use the separate [`pkg/blas/cblas`](https://github.com/anomalyco/blood/tree/v0.0.27/pkg/blas/cblas) package (`blas.cblas.Live`).
+  use the separate [`pkg/blas/cblas`](https://github.com/anomalyco/blood/tree/v0.0.28/pkg/blas/cblas) package (`blas.cblas.Live`).
 
 ## Operations
 
@@ -218,13 +218,13 @@ provide { blas.cblas.Sys, blas.cblas.Live } {
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.28. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Enums
 
-<div class="ref-item" id="blas-Error"><a class="ref-name" href="#blas-Error">blas.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L16" target="_blank" rel="noopener" title="blas.Error on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Error"><a class="ref-name" href="#blas-Error">blas.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L16" target="_blank" rel="noopener" title="blas.Error on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub enum blas.Error { InvalidStride { inc: u64 }, InvalidLeadingDim { expected: u64, actual: u64 }, BufferTooSmall { expected: u64, actual: u64 }, DimensionOverflow }
@@ -237,7 +237,7 @@ Validation failure returned before any output slice is mutated.
 - `BufferTooSmall { expected: u64, actual: u64 }`: An input or output slice held fewer elements than required by its shape and stride.
 - `DimensionOverflow`: A required element span overflowed `u64`, or an individual argument exceeded a provider's index limit (such as `i32.MAX` in `blas.cblas.Live`, which bounds individual dimensions, strides, and leading dimensions rather than computed element spans).
 
-<div class="ref-item" id="blas-Transpose"><a class="ref-name" href="#blas-Transpose">blas.Transpose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L7" target="_blank" rel="noopener" title="blas.Transpose on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Transpose"><a class="ref-name" href="#blas-Transpose">blas.Transpose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L7" target="_blank" rel="noopener" title="blas.Transpose on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub enum blas.Transpose { NoTrans, Trans }
@@ -251,7 +251,7 @@ Matrix transpose selector for row-major Level 2 and Level 3 operations.
 
 ## Services
 
-<div class="ref-item" id="blas-Blas"><a class="ref-name" href="#blas-Blas">blas.Blas</a><a class="ref-of" href="#of-blas-Blas">12 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L33" target="_blank" rel="noopener" title="blas.Blas on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas"><a class="ref-name" href="#blas-Blas">blas.Blas</a><a class="ref-of" href="#of-blas-Blas">12 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L33" target="_blank" rel="noopener" title="blas.Blas on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub service blas.Blas
@@ -266,7 +266,7 @@ native LP64 CBLAS (Apple Accelerate / OpenBLAS).
 
 <p class="ref-sub">Operations</p>
 
-<div class="ref-item" id="blas-Blas-daxpy" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-daxpy">blas.Blas.daxpy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L44" target="_blank" rel="noopener" title="blas.Blas.daxpy on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-daxpy" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-daxpy">blas.Blas.daxpy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L44" target="_blank" rel="noopener" title="blas.Blas.daxpy on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.daxpy(n: u64, alpha: f64, x: [f64], incx: u64, mut y: [f64], incy: u64) fails { Error }
@@ -274,7 +274,7 @@ fn blas.Blas.daxpy(n: u64, alpha: f64, x: [f64], incx: u64, mut y: [f64], incy: 
 
 Computes `y := alpha * x + y` in place. When `alpha == 0.0`, `x` is not read.
 
-<div class="ref-item" id="blas-Blas-ddot" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-ddot">blas.Blas.ddot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L39" target="_blank" rel="noopener" title="blas.Blas.ddot on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-ddot" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-ddot">blas.Blas.ddot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L39" target="_blank" rel="noopener" title="blas.Blas.ddot on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.ddot(n: u64, x: [f64], incx: u64, y: [f64], incy: u64) -> f64 fails { Error }
@@ -282,7 +282,7 @@ fn blas.Blas.ddot(n: u64, x: [f64], incx: u64, y: [f64], incy: u64) -> f64 fails
 
 Returns `sum_{i=0}^{n-1} x[i * incx] * y[i * incy]` (`0.0` when `n == 0`).
 
-<div class="ref-item" id="blas-Blas-dgemm" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-dgemm">blas.Blas.dgemm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L110" target="_blank" rel="noopener" title="blas.Blas.dgemm on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-dgemm" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-dgemm">blas.Blas.dgemm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L110" target="_blank" rel="noopener" title="blas.Blas.dgemm on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.dgemm(trans_a: Transpose, trans_b: Transpose, m: u64, n: u64, k: u64, alpha: f64, a: [f64], lda: u64, b: [f64], ldb: u64, beta: f64, mut c: [f64], ldc: u64) fails { Error }
@@ -291,7 +291,7 @@ fn blas.Blas.dgemm(trans_a: Transpose, trans_b: Transpose, m: u64, n: u64, k: u6
 Computes `c := alpha * op(a) * op(b) + beta * c` for row-major `m x n` matrix `c` with
 contraction dimension `k`.
 
-<div class="ref-item" id="blas-Blas-dgemv" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-dgemv">blas.Blas.dgemv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L74" target="_blank" rel="noopener" title="blas.Blas.dgemv on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-dgemv" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-dgemv">blas.Blas.dgemv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L74" target="_blank" rel="noopener" title="blas.Blas.dgemv on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.dgemv(trans: Transpose, m: u64, n: u64, alpha: f64, a: [f64], lda: u64, x: [f64], incx: u64, beta: f64, mut y: [f64], incy: u64) fails { Error }
@@ -299,7 +299,7 @@ fn blas.Blas.dgemv(trans: Transpose, m: u64, n: u64, alpha: f64, a: [f64], lda: 
 
 Computes `y := alpha * op(a) * x + beta * y` for row-major `m x n` matrix `a`.
 
-<div class="ref-item" id="blas-Blas-dnrm2" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-dnrm2">blas.Blas.dnrm2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L54" target="_blank" rel="noopener" title="blas.Blas.dnrm2 on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-dnrm2" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-dnrm2">blas.Blas.dnrm2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L54" target="_blank" rel="noopener" title="blas.Blas.dnrm2 on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.dnrm2(n: u64, x: [f64], incx: u64) -> f64 fails { Error }
@@ -307,7 +307,7 @@ fn blas.Blas.dnrm2(n: u64, x: [f64], incx: u64) -> f64 fails { Error }
 
 Returns the Euclidean norm `||x||_2` using overflow- and underflow-safe scaling.
 
-<div class="ref-item" id="blas-Blas-dscal" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-dscal">blas.Blas.dscal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L49" target="_blank" rel="noopener" title="blas.Blas.dscal on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-dscal" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-dscal">blas.Blas.dscal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L49" target="_blank" rel="noopener" title="blas.Blas.dscal on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.dscal(n: u64, alpha: f64, mut x: [f64], incx: u64) fails { Error }
@@ -315,7 +315,7 @@ fn blas.Blas.dscal(n: u64, alpha: f64, mut x: [f64], incx: u64) fails { Error }
 
 Computes `x := alpha * x` in place.
 
-<div class="ref-item" id="blas-Blas-saxpy" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-saxpy">blas.Blas.saxpy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L42" target="_blank" rel="noopener" title="blas.Blas.saxpy on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-saxpy" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-saxpy">blas.Blas.saxpy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L42" target="_blank" rel="noopener" title="blas.Blas.saxpy on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.saxpy(n: u64, alpha: f32, x: [f32], incx: u64, mut y: [f32], incy: u64) fails { Error }
@@ -323,7 +323,7 @@ fn blas.Blas.saxpy(n: u64, alpha: f32, x: [f32], incx: u64, mut y: [f32], incy: 
 
 Computes `y := alpha * x + y` in place. When `alpha == 0.0`, `x` is not read.
 
-<div class="ref-item" id="blas-Blas-sdot" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-sdot">blas.Blas.sdot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L37" target="_blank" rel="noopener" title="blas.Blas.sdot on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-sdot" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-sdot">blas.Blas.sdot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L37" target="_blank" rel="noopener" title="blas.Blas.sdot on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.sdot(n: u64, x: [f32], incx: u64, y: [f32], incy: u64) -> f32 fails { Error }
@@ -331,7 +331,7 @@ fn blas.Blas.sdot(n: u64, x: [f32], incx: u64, y: [f32], incy: u64) -> f32 fails
 
 Returns `sum_{i=0}^{n-1} x[i * incx] * y[i * incy]` (`0.0` when `n == 0`).
 
-<div class="ref-item" id="blas-Blas-sgemm" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-sgemm">blas.Blas.sgemm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L92" target="_blank" rel="noopener" title="blas.Blas.sgemm on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-sgemm" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-sgemm">blas.Blas.sgemm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L92" target="_blank" rel="noopener" title="blas.Blas.sgemm on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.sgemm(trans_a: Transpose, trans_b: Transpose, m: u64, n: u64, k: u64, alpha: f32, a: [f32], lda: u64, b: [f32], ldb: u64, beta: f32, mut c: [f32], ldc: u64) fails { Error }
@@ -340,7 +340,7 @@ fn blas.Blas.sgemm(trans_a: Transpose, trans_b: Transpose, m: u64, n: u64, k: u6
 Computes `c := alpha * op(a) * op(b) + beta * c` for row-major `m x n` matrix `c` with
 contraction dimension `k`.
 
-<div class="ref-item" id="blas-Blas-sgemv" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-sgemv">blas.Blas.sgemv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L59" target="_blank" rel="noopener" title="blas.Blas.sgemv on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-sgemv" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-sgemv">blas.Blas.sgemv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L59" target="_blank" rel="noopener" title="blas.Blas.sgemv on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.sgemv(trans: Transpose, m: u64, n: u64, alpha: f32, a: [f32], lda: u64, x: [f32], incx: u64, beta: f32, mut y: [f32], incy: u64) fails { Error }
@@ -348,7 +348,7 @@ fn blas.Blas.sgemv(trans: Transpose, m: u64, n: u64, alpha: f32, a: [f32], lda: 
 
 Computes `y := alpha * op(a) * x + beta * y` for row-major `m x n` matrix `a`.
 
-<div class="ref-item" id="blas-Blas-snrm2" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-snrm2">blas.Blas.snrm2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L52" target="_blank" rel="noopener" title="blas.Blas.snrm2 on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-snrm2" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-snrm2">blas.Blas.snrm2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L52" target="_blank" rel="noopener" title="blas.Blas.snrm2 on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.snrm2(n: u64, x: [f32], incx: u64) -> f32 fails { Error }
@@ -356,7 +356,7 @@ fn blas.Blas.snrm2(n: u64, x: [f32], incx: u64) -> f32 fails { Error }
 
 Returns the Euclidean norm `||x||_2` using overflow- and underflow-safe scaling.
 
-<div class="ref-item" id="blas-Blas-sscal" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-sscal">blas.Blas.sscal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L47" target="_blank" rel="noopener" title="blas.Blas.sscal on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-Blas-sscal" data-of="blas.Blas"><a class="ref-name" href="#blas-Blas-sscal">blas.Blas.sscal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L47" target="_blank" rel="noopener" title="blas.Blas.sscal on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 fn blas.Blas.sscal(n: u64, alpha: f32, mut x: [f32], incx: u64) fails { Error }
@@ -366,7 +366,7 @@ Computes `x := alpha * x` in place.
 
 </div>
 
-<div class="ref-item" id="blas-cblas-Sys"><a class="ref-name" href="#blas-cblas-Sys">blas.cblas.Sys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/cblas/sys.blood#L18" target="_blank" rel="noopener" title="blas.cblas.Sys on GitHub">pkg/blas/cblas/sys.blood ↗</a></div>
+<div class="ref-item" id="blas-cblas-Sys"><a class="ref-name" href="#blas-cblas-Sys">blas.cblas.Sys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/cblas/sys.blood#L18" target="_blank" rel="noopener" title="blas.cblas.Sys on GitHub">pkg/blas/cblas/sys.blood ↗</a></div>
 
 ```blood sig
 pub shareable extern service blas.cblas.Sys
@@ -379,7 +379,7 @@ Wire `provide { blas.cblas.Sys, blas.cblas.Live }` at an authorized root.
 
 ## Layers
 
-<div class="ref-item" id="blas-cblas-Live"><a class="ref-name" href="#blas-cblas-Live">blas.cblas.Live</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/cblas/cblas.blood#L33" target="_blank" rel="noopener" title="blas.cblas.Live on GitHub">pkg/blas/cblas/cblas.blood ↗</a></div>
+<div class="ref-item" id="blas-cblas-Live"><a class="ref-name" href="#blas-cblas-Live">blas.cblas.Live</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/cblas/cblas.blood#L33" target="_blank" rel="noopener" title="blas.cblas.Live on GitHub">pkg/blas/cblas/cblas.blood ↗</a></div>
 
 ```blood sig
 pub layer blas.cblas.Live: blas.Blas needs { Sys }
@@ -398,7 +398,7 @@ special-value semantics match `blas.Ref` across CBLAS backends. `snrm2` and `dnr
 CBLAS and fall back to `blas.Ref` when CBLAS returns `NaN` so repeated `±Inf` elements return
 `+Inf` (while preserving `NaN` propagation).
 
-<div class="ref-item" id="blas-Ref"><a class="ref-name" href="#blas-Ref">blas.Ref</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/ref.blood#L234" target="_blank" rel="noopener" title="blas.Ref on GitHub">pkg/blas/ref.blood ↗</a></div>
+<div class="ref-item" id="blas-Ref"><a class="ref-name" href="#blas-Ref">blas.Ref</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/ref.blood#L234" target="_blank" rel="noopener" title="blas.Ref on GitHub">pkg/blas/ref.blood ↗</a></div>
 
 ```blood sig
 pub layer blas.Ref: Blas
@@ -409,7 +409,7 @@ Stateless pure-Blood reference provider for `Blas` (row-major, zero FFI, zero al
 
 ## Functions
 
-<div class="ref-item" id="blas-gemv_lens"><a class="ref-name" href="#blas-gemv_lens">blas.gemv_lens</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L183" target="_blank" rel="noopener" title="blas.gemv_lens on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-gemv_lens"><a class="ref-name" href="#blas-gemv_lens">blas.gemv_lens</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L183" target="_blank" rel="noopener" title="blas.gemv_lens on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.gemv_lens(trans: Transpose, m: u64, n: u64) -> (u64, u64)
@@ -417,7 +417,7 @@ pub fn blas.gemv_lens(trans: Transpose, m: u64, n: u64) -> (u64, u64)
 
 Returns `(len_x, len_y)` for `gemv` on a row-major `m x n` matrix under `trans`.
 
-<div class="ref-item" id="blas-required_matrix_len"><a class="ref-name" href="#blas-required_matrix_len">blas.required_matrix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L151" target="_blank" rel="noopener" title="blas.required_matrix_len on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-required_matrix_len"><a class="ref-name" href="#blas-required_matrix_len">blas.required_matrix_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L151" target="_blank" rel="noopener" title="blas.required_matrix_len on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.required_matrix_len(rows: u64, cols: u64, ld: u64) -> u64 fails { Error }
@@ -426,7 +426,7 @@ pub fn blas.required_matrix_len(rows: u64, cols: u64, ld: u64) -> u64 fails { Er
 Returns the minimum slice length for a row-major `rows x cols` matrix with leading dimension
 `ld`. Requires `ld >= max(1, cols)` even when `rows == 0` or `cols == 0`.
 
-<div class="ref-item" id="blas-required_vec_len"><a class="ref-name" href="#blas-required_vec_len">blas.required_vec_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L142" target="_blank" rel="noopener" title="blas.required_vec_len on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-required_vec_len"><a class="ref-name" href="#blas-required_vec_len">blas.required_vec_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L142" target="_blank" rel="noopener" title="blas.required_vec_len on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.required_vec_len(n: u64, inc: u64) -> u64 fails { Error }
@@ -436,7 +436,7 @@ Returns the minimum slice length for an `n`-element vector with positive stride 
 Rejects `inc == 0` even when `n == 0`, matching CBLAS Level 2 `xerbla` semantics (applied
 uniformly to Level 1).
 
-<div class="ref-item" id="blas-scale_or_zero_matrix_f32"><a class="ref-name" href="#blas-scale_or_zero_matrix_f32">blas.scale_or_zero_matrix_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L274" target="_blank" rel="noopener" title="blas.scale_or_zero_matrix_f32 on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-scale_or_zero_matrix_f32"><a class="ref-name" href="#blas-scale_or_zero_matrix_f32">blas.scale_or_zero_matrix_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L274" target="_blank" rel="noopener" title="blas.scale_or_zero_matrix_f32 on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.scale_or_zero_matrix_f32(rows: u64, cols: u64, beta: f32, mut c: [f32], ldc: u64) fails { Error }
@@ -446,7 +446,7 @@ Applies `c := beta * c` to a row-major `rows x cols` matrix with BLAS `beta == 0
 (writes literal `0.0` so `NaN`/`Inf` entries are cleared, and leaves padding columns `>= cols`
 and untouched `beta == 1.0` entries unchanged).
 
-<div class="ref-item" id="blas-scale_or_zero_matrix_f64"><a class="ref-name" href="#blas-scale_or_zero_matrix_f64">blas.scale_or_zero_matrix_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L303" target="_blank" rel="noopener" title="blas.scale_or_zero_matrix_f64 on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-scale_or_zero_matrix_f64"><a class="ref-name" href="#blas-scale_or_zero_matrix_f64">blas.scale_or_zero_matrix_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L303" target="_blank" rel="noopener" title="blas.scale_or_zero_matrix_f64 on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.scale_or_zero_matrix_f64(rows: u64, cols: u64, beta: f64, mut c: [f64], ldc: u64) fails { Error }
@@ -456,7 +456,7 @@ Applies `c := beta * c` to a row-major `rows x cols` matrix with BLAS `beta == 0
 (writes literal `0.0` so `NaN`/`Inf` entries are cleared, and leaves padding columns `>= cols`
 and untouched `beta == 1.0` entries unchanged).
 
-<div class="ref-item" id="blas-scale_or_zero_vec_f32"><a class="ref-name" href="#blas-scale_or_zero_vec_f32">blas.scale_or_zero_vec_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L241" target="_blank" rel="noopener" title="blas.scale_or_zero_vec_f32 on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-scale_or_zero_vec_f32"><a class="ref-name" href="#blas-scale_or_zero_vec_f32">blas.scale_or_zero_vec_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L241" target="_blank" rel="noopener" title="blas.scale_or_zero_vec_f32 on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.scale_or_zero_vec_f32(n: u64, beta: f32, mut y: [f32], incy: u64) fails { Error }
@@ -465,7 +465,7 @@ pub fn blas.scale_or_zero_vec_f32(n: u64, beta: f32, mut y: [f32], incy: u64) fa
 Applies `y := beta * y` with BLAS `beta == 0.0` semantics (writes literal `0.0` so `NaN`/`Inf`
 entries are cleared, and skips untouched when `beta == 1.0`).
 
-<div class="ref-item" id="blas-scale_or_zero_vec_f64"><a class="ref-name" href="#blas-scale_or_zero_vec_f64">blas.scale_or_zero_vec_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L257" target="_blank" rel="noopener" title="blas.scale_or_zero_vec_f64 on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-scale_or_zero_vec_f64"><a class="ref-name" href="#blas-scale_or_zero_vec_f64">blas.scale_or_zero_vec_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L257" target="_blank" rel="noopener" title="blas.scale_or_zero_vec_f64 on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.scale_or_zero_vec_f64(n: u64, beta: f64, mut y: [f64], incy: u64) fails { Error }
@@ -474,7 +474,7 @@ pub fn blas.scale_or_zero_vec_f64(n: u64, beta: f64, mut y: [f64], incy: u64) fa
 Applies `y := beta * y` with BLAS `beta == 0.0` semantics (writes literal `0.0` so `NaN`/`Inf`
 entries are cleared, and skips untouched when `beta == 1.0`).
 
-<div class="ref-item" id="blas-validate_binary_vec"><a class="ref-name" href="#blas-validate_binary_vec">blas.validate_binary_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L177" target="_blank" rel="noopener" title="blas.validate_binary_vec on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-validate_binary_vec"><a class="ref-name" href="#blas-validate_binary_vec">blas.validate_binary_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L177" target="_blank" rel="noopener" title="blas.validate_binary_vec on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.validate_binary_vec(n: u64, incx: u64, x_len: u64, incy: u64, y_len: u64) fails { Error }
@@ -482,7 +482,7 @@ pub fn blas.validate_binary_vec(n: u64, incx: u64, x_len: u64, incy: u64, y_len:
 
 Validates arguments for binary Level 1 operations (`sdot`, `ddot`, `saxpy`, `daxpy`).
 
-<div class="ref-item" id="blas-validate_gemm"><a class="ref-name" href="#blas-validate_gemm">blas.validate_gemm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L209" target="_blank" rel="noopener" title="blas.validate_gemm on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-validate_gemm"><a class="ref-name" href="#blas-validate_gemm">blas.validate_gemm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L209" target="_blank" rel="noopener" title="blas.validate_gemm on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.validate_gemm(trans_a: Transpose, trans_b: Transpose, m: u64, n: u64, k: u64, lda: u64, a_len: u64, ldb: u64, b_len: u64, ldc: u64, c_len: u64) fails { Error }
@@ -490,7 +490,7 @@ pub fn blas.validate_gemm(trans_a: Transpose, trans_b: Transpose, m: u64, n: u64
 
 Validates matrix arguments for `sgemm` and `dgemm`.
 
-<div class="ref-item" id="blas-validate_gemv"><a class="ref-name" href="#blas-validate_gemv">blas.validate_gemv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L191" target="_blank" rel="noopener" title="blas.validate_gemv on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-validate_gemv"><a class="ref-name" href="#blas-validate_gemv">blas.validate_gemv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L191" target="_blank" rel="noopener" title="blas.validate_gemv on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.validate_gemv(trans: Transpose, m: u64, n: u64, lda: u64, a_len: u64, incx: u64, x_len: u64, incy: u64, y_len: u64) fails { Error }
@@ -498,7 +498,7 @@ pub fn blas.validate_gemv(trans: Transpose, m: u64, n: u64, lda: u64, a_len: u64
 
 Validates matrix and vector arguments for `sgemv` and `dgemv`.
 
-<div class="ref-item" id="blas-validate_matrix"><a class="ref-name" href="#blas-validate_matrix">blas.validate_matrix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L166" target="_blank" rel="noopener" title="blas.validate_matrix on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-validate_matrix"><a class="ref-name" href="#blas-validate_matrix">blas.validate_matrix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L166" target="_blank" rel="noopener" title="blas.validate_matrix on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.validate_matrix(rows: u64, cols: u64, ld: u64, actual: u64) fails { Error }
@@ -506,7 +506,7 @@ pub fn blas.validate_matrix(rows: u64, cols: u64, ld: u64, actual: u64) fails { 
 
 Validates leading dimension, span arithmetic, and slice length for one row-major matrix.
 
-<div class="ref-item" id="blas-validate_unary_vec"><a class="ref-name" href="#blas-validate_unary_vec">blas.validate_unary_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L172" target="_blank" rel="noopener" title="blas.validate_unary_vec on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-validate_unary_vec"><a class="ref-name" href="#blas-validate_unary_vec">blas.validate_unary_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L172" target="_blank" rel="noopener" title="blas.validate_unary_vec on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.validate_unary_vec(n: u64, incx: u64, x_len: u64) fails { Error }
@@ -514,7 +514,7 @@ pub fn blas.validate_unary_vec(n: u64, incx: u64, x_len: u64) fails { Error }
 
 Validates arguments for unary Level 1 operations (`sscal`, `dscal`, `snrm2`, `dnrm2`).
 
-<div class="ref-item" id="blas-validate_vec"><a class="ref-name" href="#blas-validate_vec">blas.validate_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood#L160" target="_blank" rel="noopener" title="blas.validate_vec on GitHub">pkg/blas/blas.blood ↗</a></div>
+<div class="ref-item" id="blas-validate_vec"><a class="ref-name" href="#blas-validate_vec">blas.validate_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood#L160" target="_blank" rel="noopener" title="blas.validate_vec on GitHub">pkg/blas/blas.blood ↗</a></div>
 
 ```blood sig
 pub fn blas.validate_vec(n: u64, inc: u64, actual: u64) fails { Error }
@@ -532,7 +532,7 @@ Validates stride, span arithmetic, and slice length for one vector.
 
 | File | Items |
 |---|---|
-| [pkg/blas/blas.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/blas.blood) | 28 |
-| [pkg/blas/cblas/cblas.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/cblas/cblas.blood) | 1 |
-| [pkg/blas/cblas/sys.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/cblas/sys.blood) | 1 |
-| [pkg/blas/ref.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/blas/ref.blood) | 1 |
+| [pkg/blas/blas.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/blas.blood) | 28 |
+| [pkg/blas/cblas/cblas.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/cblas/cblas.blood) | 1 |
+| [pkg/blas/cblas/sys.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/cblas/sys.blood) | 1 |
+| [pkg/blas/ref.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/blas/ref.blood) | 1 |

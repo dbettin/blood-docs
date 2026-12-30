@@ -3,7 +3,7 @@ title: The blood command
 description: Every Blood tool is a verb of one program called blood.
 ---
 
-Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.27. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
+Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.28. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
 
 ## All commands
 
@@ -185,7 +185,7 @@ Each finding is either a `warning` or an `advice`. `blood lint` exits 1 if it fo
 
 ### Every lint
 
-These are all the rules in 0.0.27, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
+These are all the rules in 0.0.28, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
 
 | Rule | Level | Flags |
 |---|---|---|
@@ -235,6 +235,12 @@ These are all the rules in 0.0.27, from `compiler/lint/types.blood`. `--fix` rew
 `"cache_keys": true` in `blood-lint.json` turns on eight more rules, which only check Blood's own compiler. Since 0.0.24, `blood lint` exits 2 if that file has a key it doesn't know.
 
 Since 0.0.27 the naming rules run only with `lexicon: true`, on public items outside the compiler's own `blood` namespace: `banned_knob_name`, `error_other_variant`, `endian_suffix_missing`, `retired_std_alias`, `lex_stutter_error` (warning), `lex_stutter_type`, `lex_banned_suffix`, `lex_of_prefix`, `lex_make_constructor` and `derive_output_concat` (warning).
+
+`banned_knob_name` wants names spelled out. It flags a name ending in `Opts` or `Cfg`, and since 0.0.28 also `Ctx`, `Ctrl` and `Err`. Since 0.0.28 it checks private types, services and traits as well as public ones. A private `struct RenderCtx` gets this advice:
+
+```text
+main.blood:4:1: advice lint[banned_knob_name] (lx.RenderCtx): private struct `lx.RenderCtx` ends with `Ctx`; spell out `Context` | fix: rename `lx.RenderCtx` to end with `Context` instead of `Ctx`
+```
 
 Four rules only fire on paths in Blood's own repository: `ambient_libc` (`pkg/http/`, `pkg/ui/`), `feature_other` and `wildcard_enum_match` (`compiler/`), and `multi_letter_generic` (`std/`).
 
@@ -341,12 +347,12 @@ blood new . --name tools     # in the current folder, with a package name
 `blood rewrite` brings older code up to date. It prints a diff and writes nothing until you add `--apply`:
 
 ```sh
-blood rewrite --to 0.0.27 --from 0.0.26           # preview what a release needs
-blood rewrite --to 0.0.27 --from 0.0.26 --apply   # make the changes
+blood rewrite --to 0.0.28 --from 0.0.27           # preview what a release needs
+blood rewrite --to 0.0.28 --from 0.0.27 --apply   # make the changes
 blood rewrite --pass explicit-visibility          # preview one kind of change
 ```
 
-`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` runs the rules that ship with a release. Only 0.0.24, 0.0.26 and 0.0.27 have any so far. Run `blood pkg update` before it. `blood rewrite --list` names the passes, and [Built-in passes](migrations#built-in-passes) says what each one does. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. [Upgrading to a new release](migrations#upgrading-to-a-new-release) lists what `--to` needs from your checkout. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
+`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` runs the rules that ship with a release. Only 0.0.24, 0.0.26, 0.0.27 and 0.0.28 have any so far. The 0.0.28 rules only print notes. Run `blood pkg update` before it. `blood rewrite --list` names the passes, and [Built-in passes](migrations#built-in-passes) says what each one does. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. [Upgrading to a new release](migrations#upgrading-to-a-new-release) lists what `--to` needs from your checkout. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
 
 ## load
 
@@ -449,7 +455,7 @@ You can put these before or after the verb:
 | `--format=tty\|compact\|json` | Output style. Piped output is compact automatically |
 | `--color WHEN`, `--no-color` | Colors |
 | `--frozen` | Use `package.lock` as it is and stay off the network. Before 0.0.24 this did what `--read-only-store` does now |
-| `--read-only-store` | Don't read edits from disk; refuse if a file changed |
+| `--read-only-store` | Don't read edits from disk; refuse if a file changed. Since 0.0.28 `test` and `build` still download a package's [prebuilt C archives](package-format#ffi-and-link) |
 | `--slot NAME` | Use a separate, named store for this checkout. Can't be combined with `--db` or `BLOOD_DB` |
 | `--db DIR` | Deprecated: use `--slot`, or `BLOOD_CACHE_DIR` to move the whole cache. Uses the store in DIR. Since 0.0.26, a store another workspace uses exits 2, except with `blood load`, which rebinds it to this checkout |
 | `--store-branch NAME` | The branch name a store belongs to, `main` by default. A store has one, and any other name is refused, so pass a new `--slot NAME` with it. `blood test` doesn't take this flag |

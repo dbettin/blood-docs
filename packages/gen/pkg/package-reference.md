@@ -1,6 +1,6 @@
 ---
 title: Package reference
-description: Every package that ships with Blood, with its README and all 19726 public items.
+description: Every package that ships with Blood, with its README and all 19769 public items.
 ---
 
 Blood's own packages live in its repository and are versioned with the compiler. [First-party packages](batteries) sorts them by what they're for. Add one with `blood pkg add NAME`, and look things up offline with `blood map 'NAME.*' --docs`.
@@ -51,16 +51,16 @@ Packages marked early have had the least testing. Blood's cryptography and TLS a
 | [lz4](pkg-lz4) | Early. LZ4 blocks and frames. | 36 |
 | [materials](pkg-materials) | Twenty OpenPBR materials and procedural surfaces. | 10 |
 | [math](pkg-math) | 2D and 3D vectors, matrices and quaternions. | 544 |
-| [mcp](pkg-mcp) | Early. MCP server, client and extensions. | 674 |
+| [mcp](pkg-mcp) | Early. MCP server, client and extensions. | 679 |
 | [md](pkg-md) | Markdown and GFM to HTML or terminal text. | 57 |
 | [merkle](pkg-merkle) | Early. Merkle trees and inclusion proofs. | 60 |
 | [mermaid](pkg-mermaid) | Mermaid diagrams, laid out and exported as SVG. | 134 |
 | [metrics](pkg-metrics) | Early. Prometheus counters, gauges and histograms. | 174 |
-| [motion](pkg-motion) | Springs, easing curves and sequences. | 80 |
+| [motion](pkg-motion) | Springs, easing curves and sequences. | 106 |
 | [msgpack](pkg-msgpack) | Early. MessagePack encoding and decoding. | 210 |
 | [noise](pkg-noise) | Seeded procedural noise. | 51 |
 | [objc](pkg-objc) | Objective-C interop. | 153 |
-| [otel](pkg-otel) | Early. OpenTelemetry tracing and codecs. | 284 |
+| [otel](pkg-otel) | Early. OpenTelemetry tracing and codecs. | 286 |
 | [parquet](pkg-parquet) | Early. Reads and writes Parquet. | 68 |
 | [pdf](pkg-pdf) | Reads, splits and merges PDFs, and extracts raw text. | 58 |
 | [pg](pkg-pg) | A PostgreSQL client. | 217 |
@@ -86,12 +86,12 @@ Packages marked early have had the least testing. Blood's cryptography and TLS a
 | [text.font](pkg-text) | Early. TrueType/OpenType parser. | 64 |
 | [time](pkg-time) | Time zones. | 21 |
 | [timeline](pkg-timeline) | Frame and shutter timing for video. | 81 |
-| [tls](pkg-tls) | TLS 1.3 and certificate checks; only `tls.io` uses sockets (unaudited; not for production). | 362 |
+| [tls](pkg-tls) | TLS 1.3 and certificate checks; only `tls.io` uses sockets (unaudited; not for production). | 364 |
 | [toml](pkg-toml) | Parses, edits and formats TOML, keeping comments. | 265 |
 | [tree_sitter](pkg-tree_sitter) | Runs Tree-sitter grammars, with incremental edits. | 248 |
 | [trie](pkg-trie) | Early. Radix tries and IP routing tables. | 143 |
 | [tui](pkg-tui) | Full-screen and inline terminal apps. | 421 |
-| [ui](pkg-ui) | Native windows on macOS, Linux and Windows, plus iOS, Android and the web. | 3465 |
+| [ui](pkg-ui) | Native windows on macOS, Linux and Windows, plus iOS, Android and the web. | 3473 |
 | [uint](pkg-uint) | Early. 128, 256 and 512-bit unsigned integers. | 358 |
 | [verify](pkg-verify) | Property tests, model checking and simulation. | 187 |
 | [vt](pkg-vt) | A terminal emulator without a window. | 664 |
