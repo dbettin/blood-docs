@@ -30,3 +30,14 @@ test "lookup finds an item by its full name or the end of one, with its doc" {
     let md = item_markdown(api, find_items(api, "thing.http.Client")[0])
     assert md.contains("pub struct thing.http.Client") && md.contains("A client.") && !md.contains("Calls it.") && !md.contains("<div")
 }
+
+test "a guide's section is found by its heading, with the smaller headings under it" {
+    let api = Api {
+        pages: [Page { slug: "servers", title: "Servers", description: "", markdown: "---\ntitle: Servers\n---\n\n## Tools\n\nAdd one.\n\n```sh\n# not a heading\n```\n\n### `Args`\n\nTyped.\n\n## Prompts\n\nLater.\n", url: "" }],
+        items: [Entry { name: "Servers: Tools", page: "servers", id: "tools", text: "Add one." }, Entry { name: "Servers: Args", page: "servers", id: "args", text: "Typed." }],
+    }
+    let tools = item_markdown(api, search(api, "servers tools", 1)[0])
+    assert tools.contains("# not a heading") && tools.contains("Typed.") && !tools.contains("Later.")
+    let args = item_markdown(api, find_items(api, "Servers: Args")[0])
+    assert args.contains("Typed.") && !args.contains("Add one.") && !args.contains("Later.")
+}
