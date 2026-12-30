@@ -218,7 +218,7 @@ priv fn repo_facts(names: [str]) -> Vec<RepoFacts> needs { std.sys.Process, std.
         for a in ["api", "graphql", "-f", "query=$query"] { std.sys.arg(mut cmd, a) }
         cmd.stdout = .Capture
         cmd.stderr = .Capture
-        let text = try { std.sys.Process.run_status(cmd)?.stdout } catch { std.sys.IoError { .. } => "" }
+        let text = if (try std.sys.Process.run_status(cmd)) is .Ok(o) { o.stdout } else { "" }
         let data: Option<std.json.Cursor> = if text == "" { .None } else { std.json.Cursor.new(text).opt_field("data")? }
         for k in at..end {
             let gone = RepoFacts { full: names[k].clone(), skip: true, stars: 0, license: "", description: "", branch_oid: "", tags: [] }
@@ -273,10 +273,7 @@ priv fn fetch_repo(full: str, oid: str, dir: str) -> str needs { std.sys.Fs, std
     let mark = std.path.join(dir, CLONE_MARK)
     if std.sys.Fs.exists(mark)? {
         // A marker that isn't text just means the clone is made again.
-        let text = try { std.sys.Fs.read_text(mark)? } catch {
-            std.Malformed { .. } => ""
-            std.sys.IoError { .. } => ""
-        }
+        let text = std.sys.Fs.read_text(mark) ?? ""
         let lines = text.lines()
         // A clone emptied under older rules for leaving a repository out is read again.
         let emptied = !std.sys.Fs.list(dir)?.any({ e => e.name != CLONE_MARK })
@@ -293,7 +290,7 @@ priv fn fetch_repo(full: str, oid: str, dir: str) -> str needs { std.sys.Fs, std
     if run_cmd("git", ["rev-parse", "HEAD"], dir)?.trim() != oid {
         let _ = run_cmd("git", ["fetch", "--quiet", "--depth", "1", "--filter=blob:none", "origin", oid.clone()], dir)?
     }
-    let date = try { run_cmd("git", ["log", "-1", "--format=%cI", oid.clone()], dir)?.trim() } catch { _ => "" }
+    let date = (run_cmd("git", ["log", "-1", "--format=%cI", oid.clone()], dir) ?? "").trim()
     let files: u64 = 0
     for name in run_cmd("git", ["ls-tree", "-r", "--name-only", oid.clone()], dir)?.lines() {
         if is_source_file(name) { files += 1 }
@@ -521,8 +518,8 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
         for p in pkgs {
             // A program in a folder is part of the repository's tooling, not something to add.
             if p.m.program && p.dir != "" { continue }
-            let id = if p.dir == "" { f.full.clone() } else { "${f.full}/${p.dir}" }
-            let here = if p.dir == "" { dir.clone() } else { std.path.join(dir, p.dir) }
+            let id = "${f.full}${if p.dir == "" { "" } else { "/${p.dir}" }}"
+            let here = std.path.join(dir, p.dir)
             let s = Scan { files: 0, lines: 0, items: 0, documented: 0, tests: 0, examples_dir: false }
             scan_dir(here, false, mut s)?
             let own_readme = readme_in(here)?

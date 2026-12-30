@@ -48,7 +48,7 @@ pub fn forward(req: http.Request, port: u16) -> Option<http.ClientRequest> {
         let colon = line.find(":") catch { NotFound => continue }
         let header = line[0..colon].trim()
         if skip.contains(std.text.ascii_lower_str(header)) { continue }
-        out = out.with_added_header(header, line[colon + 1..line.len()].trim()) catch { _ => return .None }
+        out = out.with_added_header(header, line[colon + 1..line.len()].trim()) ?? return .None
     }
     if req.body_bytes().len() > 0 { out = out.with_bytes_body(req.body_bytes().to_vec()) }
     // An MCP client can hold a stream open, so only silence ends one.

@@ -487,10 +487,10 @@ fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [
     if path.contains("\u{0}") { return not_found() }
     // docsbuild writes a compressed copy beside large files.
     if !path.ends_with(".gz") && (req.header("accept-encoding") ?? "").contains("gzip") {
-        try {
-            let packed = std.sys.Fs.read("$dist$path.gz")?
+        let packed = std.sys.Fs.read("$dist$path.gz") ?? [] // most files have none
+        if !packed.is_empty() {
             return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", docslib.cache_control(path))
-        } catch { std.sys.IoError { .. } => {} } // most files have none
+        }
     }
     // A host with its own folder still gets the docs' files it doesn't have, such as /mcp.html.
     let folder = for_host(host, dist, folders)

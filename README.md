@@ -42,6 +42,7 @@ The tools that build, check and serve the site are written in Blood, as one work
 
 ```sh
 blood test                               # the tools' own tests
+blood lint apps pkg                      # lint the tools, as CI does
 blood run docsverify.main                # compile and test every example, writes verified.json
 blood run docsbuild.main                 # write the site to dist/
 blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP

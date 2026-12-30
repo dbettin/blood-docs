@@ -85,7 +85,7 @@ pub fn gen_api(site: str, work: str) -> str needs { std.sys.Fs, std.sys.Process,
         let out = std.path.join(std.path.join(site, "gen/api"), repo)
         let g = try {
             checkout(repo, rev, dir)?
-            let examples = site_examples(std.path.join(if std.sys.Fs.exists(from)? { from.clone() } else { std.path.join(site, "..") }, "examples/api/$repo"), dir)?
+            let examples = site_examples(if std.sys.Fs.exists(from)? { std.path.join(from, "examples/api/$repo") } else { std.path.join(std.path.join(site, ".."), "examples/api/$repo") }, dir)?
             hemopedia.gen.generate(dir, out, hemopedia.gen.Options { repo: "https://github.com/$repo", rev: rev.clone(), examples, known: known.clone() })?
         } catch {
             hemopedia.gen.Failed { why } => {

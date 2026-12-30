@@ -63,6 +63,10 @@ jobs:
       - name: Check
         run: blood check
 
+      # The API reference examples in examples/ are left out: some show a catch-all on purpose.
+      - name: Lint
+        run: blood lint apps pkg
+
       - name: Test
         run: blood test
 
