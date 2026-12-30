@@ -15,6 +15,7 @@ pub fn list_of(slug: str) -> Option<List> {
     if docslib.is_module(slug) { return .Some(List { id: "all-items", label: "All items" }) }
     match slug {
         "std" => .Some(List { id: "every-module", label: "All modules" }),
+        "reference" => .Some(List { id: "standard-library", label: "Every library" }),
         "cli" => .Some(List { id: "all-commands", label: "All commands" }),
         "package-format" => .Some(List { id: "all-fields", label: "All fields" }),
         "diagnostics" => .Some(List { id: "diagnostic-codes", label: "All codes" }),
@@ -29,7 +30,9 @@ priv fn mark_list(html: str, slug: str, id: str) -> str {
     let heading = docslib.find_from(h, 0, "<h2 id=\"$id\"")
     let at = docslib.find_from(h, heading, open)
     if at >= h.len() { return html.clone() }
-    if slug == "std" { return mark_modules(h, docslib.find_from(h, heading, b"<h3"), docslib.find_from(h, at, b"<h2")) }
+    // The Reference page is all list: std, first-party packages and community packages, by topic.
+    if slug == "reference" { return mark_modules(h, heading, h.len(), "libraries") }
+    if slug == "std" { return mark_modules(h, docslib.find_from(h, heading, b"<h3"), docslib.find_from(h, at, b"<h2"), "modules") }
     let end = docslib.find_from(h, at, b"</table>")
     let out = std.bytes.Bytes.with_capacity(h.len() + 4096)
     out.push_bytes(h[0..at])
@@ -53,11 +56,11 @@ priv fn mark_list(html: str, slug: str, id: str) -> str {
 
 /// `h` with the tables of std modules in `at..end`, a heading and a table per topic, as one list.
 /// Each module's row gets the id `in-SLUG`, which the link back from its page goes to.
-priv fn mark_modules(h: [u8], at: u64, end: u64) -> str {
+priv fn mark_modules(h: [u8], at: u64, end: u64, what: str) -> str {
     let out = std.bytes.Bytes.with_capacity(h.len() + 4096)
     out.push_bytes(h[0..at])
-    docslib.push_filter(mut out, "modules")
-    let list = std.text.from_utf8_lossy(h[at..end]).replace("<div class=\"table-wrap\">", "<div class=\"table-wrap ref-grid\">").replace("<h3 ", "</section><section><h3 ")
+    docslib.push_filter(mut out, what)
+    let list = std.text.from_utf8_lossy(h[at..end]).replace("<div class=\"table-wrap\">", "<div class=\"table-wrap ref-grid\">").replace("<h3 ", "</section><section><h3 ").replace("<h2 ", "</section><section><h2 ")
     let l: [u8] = list
     out.push_str("<div class=\"ref-list ref-topics\"><section>")
     let row: [u8] = b"<tr><td><a href=\"std-"

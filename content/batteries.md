@@ -1,9 +1,9 @@
 ---
-title: Included packages
-description: Blood's own packages live in the same repository as the compiler.
+title: First-party packages
+description: First-party packages live in the same repository as the compiler.
 ---
 
-Most of Blood's own packages are written entirely in Blood, including the SQLite engine, the TLS stack, the regex engine and the image codecs. Each one is tested with the compiler on every change.
+Most first-party packages are written entirely in Blood, including the SQLite engine, the TLS stack, the regex engine and the image codecs. Each one is tested with the compiler on every change.
 
 ## Adding a package
 

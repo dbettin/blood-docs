@@ -111,7 +111,7 @@ pub fn ring(total: u64, big: bool) -> str {
 /// The small marks a package can carry.
 pub fn flags(l: pkglib.Listing) -> str {
     let out = std.bytes.Bytes.new()
-    if l.kind == "blood" { out.push_str("<span class=\"tag own\" title=\"Ships in Blood's own repository\">Blood's own</span>") }
+    if l.kind == "blood" { out.push_str("<span class=\"tag own\" title=\"Ships in Blood's repository\">First-party</span>") }
     if l.early { out.push_str("<span class=\"tag early\" title=\"Blood marks it early, in its package list or the package's README: the least tested and used\">early</span>") }
     if l.unaudited { out.push_str("<span class=\"tag warn\" title=\"Is or builds on Blood's unaudited cryptography or TLS\">unaudited crypto</span>") }
     if l.native { out.push_str("<span class=\"tag\" title=\"Links C code\">C code</span>") }
@@ -205,7 +205,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
         pagelib.push_esc(mut out, l.name)
         out.push_str("</span></nav><a class=\"act ref-back\" href=\"#all-items\">All items</a>")
     } else {
-        out.push_str("<div class=\"page-head\"><div class=\"eyebrow\">${if l.kind == "blood" { "Blood's own" } else { "Community · ${pagelib.esc(l.repo)}" }}</div>")
+        out.push_str("<div class=\"page-head\"><div class=\"eyebrow\">${if l.kind == "blood" { "First-party" } else { "Community · ${pagelib.esc(l.repo)}" }}</div>")
     }
     out.push_str("<details class=\"agent-menu\" data-md=\"$md\" data-title=\"")
     pagelib.push_esc(mut out, l.name)
