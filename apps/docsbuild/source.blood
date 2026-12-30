@@ -67,7 +67,6 @@ pub fn sources_for(slug: str, file: str, body: str, version: str) -> Vec<pagelib
     }
     out.push(f("Page text", file))
     if slug == "mcp" {
-        out.push(f("Speech bubble", "assets/talk.js"))
         out.push(f("MCP tools", "apps/docsmcp/sdk.blood"))
         out.push(f("Docs index", "apps/docsmcp/docs.blood"))
         out.push(f("Server", "apps/docsmcp/main.blood"))

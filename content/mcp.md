@@ -3,13 +3,6 @@ title: MCP server
 description: An agent connected to this server can look things up in these docs and compile and run Blood before it shows you any code.
 ---
 
-<div class="hemo-says" role="img" aria-label="Hemo-chan, a character from Blood's website, saying in JSON-RPC: Read the Blood docs!">
-<pre>{ "jsonrpc": "2.0", "id": 1,
-  "result":
-    "Read the Blood docs!" }</pre>
-<div class="hemo-slot"></div>
-</div>
-
 The server and the SDK it's written with are both on GitHub:
 
 <div class="mcp-source">
