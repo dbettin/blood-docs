@@ -32,6 +32,7 @@ The `crypto` package (HMAC, PBKDF2, Argon2, Ed25519 and AES-GCM) and the `tls` p
 |---|---|---|
 | Blood's own | `crypto.Unaudited`, `tls.Unaudited` | Pure Blood. `crypto.Unaudited` calls `std.crypto`. Unaudited, as the name says |
 | OpenSSL 3 | `crypto.openssl.Sys, crypto.openssl.Live`, `tls.openssl.Sys, tls.openssl.Live` | Calls the system's `libcrypto` and `libssl`, version 3.0 or later |
+| None | `tls.Disabled` | Refuses every TLS connection with `tls.Error.Disabled`. For a program that only speaks plain HTTP, such as a server behind a proxy, and for tests. New in 0.0.27 |
 
 The OpenSSL packages run C code, so you add them with `--allow-ffi`:
 
@@ -65,7 +66,7 @@ The OpenSSL backends have limits of their own:
 - Ed25519 verification follows OpenSSL's rules, which accept some odd public keys that `crypto.Unaudited` rejects. If keys come from people you don't trust, check them first.
 - The Blood bindings to OpenSSL are unaudited too, and they make no FIPS claim.
 
-`http.Client` doesn't use either service. In 0.0.26 it always does HTTPS with Blood's own TLS, whatever you provide for `tls.Tls`.
+Since 0.0.27 the packages that open connections use these services too. `http` (its client and `run_tls`), `grpc`, `otel.grpc`, `pg`, `sql.pg`, `redis` and `ui.terminal` need `tls.Tls`, and `jwt` and the password exchange in `pg` and `sql.pg` need `crypto.Crypto`. Provide a layer for each once, in `main` or in a test, and add `needs { tls.Tls }` to helpers in between. Wrapping a single helper in `provide { tls.Unaudited }` compiles, but `tls.Unaudited` keeps its connections per `provide` block, so they fail at run time. A package that names `tls.Tls` or provides a layer for it needs its own `Dep` on `tls`: `blood pkg add tls --caps Fs`.
 
 ## Keeping secrets out of logs
 

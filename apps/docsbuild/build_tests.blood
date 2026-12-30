@@ -33,7 +33,7 @@ test "a labelled release note becomes a label with one item per sentence" {
 
 priv fn source_paths(slug: str, file: str) -> Vec<str> {
     let out: Vec<str> = []
-    for x in sources_for(slug, file, "", "0.0.26") { out.push(x.path.clone()) }
+    for x in sources_for(slug, file, "", "0.0.27") { out.push(x.path.clone()) }
     out
 }
 
@@ -48,12 +48,12 @@ test "View source lists the files that make each kind of page" {
 }
 
 test "a std page starts with the std files its items come from, most items first" {
-    let body = "<a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L3\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L9\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L40\">src</a>"
-    let got = sources_for("std-text", "gen/std/std-text.md", body, "0.0.26")
+    let body = "<a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.27/std/text/case.blood#L3\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.27/std/text.blood#L9\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.27/std/text.blood#L40\">src</a>"
+    let got = sources_for("std-text", "gen/std/std-text.md", body, "0.0.27")
     assert got[0].path == "std/text.blood" && got[0].url == "/packages/src/std/text.blood"
-    assert got[0].github == "https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood"
+    assert got[0].github == "https://github.com/anomalyco/blood/blob/v0.0.27/std/text.blood"
     assert got[1].path == "std/text/case.blood"
     assert got[2].path == "gen/std/std-text.md"
-    let http = sources_for("http", "content/http.md", "", "0.0.26")
+    let http = sources_for("http", "content/http.md", "", "0.0.27")
     assert http[0].url == "/packages/src/p/http/" && http[1].path == "content/http.md"
 }

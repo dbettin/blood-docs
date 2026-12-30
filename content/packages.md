@@ -25,9 +25,9 @@ Package {
     ]
     test_deps: [Dep { name: "verify", source: .Blood }]
     grants: [
-        Grant { via: ["http", "schedule"], caps: [.Clock] }
-        Grant { via: ["http", "tls"], caps: [.Fs] }
-        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+        Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
     ]
 }
 ```
@@ -75,17 +75,17 @@ blood pkg add verify --test                        # into test_deps
 | `--dry-run` | Show the change without writing it |
 | `--offline` | Use only the local cache |
 
-When a package needs capabilities you haven't granted, `add` changes nothing, prints the lines to paste and exits 3. `--caps` covers only the `Dep` line, so you still paste the grants yourself. Adding `sql.sqlite` with blood 0.0.26 printed this:
+When a package needs capabilities you haven't granted, `add` changes nothing, prints the lines to paste and exits 3. `--caps` covers only the `Dep` line, so you still paste the grants yourself. Adding `sql.sqlite` with blood 0.0.27 printed this:
 
 ```text
 pkg: authority approval required (no files modified)
-  transitive dependency 'bsqlite' (via sql.sqlite -> bsqlite) requires caps: [.Clock, .Fs, .Stdio]
-    grants:   Grant { via: ["sql.sqlite", "bsqlite"], caps: [.Clock, .Fs, .Stdio] }
+  transitive dependency 'bsqlite' (via sql.sqlite -> bsqlite) requires caps: [.Clock, .Fs, .Random, .Stdio]
+    grants:   Grant { via: ["sql.sqlite", "bsqlite"], source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }
   transitive dependency 'sql' (via sql.sqlite -> sql) requires caps: [.Clock]
-    grants:   Grant { via: ["sql.sqlite", "sql"], caps: [.Clock] }
-  direct dependency 'sql.sqlite' requires caps: [.Clock, .Fs, .Stdio]
-    manifest: Dep { name: "sql.sqlite", source: .Blood, caps: [.Clock, .Fs, .Stdio] }
-    flags:    --caps Clock,Fs,Stdio
+    grants:   Grant { via: ["sql.sqlite", "sql"], source: .Blood, caps: [.Clock] }
+  direct dependency 'sql.sqlite' requires caps: [.Clock, .Fs, .Random, .Stdio]
+    manifest: Dep { name: "sql.sqlite", source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }
+    flags:    --caps Clock,Fs,Random,Stdio
 ```
 
 Paste them into the manifest, or rerun with the flags it names, then run `blood pkg lock`.
@@ -112,7 +112,7 @@ blood pkg fetch [--offline]                       # download everything locked
 ```text
 $ blood pkg why tls
 tls 0.1.0
-  source: https://github.com/anomalyco/blood.git, rev=0d07ddcf8972, path=pkg/tls, blake3:db457f8d…
+  source: https://github.com/anomalyco/blood.git, rev=635fdfc3b31d, path=pkg/tls, blake3:6c315a5e…
   caps: [.Fs]
   allow_ffi: false
   chains:
@@ -129,12 +129,12 @@ The hashes are shortened here, but Blood prints them in full.
 ```text
 $ blood pkg info http
 http 0.1.0
-  source: https://github.com/anomalyco/blood.git, tag=v0.0.26, rev=5e39bf1df33b, path=pkg/http, blake3:4132cdf3…
+  source: https://github.com/anomalyco/blood.git, tag=v0.0.27, rev=635fdfc3b31d, path=pkg/http, blake3:f5ffc6d8…
   deps: [html, schedule, tls, tls.io]
   test_deps: [verify]
   caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
   allow_ffi: false
-  cached: ~/.cache/blood/v1/pkgs/4132cdf3…
+  cached: ~/.cache/blood/v1/pkgs/f5ffc6d8…
 ```
 
 ## Publishing
@@ -154,7 +154,7 @@ Others add it with `blood pkg add github:you/mylib@v0.1.0`, plus `--path` for a 
 Since 0.0.23, each release refuses a pin older than itself, and the command exits 2:
 
 ```text
-blood: ./package.blood pins Blood 0.0.23, which is older than the minimum allowed checkout pin 0.0.26; raise the pin, or set BLOOD_TOOLCHAIN=0.0.23 (or BLOOD_TOOLCHAIN=local) if you trust this checkout
+blood: ./package.blood pins Blood 0.0.23, which is older than the minimum allowed checkout pin 0.0.26; raise the pin, or set BLOOD_TOOLCHAIN=0.0.23 (or BLOOD_TOOLCHAIN=local) if you trust this checkout; to upgrade, run `BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.27 --from 0.0.23` (see `BLOOD_TOOLCHAIN=local blood guide upgrading`)
 ```
 
 To raise the pin, run `blood toolchain use {{VERSION}}`. Check the version you pass, because `blood toolchain use` writes an older one without complaint. Set `BLOOD_TOOLCHAIN` only for a checkout you trust. When the version changes, caches rebuild on their own.

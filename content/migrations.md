@@ -132,16 +132,17 @@ The `to` field names the version the file brings code up to. With `bridge: true`
 
 ## Upgrading to a new release
 
-`blood rewrite --to VERSION` applies every migration file that ships with the compiler, from the version you're on up to VERSION, and raises the `toolchain:` pin. To go from a 0.0.25 pin to 0.0.26:
+`blood rewrite --to VERSION` applies every migration file that ships with the compiler, from the version you're on up to VERSION, and raises the `toolchain:` pin. To go from a 0.0.26 pin to 0.0.27:
 
 ```sh
 BLOOD_TOOLCHAIN=local blood pkg update
-git commit -am "Update package.lock for 0.0.26"
-BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.26           # preview
-BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.26 --apply
+git commit -am "Update package.lock for 0.0.27"
+BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.27           # preview
+BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.27 --apply
 ```
 
-- Run `blood pkg update` first. Blood's own packages are locked to the release's tag, so a `package.lock` from the older release stops even the preview, with exit 1: ``package.lock: `csv` exceeds its package.blood edge: the ref pin (expected refs/tags/v0.0.26 for toolchain 0.0.26; run blood pkg update)``.
+- Run `blood pkg update` first. Blood's own packages are locked to the release's tag, so a `package.lock` from the older release stops even the preview, with exit 1: ``package.lock: `csv` exceeds its package.blood edge: the ref pin (expected refs/tags/v0.0.27 for toolchain 0.0.27; run blood pkg update)``.
+- Since 0.0.27 every `Grant` needs a `source`, and 0.0.26 refuses one that has it. If your manifest has grants, add `source: .Blood` (or the `.Git` source) to each before `blood pkg update`, and run every command with `BLOOD_TOOLCHAIN=local` until the pin says 0.0.27.
 - Commit `package.lock` before `--apply`. `--apply` refuses to run on uncommitted changes, and the updated lock is one.
 - Since 0.0.26, a pin older than 0.0.26 exits 2 unless you set `BLOOD_TOOLCHAIN`. `BLOOD_TOOLCHAIN=local` runs the compiler you invoked instead. Once the pin is 0.0.26 you don't need it.
 - `--to` reads the starting version from the `toolchain:` pin in the root `package.blood` or `workspace.blood`, and nowhere else. If that manifest has no pin, pass `--from VERSION`. Pass `--from` too if you already raised the pin with `blood toolchain use`.

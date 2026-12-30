@@ -14,7 +14,7 @@ The `sql` package runs the same queries on SQLite and PostgreSQL. A function tha
 pub struct Order { customer: str, total: i64 }
 
 test "find orders over 100" {
-    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+    provide { std.sys.Clock.Live, std.sys.Random.Fixed, sql.sqlite.Memory } {
         sql.exec_script("CREATE TABLE orders(customer TEXT, total INTEGER)")?
         let _ = sql.exec(
             "INSERT INTO orders(customer, total) VALUES(?, ?), (?, ?)",
@@ -41,7 +41,7 @@ Inside a `sql"..."` string, `$name` and `${expr}` become bound parameters. They'
 pub struct Item { id: i64, name: str }
 
 test "sql strings bind their values" {
-    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+    provide { std.sys.Clock.Live, std.sys.Random.Fixed, sql.sqlite.Memory } {
         sql.exec_script("CREATE TABLE items(id INTEGER PRIMARY KEY, name TEXT NOT NULL)")?
         let name = "alpha"
         let made = sql"INSERT INTO items(name) VALUES($name) RETURNING id, name".returning_one<Item>()?
@@ -73,9 +73,10 @@ A function that talks to a database lists `needs { sql.Db }`. Which database it 
 
 | Layer | Database |
 |---|---|
-| `sql.sqlite.Memory` | A fresh in-memory SQLite database. Needs `std.sys.Clock`. |
-| `sql.sqlite.MemoryWith(options)` | In memory, with options such as `migrations`. Needs `std.sys.Clock`. |
-| `sql.sqlite.Open(path, options)` | A SQLite file. Needs `std.sys.Fs` and `std.sys.Clock`. |
+| `sql.sqlite.Memory` | A fresh in-memory SQLite database. Needs `std.sys.Clock` and `std.sys.Random`. |
+| `sql.sqlite.MemoryWith(options)` | In memory, with options such as `migrations`. Needs `std.sys.Clock` and `std.sys.Random`. |
+| `sql.sqlite.Open(path, options)` | A SQLite file. Needs `std.sys.Fs`, `std.sys.Clock` and `std.sys.Random`. |
+| `sql.sqlite.OpenBytes(image, options)` | A database loaded from bytes, in memory. Needs `std.sys.Clock` and `std.sys.Random`. `sql.sqlite.Sqlite.export_bytes()` gives the bytes of any SQLite database back. |
 | `sql.pg.Open(config)`, `sql.pg.Pooled(pool)` | A PostgreSQL connection pool |
 | `sql.Recorder(dialect)` | A test double that records every call |
 
@@ -86,7 +87,7 @@ A function that talks to a database lists `needs { sql.Db }`. Which database it 
 #> pub struct Item { id: i64, name: str }
 #>
 test "a transaction commits when its block returns" {
-    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+    provide { std.sys.Clock.Live, std.sys.Random.Fixed, sql.sqlite.Memory } {
         sql.exec_script("CREATE TABLE items(id INTEGER PRIMARY KEY, name TEXT NOT NULL)")?
         let total = sql.tx_write(|mut tx: sql.Tx| -> i64 {
             let _ = tx.exec(sql"INSERT INTO items(name) VALUES(${"beta"})")?
@@ -132,7 +133,7 @@ pub fn find_items(name: Option<str>, min_id: Option<i64>) -> Vec<Item> needs { s
 }
 
 test "tables, filters, migrations" {
-    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+    provide { std.sys.Clock.Live, std.sys.Random.Fixed, sql.sqlite.Memory } {
         sql.exec_script(User.create_table_sql(.Sqlite))?
         let _ = User.insert(User { id: 1, email: "ada@example.com", bio: .None })?
         assert User.find(1)? is .Some(_)
@@ -191,7 +192,7 @@ SQLite can't change most column definitions in place, so you rebuild the table: 
 
 ```blood
 test "a migration rebuilds a table with foreign keys off" {
-    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+    provide { std.sys.Clock.Live, std.sys.Random.Fixed, sql.sqlite.Memory } {
         let migrations: Vec<sql.Migration> = [
             sql.Migration { version: 1, name: "create", up: "
                 CREATE TABLE users(id INTEGER PRIMARY KEY, name TEXT);
@@ -256,15 +257,17 @@ These layers wrap the database layer you provide:
 
 `sql.pg` is built on the `pg` package, a PostgreSQL wire-protocol client you can also use on its own. Reach for it when you need what `sql.Db` doesn't offer: pipelines, `COPY`, `LISTEN` and `NOTIFY`, or PostgreSQL types such as `uuid`. Like `sql.pg`, it uses Blood's early, unaudited TLS and cryptography, so don't use it in production.
 
-Add it with `blood pkg add pg`, which prints the `Dep` and `Grant` lines it needs. `pg.connect(config)` opens one `pg.Conn`. A connection is linear, so you must end it with `c.close()`. Its methods fail with `pg.Error`, and a server error arrives as `pg.Error.Server(srv)`.
+Add it with `blood pkg add pg`, which prints the `Dep` and `Grant` lines it needs. `pg.connect(config)` opens one `pg.Conn`. A connection is linear, so you must end it with `c.close()`. Its methods fail with `pg.Error`, and a server error arrives as `pg.Error.Server(srv)`. Since 0.0.27, `pg.connect` needs a `tls.Tls` layer and a `crypto.Crypto` layer, and the connection's methods need `tls.Tls`. Provide both once in `main`, and add `Dep` lines for `tls` and `crypto` (`blood pkg add tls --caps Fs` and `blood pkg add crypto`). `sql.pg.Open` and `sql.pg.Pooled` need the same two layers.
 
 ```blood show
 pub fn main() -> u8 needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } {
-    let config = pg.Config { host: "localhost", user: "app", password: "secret", database: "app" }
-    let .Ok(c) = (try pg.connect(config)) else { return 1 }
-    let ok = (try pipeline(mut c)).is_ok()
-    c.close()
-    if ok { 0 } else { 1 }
+    provide { tls.Unaudited, crypto.Unaudited } {
+        let config = pg.Config { host: "localhost", user: "app", password: "secret", database: "app" }
+        let .Ok(c) = (try pg.connect(config)) else { return 1 }
+        let ok = (try pipeline(mut c)).is_ok()
+        c.close()
+        if ok { 0 } else { 1 }
+    }
 }
 ```
 
@@ -275,7 +278,7 @@ pub fn main() -> u8 needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Cloc
 A `pg.Pipeline` sends several statements in one round trip, behind a single `Sync`. `c.run_pipeline(move p)` returns one `pg.PipelineResult` per statement, in order:
 
 ```blood show
-fn pipeline(mut c: pg.Conn) -> i64 needs { std.sys.Net, std.sys.Poll } fails { pg.Error } {
+fn pipeline(mut c: pg.Conn) -> i64 needs { std.sys.Net, std.sys.Poll, tls.Tls } fails { pg.Error } {
     let p = pg.Pipeline.new()
     p.add_exec("INSERT INTO events(kind) VALUES ($1)", [pg.Param.text("signup")])
     p.add_exec("INSERT INTO events(kind) VALUES ($1)", [pg.Param.text("login")])
@@ -301,7 +304,7 @@ Without an explicit `BEGIN`, PostgreSQL runs the whole pipeline as one implicit 
 `c.copy_in_chunks(sql, chunks)` runs a `COPY ... FROM STDIN` and returns the number of rows loaded:
 
 ```blood show
-fn copy_rows(mut c: pg.Conn) -> u64 needs { std.sys.Net, std.sys.Poll } fails { pg.Error } {
+fn copy_rows(mut c: pg.Conn) -> u64 needs { std.sys.Net, std.sys.Poll, tls.Tls } fails { pg.Error } {
     c.copy_in_chunks("COPY events(kind) FROM STDIN", [std.bytes.of_str("signup\nlogin\n")])?
 }
 ```
@@ -313,7 +316,7 @@ To stream data without holding it all in memory, use `c.copy_in(sql, |mut buf| .
 `c.listen(channel)` subscribes the connection, and `c.notify(channel, payload)` sends a notification. `c.poll_notification()` returns the next `pg.Notification` that has arrived, or `None` at once if there isn't one. It never waits for the network:
 
 ```blood show
-fn listen(mut c: pg.Conn) -> Vec<str> needs { std.sys.Net, std.sys.Poll } fails { pg.Error } {
+fn listen(mut c: pg.Conn) -> Vec<str> needs { std.sys.Net, std.sys.Poll, tls.Tls } fails { pg.Error } {
     c.listen("jobs")?
     c.notify("jobs", "42")?
     let got: Vec<str> = []
@@ -335,7 +338,7 @@ Since 0.0.26, UUIDs are `std.Uuid`. Pass one with `pg.Param.uuid(u)` and read on
 ```blood show
 const EVENT_BY_ID: u64 = 1u64
 
-fn cached(mut c: pg.Conn, id: std.Uuid) -> pg.QueryResult needs { std.sys.Net, std.sys.Poll } fails { pg.Error } {
+fn cached(mut c: pg.Conn, id: std.Uuid) -> pg.QueryResult needs { std.sys.Net, std.sys.Poll, tls.Tls } fails { pg.Error } {
     c.query("SELECT kind FROM events WHERE id = $1", [pg.Param.uuid(id)], EVENT_BY_ID, .Auto)?
 }
 

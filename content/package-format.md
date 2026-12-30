@@ -12,7 +12,7 @@ A Blood package is a folder with a `package.blood` in it. The file holds the pac
 | [package.blood](#package-blood) | `name` `version` `entry` `src` `deps` `test_deps` `caps` `test_caps` `grants` `ffi` `windows` `batches` `unloaded` `toolchain` `trust` |
 | [Dep](#dep) | `name` `source` `caps` `allow_ffi` `allow_callbacks` |
 | [Git sources](#git-sources) | `url` `tag` `branch` `rev` `path` `version` `hash` |
-| [Grant](#grant) | `via` `caps` `allow_ffi` `allow_callbacks` |
+| [Grant](#grant) | `via` `source` `caps` `allow_ffi` `allow_callbacks` |
 | [Capabilities](#capabilities) | `.Fs` `.Net` `.Process` `.Env` `.Stdio` `.Tty` `.Clock` `.Random` `.Db` `.Scheduler` |
 | [Ffi and Link](#ffi-and-link) | `symbols` `common` `macos` `linux` `windows` `c_sources` `include_dirs` `c_flags` `libs` `lib_dirs` `frameworks` `ld_flags` |
 | [Windows](#windows-executable-details) | `icon` `product` `description` `company` `copyright` |
@@ -63,16 +63,16 @@ Package {
     name: "app"
     version: "0.3.0"
     entry: "app.main"
-    toolchain: "0.0.26"
+    toolchain: "0.0.27"
     deps: [
         Dep { name: "regex", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
     test_deps: [Dep { name: "verify", source: .Blood }]
     grants: [
-        Grant { via: ["http", "schedule"], caps: [.Clock] }
-        Grant { via: ["http", "tls"], caps: [.Fs] }
-        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+        Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
     ]
 }
 ```
@@ -159,12 +159,13 @@ A program gets one copy of each package. If several packages ask for different v
 A dependency of a dependency gets nothing unless your root manifest approves it. [Capabilities](capabilities) explains why.
 
 ```blood show
-Grant { via: ["http", "tls"], caps: [.Fs] }
+Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
 ```
 
 | Field | Default | Means |
 |---|---|---|
 | `via` | required | The chain from one of your `deps` to the package being approved, at least two names. Each step must be a real dependency |
+| `source` | required | Where the approved package comes from: `.Blood` or `.Git { url, path }`, as on `Dep` but without `tag`, `rev` or `hash`. Required since 0.0.27 |
 | `caps` | `[]` | The most it may have |
 | `allow_ffi`, `allow_callbacks` | `false`, `[]` | As on `Dep` |
 
@@ -285,8 +286,8 @@ A file goes in the first batch whose patterns match it. A pattern that matches n
 ```blood show title="workspace.blood"
 Workspace {
     members: ["app", "pkg/*"]
-    toolchain: "0.0.26"
-    grants: [Grant { via: ["http", "tls"], caps: [.Fs] }]
+    toolchain: "0.0.27"
+    grants: [Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }]
 }
 ```
 

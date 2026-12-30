@@ -3,7 +3,7 @@ title: std/tuple
 description: Tuple helpers.
 ---
 
-`std/tuple` has 0 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/tuple` has 0 public items in blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
@@ -16,4 +16,4 @@ description: Tuple helpers.
 
 | File | Items |
 |---|---|
-| [std/tuple.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/tuple.blood) | 0 |
+| [std/tuple.blood](https://github.com/anomalyco/blood/blob/v0.0.27/std/tuple.blood) | 0 |

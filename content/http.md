@@ -289,11 +289,11 @@ The client side reads streams with `http.HttpStream.next_sse` and `http.stream_r
 
 ### WebSockets
 
-The client is `http.WsConn`. `connect` dials a `ws://` or `wss://` URL. Like the HTTP client, it refuses cleartext and private addresses unless `WsDialConfig` allows them. Deadlines are `std.sys.Clock.now()` readings in nanoseconds. `WsConn` is [linear](linear-types), so it must be closed:
+The client is `http.WsConn`. `connect` dials a `ws://` or `wss://` URL. Like the HTTP client, it refuses cleartext and private addresses unless `WsDialConfig` allows them. Deadlines are `std.sys.Clock.now()` readings in nanoseconds. `WsConn` is [linear](linear-types), so it must be closed. Since 0.0.27 it needs a `tls.Tls` layer, even for `ws://`:
 
 ```blood show
 pub fn main() fails { http.WsConnError, std.sys.IoError } {
-    provide { std.sys.Host, http.DnsLookup } {
+    provide { std.sys.Host, http.DnsLookup, tls.Unaudited } {
         let ws = http.WsConn.connect("wss://echo.example.com/socket", [], .None, http.WsDialConfig {})?
         defer ws.close(http.WsClose.normal(), 1_000)
         let deadline = std.sys.Clock.now() + 5_000_000_000
@@ -377,21 +377,21 @@ test "interpolated text is escaped" {
 
 ### Serving HTTPS and HTTP/2
 
-`http.BoundServer.bind` binds a port and returns a `BoundServer` with a `ServerHandle`. `run_tls` and `run_tls_on_signals` serve an `Exchange` over TLS 1.3. Wrap an `App` with `http.Exchange.FromApp`, and in `main` provide the server's other services, which do nothing by default:
+`http.BoundServer.bind` binds a port and returns a `BoundServer` with a `ServerHandle`. `run_tls` and `run_tls_on_signals` serve an `Exchange` over TLS 1.3. Wrap an `App` with `http.Exchange.FromApp`, and in `main` provide a `tls.Tls` layer and the server's other services, which do nothing by default:
 
 ```blood show
-pub fn main() fails { std.sys.IoError, http.RouteConflict, tls.ServerConfigError } {
-    provide { std.sys.Host, Site, http.Exchange.FromApp, http.Ticker.None, http.SseHub.None, http.WorkerLane.None, http.PipeLane.None } {
+pub fn main() fails { std.sys.IoError, http.RouteConflict, tls.Error, tls.ServerConfigError } {
+    provide { std.sys.Host, tls.Unaudited, Site, http.Exchange.FromApp, http.Ticker.None, http.SseHub.None, http.WorkerLane.None, http.PipeLane.None } {
         let signals = std.sys.Signals.open([.Int, .Term])?
         defer signals.close() ?? ()
         let chain = std.sys.Fs.read("/etc/app/fullchain.pem")?
         let key = std.sys.Fs.read("/etc/app/key.pem")?
         let identity = tls.ServerIdentity.from_pem(chain.view_of(), key.view_of(), ["app.example.com"])?
-        let tls_server = tls.TlsServer.from_config(tls.ServerConfig { identities: [identity], alpn: ["http/1.1"] })?
+        let tls_server = tls.Tls.open_server(tls.ServerConfig { identities: [identity], alpn: ["http/1.1"] })?
         let (server, handle) = try {
             http.BoundServer.bind(http.ServerConfig { addr: http.ANY_ADDR, port: 8443 })?
         } catch {
-            e => { tls_server.close(); fail e },
+            e => { tls.Tls.close_server(move tls_server); fail e },
         }
         defer handle.release()
         server.run_tls_on_signals(move tls_server, signals)?
@@ -399,7 +399,7 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict, tls.ServerConfigError
 }
 ```
 
-This needs `blood pkg add tls` as well. `TlsServer` is linear, so the `catch` closes it when binding fails. The handle is shareable: pass `handle.share()` to another task to read `port()`, call `shutdown()`, or `wait()` for the end. Bind port `0` and `handle.port()` tells you the port the system picked. `server.run()` serves plain HTTP the same way.
+This needs `blood pkg add tls` as well. `tls.Unaudited` is the only `tls.Tls` layer that can serve: `tls.openssl` is a client only. `tls.Server` is linear, so the `catch` closes it when binding fails. The handle is shareable: pass `handle.share()` to another task to read `port()`, call `shutdown()`, or `wait()` for the end. Bind port `0` and `handle.port()` tells you the port the system picked. `server.run()` serves plain HTTP the same way.
 
 `run_tls` speaks HTTP/1.1 only. For HTTP/2, set `alpn: ["h2", "http/1.1"]` and accept each connection with `http.accept_tls(fd, server, config, deadline)`. It returns `.Http2 { peer }`, an `H2Socket` you answer streams on, or `.Http1 { peer }` for a client without `h2`. `H2Socket.accept` serves HTTP/2 without TLS to clients that know to expect it. Both are a lower level than `BoundServer`: you run the accept loop yourself.
 
@@ -504,7 +504,7 @@ test "a repository is read from the response" {
 }
 ```
 
-`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses; a config setting allows each one. It tries a host's IPv4 addresses first, then its IPv6 ones. The HTTP/2 client and `http.ClientFetch` connect over IPv4 only.
+`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool, and a `tls.Tls` layer for HTTPS: `provide { tls.Unaudited, http.Client.Host } { ... }`. Since 0.0.27 the client does its TLS through whichever layer you provide, and without one `blood check` refuses the program with `missing_provider`. Provide it once at `main` or in a test, not around one helper: `tls.Unaudited` keeps its connections per `provide` block, so a wrapped helper compiles and then fails to connect. [Security](security#using-openssl-instead) lists the layers. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses; a config setting allows each one. It tries a host's IPv4 addresses first, then its IPv6 ones. The HTTP/2 client and `http.ClientFetch` connect over IPv4 only.
 
 Timeouts and size limits go on the request: `.with_timeout(http.ClientTimeout { total_ms: 5_000 })` and `.with_max_response_bytes(n)`. A response body is capped at 8 MiB unless you change it. `http.Client.execute_all(reqs, max_in_flight)` sends many requests and returns one result per request, in order. To send one request at a time without a task pool, provide `std.sys.Host`, `http.DnsLookup` and `http.ClientFetch(http.ClientFetchConfig.default())` instead of `http.Client.Host`.
 
@@ -545,7 +545,7 @@ For server-sent events, WebSockets, cookies, forms, HTML pages and serving HTTPS
 
 To read requests and build responses yourself, write an `http.App` layer. Its `routes` function gives each path a number. Given a request, `handle` returns the response for that number. `main` provides it like any other layer: `provide { std.sys.Host, Site } { http.serve(8080)? }`.
 
-`http.serve_file`, new in 0.0.21, serves files from a directory. It sets `Content-Type`, `ETag` and `Last-Modified`, and it responds to `If-None-Match` with 304 and to `Range` with 206. It never lists a directory. Paths that leave the root are refused, including encoded ones such as `..%2F`:
+`http.serve_file`, new in 0.0.21, serves files from a directory. It sets `Content-Type`, `ETag` and `Last-Modified`, and it responds to `If-None-Match` with 304 and to `Range` with 206. It never lists a directory. Paths that leave the root are refused, including encoded ones such as `..%2F`. Since 0.0.27 it also answers 404 for any path with a segment that starts with a dot, such as `/.env`. Set `dotfiles: .WellKnown` in `http.FileOptions` to serve `/.well-known/`, or `.Allow` for all of them:
 
 ```blood
 layer Site: http.App needs { std.sys.Fs } {
@@ -586,7 +586,7 @@ test "routes and files" {
 
 ```sh
 blood pkg add http
-blood pkg add http.tls     # HTTPS for clients
+blood pkg add tls          # the tls.Tls layer that main provides
 ```
 
 Each command prints the `Dep` and `Grant` lines to paste into `package.blood`. You need the `Grant` lines because `http` uses the network, and a package can't touch those until your manifest grants it the [capabilities](capabilities). To store what the API serves, see [SQL](sql).
