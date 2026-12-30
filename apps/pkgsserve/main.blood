@@ -291,7 +291,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
     let limit = std.num.parse_u64(std.sys.Env.var("RATE_LIMIT") ?? "") ?? DEFAULT_LIMIT
     let window = std.num.parse_u64(std.sys.Env.var("RATE_WINDOW") ?? "") ?? DEFAULT_WINDOW
     // The MCP endpoint refuses Host names and browser origins other than loopback and these,
-    // against DNS rebinding and other sites' pages. MCP_ORIGINS such as https://blood-docs.exe.xyz
+    // against DNS rebinding and other sites' pages. MCP_ORIGINS such as https://blooddocs.dev
     // lets this site's own pages call it.
     let mcp_options = bloody_mcp.http.Options { path: "$base$MCP_PATH", workers: 0, allowed_hosts: env_list("MCP_HOSTS"), allowed_origins: env_list("MCP_ORIGINS") }
     let hits: Map<str, (u64, u64)> = Map.new()

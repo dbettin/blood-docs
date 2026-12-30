@@ -4,7 +4,7 @@ namespace docsbuild
 // the home page and a search index. `pagelib.frame` draws the frame and web_build writes the files.
 
 /// Where the public copy of the site lives, for sitemap.xml and robots.txt.
-priv const ORIGIN: str = "https://blood-docs.exe.xyz"
+priv const ORIGIN: str = "https://blooddocs.dev"
 
 /// The files in assets/ a page can ask for. web_build gives each a name with its hash.
 priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "talk.js", "keys.js", "source.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }

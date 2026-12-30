@@ -1,6 +1,6 @@
 # hemopedia
 
-`hemopedia` writes API docs for any Blood package or workspace, the way `cargo doc` does for Rust. Point it at a project and it writes a page per package with every public type and function: its signature, its `///` comment, its example and a link to its line on GitHub. You get the pages as HTML to open in a browser and as Markdown, plus a search index and an `llms.txt`, and `hemopedia mcp` serves them to an agent. The unofficial [Blood docs](https://blood-docs.exe.xyz) use it for std, for Blood's own packages and for community packages on the [package site](../../packages/). It isn't affiliated with the Blood language project.
+`hemopedia` writes API docs for any Blood package or workspace, the way `cargo doc` does for Rust. Point it at a project and it writes a page per package with every public type and function: its signature, its `///` comment, its example and a link to its line on GitHub. You get the pages as HTML to open in a browser and as Markdown, plus a search index and an `llms.txt`, and `hemopedia mcp` serves them to an agent. The unofficial [Blood docs](https://blooddocs.dev) use it for std, for Blood's own packages and for community packages on the [package site](../../packages/). It isn't affiliated with the Blood language project.
 
 ![std/time on the docs site](../../docs/assets/hemopedia.png)
 

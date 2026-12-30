@@ -4,7 +4,7 @@
 # With DRY_RUN=1 it only prints what it would do.
 set -eu
 
-site=${SITE:-https://blood-docs.exe.xyz}
+site=${SITE:-https://blooddocs.dev}
 repo=${GH_REPO:?set GH_REPO}
 owner=${repo%%/*}
 now=$(date +%s)

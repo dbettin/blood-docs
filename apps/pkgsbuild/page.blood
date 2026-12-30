@@ -53,7 +53,7 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         body_class: "pk ${s.body_class}"
         md: s.md.clone()
         // The docs are the site above `/packages`. A copy served on its own links to the public docs.
-        docs: if s.base == "" { "https://blood-docs.exe.xyz/" } else { "/" }
+        docs: if s.base == "" { "https://blooddocs.dev/" } else { "/" }
         packages: "${s.base}/"
         llms: "${s.base}/llms.txt"
         foot: "<p class=\"scanned\">Package code belongs to its authors and was not reviewed here.$scanned</p>"

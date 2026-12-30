@@ -266,7 +266,7 @@ priv fn site_names(g: Generated, items: str) -> pagelib.Names fails { std.json.B
     let at = std.json.Cursor.new(items)
     while at.next_elem()? is .Some(x) { known.insert(x.index(0)?.as_str()?, x.index(1)?.as_str()?) }
     for i in 0..g.packages.len() { known.insert(g.packages[i].name.clone(), "${g.slugs[i]}.html") }
-    pagelib.Names { docs: "https://blood-docs.exe.xyz/", items: known, modules: Set.new(), commands: Set.new(), codes: Set.new() }
+    pagelib.Names { docs: "https://blooddocs.dev/", items: known, modules: Set.new(), commands: Set.new(), codes: Set.new() }
 }
 
 /// Writes an HTML page next to each Markdown page `generate` wrote into `out`, and their assets.

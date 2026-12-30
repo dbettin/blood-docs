@@ -405,7 +405,7 @@ pub fn fix_relative(html: str, l: pkglib.Listing) -> str {
 
 /// Where the docs are: `$DOCS_URL`, or the site above `/packages`, or the public docs.
 priv fn docs_url(base: str) -> str needs { std.sys.Env } {
-    std.sys.Env.var("DOCS_URL") ?? if base == "" { "https://blood-docs.exe.xyz" } else { "" }
+    std.sys.Env.var("DOCS_URL") ?? if base == "" { "https://blooddocs.dev" } else { "" }
 }
 
 /// Where the files this site shares with the docs are, `assets/site.css` and `gen/std/index.json`

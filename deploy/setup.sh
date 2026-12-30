@@ -65,7 +65,7 @@ Wants=network-online.target
 [Service]
 User=blooddocs
 WorkingDirectory=/var/lib/blood-docs/state
-Environment=DOCS_HOSTS=blood-docs.exe.xyz PACKAGES_PORT=8100 HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime PLAY_PACKAGES=/var/lib/blood-docs/state/play-packages.json
+Environment=DOCS_HOSTS=blooddocs.dev,www.blooddocs.dev,blood-docs.exe.xyz PACKAGES_PORT=8100 HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime PLAY_PACKAGES=/var/lib/blood-docs/state/play-packages.json
 ExecStart=/opt/blood-docs/bin/docsmcp site 8000 dist
 Restart=always
 RestartSec=2
