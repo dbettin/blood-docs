@@ -1,18 +1,64 @@
 ---
 title: Concurrency overview
-description: In Blood no task outlives the code that started it, and a failure in a task comes back to its caller like any other error.
+description: Blood uses structured concurrency. Every task belongs to a block, and the block doesn't end until its tasks have finished.
 ---
 
-A task is a block of code that runs at the same time as the code that started it. In Blood every task belongs to the block that started it, and that block doesn't end until all of its tasks have finished. This rule is called **structured concurrency**. In many languages a task can outlive the function that started it, and if it fails after that, nobody sees the error.
+Blood's concurrency rests on one rule: a task can't outlive the block that started it. A task is code that runs at the same time as the code that started it. You start tasks inside a `scope` block, and the scope doesn't end until every task in it has finished. This rule is called **structured concurrency**. It's the same idea as a function call, where the caller waits for the callee to return, applied to code that runs at the same time.
 
 <figure class="ov ov-pair" aria-label="A loose task outlives its function. In Blood the block waits for both tasks.">
 <div><b>Loose tasks</b><div class="lane fn" style="--w:46%">function</div><div class="lane" style="--a:8%;--w:30%">task</div><div class="lane lost" style="--a:16%;--w:80%">still running</div></div>
 <div><b>In Blood</b><div class="lane fn" style="--w:92%">block</div><div class="lane" style="--a:8%;--w:30%">task</div><div class="lane" style="--a:16%;--w:70%">task</div></div>
 </figure>
 
-Once a block returns, none of its tasks still holds memory or a connection. A task's failure comes back to the code that started it, the same way an error from an ordinary call does. Cancelling a block cancels every task inside it.
+## Why tasks are scoped
 
-## How the pieces fit
+In Go, a `go` statement starts a goroutine that keeps running after the function that started it returns. Tokio's `spawn` in Rust works the same way. Nothing waits for that task. If it fails, nobody sees the error unless someone wrote code to pass it back. If it still holds a connection or a buffer, you can't tell from the code when that gets freed.
+
+Blood doesn't have a way to start a task like that. Every task sits inside a block you can see in the source, so reading a function tells you that every task it started has finished by the time it returns. Blood's other rules depend on that:
+
+- A task can borrow the locals of the function that started it, because they're still alive until the scope ends.
+- An error in a task reaches its caller the same way an ordinary error does.
+- Cancelling a scope reaches every task in it, because the scope knows all of them.
+
+## Scopes and forks
+
+`fork` starts a task inside the nearest `scope` and returns a handle to it. The handle is [linear](linear-types): the compiler refuses the code unless you use it exactly once, by joining the task or cancelling it. You can't forget a task you started.
+
+```blood
+test "a scope waits for its forks" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let base = 20u64
+        let total = scope {
+            let a = fork { base + 1 }
+            let b = fork { base * 2 }
+            std.tasks.Task.join_ok(move a) + std.tasks.Task.join_ok(move b)
+        }
+        assert total == 61
+    }
+}
+```
+
+Both tasks read `base` from the function. That's safe because `scope` doesn't end until they have finished. `all` and `race` are short forms of a scope. `all` waits for every arm and returns all their results. `race` returns the first arm to finish and cancels the rest.
+
+## Failures go to the caller
+
+When a task fails, the failure goes to the code that joins it. `Task.join` returns it as a `.Err`. `all` cancels the other arms, waits for them to stop and raises the failure, the same way a failed ordinary call would. The caller's `fails` clause lists it like any other error. [Tasks](structured-concurrency) has the details.
+
+## Cancellation follows the scopes
+
+Scopes nest inside one another, so cancelling one cancels every task inside it, including tasks in scopes nested further in. `race` and `with_timeout` use this to stop the work that lost. Cancellation is cooperative: a task stops the next time it sleeps, waits on a channel or checks for itself. A scope still waits for each cancelled task to stop, so it ends with nothing left running. [Cancellation](cancellation) covers timeouts and stopping tasks from outside.
+
+<figure class="ov ov-three" aria-label="How all, race and with_timeout end">
+<div><b>all</b><div class="lane" style="--w:90%">users</div><div class="lane" style="--w:34%">orders</div><p>Waits for both and returns both results</p></div>
+<div><b>race</b><div class="lane win" style="--w:52%">replica</div><div class="lane cut" style="--w:52%">primary</div><p>Returns the first to finish and cancels the other</p></div>
+<div><b>with_timeout</b><div class="lane cut" style="--w:60%">slow call</div><div class="lane mark" style="--w:60%">time's up</div><p>Cancels the work when time runs out</p></div>
+</figure>
+
+## Channels connect tasks in a scope
+
+A task can't take ownership of a value from outside, and it can't change a local it borrowed. To hand data from one task to another while both are running, send it through a [`Channel`](channels-sync). A channel is linear too, so the compiler makes you release every one. Close a channel before you join the tasks that read from it, or they wait forever and the scope never ends. To let several tasks change one value, put it in a [`Mutex` or an `Atomic`](shared-state).
+
+## Picking a scheduler
 
 Code that starts tasks doesn't decide how they run. It lists the `std.tasks.Tasks` service in its `needs` clause, and `main` or a test picks a scheduler with `provide`:
 
@@ -21,32 +67,6 @@ Code that starts tasks doesn't decide how they run. It lists the `std.tasks.Task
 </figure>
 
 The same function runs on every core in a program and in a fixed, repeatable order in a test. [Schedulers](schedulers) compares the choices.
-
-## all, race and with_timeout
-
-<figure class="ov ov-three" aria-label="How all, race and with_timeout end">
-<div><b>all</b><div class="lane" style="--w:90%">users</div><div class="lane" style="--w:34%">orders</div><p>Waits for both and returns both results</p></div>
-<div><b>race</b><div class="lane win" style="--w:52%">replica</div><div class="lane cut" style="--w:52%">primary</div><p>Returns the first to finish and cancels the other</p></div>
-<div><b>with_timeout</b><div class="lane cut" style="--w:60%">slow call</div><div class="lane mark" style="--w:60%">time's up</div><p>Cancels the work when time runs out</p></div>
-</figure>
-
-```blood
-pub fn fetch(name: str, ms: i64) -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
-    std.tasks.sleep(std.time.millis(ms))?
-    name.clone()
-}
-
-test "two at once, then the faster of two" {
-    provide { std.tasks.Tasks.Deterministic } {
-        let (users, orders) = all { fetch("users", 30)?, fetch("orders", 10)? }
-        assert users == "users" && orders == "orders"
-        let first = race { fetch("replica", 10)?, fetch("primary", 40)? }
-        assert first == "replica"
-    }
-}
-```
-
-When you don't know how many tasks you'll need, open a `scope` block and `fork` each task into it. [Tasks](structured-concurrency) has all of these with examples.
 
 ## Which to use
 

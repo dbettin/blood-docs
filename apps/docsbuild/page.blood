@@ -8,6 +8,7 @@ priv fn raw(mut v: web.View<web.NoMsg>, html: str) {
 
 /// The heading row of a page: where it sits, and the menu that copies it for an agent.
 priv fn page_head(mut v: web.View<web.NoMsg>, page: Page) {
+    let md = "${docslib.copied_from(page.slug)}.md"
     v.div { v =>
         v.class("page-head")
         if list_of(page.slug) is .Some(_) {
@@ -18,13 +19,13 @@ priv fn page_head(mut v: web.View<web.NoMsg>, page: Page) {
             v.div { v => v.class("eyebrow"); v.text(page.section) }
         }
         v.details { v =>
-            v.class("agent-menu"); v.data("md", "${page.slug}.md"); v.data("title", page.title)
+            v.class("agent-menu"); v.data("md", "$md"); v.data("title", page.title)
             v.summary { v => v.class("act"); v.span { v => v.class("am-label"); v.text("Copy for agent") } }
             v.div { v =>
                 v.class("am-items")
                 v.button { v => v.type_attr("button"); v.data("act", "copy-md"); v.text("Copy page"); v.small { v => v.text("The whole page as Markdown") } }
                 v.button { v => v.type_attr("button"); v.data("act", "copy-prompt"); v.text("Copy prompt"); v.small { v => v.text("Points an agent at this page") } }
-                v.a("${page.slug}.md") { v => v.text("View Markdown"); v.small { v => v.text("Opens ${page.slug}.md") } }
+                v.a(md) { v => v.text("View Markdown"); v.small { v => v.text("Opens $md") } }
             }
         }
     }

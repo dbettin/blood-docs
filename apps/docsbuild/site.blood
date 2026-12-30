@@ -54,31 +54,6 @@ pub fn load_packages(root: str) -> Vec<(str, str)> needs { std.sys.Fs } fails { 
     out
 }
 
-/// The community packages with an API reference here, as (name, page), A to Z by name.
-pub fn load_community(root: str) -> Vec<(str, str)> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
-    let out: Vec<(str, str)> = []
-    for l in community_listings(root)? { out.push((l.name.clone(), "${docslib.PACKAGES_URL}${pkglib.page_path(l)}.html")) }
-    out
-}
-
-/// The community packages with an API reference here, A to Z by name.
-priv fn community_listings(root: str) -> Vec<pkglib.Listing> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
-    let out: Vec<pkglib.Listing> = []
-    let path = std.path.join(root, "packages/data/community.json")
-    if !exists(path) { return out }
-    let all: pkglib.Listings = std.json.decode(read_text(path)?)?
-    let names: Vec<str> = []
-    let by_name: Map<str, pkglib.Listing> = Map.new()
-    for l in all.packages {
-        if l.kind != "community" || !exists(std.path.join(root, "packages/gen/api/${l.repo}/index.json")) { continue }
-        names.push(l.name.clone())
-        by_name.insert(l.name.clone(), l.clone())
-    }
-    names.sort()
-    for n in names { if by_name.lookup(n) is .Some(l) { out.push(l.clone()) } }
-    out
-}
-
 /// A row of the Reference page's tables: the package `name` linked to `href`, what it holds and
 /// how many items it has. `about` drops the package's name in front, and pipes would end the cell.
 priv fn ref_row(name: str, href: str, about: str, items: u64) -> str {
@@ -86,8 +61,8 @@ priv fn ref_row(name: str, href: str, about: str, items: u64) -> str {
     "| [$name]($href) | ${what.replace("|", "\\|")} | $items |"
 }
 
-/// The lists of the Reference page, after its own text: every std module, Blood package and
-/// community package with an API reference, by topic, from `modules`, std's list of modules.
+/// The lists of the Reference page, after its own text: every std module and first-party package,
+/// by topic, from `modules`, std's list of modules, then a link to the search for the rest.
 pub fn reference_lists(root: str, modules: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let mods = by_topic(modules)
     let out: Vec<str> = ["## Standard library\n\nComes with the compiler: write `std.json.encode(x)` and it's there.\n", mods[(mods.find("### ") ?? mods.len())..mods.len()].clone()]
@@ -109,19 +84,7 @@ pub fn reference_lists(root: str, modules: str) -> str needs { std.sys.Fs } fail
             out.push("")
         }
     }
-    let comm = community_listings(root)?
-    if !comm.is_empty() {
-        out.push("## Community\n\nPublished by other people on GitHub. These have an API reference here; [search the packages](packages/) for the rest.\n")
-        let repo = ""
-        for l in comm {
-            if l.repo != repo {
-                repo = l.repo.clone()
-                out.push("\n### ${l.repo}\n\n| Package | What's there | Items |\n|---|---|---|")
-            }
-            out.push(ref_row(l.name, "${docslib.PACKAGES_URL}${pkglib.page_path(l)}.html", l.about, l.items))
-        }
-        out.push("")
-    }
+    out.push("## Community\n\nOther people publish their packages on GitHub. [Search the packages](${docslib.PACKAGES_URL}) to find one.\n")
     std.text.join(out, "\n")
 }
 
@@ -225,11 +188,11 @@ pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> 
                 pages.push(Page { slug: slug.clone(), section: sec.title.clone(), title: c.title, description: c.description, body: "", custom: true, script: c.script })
                 continue
             }
-            let content = std.path.join(std.path.join(root, "content"), "$slug.md")
+            let content = std.path.join(std.path.join(root, "content"), "${docslib.copied_from(slug)}.md")
             let agents = std.path.join(gen, "agents/$slug.md")
             // The std overview is written by hand; only its list of modules, which comes first, is generated.
             let is_ref = docslib.is_module(slug)
-            let rel = if is_ref { "gen/std/$slug.md" } else if exists(content) { "content/$slug.md" } else { "gen/agents/$slug.md" }
+            let rel = if is_ref { "gen/std/$slug.md" } else if exists(content) { "content/${docslib.copied_from(slug)}.md" } else { "gen/agents/$slug.md" }
             let file = std.path.join(root, rel)
             if !exists(file) {
                 std.sys.Stdio.eprintln("missing content/$slug.md")

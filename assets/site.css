@@ -53,7 +53,7 @@ html { scroll-padding-top: calc(var(--top) + 20px); -webkit-text-size-adjust: 10
 body { margin: 0; background: var(--bg); color: var(--ink); font: clamp(15px, 14px + .1vw, 16px)/1.65 var(--sans); font-feature-settings: "calt" 1; -webkit-font-smoothing: antialiased; }
 a { color: var(--red-ink); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-::selection { background: var(--red); color: #fff; }
+::selection { background: color-mix(in srgb, var(--red) 34%, transparent); color: var(--ink); }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 12px; top: 12px; z-index: 100; background: var(--red); color: #fff; padding: 6px 10px; }
 :focus-visible { outline: 2px solid var(--red-ink); outline-offset: 2px; }
@@ -117,10 +117,11 @@ html:not(.js) .src-btn { display: none; }
 .sidebar li a:hover { color: var(--ink); background: var(--panel); text-decoration: none; }
 .sidebar li a[aria-current="page"] { color: var(--ink); background: var(--red-soft); font-weight: 500; }
 /* The sidebar of module and package pages: the way back to the docs, buttons to switch between
-   std, first-party and community packages, a filter, and the chosen list A to Z. */
-.nav-tabs { display: flex; gap: 4px; margin: 6px 0 8px 10px; }
-.nav-tabs button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; white-space: nowrap; border: 1px solid var(--line-2); border-radius: 3px; background: none; color: var(--ink-2); font: 13px/1.3 var(--sans); cursor: pointer; }
-.nav-tabs button:hover { color: var(--ink); background: var(--panel); }
+   std and first-party packages, a link to search community ones, a filter, and the chosen list
+   A to Z. */
+.nav-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px 10px; }
+.nav-tabs button, .nav-tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; white-space: nowrap; border: 1px solid var(--line-2); border-radius: 3px; background: none; color: var(--ink-2); font: 13px/1.3 var(--sans); cursor: pointer; }
+.nav-tabs button:hover, .nav-tabs a:hover { color: var(--ink); background: var(--panel); text-decoration: none; }
 .nav-tabs button[aria-pressed="true"] { color: var(--ink); background: var(--red-soft); border-color: var(--ink-3); font-weight: 500; }
 .nav-filter { display: flex; align-items: center; gap: 8px; margin: 0 0 8px 10px; }
 .nav-filter input { flex: 1; min-width: 0; padding: 6px 9px; font: 13px/1.4 var(--mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line-2); border-radius: 3px; }
@@ -232,7 +233,9 @@ figure.code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 13.5px/
 table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
 th { text-align: left; font: 500 14.5px/1.35 var(--sans); color: var(--ink); border-bottom-color: var(--line-2) !important; }
 th, td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
-tr:last-child td { border-bottom: 0; }
+/* A row's label cell has the same line as the cells beside it. */
+tbody th { border-bottom-color: var(--line) !important; }
+tbody tr:last-child :is(th, td) { border-bottom: 0; }
 td code { white-space: nowrap; }
 td code.long { white-space: normal; }
 .content .table-wrap :is(th, td):first-child { padding-left: 0; }
@@ -679,6 +682,8 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 /* The bar at the top of a reference page stays in view, so the way back to the list is always there. */
 html:has(.ref-page) { scroll-padding-top: calc(var(--top) + 84px); }
 .ref-page .page-head { position: sticky; top: var(--top); z-index: 15; flex-wrap: nowrap; gap: 8px; margin: -24px 0 22px; padding: 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+/* Text fades out under the bar. Cut off at its line, the tail of a letter looks like a stray dash. */
+.ref-page .page-head::after { content: ""; position: absolute; z-index: -1; top: calc(100% + 1px); left: 0; right: 0; height: 20px; background: linear-gradient(var(--bg) 25%, transparent); pointer-events: none; }
 .crumbs { flex: 1; min-width: 0; display: flex; font: 13px/1.6 var(--mono); color: var(--ink); overflow: hidden; white-space: nowrap; }
 .crumbs > * { overflow: hidden; text-overflow: ellipsis; }
 .crumbs :is(a, .sec) { flex: none; color: var(--ink-3); }
@@ -777,6 +782,8 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .foot-in a { color: var(--ink-2); }
 .foot-in a:hover { color: var(--red-ink); text-decoration: none; }
 .foot-in a.foot-src { display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); }
+.foot-about p.foot-credit { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
+.foot-credit a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .foot-in a.foot-src:hover { border-color: var(--ink-3); background: var(--red-soft); color: var(--ink); }
 @media (max-width: 860px) { .foot-in { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; padding: 36px 20px 44px; } .foot-about { grid-column: 1 / -1; } .foot-in nav { gap: 3px; } .foot-in nav a { padding: 3px 0; } }
 /* Three columns leave a phone about 100px each, less than "Introduction" needs. */
@@ -843,6 +850,9 @@ html.js article:not(.tabbed) .pane ~ .pane { display: none; }
 .content details.rel[open] > summary::after { content: "−"; }
 .content details.rel > summary b { color: var(--red-ink); font-weight: 500; }
 .content details.rel > ul { margin: 0; padding: 4px 18px 14px 38px; }
+.content details.older { margin: 34px 0; background: none; }
+.content details.older > :not(summary) { margin-left: 18px; margin-right: 18px; }
+.content details.older .anchor { display: none; }
 
 .hero-hemo canvas { display: block; width: 100%; height: 100%; }
 @keyframes lt-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
@@ -1147,6 +1157,5 @@ article:has(.mcp-clients) h3:is(#opencode, #amp, #claude-code, #grok-build, #vs-
    with a gutter of line numbers. */
 .src-view { color: var(--ink); background: var(--code-bg); }
 .src-view .ln { background: var(--code-head); color: var(--code-ln); border-right: 1px solid var(--code-line); }
-.src-view ::selection { background: var(--red); color: #fff; }
 /* The line a link points at (#L12) glows like a fresh cut. */
 .src-view .ln a:target { color: var(--red-ink); background: var(--red-soft); border-radius: 3px; }

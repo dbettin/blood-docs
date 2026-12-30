@@ -17,6 +17,8 @@ pub struct Shell {
     pub base: str = ""
     /// When the community list was scanned, from `updated_html`, or "".
     pub updated: str = ""
+    /// Whether the page has an API reference.
+    pub has_api: bool = false
     /// The files behind the page, for View source.
     pub sources: Vec<pagelib.SourceFile> = []
 }
@@ -57,6 +59,7 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         foot: "<p class=\"scanned\">Package code belongs to its authors and was not reviewed here.$scanned</p>"
         search_label: "Search packages"
         search_hint: "Search: csv, http, sqlite, Cursor…"
+        has_api: s.has_api
         sources: s.sources.clone()
     }
     let a = pagelib.Assets { dir: "${s.base}/assets/", css: f.css.clone(), scripts: f.js.clone(), base: s.base.clone(), hemo_mark: f.hemo_mark.clone(), hemo_js: f.hemo_js.clone(), hemo_wasm: f.hemo_wasm.clone() }

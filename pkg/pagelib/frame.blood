@@ -23,6 +23,8 @@ pub struct Shell {
     pub llms: str = "llms.txt"
     /// More HTML for the footer's first column.
     pub foot: str = ""
+    /// Whether hemopedia laid out an API reference on the page, for the footer's credit.
+    pub has_api: bool = false
     pub search_label: str = "Search"
     pub search_hint: str = "Search: effects, race, csv, @derive…"
     /// The files behind the page, for the View source dialog; none hides its button.
@@ -62,7 +64,7 @@ priv const THEME_JS: str = "<script>{const r=document.documentElement;r.classLis
 // and the home page's hero and the tour call it too, so hemo.js and hemo.wasm load once and by
 // their hashed names.
 priv const HEMO_JS: str = "<script type=\"module\">let m;window.BloodHemo=(slot)=>(m||=import('{{JS}}')).then((h)=>h.mount(slot,'{{WASM}}'));(window.requestIdleCallback||setTimeout)(()=>window.BloodHemo(document.querySelector('.brand-hemo')).catch(()=>{}))</script>"
-priv const SIDEBAR_JS: str = r##"<script>(()=>{const s=document.querySelector('.sidebar'),cs=[...s.querySelectorAll('.nav-group [aria-current]')];let y=null;try{y=sessionStorage.getItem('nav-y')}catch{}
+priv const SIDEBAR_JS: str = r##"<script>(()=>{const s=document.querySelector('.sidebar'),cs=[...s.querySelectorAll('.nav-group [aria-current]')],fs=[...s.querySelectorAll('.nav-fold details')],nm=f=>f.firstElementChild.textContent;let y=null;try{y=sessionStorage.getItem('nav-y');const o=JSON.parse(sessionStorage.getItem('nav-open')||'[]');fs.forEach(f=>{if(o.includes(nm(f)))f.open=true})}catch{}
 if(y!==null)s.scrollTop=+y
 const b=s.getBoundingClientRect(),seen=c=>{const r=c.getBoundingClientRect();return r.top>=b.top&&r.bottom<=b.bottom}
 if(cs.length&&!cs.some(seen))s.scrollTop=cs[0].offsetTop-s.clientHeight/2
@@ -71,7 +73,7 @@ const shut=f=>{k.remove('nav-open');m.setAttribute('aria-expanded','false');m.se
 m.addEventListener('click',()=>{if(k.contains('nav-open'))return shut();k.add('nav-open');m.setAttribute('aria-expanded','true');m.setAttribute('aria-label','Close navigation');(s.querySelector('[aria-current]')||s.querySelector('a'))?.focus({preventScroll:true})})
 s.parentElement.addEventListener('click',e=>{if(k.contains('nav-open')&&!e.target.closest('.sidebar'))shut()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&k.contains('nav-open'))shut(s.contains(document.activeElement))})
-addEventListener('pagehide',()=>{try{sessionStorage.setItem('nav-y',s.scrollTop)}catch{}})})()</script>"##
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('nav-y',s.scrollTop);if(fs.length)sessionStorage.setItem('nav-open',JSON.stringify(fs.filter(f=>f.open).map(nm)))}catch{}})})()</script>"##
 
 priv fn raw(mut v: web.View<web.NoMsg>, html: str) {
     v.raw_html(web.SafeHtml.raw_trusted(html.clone()))
@@ -105,44 +107,39 @@ priv fn top_links(mut v: web.View<web.NoMsg>, s: Shell) {
     }
 }
 
-/// One sidebar list, with each page of `also` after the one it names, and the labels of `names` in
-/// place of `nav_label`'s. Each of `groups` starts at the page it names and runs to the next group:
+/// One sidebar list. Each of `groups` starts at the page it names and runs to the next group:
 /// a small heading that folds its pages away, open only when one of them is the current page. A
 /// page that starts with `PACKAGES_URL` is a package page, shown by its name.
-priv fn nav_list(mut v: web.View<web.NoMsg>, s: Shell, pages: [str], titles: Map<str, str>, groups: [(str, str)], also: [(str, str)], names: [(str, str)]) {
+priv fn nav_list(mut v: web.View<web.NoMsg>, s: Shell, pages: [str], titles: Map<str, str>, groups: [(str, str)]) {
     let i: u64 = 0
     while i < pages.len() {
         let label = ""
         for g in groups { if g.0 == pages[i] { label = g.1.clone() } }
         if label == "" {
-            nav_item(mut v, s, pages[i], titles, also, names)
+            nav_item(mut v, s, pages[i], titles)
             i += 1
             continue
         }
         let end = i + 1
         while end < pages.len() && !groups.any({ g => g.0 == pages[end] }) { end += 1 }
         let here = false
-        for slug in pages[i..end] {
-            if slug == s.current { here = true }
-            for x in also { if x.0 == slug && x.1 == s.current { here = true } }
-        }
+        for slug in pages[i..end] { if slug == s.current { here = true } }
         v.li { v =>
             v.class("nav-fold")
             v.details { v =>
                 if here { v.attr("open", "") }
                 v.summary { v => v.class("nav-sub"); v.text(label) }
-                v.ul { v => for slug in pages[i..end] { nav_item(mut v, s, slug, titles, also, names) } }
+                v.ul { v => for slug in pages[i..end] { nav_item(mut v, s, slug, titles) } }
             }
         }
         i = end
     }
 }
 
-/// One page of a sidebar list, and the pages `also` puts after it.
-priv fn nav_item(mut v: web.View<web.NoMsg>, s: Shell, slug: str, titles: Map<str, str>, also: [(str, str)], names: [(str, str)]) {
+/// One page of a sidebar list.
+priv fn nav_item(mut v: web.View<web.NoMsg>, s: Shell, slug: str, titles: Map<str, str>) {
     if slug.starts_with(docslib.PACKAGES_URL) {
         let name = slug[(slug.rfind("/") ?? 0) + 1..slug.len()].clone().replace(".html", "")
-        for n in names { if n.0 == slug { name = n.1.clone() } }
         v.li { v => v.a(at(s, slug)) { v => if slug == s.current { v.aria("current", "page") }; v.text(name) } }
         return
     }
@@ -151,26 +148,25 @@ priv fn nav_item(mut v: web.View<web.NoMsg>, s: Shell, slug: str, titles: Map<st
         v.a("${s.docs}${docslib.page_href(slug)}") { v =>
             if slug == s.current { v.aria("current", "page") }
             let label = docslib.nav_label(slug, title)
-            for n in names { if n.0 == slug { label = n.1.clone() } }
             if label != title { v.title_attr(title) }
             if is_app(slug) { new_tab(mut v) }
             v.text(label)
             if is_app(slug) { new_tab_mark(mut v) }
         }
     }
-    for x in also { if x.0 == slug { nav_item(mut v, s, x.1, titles, [], []) } }
 }
 
 // Shows one shelf of the Reference sidebar at a time, the one with the current page or the one
 // the reader last picked, and filters all of them by name. Without scripts every shelf shows.
 priv const SHELVES_JS: str = r##"<script>(()=>{const w=document.currentScript.previousElementSibling,bs=[...w.querySelectorAll('.nav-tabs button')],sh=[...w.querySelectorAll('.nav-shelf')],q=w.querySelector('.nav-filter input'),st=w.querySelector('.nav-filter [role=status]')
-let i=sh.findIndex(s=>s.querySelector('[aria-current]'));if(i<0){try{i=+(sessionStorage.getItem('nav-shelf')||0)}catch{i=0}}
+let i=sh.findIndex(s=>s.querySelector('[aria-current]'));if(i<0){try{i=+(sessionStorage.getItem('nav-shelf')||0)}catch{i=0}}if(!sh[i])i=0
 w.classList.add('on');w.querySelector('.nav-filter').hidden=false;w.querySelector('.nav-tabs').hidden=false
 const show=()=>{const t=q.value.toLowerCase().trim();let n=0;w.classList.toggle('filtering',!!t);sh.forEach((s,k)=>{let m=0;for(const li of s.querySelectorAll('li')){const ok=!t||li.textContent.toLowerCase().includes(t);li.hidden=!ok;if(ok)m++}s.hidden=t?!m:k!==i;if(t)n+=m});bs.forEach((b,k)=>b.setAttribute('aria-pressed',String(!t&&k===i)));st.textContent=t?(n?n+' found':'None found'):''}
 bs.forEach((b,k)=>b.addEventListener('click',()=>{i=k;q.value='';try{sessionStorage.setItem('nav-shelf',k)}catch{};show()}));q.addEventListener('input',show);show()})()</script>"##
 
 /// The sidebar of a module or package page: a way back to the docs, the Reference page, a button
-/// for each of `sec`'s shelves, a filter, then each shelf's pages A to Z.
+/// for each of `sec`'s shelves, a link to the package search for community packages, a filter,
+/// then each shelf's pages A to Z.
 priv fn shelf_nav(mut v: web.View<web.NoMsg>, s: Shell, sec: docslib.Section, titles: Map<str, str>) {
     v.div { v =>
         v.class("nav-group nav-switch")
@@ -184,6 +180,7 @@ priv fn shelf_nav(mut v: web.View<web.NoMsg>, s: Shell, sec: docslib.Section, ti
                     v.text(if lib == "Standard library" { "std" } else if lib == "First-party packages" { "First-party" } else { lib.clone() })
                 }
             }
+            v.a(at(s, docslib.PACKAGES_URL)) { v => v.text("Search community →") }
         }
         v.div { v =>
             v.class("nav-filter"); v.hidden(true)
@@ -194,7 +191,7 @@ priv fn shelf_nav(mut v: web.View<web.NoMsg>, s: Shell, sec: docslib.Section, ti
             v.div { v =>
                 v.class("nav-shelf")
                 v.div { v => v.class("nav-sub nav-shelf-head"); v.text(lib) }
-                v.ul { v => v.class("nav-grid"); nav_list(mut v, s, pages, titles, [], [], sec.names) }
+                v.ul { v => v.class("nav-grid"); nav_list(mut v, s, pages, titles, []) }
             }
         }
     }
@@ -225,13 +222,13 @@ priv fn side_nav(mut v: web.View<web.NoMsg>, s: Shell, nav: [docslib.Section], t
                     v.ul { v =>
                         // The section's links go after its first page, outside any group.
                         if sec.links.is_empty() {
-                            nav_list(mut v, s, pages, titles, sec.groups, sec.also, sec.names)
+                            nav_list(mut v, s, pages, titles, sec.groups)
                         } else {
-                            nav_list(mut v, s, pages[0..1], titles, sec.groups, sec.also, sec.names)
+                            nav_list(mut v, s, pages[0..1], titles, sec.groups)
                             for (url, label) in sec.links {
                                 v.li { v => v.a(at(s, url)) { v => if url == s.current { v.aria("current", "page") }; v.text(label) } }
                             }
-                            nav_list(mut v, s, pages[1..pages.len()], titles, sec.groups, sec.also, sec.names)
+                            nav_list(mut v, s, pages[1..pages.len()], titles, sec.groups)
                         }
                     }
                 }
@@ -313,6 +310,14 @@ priv fn foot_nav(mut v: web.View<web.NoMsg>, s: Shell) {
                     v.class("foot-src"); v.attr("target", "_blank"); v.rel("noopener")
                     raw(mut v, GITHUB_ICON)
                     v.text("Site source")
+                }
+                v.p { v =>
+                    v.class("foot-credit"); v.text("Rendered with ")
+                    v.a("https://github.com/anomalyco/blood-web") { v => v.attr("target", "_blank"); v.rel("noopener"); v.text("blood-web") }
+                    if s.has_api {
+                        v.text(", API reference by ")
+                        v.a("https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia") { v => v.attr("target", "_blank"); v.rel("noopener"); v.text("hemopedia") }
+                    }
                 }
             }
             foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])

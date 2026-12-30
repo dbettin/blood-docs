@@ -30,7 +30,7 @@ priv fn mark_list(html: str, slug: str, id: str) -> str {
     let heading = docslib.find_from(h, 0, "<h2 id=\"$id\"")
     let at = docslib.find_from(h, heading, open)
     if at >= h.len() { return html.clone() }
-    // The Reference page is all list: std, first-party packages and community packages, by topic.
+    // The Reference page is all list: std and first-party packages, by topic.
     if slug == "reference" { return mark_modules(h, heading, h.len(), "libraries") }
     if slug == "std" { return mark_modules(h, docslib.find_from(h, heading, b"<h3"), docslib.find_from(h, at, b"<h2"), "modules") }
     let end = docslib.find_from(h, at, b"</table>")
@@ -79,8 +79,41 @@ priv fn mark_modules(h: [u8], at: u64, end: u64, what: str) -> str {
     pagelib.to_text(out).replace("<section></section>", "")
 }
 
+/// How many upgrade sections stay in view on Known bugs and upgrading.
+priv const RECENT_UPGRADES: u64 = 5
+
+/// The page with the upgrade sections after the newest `RECENT_UPGRADES` in a fold, on the page
+/// and in its contents. Each `<h3>` under Upgrading is a release, newest first, so a new release's
+/// section pushes the oldest one in view into the fold.
+pub fn fold_upgrades(move r: pagelib.Rendered) -> pagelib.Rendered {
+    let h: [u8] = r.html
+    let start = docslib.find_from(h, 0, b"<h2 id=\"upgrading\"")
+    if start >= h.len() { return r }
+    let end = docslib.find_from(h, start + 1, b"<h2 id=")
+    let cut = start
+    for _ in 0..RECENT_UPGRADES + 1 { cut = docslib.find_from(h, cut + 1, b"<h3 id=") }
+    if cut >= end { return r }
+    let out = std.bytes.Bytes.with_capacity(h.len() + 256)
+    out.push_bytes(h[0..cut])
+    out.push_str("<details class=\"rel older\" id=\"older-releases\"><summary>Older releases…</summary>\n")
+    out.push_bytes(h[cut..end])
+    out.push_str("</details>\n")
+    out.push_bytes(h[end..])
+    let toc: Vec<pagelib.TocEntry> = []
+    let under = false
+    let n: u64 = 0
+    for t in r.toc {
+        if t.depth == 2 { under = t.id == "upgrading" } else if under { n += 1 }
+        if !under || n <= RECENT_UPGRADES { toc.push(t.clone()) } else if n == RECENT_UPGRADES + 1 {
+            toc.push(pagelib.TocEntry { depth: 3, id: "older-releases", html: "Older releases…" })
+        }
+    }
+    pagelib.Rendered { html: pagelib.to_text(out), toc }
+}
+
 /// A page's HTML and contents with its list in place, if it has one.
 pub fn with_list(slug: str, move r: pagelib.Rendered) -> pagelib.Rendered {
+    if slug == "releases" { return fold_upgrades(move r) }
     let .Some(list) = list_of(slug) else { return r }
     if !docslib.is_module(slug) { return pagelib.Rendered { html: mark_list(r.html, slug, list.id), toc: r.toc } }
     let toc: Vec<pagelib.TocEntry> = [pagelib.TocEntry { depth: 2, id: list.id, html: list.label }]
