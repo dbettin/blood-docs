@@ -104,12 +104,14 @@ priv fn app_page(root: str, shell: pagelib.Shell, a: pagelib.Assets, logo: str, 
 }
 
 /// A page that sends old links on to `to`, keeping what follows `#`. A link to one of the
-/// headings `moved` goes to `moved_to` instead.
+/// headings `moved` goes to `moved_to` instead. When `to` has a `#` of its own, a link without
+/// one goes to that heading.
 priv fn redirect(to: str, title: str, moved: [str], moved_to: str) -> str {
+    let (page, anchor) = try { let p = std.text.split_once(to, "#")?; (p.before, "#${p.after}") } catch { NotFound => (to.clone(), "") }
     let ids: Vec<str> = []
     for id in moved { ids.push("'$id'") }
-    let dest = if moved.is_empty() { "'$to'" } else { "([${std.text.join(ids, ",")}].includes(location.hash.slice(1))?'$moved_to':'$to')" }
-    "<!doctype html><meta charset=\"utf-8\"><title>$title</title><link rel=\"canonical\" href=\"$to\"><script>location.replace($dest + location.hash)</script><noscript><meta http-equiv=\"refresh\" content=\"0; url=$to\"></noscript><p><a href=\"$to\">This page has moved</a>.</p>\n"
+    let dest = if moved.is_empty() { "'$page'" } else { "([${std.text.join(ids, ",")}].includes(location.hash.slice(1))?'$moved_to':'$page')" }
+    "<!doctype html><meta charset=\"utf-8\"><title>$title</title><link rel=\"canonical\" href=\"$page\"><script>location.replace($dest + (location.hash || '$anchor'))</script><noscript><meta http-equiv=\"refresh\" content=\"0; url=$to\"></noscript><p><a href=\"$to\">This page has moved</a>.</p>\n"
 }
 
 priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
@@ -220,6 +222,9 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     ws.add_raw("tour.html", redirect("tour/", "A tour of Blood", [], ""))
     ws.add_raw("not-yet.html", redirect("missing-features.html", "Missing features", [], ""))
     ws.add_raw("defaults.html", redirect("security.html", "What Blood protects", [], ""))
+    // Install and Editor support became one page, Getting started. Its headings kept their ids.
+    ws.add_raw("install.html", redirect("getting-started.html", "Getting started", [], ""))
+    ws.add_raw("editors.html", redirect("getting-started.html#editor-support", "Getting started", [], ""))
     // HTTP and SQL was one page until the sidebar gave each package its own guide. Its SQL
     // headings went to sql.html, so links to them follow.
     ws.add_raw("http-sql.html", redirect("http.html", "HTTP APIs", ["sql-into-structs", "parameters-in-sql-strings", "choosing-the-database", "transactions", "tables-filters-and-migrations", "batches-and-middleware", "errors-and-limits"], "sql.html"))

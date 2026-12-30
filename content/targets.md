@@ -176,7 +176,7 @@ Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18, which includes the Cla
 
 ### Windows
 
-The `windows-x64` and `windows-arm64` targets link with `lld-link` against Microsoft's C runtime and the Windows SDK libraries. On Windows, those come with Visual Studio Build Tools. Blood's [Windows guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/windows-bootstrap.md) lists what to install. For the Windows compiler archive, see [Install](install).
+The `windows-x64` and `windows-arm64` targets link with `lld-link` against Microsoft's C runtime and the Windows SDK libraries. On Windows, those come with Visual Studio Build Tools. Blood's [Windows guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/windows-bootstrap.md) lists what to install. For the Windows compiler archive, see [Getting started](getting-started#windows).
 
 From Linux, the link fails with `could not open 'msvcrt.lib'` until you supply those libraries. On the test machine they came from [xwin](https://github.com/Jake-Shadle/xwin), which asks you to accept Microsoft's license. Their folders go in `LIB`. Wine 10, from Debian's `wine64` package, ran the result:
 

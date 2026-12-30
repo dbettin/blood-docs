@@ -2336,8 +2336,8 @@
   "id": "next",
   "part": "Next steps",
   "title": "Where to next",
-  "doc": "install",
-  "docTitle": "Install",
+  "doc": "getting-started",
+  "docTitle": "Getting started",
   "refs": [
    [
     "Your first project",
@@ -2354,7 +2354,7 @@
   ],
   "text": [
    "That's the end of the tour. Every lesson links to the docs pages about its subject, and the [playground](playground) runs any program you write.",
-   "To build something on your own machine, [install Blood](install) and make a project with `blood new hello`. [Using packages](packages) shows how to add other people's code, and [Model checking](model-checking) tries every state a model of your design can reach."
+   "To build something on your own machine, [install Blood](getting-started) and make a project with `blood new hello`. [Using packages](packages) shows how to add other people's code, and [Model checking](model-checking) tries every state a model of your design can reach."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",

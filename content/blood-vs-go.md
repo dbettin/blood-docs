@@ -410,7 +410,7 @@ With `Tasks.Deterministic`, Blood also runs tasks in the same order every time. 
 | Formatting | No formatter yet | `gofmt` |
 | Linting | `blood lint` | `go vet` |
 | Profiling | `blood profile` | `go tool pprof` |
-| Editor support | `blood lsp`, with a few [editor extensions](editors) | `gopls`, supported by most editors |
+| Editor support | `blood lsp`, with a few [editor extensions](getting-started#editor-support) | `gopls`, supported by most editors |
 | Cross-compiling | `blood build --target`, which needs Clang | `GOOS=linux GOARCH=arm64 go build` |
 
 </div>

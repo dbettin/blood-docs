@@ -58,11 +58,11 @@ Blood's repository and website don't give a release schedule. Each compiler vers
 
 On Linux you need glibc 2.27+ and Clang 16+. musl isn't supported. On Windows, the compiler needs Clang 16+, `lld-link` and Visual Studio Build Tools with a Windows SDK. It stops with an illegal-instruction error on a CPU without AVX2 ([#3129](https://github.com/anomalyco/blood/issues/3129)).
 
-The [installer](install) picks the right archive. The [GitHub release](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}) also has `UPGRADE.md`, `api-diff.txt`, `api-sigs.tar.gz` (the `std` and package signatures) and `SHA256SUMS.txt`, with a checksum for each file. The archives are also on `anoma.ly/release`. They're built by private CI and aren't byte-for-byte reproducible.
+The [installer](getting-started#install-blood) picks the right archive. The [GitHub release](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}) also has `UPGRADE.md`, `api-diff.txt`, `api-sigs.tar.gz` (the `std` and package signatures) and `SHA256SUMS.txt`, with a checksum for each file. The archives are also on `anoma.ly/release`. They're built by private CI and aren't byte-for-byte reproducible.
 
 ## Upgrading
 
-On macOS and Linux, `blood update` gets the newest compiler. It runs only when you ask, and it downloads only from `anoma.ly/release`. On Windows, run the [installer](install#windows) again.
+On macOS and Linux, `blood update` gets the newest compiler. It runs only when you ask, and it downloads only from `anoma.ly/release`. On Windows, run the [installer](getting-started#windows) again.
 
 A project can [pin](packages#compiler-version) a compiler version by setting `toolchain: "X.Y.Z"`. It keeps using that version after you update, and on macOS and Linux Blood downloads it if you don't have it. Move the pin when you're ready:
 

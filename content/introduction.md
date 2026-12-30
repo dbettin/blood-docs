@@ -43,7 +43,7 @@ The `needs { std.sys.Fs }` in its signature means `page_size` reads files. Its t
 
 ## Where to start
 
-Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order. Separate pages compare Blood with [Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) and [Effect-TS](blood-vs-effect). The [Compiler](cli) section of the sidebar documents every command and [error](diagnostics). [Batteries included](libraries-overview) covers the standard library and the packages the Blood project keeps. [Missing features](missing-features) lists what isn't built yet.
+Read [Getting started](getting-started), [Your first project](first-project) and the [Tour](tour), in that order. Separate pages compare Blood with [Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) and [Effect-TS](blood-vs-effect). The [Compiler](cli) section of the sidebar documents every command and [error](diagnostics). [Batteries included](libraries-overview) covers the standard library and the packages the Blood project keeps. [Missing features](missing-features) lists what isn't built yet.
 
 For programs other people wrote, [awesome-blood](https://github.com/hashgraph-online/awesome-blood) links about 220 Blood libraries, tools, apps and guides, most of them by people outside the Blood project. [Blood by Example](https://bloodbyexample.com) goes from Hello World to HTTP in short annotated programs. Neither is part of these docs, so their code isn't tested here.
 

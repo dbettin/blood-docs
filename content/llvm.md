@@ -107,7 +107,7 @@ ls out/
 
 ## What you need installed
 
-Every native build and test needs Clang 16 or newer, and the [install guide](install) has the commands for each system. libLLVM 18 or newer is optional and makes builds faster. `ld.lld` is needed for LTO on Linux, and `wasm-ld` for WebAssembly. Blood doesn't ship any LLVM tools, so `llvm-profdata` and `llvm-mca` come from your own LLVM install.
+Every native build and test needs Clang 16 or newer, and the [install guide](getting-started#install-blood) has the commands for each system. libLLVM 18 or newer is optional and makes builds faster. `ld.lld` is needed for LTO on Linux, and `wasm-ld` for WebAssembly. Blood doesn't ship any LLVM tools, so `llvm-profdata` and `llvm-mca` come from your own LLVM install.
 
 Without Clang you can still run `blood check`, `blood test --engine vm` and `blood build --emit ir`.
 

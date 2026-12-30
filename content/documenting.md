@@ -68,7 +68,7 @@ blood map 'std.text.*' --docs           # part of std
 blood map shapes.blood --docs           # one file
 ```
 
-Both commands work offline, and they cover `std` and your dependencies as well as your own code. In an [editor that runs it](editors), `blood lsp` shows the signature and doc comment when you hover over a name.
+Both commands work offline, and they cover `std` and your dependencies as well as your own code. In an [editor that runs it](getting-started#editor-support), `blood lsp` shows the signature and doc comment when you hover over a name.
 
 ## Build your own reference
 

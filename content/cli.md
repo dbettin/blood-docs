@@ -396,11 +396,11 @@ In a [pinned project](packages#compiler-version), `blood` switches to the pinned
 
 `blood update` installs the latest release. `--check` only looks for one. It exits 0 when you're up to date, 1 when an update is available and 2 on error. `--offline` never touches the network. Blood never checks for updates on its own, and it sends no usage data.
 
-`blood update` reads the stable release index at `https://anoma.ly/release` (`BLOOD_RELEASE_URL` overrides it). It installs an archive only when its SHA-256 digests match. If it reports that no stable release is published yet, rerun the [install script](install).
+`blood update` reads the stable release index at `https://anoma.ly/release` (`BLOOD_RELEASE_URL` overrides it). It installs an archive only when its SHA-256 digests match. If it reports that no stable release is published yet, rerun the [install script](getting-started#install-blood).
 
 ## lsp
 
-Point your editor's LSP client at `blood lsp`, the language server. It serves diagnostics, hover, go to definition, document and workspace symbols, and folding from the same store `check` uses. [Editor support](editors) has the setup, and what it can't do yet.
+Point your editor's LSP client at `blood lsp`, the language server. It serves diagnostics, hover, go to definition, document and workspace symbols, and folding from the same store `check` uses. [Editor support](getting-started#editor-support) has the setup, and what it can't do yet.
 
 ## guide
 
@@ -475,7 +475,7 @@ You can put these before or after the verb:
 | `BLOOD_JOBS` | Compiler worker count |
 | `BLOOD_OBJ_CACHE=0` | Turn off the object cache |
 | `BLOOD_DB` | Deprecated, like `--db`: the store folder |
-| `BLOOD_CACHE_DIR` | Another folder for the whole cache: an absolute path outside the checkout. [Using Blood in CI](install#using-blood-in-ci) caches it |
+| `BLOOD_CACHE_DIR` | Another folder for the whole cache: an absolute path outside the checkout. [Using Blood in CI](getting-started#using-blood-in-ci) caches it |
 | `BLOOD_CACHE_MAX_GB` | The size limit for the cache, 10 GiB unless you change it. `0`, `off` or `none` turns pruning off |
 | `BLOOD_TOOLCHAIN` | Override the pinned compiler; `local` ignores the pin. Also the only way to run a pin older than the compiler |
 | `BLOOD_TOOLCHAIN_AUTO=0` | Don't download a pinned compiler automatically |
