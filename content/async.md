@@ -53,7 +53,7 @@ Three forks of Blood run waiting tasks without holding a thread each. None of th
 
 <figure class="ov ov-three" aria-label="Three community forks that let waiting tasks give up their thread">
 <div><b><a href="https://github.com/NathanFlurry/myaku">Myaku</a></b><p>By Nathan Flurry, on Blood 0.0.19, Linux x86-64 only. Runs each task on a small stack of its own and spreads them over all cores. Your code doesn't change.</p><p>Research preview. Experimental and not maintained.</p></div>
-<div><b><a href="https://github.com/donvargax/blood/tree/suspend">donvargax/blood</a></b><p>The <code>suspend</code> branch, on Blood 0.0.25, Linux x86-64. The compiler turns functions that wait into state machines. Issue #12204 is based on it.</p><p>Active. Not merged upstream.</p></div>
+<div><b><a href="https://github.com/donvargax/blood/tree/suspend">donvargax/blood</a></b><p>The <code>suspend</code> branch, on Blood 0.0.28, Linux x86-64. The compiler turns functions that wait into state machines. Issue #12204 is based on it.</p><p>Active. Not merged upstream.</p></div>
 <div><b><a href="https://github.com/s4wave/blood">s4wave/blood</a></b><p>Follows upstream's <code>dev</code> branch and adds changes for programs made of many small tasks. A comment on #1881 says it fixes the limit.</p><p>Active. Not merged upstream.</p></div>
 </figure>
 
