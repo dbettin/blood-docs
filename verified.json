@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
-  "at": "2026-12-30T01:15:02.488Z",
+  "at": "2026-12-30T03:40:16.853Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -87,6 +87,11 @@
       "kind": "check",
       "tests": 1
     },
+    "blood-vs-effect-6433859758": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "blood-vs-effect-1be9295239": {
       "ok": true,
       "kind": "check",
@@ -157,7 +162,27 @@
       "kind": "check",
       "tests": 1
     },
+    "cancellation-9cab656922": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "cancellation-8a1c8c3b1d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "cancellation-fa9a2d9999": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "channels-sync-a16b984bdc": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "channels-sync-053b8feb4b": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -167,7 +192,7 @@
       "kind": "check",
       "tests": 1
     },
-    "channels-sync-053b8feb4b": {
+    "channels-sync-c79e0380fa": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -331,6 +356,11 @@
       "ok": true,
       "kind": "check",
       "tests": 2
+    },
+    "concurrency-overview-ba0b2d4864": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
     },
     "content-addressing-1a6a057d14": {
       "ok": true,
@@ -1407,6 +1437,46 @@
       "kind": "check",
       "tests": 1
     },
+    "references-9841c48eb3": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "references-2ed6891e7b": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "references-592339f018": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "references-95fbee9a3c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "references-fcc204dfd9": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "references-cd808ab434": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "references-d41ee59ea7": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "references-ef2ac0350c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "refinement-contracts-e25c75fc6d": {
       "ok": true,
       "kind": "check",
@@ -1468,6 +1538,26 @@
       "tests": 1
     },
     "security-a870e935a4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-1b52d18dd3": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-5783d0c0e4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-6264b91752": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-4707258451": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1548,6 +1638,16 @@
       "tests": 1
     },
     "structured-concurrency-60b0fb21f4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "structured-concurrency-3ab149a4d0": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "structured-concurrency-30bca9d6a7": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2171,6 +2271,69 @@
         "moved_read_param"
       ]
     },
+    "references-fc00200bbc": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "use_after_move"
+      ]
+    },
+    "references-1e1ef968ae": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "live_view"
+      ]
+    },
+    "references-3828548bf4": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "view_escapes"
+      ]
+    },
+    "references-a230568d7b": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "view_escapes"
+      ]
+    },
+    "references-dfc092bb24": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "moved_read_param"
+      ]
+    },
+    "references-898cbd1d95": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "live_view"
+      ]
+    },
+    "references-3cd5e2c606": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "live_view"
+      ]
+    },
+    "references-509e63d8ee": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "view_escapes"
+      ]
+    },
+    "references-ea5f855625": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "live_view"
+      ]
+    },
     "refinement-contracts-ec13c3512d": {
       "ok": true,
       "kind": "refused",
@@ -2198,66 +2361,6 @@
       "codes": [
         "typed_hole"
       ]
-    },
-    "blood-vs-effect-6433859758": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "cancellation-9cab656922": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "cancellation-8a1c8c3b1d": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "cancellation-fa9a2d9999": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "channels-sync-c79e0380fa": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "concurrency-overview-ba0b2d4864": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "shared-state-1b52d18dd3": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "shared-state-5783d0c0e4": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "shared-state-6264b91752": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "shared-state-4707258451": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "structured-concurrency-3ab149a4d0": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "structured-concurrency-30bca9d6a7": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
     }
   }
 }

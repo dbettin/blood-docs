@@ -13,7 +13,7 @@ Each definition ends with a link to the page on this site that covers it. The li
 
 ### Affine type
 
-A type whose values move when you assign them and can be dropped at any time. Your own types are affine unless you say otherwise. <span class="more">[Copy, affine and linear](types#copy-affine-and-linear) · [Wikipedia: Affine type systems](https://en.wikipedia.org/wiki/Substructural_type_system#Affine_type_systems)</span>
+A type whose values move to a new owner instead of being copied, and can be dropped at any time. Your own types are affine unless you say otherwise. <span class="more">[Copy, affine and linear](types#copy-affine-and-linear) · [Wikipedia: Affine type systems](https://en.wikipedia.org/wiki/Substructural_type_system#Affine_type_systems)</span>
 
 ### Arena
 
@@ -170,6 +170,10 @@ A word the language gives a meaning, such as `fn` or `match`. Some can't be used
 ### Layer
 
 An implementation of a service. The file service has one layer for the real disk and one that keeps files in memory for tests. <span class="more">[Layers](layers) · [Effect: Layers](https://effect.website/docs/requirements-management/layers/)</span>
+
+### Lifetime
+
+In Rust, the part of a reference's type that says how long the reference is valid, written `'a`. Blood has none: the compiler works out each view's [origin](#origin) from your code, and `from { a }` limits it where you want to. <span class="more">[Lifetimes](references#lifetimes) · [The Rust Book: Lifetimes](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html)</span>
 
 ### Linear type
 
@@ -337,7 +341,7 @@ A placeholder such as `?1: u64` that you write where code is missing. The compil
 
 ### View
 
-A read-only borrow kept in a variable, as in `let w = v[0]`. You can't change what it points at until you've finished with it. <span class="more">[Views](ownership#views) · [The Swift Programming Language: Conflicting access to memory](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/memorysafety#Understanding-Conflicting-Access-to-Memory)</span>
+A borrow kept in a variable, as in `let w = v[0]`. It's read-only unless it's a slice from `slice_mut`. Nothing else can change what it points at until you've finished with it. <span class="more">[Views](ownership#views) · [The Swift Programming Language: Conflicting access to memory](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/memorysafety#Understanding-Conflicting-Access-to-Memory)</span>
 
 ## W
 
