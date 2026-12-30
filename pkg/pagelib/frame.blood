@@ -53,6 +53,8 @@ pub struct Assets {
 // The search button's magnifier and the theme button's sun.
 priv const SEARCH_ICON: str = r##"<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>"##
 priv const SUN_ICON: str = r##"<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>"##
+/// The X on the phone sidebar's close button.
+priv const CLOSE_ICON: str = r##"<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>"##
 /// The View source button's angle brackets.
 priv const CODE_ICON: str = r##"<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M7 5.5 2.5 10 7 14.5M13 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
 priv const GITHUB_ICON: str = r##"<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>"##
@@ -71,7 +73,8 @@ if(cs.length&&!cs.some(seen))s.scrollTop=cs[0].offsetTop-s.clientHeight/2
 const m=document.querySelector('.menu-btn'),k=document.body.classList
 const shut=f=>{k.remove('nav-open');m.setAttribute('aria-expanded','false');m.setAttribute('aria-label','Open navigation');if(f)m.focus()}
 m.addEventListener('click',()=>{if(k.contains('nav-open'))return shut();k.add('nav-open');m.setAttribute('aria-expanded','true');m.setAttribute('aria-label','Close navigation');(s.querySelector('[aria-current]')||s.querySelector('a'))?.focus({preventScroll:true})})
-s.parentElement.addEventListener('click',e=>{if(k.contains('nav-open')&&!e.target.closest('.sidebar'))shut()})
+s.querySelector('.nav-close').addEventListener('click',()=>shut(true))
+document.addEventListener('click',e=>{if(k.contains('nav-open')&&!e.target.closest('.sidebar,.menu-btn'))shut()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&k.contains('nav-open'))shut(s.contains(document.activeElement))})
 addEventListener('pagehide',()=>{try{sessionStorage.setItem('nav-y',s.scrollTop);if(fs.length)sessionStorage.setItem('nav-open',JSON.stringify(fs.filter(f=>f.open).map(nm)))}catch{}})})()</script>"##
 
@@ -205,6 +208,8 @@ priv fn side_nav(mut v: web.View<web.NoMsg>, s: Shell, nav: [docslib.Section], t
         v.class("sidebar")
         v.id("site-nav")
         v.aria_label("Docs")
+        // Phones only: the drawer's own way out, beside the top bar's menu button.
+        v.button { v => v.class("nav-close"); v.type_attr("button"); v.aria_label("Close navigation"); raw(mut v, CLOSE_ICON) }
         v.nav { v =>
             v.div { v => v.class("side-links"); top_links(mut v, s) }
             for sec in nav {
@@ -301,8 +306,8 @@ priv fn foot_nav(mut v: web.View<web.NoMsg>, s: Shell) {
                 v.class("foot-about")
                 v.p { v =>
                     v.el("b") { v => v.text("Unofficial Blood docs") }
-                    v.text(" by ")
-                    v.a("https://github.com/dbettin") { v => v.attr("target", "_blank"); v.rel("noopener"); v.text("Dave Bettin") }
+                    v.text(" made by ")
+                    v.a("https://x.com/dbettin") { v => v.attr("target", "_blank"); v.rel("noopener"); v.title_attr("Dave Bettin on X"); v.text("@dbettin") }
                     v.text(". Not affiliated with or endorsed by the Blood language project or Anomaly.")
                 }
                 raw(mut v, s.foot)
@@ -395,6 +400,9 @@ pub fn frame(s: Shell, a: Assets, logo: str, nav: [docslib.Section], titles: Map
     v.div { v =>
         v.class("layout")
         side_nav(mut v, s, nav, titles)
+        // On a phone it dims the page behind the open sidebar. A tap on it closes the sidebar
+        // and can't follow a link underneath.
+        v.div { v => v.class("nav-scrim"); v.aria("hidden", "true") }
         raw(mut v, SIDEBAR_JS)
         body(mut v)
     }

@@ -787,7 +787,7 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .foot-in a:hover { color: var(--red-ink); text-decoration: none; }
 .foot-in a.foot-src { display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); }
 .foot-about p.foot-credit { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
-.foot-credit a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.foot-credit a, .foot-about p a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .foot-in a.foot-src:hover { border-color: var(--ink-3); background: var(--red-soft); color: var(--ink); }
 @media (max-width: 860px) { .foot-in { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; padding: 36px 20px 44px; } .foot-about { grid-column: 1 / -1; } .foot-in nav { gap: 3px; } .foot-in nav a { padding: 3px 0; } }
 /* Three columns leave a phone about 100px each, less than "Introduction" needs. */
@@ -1094,6 +1094,21 @@ figure.code .copy { margin-left: auto; }
 @media (max-width: 860px) {
   .sidebar { visibility: hidden; transition: transform .2s, visibility 0s .2s; }
   body.nav-open .sidebar { visibility: visible; transition: transform .2s; }
+}
+/* The open sidebar on a phone: the menu button turns into an X, the drawer has its own close
+   button, and the page behind is dimmed and stays put. A tap on the dimmed page closes the
+   drawer (cursor: pointer makes Safari on an iPhone send that tap as a click). */
+.nav-close, .nav-scrim { display: none; }
+.menu-btn span { transition: transform .2s, opacity .2s; }
+.menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+@media (max-width: 860px) {
+  body.nav-open { overflow: hidden; }
+  .nav-close { position: sticky; top: -12px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; margin: -12px -6px 6px auto; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--bg); color: var(--ink-2); cursor: pointer; }
+  .nav-close:hover { color: var(--ink); background: var(--panel); }
+  .nav-scrim { position: fixed; z-index: 39; inset: var(--top) 0 0 0; display: block; background: rgba(0, 0, 0, .5); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+  body.nav-open .nav-scrim { opacity: 1; visibility: visible; transition: opacity .2s; }
 }
 /* Safari on an iPhone zooms into a field whose text is under 16px and stays zoomed after it.
    The editor's highlighted copy under its textarea keeps the same size, so the two still line up. */
