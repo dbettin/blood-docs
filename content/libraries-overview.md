@@ -23,7 +23,7 @@ A package you add, first-party or not, can't open files or use the network until
 
 ## Reference
 
-[Reference](reference) lists every `std` module and first-party package, plus the community packages with an API reference on this site. Each name opens its functions and types.
+[Reference](reference) lists every `std` module and first-party package. Each name opens its functions and types.
 
 ## Where to find things
 

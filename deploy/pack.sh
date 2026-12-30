@@ -8,9 +8,8 @@ for p in docsbuild docsgen docsmcp docsrelease docsverify; do
   blood build "$p.main" -o "$dir/bin/$p"; strip "$dir/bin/$p"
 done
 # apps/, pkg/ and the package site's own pages go along because View source shows them, and
-# blood.json, community.json and the API indexes because the sidebar and the Reference page list the
-# packages in them. The pages link the names of items in Blood's own packages, which come from the
+# blood.json because the sidebar and the Reference page list the packages in it. The pages link the names of items in Blood's own packages, which come from the
 # package site's reference.
-{ git ls-files | grep -v -E '^(packages|deploy|\.github)/|^(workspace\.blood|package\.lock)$'; git ls-files packages/assets/pkgs.js packages/content packages/data/blood.json packages/data/community.json 'packages/gen/api/*/index.json' packages/home.html; echo packages/gen/pkg/index.json; } | tar c -T - | tar x -C "$dir/site"
+{ git ls-files | grep -v -E '^(packages|deploy|\.github)/|^(workspace\.blood|package\.lock)$'; git ls-files packages/assets/pkgs.js packages/content packages/data/blood.json packages/home.html; echo packages/gen/pkg/index.json; } | tar c -T - | tar x -C "$dir/site"
 tar -C "$dir" -c bin site | xz -9e -T0 > "$out"
 ls -l "$out"

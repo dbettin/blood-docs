@@ -30,7 +30,7 @@ priv fn mark_list(html: str, slug: str, id: str) -> str {
     let heading = docslib.find_from(h, 0, "<h2 id=\"$id\"")
     let at = docslib.find_from(h, heading, open)
     if at >= h.len() { return html.clone() }
-    // The Reference page is all list: std, first-party packages and community packages, by topic.
+    // The Reference page is all list: std and first-party packages, by topic.
     if slug == "reference" { return mark_modules(h, heading, h.len(), "libraries") }
     if slug == "std" { return mark_modules(h, docslib.find_from(h, heading, b"<h3"), docslib.find_from(h, at, b"<h2"), "modules") }
     let end = docslib.find_from(h, at, b"</table>")

@@ -109,7 +109,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         names: load_names(root, std_ref)?,
     }
     let modules: Vec<str> = if std_ref is .Some(r) { r.pages.clone() } else { [] }
-    let nav = docslib.nav_with(modules, load_packages(root)?, load_community(root)?)
+    let nav = docslib.nav_with(modules, load_packages(root)?)
     let pages = load_pages(root, nav, version)?
     let titles: Map<str, str> = Map.new()
     for p in pages { titles.insert(p.slug.clone(), p.title.clone()) }
@@ -155,9 +155,10 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         let page = pages[i]
         let route = "/${page.slug}.html"
         let title = "${page.title} · Blood docs"
-        let srcs = existing(root, sources_for(page.slug, page.file, page.body, version))
-        sources.push(SourcePage { page: page.slug.clone(), title: page.title.clone(), url: docslib.page_href(page.slug), files: srcs.clone() })
-        let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "${page.slug}.md", version: version.clone(), sources: srcs }
+        let from = docslib.copied_from(page.slug)
+        let srcs = existing(root, sources_for(from, page.file, page.body, version))
+        if from == page.slug { sources.push(SourcePage { page: page.slug.clone(), title: page.title.clone(), url: docslib.page_href(page.slug), files: srcs.clone() }) }
+        let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "$from.md", version: version.clone(), has_api: docslib.is_module(page.slug), sources: srcs }
         if page.slug == "tour" || page.slug == "playground" {
             let is_tour = page.slug == "tour"
             let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "keys.js", "source.js"] } else { ["runner.js", "stage.js", "play.js", "keys.js", "source.js"] }
@@ -183,10 +184,10 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
             if page.slug == "changes" { changes_entries(site, history, mut index) }
             continue
         }
-        let rendered = pagelib.render(site, pagelib.Doc { slug: page.slug.clone() }, page.body)
+        let rendered = pagelib.render(site, pagelib.Doc { slug: from.clone() }, page.body)
         // Search index: one entry per page and per heading, with nearby text, before a std page's
         // list of items goes in.
-        search_entries(page, rendered.html, mut index)
+        if from == page.slug { search_entries(page, rendered.html, mut index) }
         let r = with_list(page.slug, move rendered)
         let prev: Option<view Page> = if i > 0 { pages.get_view(i - 1) } else { .None }
         let next = pages.get_view(i + 1)
@@ -214,6 +215,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     // Markdown for agents: one file per page, an llms.txt index and everything in llms-full.txt.
     let full: Vec<str> = []
     for page in pages {
+        if docslib.copied_from(page.slug) != page.slug { continue }
         let text = if page.slug == "playground" { playground_markdown(page) } else if page.slug == "changes" { changes_markdown(site.names, abouts, page, history) } else if page.slug == "tour" { tour_markdown(page, lessons, known)? } else if page.custom { bench_markdown(page, bench)? } else { to_markdown(page, known) }
         ws.add_raw("${page.slug}.md", text)
         if !page.is_ref {

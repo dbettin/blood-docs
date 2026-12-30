@@ -12,16 +12,12 @@ pub struct Section {
     pub links: Vec<(str, str)> = []
     /// Small headings inside the section, as (slug, heading): each goes above the page it names.
     pub groups: Vec<(str, str)> = []
-    /// Pages of other sections the sidebar lists here too, as (slug it goes after, slug).
-    pub also: Vec<(str, str)> = []
     /// False for pages only the footer links to.
     pub in_sidebar: bool = true
-    /// The pages with an API reference, as (library, pages A to Z): std's modules, first-party
-    /// packages and community packages. Their pages get a sidebar of their own, which lists
-    /// these, so the docs' sidebar leaves them out. `nav_with` fills them.
+    /// The pages with an API reference, as (library, pages A to Z): std's modules and first-party
+    /// packages. Their pages get a sidebar of their own, which lists these, so the docs' sidebar
+    /// leaves them out. `nav_with` fills them.
     pub shelves: Vec<(str, Vec<str>)> = []
-    /// Sidebar labels for pages of this section, as (page, label), in place of `nav_label`'s.
-    pub names: Vec<(str, str)> = []
 }
 
 /// The section whose shelves `nav_with` fills.
@@ -72,11 +68,10 @@ pub fn nav() -> Vec<Section> {
                 "basics", "keywords",
                 "control-flow", "if", "patterns", "while", "loop", "for", "iterators", "comprehensions", "break-continue", "early-return", "defer",
                 "functions", "parameters", "methods", "closures", "function-types", "generic-functions", "function-effects", "function-attributes",
-                "common-types", "types", "text-bytes", "generics-traits", "refinement-contracts",
+                "common-types", "types", "text-bytes", "generics-traits", "refinement-contracts", "types-linear",
                 "derive", "comptime",
             ]
             groups: [("basics", "Basics"), ("control-flow", "Control flow"), ("functions", "Functions"), ("common-types", "Types"), ("derive", "Compile time")]
-            also: [("refinement-contracts", "linear-types")]
         },
         section("Effects and errors", ["effects-overview", "errors", "effects", "layers", "capabilities"]),
         section("Memory", ["memory-overview", "ownership", "ownership-rules", "linear-types", "memory"]),
@@ -100,6 +95,11 @@ pub fn nav() -> Vec<Section> {
         Section { title: "This site", pages: ["about", "glossary"], in_sidebar: false },
     ]
 }
+
+/// The page whose text `slug` shows: `slug` itself, except for a second copy of a page that two
+/// sections list, so that a reader stays in the section they clicked in. Links, search and the
+/// Markdown files use the first copy.
+pub fn copied_from(slug: str) -> str { if slug == "types-linear" { "linear-types" } else { slug.clone() } }
 
 /// Headings that moved to another page, as (old page, heading id, new address). The old page
 /// sends a link to one of them on to the new address, and the MCP server's `read_page` follows it.
@@ -148,10 +148,9 @@ pub fn moved_to(slug: str, id: str) -> Option<str> {
 }
 
 /// `nav` with the shelves of the visible Batteries included section filled: the std module pages
-/// `modules`, such as `std-json`, the first-party `packages`, as (name, topic), and the `community`
-/// packages with an API reference, as (name, page). The module pages also join the section's
-/// pages, so the build writes them.
-pub fn nav_with(modules: [str], packages: [(str, str)], community: [(str, str)]) -> Vec<Section> {
+/// `modules`, such as `std-json`, and the first-party `packages`, as (name, topic). The module
+/// pages also join the section's pages, so the build writes them.
+pub fn nav_with(modules: [str], packages: [(str, str)]) -> Vec<Section> {
     let mods: Vec<str> = []
     for slug in modules { mods.push(slug.clone()) }
     mods.sort()
@@ -160,17 +159,12 @@ pub fn nav_with(modules: [str], packages: [(str, str)], community: [(str, str)])
     names.sort()
     let pkgs: Vec<str> = []
     for name in names { pkgs.push(package_href(name)) }
-    let comm: Vec<str> = []
-    for (_, href) in community { comm.push(href.clone()) }
     let out: Vec<Section> = []
     for sec in nav() {
         let s = sec.clone()
         if s.title == LIBRARIES && s.in_sidebar {
             s.shelves = [("Standard library", mods.clone()), ("First-party packages", pkgs.clone())]
-            if !comm.is_empty() { s.shelves.push(("Community", comm.clone())) }
             for slug in mods { s.pages.push(slug.clone()) }
-            // Community package pages are named by their path, so the sidebar gets their names.
-            for (name, href) in community { s.names.push((href.clone(), name.clone())) }
         }
         out.push(s)
     }
@@ -357,6 +351,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "capabilities" => "Capabilities",
         "ownership" => "Ownership",
         "linear-types" => "Linear types",
+        "types-linear" => "Linear types",
         "memory" => "Memory",
         "parallelism" => "Parallelism",
         "testing" => "Testing",

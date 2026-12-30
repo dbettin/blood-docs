@@ -205,18 +205,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     links.insert("std", "$docs/std.html")
     let own_topics: Vec<(str, str)> = []
     for l in own { own_topics.push((l.name.clone(), l.category.clone())) }
-    // The sidebar of module and package pages lists the community packages with an API reference too.
-    let names: Vec<str> = []
-    let comm_at: Map<str, str> = Map.new()
-    for l in community {
-        if l.kind != "community" || !std.sys.Fs.exists(std.path.join(api_dir(root, l), "index.json"))? { continue }
-        names.push(l.name.clone())
-        comm_at.insert(l.name.clone(), "${docslib.PACKAGES_URL}${pkglib.page_path(l)}.html")
-    }
-    names.sort()
-    let comm: Vec<(str, str)> = []
-    for n in names { comm.push((n.clone(), comm_at.lookup(n) ?? "")) }
-    let nav = docslib.nav_with(slugs, own_topics, comm)
+    let nav = docslib.nav_with(slugs, own_topics)
     for name in ["scoring", "publish"] { links.insert(name.clone(), "$base/$name.html") }
     // The API items of Blood's own packages, for links and for the search.
     let api: Vec<(str, str, str)> = []
@@ -315,14 +304,17 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         }
         let has_api = r.html.contains(hemopedia.START)
         if has_api {
-            // The list of items comes right after the last "API" heading, in the contents too. A
-            // README can have one of its own before it.
+            // The contents list the items in place of the last "API" heading, which comes right
+            // before them. A README can have an "API" of its own before it.
             let api_at: u64 = 0
             for i in 0..r.toc.len() { if r.toc[i].html == "API" { api_at = i } }
             let toc: Vec<pagelib.TocEntry> = []
             for i in 0..r.toc.len() {
-                toc.push(r.toc[i].clone())
-                if i == api_at { toc.push(pagelib.TocEntry { depth: 2, id: "all-items", html: "All items" }) }
+                let t = r.toc[i].clone()
+                if i == api_at { t = pagelib.TocEntry { depth: 2, id: "all-items", html: "All items" } }
+                // Some READMEs describe their files under the same heading.
+                if i > api_at && t.html == "Files" { t.html = "Source files" }
+                toc.push(t)
             }
             r.toc = toc
         }
@@ -335,7 +327,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         // View source starts with the package's own files, in the source browser.
         let srcs: Vec<pagelib.SourceFile> = [pagelib.SourceFile { label: "Package source", path: "${l.name}/", url: "$base/src/${pkglib.page_path(l)}/", github: package_repo_url(l) }]
         srcs.append_move(pagelib.package_sources("package"))
-        batch.add_page("/${pkglib.page_path(l)}.html", shell(Shell { title: "${l.name} · Blood packages", description: l.about.clone(), md: md.clone(), current: if l.kind == "blood" { docslib.package_href(l.name) } else if has_api { "${docslib.PACKAGES_URL}${pkglib.page_path(l)}.html" } else { docslib.PACKAGES_URL }, body_class: if has_api { "ref-page" } else { "" }, base: base.clone(), updated: updated.clone(), sources: srcs }, files, logo, nav) { v => main_html(mut v, article, toc) })
+        batch.add_page("/${pkglib.page_path(l)}.html", shell(Shell { title: "${l.name} · Blood packages", description: l.about.clone(), md: md.clone(), current: if l.kind == "blood" { docslib.package_href(l.name) } else { docslib.PACKAGES_URL }, body_class: if has_api { "ref-page" } else { "" }, base: base.clone(), updated: updated.clone(), has_api, sources: srcs }, files, logo, nav) { v => main_html(mut v, article, toc) })
         held += 1
         if held == BATCH {
             flush(dist, mut batch)?

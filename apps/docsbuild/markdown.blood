@@ -242,6 +242,7 @@ pub fn llms(nav: [docslib.Section], pages: [Page], version: str) -> str {
         lines.push("## ${sec.title}")
         lines.push("")
         for slug in sec.pages {
+            if docslib.copied_from(slug) != slug { continue }
             for p in pages {
                 if p.slug == slug {
                     lines.push("- [${p.title}](${p.slug}.md): ${p.description}")
