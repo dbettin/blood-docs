@@ -11,7 +11,7 @@ Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`,
 
 ## Known bugs
 
-These bugs are still in blood 0.0.26.
+These bugs are still in blood 0.0.27.
 
 If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug. Later notes dropped it, but it's still there:
 
@@ -77,6 +77,61 @@ Every release ships its notes next to the compiler, so you can read them offline
 ```sh
 ls ~/.blood/toolchains/v{{VERSION}}/share/migrations/
 ```
+
+### To 0.0.27
+
+Every `Grant` now needs a `source`, and 0.0.26 refuses a `Grant` that has one, so the order matters. Add `source: .Blood` (or the package's `.Git { url, path }`) to each `Grant` by hand first, then run every command with the new compiler:
+
+```sh
+export BLOOD_TOOLCHAIN=local
+blood pkg update
+blood rewrite --to 0.0.27 --from 0.0.26
+blood rewrite --to 0.0.27 --from 0.0.26 --apply --allow-dirty
+```
+
+`blood rewrite` prints a note at each use of a changed name. It renames none of the changes below, so make the edits yourself.
+
+> [!WARNING]
+> Three changes give no error. `http.serve_file` and `http.open_static_file` now answer 404 for any path segment that starts with a dot, including `/.well-known`. `yaml.Doc.as_f64` returns `.None` for a plain integer. A terminal app now reads a bare line feed (`0x0A`) as Ctrl+J, not Enter.
+
+TLS and cryptography:
+
+| Change | What to do |
+|---|---|
+| Code that opens or serves a TLS connection needs a `tls.Tls` layer. That covers `http.Client.Host` and the other client layers, `run_tls`, `http.WsConn`, `grpc`, `otel.grpc`, `pg`, `sql.pg`, `redis` and `ui.terminal`, even for cleartext. | Provide `tls.Unaudited` once in `main` or the test, or `tls.Disabled` when nothing uses TLS, and add `needs { tls.Tls }` to helpers in between. Add `Dep { name: "tls", source: .Blood, caps: [.Fs] }` and delete any `Grant` whose `via` ends in `"tls"`. [Security](security#cryptography-and-tls) has the details. |
+| `jwt` and the password exchange in `pg` and `sql.pg` need a `crypto.Crypto` layer. `jwt.Error` has a new `Crypto` variant. | Provide `crypto.Unaudited` once in `main`, and add a `Dep` on `crypto`. |
+| `http.ClientTls`, `http.Client.ReactorWithTls`, `tls.UnauditedStore` and `tls.UnauditedFromStore` are gone. | Provide a `tls.Tls` layer and use `http.Client.Reactor`. |
+| `http.accept_tls` and `run_tls` take a `tls.Server` from `tls.Tls.open_server(config)` instead of a `tls.TlsServer`. | Open the server through the layer, and close it with `tls.Tls.close_server`. |
+| `tls.io.Stream.from_session` is now `from_conn`, and `tls.io.Wire.step_client_handshake` is now `step_handshake`. | Rename the calls. |
+| `tls.Error` and `tls.Step` have new variants. | Add arms for `Disabled` and `ServerEstablished` to every `match` that lists all the variants. |
+| `bproto --grpc` writes clients that need `tls.Tls`. | Run `bproto generate` again and add the `Dep` on `tls`. |
+
+The language and `std`:
+
+| Change | What to do |
+|---|---|
+| A `str` local that started as a borrow can't later hold an owned string. `let cur = s; cur = "${v}"` is refused. | Start from a copy: `let cur = s.clone()`. |
+| Copying a value that owns interior-mutable memory without `move` is refused. | Move it, borrow it, or share it with `std.sync.Shared`. |
+| `fork` can't use a layer with state or `defer` cleanup from a `provide` opened inside the same `scope`. | Put the `provide` outside the `scope`. |
+| `Vec.filled`, `NonEmptyVec.filled`, `std.buf.filled`, `std.slice.new` and `Arena.filled` need `T: std.Clone`. | Build the items with `std.Vec.from_fn` for types that can't be cloned. |
+| A WebAssembly instance that traps refuses every later call into it. | Make a new instance after a trap. |
+
+Packages:
+
+| Change | What to do |
+|---|---|
+| `sql.sqlite.Memory`, `MemoryWith` and `Open` need `std.sys.Random`, and `sql.sqlite` and `bsqlite` need the `.Random` capability. SQL `random()` uses a per-connection generator. | Add `.Random` to the `Dep` and any `Grant`, and provide `std.sys.Random.Live`, or `std.sys.Random.Fixed` in tests. A custom `sql.sqlite.Sqlite` layer must add `export_bytes`. |
+| `http.FileOptions` has a `dotfiles` field, `.Forbid` by default. | Set `dotfiles: .WellKnown` to serve `/.well-known`, or `.Allow` for every dotfile. |
+| `grpc` compression has `deflate` and `zstd`. `grpc.peer_accepts_gzip`, `ServerCall.enable_gzip_response` and `http.h2.grpc_accepts_gzip` are gone, and `RequestHead.accepts_gzip` is now `accepted_encodings`. | Read `accepted_encodings().gzip`, and call `enable_response_encoding(.Gzip)`. Add `Deflate` and `Zstd` arms to matches on `grpc.Compression`. |
+| `mcp` allows messages up to 16 MiB instead of 4 MiB. | Set `max_message_bytes` in `mcp.Session.Config` to keep the old limit. |
+| `otel.resource_from_env` adds four standard attributes such as `service.name=unknown_service`. | Merge your own attributes over it: `resource_from_env().merge(explicit)`. |
+
+Commands:
+
+| Change | What to do |
+|---|---|
+| Blood refuses a project pinned to a version older than 0.0.26, and its message now names the `blood rewrite` command to run. | Raise the pin with `blood rewrite --apply`, or `blood toolchain use 0.0.27`. |
+| `blood lint` runs the naming rules only with `"lexicon": true` in `blood-lint.json`, and `unwired_export` now also checks `pkg/`, `docs/` and `std/`. | Move test-only helpers into `*_tests.blood`, or mark them `priv`. |
 
 ### To 0.0.26
 
@@ -271,6 +326,18 @@ Report ordinary bugs as [GitHub issues](https://github.com/anomalyco/blood/issue
 Open a release to see its main changes.
 
 <details class="rel" open>
+<summary><b>0.0.27</b> · 2026-12-30 · explicit TLS, MCP clients</summary>
+
+- TLS and cryptography are services: `main` picks `tls.Unaudited`, `tls.openssl` or the new `tls.Disabled`, and `crypto.Unaudited` or `crypto.openssl`.
+- Eight new `mcp` packages cover clients, Streamable HTTP, OAuth, subprocess servers, tests and the Skills, Events and Tasks extensions. Blood now ships 128 packages.
+- `grpc` compresses with deflate and zstd as well as gzip.
+- `text.font` reads TrueType and OpenType fonts, and `parquet` can write files.
+- `sql.sqlite` can open a database from bytes and export one to bytes.
+- `std.Box` can hold linear values, and service operations can have default parameters.
+
+</details>
+
+<details class="rel">
 <summary><b>0.0.26</b> · 2026-12-28 · package search, OpenSSL</summary>
 
 - `blood pkg search` looks through Blood's own packages, and works offline.

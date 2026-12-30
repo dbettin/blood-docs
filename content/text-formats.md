@@ -205,7 +205,7 @@ test "read yaml values" {
 }
 ```
 
-A syntax error fails with `yaml.Error`, which has a `kind`, 1-based `line` and `col`, and a message. By default duplicate keys are accepted and aliases are not checked; set `allow_duplicate_keys: false` or `validate_aliases: true` in `yaml.Options` and parse with `yaml.parse_with` to reject them. `yaml.Options` also caps depth, node count and alias expansion. The package aims at the official YAML test suite but its README claims no pass count. `yaml.emit` writes a document back out.
+A syntax error fails with `yaml.Error`, which has a `kind`, 1-based `line` and `col`, and a message. By default duplicate keys are accepted and aliases are not checked; set `allow_duplicate_keys: false` or `validate_aliases: true` in `yaml.Options` and parse with `yaml.parse_with` to reject them. `yaml.Options` also caps depth, node count and alias expansion. The package aims at the official YAML test suite but its README claims no pass count. `yaml.emit` writes a document back out. Since 0.0.27, `as_f64` returns `.None` for a plain integer such as `8080`, as the Core Schema says. Read those with `as_i64`, or tag the value `!!float`.
 
 ## Scanning XML
 

@@ -91,7 +91,7 @@ test "save writes the file" {
 | `std.sim.NetEnv` | In-memory sockets |
 | `std.tasks.Tasks.Deterministic` | Seeded, repeatable concurrency |
 | `http.Call.Loopback` | HTTP calls that go straight to your router |
-| `sql.sqlite.Memory` | An in-memory SQLite database. Since 0.0.20 it needs a `std.sys.Clock` in the same `provide`, such as `provide { std.sys.Clock.Fixed, sql.sqlite.Memory }` |
+| `sql.sqlite.Memory` | An in-memory SQLite database. It needs a `std.sys.Clock` and, since 0.0.27, a `std.sys.Random` in the same `provide`, such as `provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory }`. The random source seeds SQL's `random()` and `randomblob()` |
 
 When a test needs a real disk, `std.test.TempDir` makes a folder under the system's temp directory. It's linear: you have to use it up exactly once, by calling `close` (which deletes it), `close_quiet`, or `keep` (which returns its path). `TempDir.new()` and `with_prefix(p)` need both `std.sys.Fs` and `std.sys.Env`. `new_in(base, p)` needs only `std.sys.Fs`. `std.test.with_temp_dir(prefix) { dir => ... }` creates the folder, passes its path to the closure and deletes it afterwards:
 

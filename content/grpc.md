@@ -14,9 +14,10 @@ Three pieces work together. `bproto` reads your `.proto` files and writes Blood 
 ```sh
 blood pkg add proto
 blood pkg add grpc --caps Clock,Fs,Net,Process,Random,Scheduler
+blood pkg add tls --caps Fs
 ```
 
-The second command changes nothing at first. It prints the `Grant` lines that `grpc`'s dependencies need. Paste them into `grants`, then run `blood pkg lock`. A server also accepts sockets with the `http` package, so it lists `http` directly too. With all three, `package.blood` looks like this (in a workspace, `grants` go in `workspace.blood`):
+The second command changes nothing at first. It prints the `Grant` lines that `grpc`'s dependencies need. Paste them into `grants`, then run `blood pkg lock`. Since 0.0.27 every program that opens a channel or serves calls provides a `tls.Tls` layer, so it lists `tls` directly. A server also accepts sockets with the `http` package, so it lists `http` directly too. With all four, `package.blood` looks like this (in a workspace, `grants` go in `workspace.blood`):
 
 ```blood show title="package.blood"
 Package {
@@ -25,16 +26,16 @@ Package {
         Dep { name: "proto", source: .Blood }
         Dep { name: "grpc", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "tls", source: .Blood, caps: [.Fs] }
     ]
     grants: [
-        Grant { via: ["http", "schedule"], caps: [.Clock] }
-        Grant { via: ["grpc", "tls"], caps: [.Fs] }
-        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+        Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
     ]
 }
 ```
 
-Without `http` as a direct dependency, the grants go through `grpc` instead, such as `Grant { via: ["grpc", "http"], caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }`. `blood pkg add` prints the exact lines for your package.
+Without `http` as a direct dependency, the grants go through `grpc` instead, such as `Grant { via: ["grpc", "http"], source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }`. `blood pkg add` prints the exact lines for your package. With `tls` listed directly, drop any `Grant { via: ["grpc", "tls"], ... }` line, or `blood pkg lock` fails.
 
 ## Generating code with bproto
 
@@ -77,7 +78,7 @@ src/generated/greet/v1/greet.pb.blood
 src/generated/greet/v1/greet.grpc.blood
 ```
 
-The generated code lives in the namespace from the `package` line, here `greet.v1`. `greet.pb.blood` holds `HelloRequest` and `HelloReply`, each with `encode`, `decode` and the method paths such as `greet.v1.GREETER_SAY_HELLO.path`. `greet.grpc.blood` holds `GreeterClient`, the `GreeterServer` trait and `GreeterDispatcher`. Without `--grpc` you get messages only.
+The generated code lives in the namespace from the `package` line, here `greet.v1`. `greet.pb.blood` holds `HelloRequest` and `HelloReply`, each with `encode`, `decode` and the method paths such as `greet.v1.GREETER_SAY_HELLO.path`. `greet.grpc.blood` holds `GreeterClient`, the `GreeterServer` trait and `GreeterDispatcher`. Without `--grpc` you get messages only. Since 0.0.27 the client methods need `tls.Tls`, so regenerate sidecars made by an older `bproto`.
 
 Run `bproto check` with the same arguments in CI. It exits `0` when the files on disk match the schemas, `1` when any are missing, outdated or stale, and `2` for usage errors, schema errors or unsafe paths. One `generate` command owns an output folder, so list every schema for that folder in the same command. `bproto` also reads a binary `FileDescriptorSet` with `--descriptor-set FILE`.
 
@@ -126,11 +127,11 @@ impl greet.v1.GreeterServer for Greeter {
 }
 ```
 
-`grpc` has no accept loop of its own: your program accepts each connection, wraps it in an HTTP/2 socket and hands it to a `grpc.ServerConnection` with the generated dispatcher. `poll` serves every call on the connection until the deadline you give it:
+`grpc` has no accept loop of its own: your program accepts each connection, wraps it in an HTTP/2 socket and hands it to a `grpc.ServerConnection` with the generated dispatcher. `poll` serves every call on the connection until the deadline you give it. A cleartext server provides `tls.Disabled`, which satisfies `tls.Tls` and refuses every TLS handshake:
 
 ```blood show
 pub fn main() fails { std.sys.IoError, http.FetchError } {
-    provide { std.sys.Host } {
+    provide { std.sys.Host, tls.Disabled } {
         let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(50051), std.sys.ListenOptions { backlog: 64 })?
         defer { std.sys.Net.close(move listener) ?? () }
         loop {
@@ -146,7 +147,7 @@ pub fn main() fails { std.sys.IoError, http.FetchError } {
 }
 ```
 
-This serves one connection at a time, in cleartext HTTP/2 (h2c). Your methods run on the connection's loop, one at a time, and must not block. To serve many connections on worker threads, call `grpc.serve_reactor(addr, port, workers, |_worker| greet.v1.GreeterDispatcher.new(Greeter {}))` instead. It needs `std.tasks.Tasks`, and since 0.0.26 the handler type must be `std.Storable`. For TLS, accept with `http.accept_tls` and a `tls.TlsServer` whose ALPN list includes `"h2"`.
+This serves one connection at a time, in cleartext HTTP/2 (h2c). Your methods run on the connection's loop, one at a time, and must not block. To serve many connections on worker threads, call `grpc.serve_reactor(addr, port, workers, |_worker| greet.v1.GreeterDispatcher.new(Greeter {}))` instead. It needs `std.tasks.Tasks`, and since 0.0.26 the handler type must be `std.Storable`. For TLS, provide `tls.Unaudited` instead, open a `tls.Server` with `tls.Tls.open_server(config)` from a `tls.ServerConfig` whose `alpn` list includes `"h2"`, and accept each connection with `http.accept_tls(fd, server, http.H2Config.streaming(), deadline)`.
 
 A method can do more through `ctx`: `ctx.metadata()` reads the request headers, `ctx.send_initial_metadata(meta)` sends headers once, `ctx.set_trailing_metadata(meta)` sets trailers, and `ctx.deadline_ns()` gives the client's deadline. Returning `.None` leaves the call open without a reply until it times out, the client cancels or the connection closes.
 
@@ -181,11 +182,11 @@ test "SayHello without a socket" {
 
 ## Calling a server
 
-A `grpc.Channel` is one HTTP/2 connection. Open it once, wrap it in the generated client and reuse it for every call. `cleartext` is the only way to get an unencrypted channel, and addresses such as `127.0.0.1` and `10.0.0.5` are refused until you add `.with_private_ips()`:
+A `grpc.Channel` is one HTTP/2 connection. Open it once, wrap it in the generated client and reuse it for every call. `cleartext` is the only way to get an unencrypted channel, and addresses such as `127.0.0.1` and `10.0.0.5` are refused until you add `.with_private_ips()`. A cleartext client provides `tls.Disabled`:
 
 ```blood show
 pub fn main() fails { grpc.Status, std.sys.IoError } {
-    provide { std.sys.Host, http.DnsLookup } {
+    provide { std.sys.Host, http.DnsLookup, tls.Disabled } {
         let cfg = grpc.ChannelConfig.cleartext("127.0.0.1", 50051)?
             .with_private_ips()
             .with_default_timeout_ms(5_000)
@@ -200,7 +201,7 @@ pub fn main() fails { grpc.Status, std.sys.IoError } {
 }
 ```
 
-For TLS, use `grpc.ChannelConfig.tls(host, port, roots)`. It trusts only the `tls.TrustStore` you pass, never the system store, checks the server's name against `host` and needs TLS 1.3 with ALPN `h2`. There is no option to skip verification.
+For TLS, use `grpc.ChannelConfig.tls(host, port, roots)` and provide `tls.Unaudited` in place of `tls.Disabled`. Provide it once in `main` and pass `needs { tls.Tls }` down to helpers: a `tls.Unaudited` provided inside a helper compiles but its connections fail at run time. The channel trusts only the `tls.TrustStore` you pass, never the system store, checks the server's name against `host` and needs TLS 1.3 with ALPN `h2`. There is no option to skip verification.
 
 ### Deadlines
 
@@ -217,7 +218,7 @@ test "grpc-timeout on the wire" {
 }
 ```
 
-`CallOptions` also takes `with_metadata(meta)` for request headers and `with_compression(.Gzip)`. Metadata keys are lowercase `[0-9a-z_.-]`. Binary values go under keys ending in `-bin`, added with `append_bytes`. The rest fail with `InvalidArgument`:
+`CallOptions` also takes `with_metadata(meta)` for request headers and `with_compression(...)` with `.Gzip`, `.Deflate` or `.Zstd`. Metadata keys are lowercase `[0-9a-z_.-]`. Binary values go under keys ending in `-bin`, added with `append_bytes`. The rest fail with `InvalidArgument`:
 
 ```blood
 test "metadata keys are checked" {
@@ -307,7 +308,7 @@ chat.close(mut client)
 
 ```blood show
 pub fn total_len(mut client: greet.v1.GreeterClient) -> u64
-    needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { grpc.Status, grpc.ReceiverMismatch } {
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, tls.Tls } fails { grpc.Status, grpc.ReceiverMismatch } {
     let rx = client.countdown(greet.v1.HelloRequest { name: "Bo" })?.receiver()
     rx.fold(mut client.channel, 0u64, |move acc, move msg| acc + msg.message.len())?
 }
@@ -337,7 +338,7 @@ Some codes come from the library rather than your code:
 |---|---|
 | `InvalidArgument` | The server couldn't decode a request, or a unary call got zero or two requests. Also a bad host, metadata key or channel address on the client |
 | `Internal` | A unary reply had zero or several messages or didn't decode |
-| `Unimplemented` | The method path isn't in the dispatcher, or the peer sent a compression other than identity or gzip |
+| `Unimplemented` | The method path isn't in the dispatcher, or the peer sent a compression other than identity, gzip, deflate or zstd |
 | `DeadlineExceeded` | The call's deadline passed |
 | `Cancelled` | You cancelled the call with `cancel` |
 | `ResourceExhausted` | A message passed the 4 MiB limit, or a queue or sink is full |
@@ -351,7 +352,7 @@ A call's failure doesn't break the channel. A connection failure does, and stays
 
 - TLS runs on Blood's own TLS 1.3, which is pre-alpha and unaudited.
 - HTTP/2 only. There's no HTTP/1.1, gRPC-Web, h2c upgrade or fallback from TLS to cleartext.
-- Compression is `identity` or `gzip`. `ServerConnection` replies with gzip whenever the client accepts it; `serve_reactor` replies uncompressed.
+- Compression is `identity`, `gzip`, `deflate` or `zstd` (deflate and zstd since 0.0.27). `ServerConnection` replies with the first of gzip, deflate and zstd that the client accepts, and sends a message uncompressed when compressing doesn't shrink it. `serve_reactor` replies uncompressed unless a method calls `call.enable_response_encoding(.Gzip)` before sending headers.
 - No reconnect, retries, load balancing, connection pool, health checks, reflection or interceptors.
 - Status details are kept as raw `google.rpc.Status` bytes (`Status.details_wire()`). `grpc` doesn't decode them into types.
 - Server methods run one at a time on the connection's loop and can't wait or block.

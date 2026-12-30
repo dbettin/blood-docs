@@ -3,7 +3,7 @@ title: The blood command
 description: Every Blood tool is a verb of one program called blood.
 ---
 
-Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.26. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
+Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.27. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
 
 ## All commands
 
@@ -145,6 +145,7 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 | `--rt-prefix NAME` | Rename the runtime's own exported symbols, so two Blood libraries can share a process |
 | `--state-type TYPE` | For `--emit dylib`: the type of the state a hot-reloaded image keeps. It writes `OUT.state-abi.json` beside the image |
 | `--target TRIPLE` | Build for another platform. See [Cross-compiling](targets) |
+| `--wasm-stack-size BYTES` | For `wasm32` targets, the stack size: a nonzero multiple of 16, 1 MiB by default. New in 0.0.27 |
 | `--offline` | Don't download missing packages |
 
 Overflow checks stay on in every mode.
@@ -180,11 +181,11 @@ Each finding is either a `warning` or an `advice`. `blood lint` exits 1 if it fo
 { "allow": ["bool_param_flag"], "affine": ["app.Handle"], "lexicon": true }
 ```
 
-`allow` turns rules off; if it names a rule that doesn't exist, `blood lint` exits 2. `affine` lists types that are made only of copyable values but that you left without `@derive(Copy)` on purpose. `unmarked_copy` skips them. `lexicon: true` runs the naming rules on every file.
+`allow` turns rules off; if it names a rule that doesn't exist, `blood lint` exits 2. `affine` lists types that are made only of copyable values but that you left without `@derive(Copy)` on purpose. `unmarked_copy` skips them. `lexicon: true` turns on the naming rules.
 
 ### Every lint
 
-These are all the rules in 0.0.26, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
+These are all the rules in 0.0.27, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
 
 | Rule | Level | Flags |
 |---|---|---|
@@ -201,7 +202,7 @@ These are all the rules in 0.0.26, from `compiler/lint/types.blood`. `--fix` rew
 | `conditional_assert` | warning | A test whose every check sits in a branch some run skips |
 | `sleep_in_test` | warning | A test that really sleeps |
 | `blocking_sleep_in_task` | warning | `std.time.sleep` in a concurrent task. Use `std.tasks.sleep` |
-| `unwired_export` | warning | A public, tested definition that no production code reaches |
+| `unwired_export` | warning | A public, tested definition that no production code reaches. Since 0.0.27 it also checks `pkg/`, `docs/` and `std/` folders, so move test-only helpers into `*_tests.blood` or mark them `priv` |
 | `duplicate_match_arm` | warning | A `match` arm that repeats an earlier pattern |
 | `irrefutable_let_assert` | warning | `let assert` with a pattern that always matches |
 | `bare_interp_access` | warning | `"$user.name"` or `"$items[0]"`, which print the whole value and then the text. Write `${user.name}` |
@@ -233,7 +234,7 @@ These are all the rules in 0.0.26, from `compiler/lint/types.blood`. `--fix` rew
 
 `"cache_keys": true` in `blood-lint.json` turns on eight more rules, which only check Blood's own compiler. Since 0.0.24, `blood lint` exits 2 if that file has a key it doesn't know.
 
-The naming rules run on files under `std/` and `pkg/`, or everywhere with `lexicon: true`: `banned_knob_name`, `error_other_variant`, `endian_suffix_missing`, `retired_std_alias`, `lex_stutter_error` (warning), `lex_stutter_type`, `lex_banned_suffix`, `lex_of_prefix`, `lex_make_constructor` and `derive_output_concat` (warning).
+Since 0.0.27 the naming rules run only with `lexicon: true`, on public items outside the compiler's own `blood` namespace: `banned_knob_name`, `error_other_variant`, `endian_suffix_missing`, `retired_std_alias`, `lex_stutter_error` (warning), `lex_stutter_type`, `lex_banned_suffix`, `lex_of_prefix`, `lex_make_constructor` and `derive_output_concat` (warning).
 
 Four rules only fire on paths in Blood's own repository: `ambient_libc` (`pkg/http/`, `pkg/ui/`), `feature_other` and `wildcard_enum_match` (`compiler/`), and `multi_letter_generic` (`std/`).
 
@@ -340,12 +341,12 @@ blood new . --name tools     # in the current folder, with a package name
 `blood rewrite` brings older code up to date. It prints a diff and writes nothing until you add `--apply`:
 
 ```sh
-blood rewrite --to 0.0.26 --from 0.0.25           # preview what a release needs
-blood rewrite --to 0.0.26 --from 0.0.25 --apply   # make the changes
+blood rewrite --to 0.0.27 --from 0.0.26           # preview what a release needs
+blood rewrite --to 0.0.27 --from 0.0.26 --apply   # make the changes
 blood rewrite --pass explicit-visibility          # preview one kind of change
 ```
 
-`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` runs the rules that ship with a release. Only 0.0.24 and 0.0.26 have any so far. Run `blood pkg update` before it. `blood rewrite --list` names the passes, and [Built-in passes](migrations#built-in-passes) says what each one does. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. [Upgrading to a new release](migrations#upgrading-to-a-new-release) lists what `--to` needs from your checkout. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
+`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` runs the rules that ship with a release. Only 0.0.24, 0.0.26 and 0.0.27 have any so far. Run `blood pkg update` before it. `blood rewrite --list` names the passes, and [Built-in passes](migrations#built-in-passes) says what each one does. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. [Upgrading to a new release](migrations#upgrading-to-a-new-release) lists what `--to` needs from your checkout. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
 
 ## load
 
