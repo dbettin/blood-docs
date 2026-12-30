@@ -31,6 +31,8 @@ pub fn content_type(path: str) -> str {
     if ext == ".woff2" { return "font/woff2" }
     if ext == ".png" { return "image/png" }
     if ext == ".webp" { return "image/webp" }
+    if ext == ".jpg" { return "image/jpeg" }
+    if ext == ".mp4" { return "video/mp4" }
     if ext == ".wasm" { return "application/wasm" }
     if ext == ".md" { return "text/markdown; charset=utf-8" }
     if ext == ".txt" { return "text/plain; charset=utf-8" }
@@ -55,6 +57,40 @@ pub fn extname(path: str) -> str {
     if dot == n || dot == start { return "" }
     if path[start..n] == ".." { return "" }
     path[dot..n].clone()
+}
+
+/// The part of a `size`-byte file a `Range` header asks for, as (start, end) with `end`
+/// exclusive. `.None` means send the whole file: there's no header, it asks for several ranges,
+/// or the server can't read it. A start of `size` means no byte of the file matches, which is 416.
+/// Safari plays an MP4 only from a server that sends parts of it.
+pub fn byte_range(header: str, size: u64) -> Option<(u64, u64)> {
+    if !header.starts_with("bytes=") || header.contains(",") { return .None }
+    let spec = header[6..header.len()]
+    let dash = spec.find("-") ?? return .None
+    let from = spec[0..dash]
+    let to = spec[dash + 1..spec.len()]
+    if from.is_empty() {
+        // `bytes=-500` is the last 500 bytes.
+        let n = whole_number(to) ?? return .None
+        if n == 0 { return .Some((size, size)) }
+        return .Some((size - std.num.min(n, size), size))
+    }
+    let start = whole_number(from) ?? return .None
+    if start >= size { return .Some((size, size)) }
+    if to.is_empty() { return .Some((start, size)) }
+    let last = whole_number(to) ?? return .None
+    if last < start { return .None }
+    .Some((start, std.num.min(last + 1, size)))
+}
+
+fn whole_number(digits: str) -> Option<u64> {
+    if digits.is_empty() { return .None }
+    for i in 0..digits.len() { if !is_digit(digits.byte(i)) { return .None } }
+    let n = std.num.parse_u64(digits) catch {
+        std.Malformed { .. } => return .None,
+        std.Overflow { .. } => return .None,
+    }
+    .Some(n)
 }
 
 fn is_dot(seg: str) -> bool { seg == "." || seg == "%2e" || seg == "%2E" }
@@ -509,7 +545,17 @@ fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [
     let body = std.sys.Fs.read("$folder$path") catch { std.sys.IoError { .. } => {
         std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found() }
     } }
-    http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("cache-control", docslib.cache_control(path))
+    let size = body.len()
+    match byte_range(req.header("range") ?? "", size) {
+        .Some((start, end)) => {
+            if start >= size {
+                return http.Response.bytes(416, []).with_header("content-range", "bytes */$size")
+            }
+            return http.Response.bytes(206, body.slice(start, end)).with_content_type(content_type(path)).with_header("content-range", "bytes $start-${end - 1}/$size").with_header("accept-ranges", "bytes").with_header("cache-control", docslib.cache_control(path))
+        },
+        .None => {},
+    }
+    http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("accept-ranges", "bytes").with_header("cache-control", docslib.cache_control(path))
 }
 
 const ROUTE_BUILD: u32 = 1

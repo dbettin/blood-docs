@@ -373,6 +373,7 @@ td code.long { white-space: normal; }
 .content .band h2 { font: 500 34px/1.1 var(--cond); letter-spacing: .04em; text-transform: uppercase; margin: 0; padding: 0; border: 0; }
 .content .band h2::before { display: none; }
 .band .sub { color: var(--ink-2); max-width: 520px; margin: 0; }
+.site-video { display: block; width: 100%; max-width: 960px; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius); }
 .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1px; padding: 1px; }
 .features > * { box-shadow: 0 0 0 1px var(--line); }  /* each card draws its own lines, so a short last row leaves no gray block */
 .features.four { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }

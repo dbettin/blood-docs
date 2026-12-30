@@ -16,7 +16,7 @@ These are unofficial docs for the [Blood programming language](https://blood-lan
 
 ## Contents
 
-Start with the [introduction](introduction), or take the [tour](tour) if you'd rather run code than read about it. The [standard library](std) pages list every public item in `std` and link each one to its source on GitHub.
+Start with the [introduction](introduction), or take the [tour](tour) if you'd rather run code than read about it. The [one-minute video](./#video) on the home page shows the site at work. The [standard library](std) pages list every public item in `std` and link each one to its source on GitHub.
 
 The [package search](packages/) covers Blood's own packages and the ones people have put on GitHub. You can read a package's source there and rate it. The [benchmarks](benchmarks) come from the numbers the Blood project publishes.
 
