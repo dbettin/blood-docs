@@ -18,7 +18,7 @@ The [benchmarks](benchmarks) page has all 41 published comparisons, including th
 | Against | Result |
 |---|---|
 | C programs, compiled by Clang with `-O3` | Four of five line-for-line ports were inconclusive, within 9% either way. Spectral-norm was slower in Blood. |
-| Image and JSON libraries, such as libpng, libjpeg-turbo, simdjson and yyjson | Ten of 19 comparisons favored Blood clearly enough to count, up to 12.7 times as fast as libpng at encoding a photo. The other nine were inconclusive. In one of those, Blood took 48 ms to parse `twitter.json` into typed structs, and yyjson took 35 ms. |
+| Image and JSON libraries, such as libpng, libjpeg-turbo, simdjson and yyjson | Ten of 19 comparisons favored Blood clearly enough to count. It encoded a photo as PNG 12.7 times as fast as libpng. The other nine were inconclusive. In one of those, Blood took 48 ms to parse `twitter.json` into typed structs, and yyjson took 35 ms. |
 | Compression libraries | Blood was 1.3 to 1.8 times as fast as libdeflate, but noisy control runs kept those results from counting. Against liblz4 the runs were inconclusive. |
 | Rust, compiled to WebAssembly | One module with six workloads, built for speed, was 70 KB after gzip. Rust's was 96 KB. These sizes are from Blood 0.0.18. |
 
