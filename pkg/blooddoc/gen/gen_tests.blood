@@ -97,3 +97,30 @@ test "a community project's comments and signatures add no HTML to its page" {
     // Blood's own comments keep their HTML.
     assert community_page(x, true).contains("<div onclick=\"alert(3)\">")
 }
+
+test "a guide's links stay in the site when their target has a page, and its images come along" {
+    let o = Options { repo: "https://github.com/me/thing", rev: "v1", examples: "", known: Map.new() }
+    let pages: Map<str, str> = Map.new()
+    for (path, slug) in [("docs/http.md", "http"), ("pkg/thing/http", "thing-http"), ("README.md", "index")] { pages.insert(path.clone(), slug.clone()) }
+    let files: Vec<str> = []
+    let md = page_markdown("# Clients\n\n[a](http.md#serving) [b](../pkg/thing/http/) [c](../README.md \"Home\") [d](../bench/x.rs) [e](https://x.org/a.md) [f](#here)\n![g](img/a.png) <img src=\"img/a.png\"> <a href=\"http.md\">h</a>\n```rust\nlet a = \"[x](http.md)\"\n```", "docs", o, pages, mut files)
+    assert md == "[a](http.html#serving) [b](thing-http.html) [c](index.html \"Home\") [d](https://github.com/me/thing/blob/v1/bench/x.rs) [e](https://x.org/a.md) [f](#here)\n![g](files/docs/img/a.png) <img src=\"files/docs/img/a.png\"> <a href=\"http.html\">h</a>\n```blood show\nlet a = \"[x](http.md)\"\n```"
+    assert files == ["docs/img/a.png"]
+}
+
+test "search rows for headings use the ids the rendered page has" {
+    let md = "Intro.\n\n## `Tool<T>` & more\n\nSee [this](x.html).\n\n```sh\n## not one\n```\n\n### Same\n\n## Same\n\nLast."
+    let rows = heading_rows("Servers", "servers", md)
+    let site = pagelib.Site { version: "", pages: Map.new(), verified: Map.new(), runnable: Set.new(), names: pagelib.Names { docs: "", items: Map.new(), modules: Set.new(), commands: Set.new(), codes: Set.new() } }
+    let toc = pagelib.render(site, pagelib.Doc { slug: "servers" }, md).toc
+    assert rows.len() == 3 && toc.len() == 3
+    for i in 0..3 { assert rows[i].contains("\"servers.html#${toc[i].id}\"") }
+    assert toc[2].id == "same-2"
+    assert rows[0].contains("Servers: Tool<T> & more") && rows[0].contains("\"See this.\"") && rows[2].contains("\"Last.\"")
+}
+
+test "a guide is named by its file and titled by its heading" {
+    assert read_guide("docs/Getting_started.md", "# Get `thing` [now](x.md)\n\nRead [this](y.md) first.\n") == Guide { path: "docs/Getting_started.md", slug: "getting-started", title: "Get thing now", about: "Read this first." }
+    let .Ok(a) = parse_args(["--guide", "b.md", "--guide", "a.md", "--style", "s"]) else { assert false; return }
+    assert a.guides == ["b.md", "a.md"] && a.style == "s"
+}

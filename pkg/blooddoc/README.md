@@ -28,11 +28,31 @@ It needs your project's dependencies fetched (`blood pkg fetch` in it) and write
 | `OUT` | Where the pages go, after the project's folder. The default is `PROJECT/docs/api` |
 | `--repo URL` | The project on GitHub, for source links and the install command. The default is the git remote `origin` when it is on GitHub |
 | `--rev REV` | The tag or commit those links pin. The default is the checked-out commit |
+| `--guide FILE` | A Markdown file in the project that becomes a page. Repeat it for each guide |
+| `--style DIR` | A folder with a `style.css` for the pages, and the fonts and images it uses |
 | `--examples DIR` | A folder of examples in the project. The default is `examples/api` |
 | `--build URL` | Where an example's Run button sends it to compile, such as a docs site's `/api/build`. Without it there's no Run button |
 | `--markdown` | Write the Markdown, `index.json` and `llms.txt`, but no HTML |
 
 Each package's page starts with what the doc comment above `Package {` in its `package.blood` says, and the command that adds it. The overview has a table of the packages and the README. Folders named `examples`, `tests` or `bench` aren't searched for packages.
+
+## Add your guides
+
+Pass each guide with `--guide` and the pages become your project's whole docs site:
+
+```sh
+./blooddoc ../mylib site --guide docs/start.md --guide docs/errors.md --style ../mylib/site/style
+```
+
+The menu lists the guides in the order you pass them, above the packages. A guide's first `#` heading is its title. Your README is the home page.
+
+Links between the guides, the README and your package folders open the page on the site. Images are copied next to the pages. Any other relative link goes to the file on GitHub at `--rev`. When a guide mentions a public item by its full name in backticks, such as `mylib.Parser`, the name links to its API card.
+
+GitHub doesn't color Blood code, so many projects mark it as `rust`. `blooddoc` colors those blocks as Blood. Mark real Rust as `rs`.
+
+The README and guides keep their raw HTML, so only pass `--guide` for a project you trust.
+
+`--style` loads your `style.css` after the page's own. Set the colors and fonts there, such as `--red`, `--bg` and `--mono`.
 
 ## Serve them to an agent
 
@@ -44,9 +64,9 @@ claude mcp add mylib-api -- /path/to/blooddoc mcp /path/to/mylib/docs/api
 
 | Tool | What it returns |
 |---|---|
-| `search_api` | Items whose name or doc has every word of the query, best first, with each signature and first sentence |
-| `lookup_api` | Items by full name, or by the end of one such as `Client.call`: signature, whole doc comment, fields, methods and example |
-| `read_api` | One package's whole page. `index` is the overview |
+| `search_api` | Items and guide sections whose name or doc has every word of the query, best first, with each signature and first sentence |
+| `lookup_api` | A guide section by its name from `search_api`, or items by full name, or by the end of one such as `Client.call`: signature, whole doc comment, fields, methods and example |
+| `read_api` | One package's or guide's whole page. `index` is the overview |
 
 To give a server of your own the same tools, load the pages with `blooddoc.mcp.add_dir`. List `blooddoc.mcp.tools(...)` next to your tools, and pass a call to `blooddoc.mcp.call`, which returns `.None` for a tool that isn't one of its own. The package site's server at `/packages/mcp` does this for every community package that has an API reference.
 

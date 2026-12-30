@@ -23,6 +23,10 @@ pub struct Options {
     pub examples: str
     /// Links for names outside the project, such as std's: full name to URL.
     pub known: Map<str, str>
+    /// Markdown files of the project, from its root, that become pages, in menu order. With any,
+    /// the README is the whole overview and its HTML and images are kept, so pass them only for a
+    /// project you trust.
+    pub guides: Vec<str> = []
 }
 
 /// A package of a project: its folder from the project root ("" for the root), its manifest name
@@ -47,6 +51,9 @@ pub struct Generated {
     pub counts: Vec<u64>
     /// The `blood --version` that read the source, such as `blood 0.0.26`.
     pub version: str
+    pub guides: Vec<Guide>
+    /// `Options.repo`.
+    pub repo: str
 }
 
 /// The `name: "..."` of a package.blood, or "".
@@ -134,45 +141,8 @@ pub fn install_command(o: Options, p: Package) -> str {
 /// A README's Markdown for the overview: its title goes, Blood blocks are shown without being
 /// compiled, and relative links point at the repository when there is one.
 pub fn readme_markdown(text: str, o: Options) -> str {
-    let out: Vec<str> = []
-    let fence = false
-    let titled = false
-    for line in text.lines() {
-        if line.trim().starts_with("```") {
-            fence = !fence
-            out.push(if fence && line.trim() == "```blood" { line.replace("```blood", "```blood show") } else { line.clone() })
-        } else if fence {
-            out.push(line.clone())
-        } else if !titled && line.starts_with("# ") {
-            titled = true
-        } else {
-            out.push(relink(line, o))
-        }
-    }
-    trim(std.text.join(out, "\n"))
-}
-
-/// `line` with each `](relative)` link target pointed at the repository.
-priv fn relink(line: str, o: Options) -> str {
-    if o.repo == "" { return line.clone() }
-    let out = ""
-    let at: u64 = 0
-    loop {
-        let open = line.find_from("](", at) catch { NotFound => break }
-        let close = line.find_from(")", open) catch { NotFound => break }
-        let target = line[open + 2..close].clone()
-        out.push(line[at..open + 2])
-        let outside = target.starts_with("#") || target.contains("://") || target.starts_with("mailto:") || target == ""
-        if outside { out.push(target) } else {
-            let path = std.path.normalize(target)
-            let last = path.split("/")[path.split("/").len() - 1].clone()
-            let kind = if last.contains(".") { "blob" } else { "tree" }
-            out.push("${o.repo}/$kind/${if o.rev == "" { "HEAD" } else { o.rev }}/$path")
-        }
-        at = close
-    }
-    out.push(line[at..line.len()])
-    out
+    let files: Vec<str> = []
+    page_markdown(text, "", o, Map.new(), mut files)
 }
 
 /// `s` without its HTML tags.
@@ -263,12 +233,48 @@ pub fn generate(root: str, out: str, o: Options) -> Generated needs { std.sys.Fs
     if o.examples != "" && std.sys.Fs.exists(ex_dir)? { add_examples(mut examples, ex_dir)? }
 
     let readme_path = std.path.join(root, "README.md")
-    let readme = if std.sys.Fs.exists(readme_path)? { readme_markdown(std.sys.Fs.read_text(readme_path)?, o) } else { "" }
+    let has_readme = std.sys.Fs.exists(readme_path)?
+    let guides: Vec<Guide> = []
+    let taken: Map<str, str> = Map.new()
+    taken.insert(OVERVIEW.clone(), "the overview")
+    for p in packages { taken.insert(page_slug(p.name), p.name.clone()) }
+    for path in o.guides {
+        if !std.sys.Fs.exists(std.path.join(root, path))? { fail Failed { why: "no guide $path in $root" } }
+        let guide = read_guide(path, std.sys.Fs.read_text(std.path.join(root, path))?)
+        if taken.lookup(guide.slug) is .Some(other) { fail Failed { why: "the page of $path would replace the page of $other; rename the file" } }
+        taken.insert(guide.slug.clone(), path.clone())
+        guides.push(guide)
+    }
+    // Project paths with a page here.
+    let pages: Map<str, str> = Map.new()
+    if !guides.is_empty() {
+        for p in packages { pages.insert(if p.dir == "" { "." } else { p.dir.clone() }, page_slug(p.name)) }
+        for x in guides { pages.insert(x.path.clone(), x.slug.clone()) }
+        if has_readme { pages.insert("README.md", OVERVIEW.clone()) }
+    }
+    let files: Vec<str> = []
+    let readme = if has_readme { page_markdown(std.sys.Fs.read_text(readme_path)?, "", o, pages, mut files) } else { "" }
     let repo_path = github_path(o.repo)
     let title = if packages[0].dir == "" { packages[0].name.clone() } else if repo_path != "" { repo_path.split("/")[1].clone() } else { packages[0].name.split(".")[0].clone() }
     let about = first_paragraph(readme)
 
     clear_output(out)?
+    let rows_of_guides: Vec<str> = []
+    let guide_list: Vec<str> = []
+    if !guides.is_empty() { rows_of_guides.append_move(heading_rows(title, OVERVIEW, readme)) }
+    for x in guides {
+        let dir = std.path.parent(x.path) ?? ""
+        let md = page_markdown(std.sys.Fs.read_text(std.path.join(root, x.path))?, if dir == "." { "" } else { dir }, o, pages, mut files)
+        write(std.path.join(out, "${x.slug}.md"), "${front_matter(x.title, x.about)}$md\n")?
+        rows_of_guides.append_move(heading_rows(x.title, x.slug, md))
+        guide_list.push("- [${x.title}](${x.slug}.md): ${x.about}")
+    }
+    for f in files {
+        if !std.sys.Fs.exists(std.path.join(root, f))? { fail Failed { why: "a page shows the image $f, which isn't in $root" } }
+        let to = std.path.join(out, "files/$f")
+        std.sys.Fs.make_dir_all(std.path.parent(to) ?? out)?
+        let _ = std.sys.Fs.copy_file(std.path.join(root, f), to)?
+    }
     let slugs: Vec<str> = []
     let counts: Vec<u64> = []
     let rows: Vec<str> = []
@@ -294,13 +300,18 @@ pub fn generate(root: str, out: str, o: Options) -> Generated needs { std.sys.Fs
     }
 
     let overview = front_matter(title, if about == "" { "API docs for $title." } else { about.clone() })
-    if about != "" { overview.push("$about\n\n") }
-    overview.push("## Packages\n\n| Package | What it does | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")
-    if readme != "" { overview.push("## README\n\n$readme\n") }
+    if !guides.is_empty() && readme != "" { overview.push("$readme\n") } else {
+        if about != "" { overview.push("$about\n\n") }
+        overview.push("## Packages\n\n| Package | What it does | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")
+        if readme != "" { overview.push("## README\n\n$readme\n") }
+    }
     write(std.path.join(out, "$OVERVIEW.md"), overview)?
     let all: Vec<str> = [OVERVIEW]
+    for x in guides { all.push(x.slug.clone()) }
     for s in slugs { all.push(s.clone()) }
-    write_index(out, all, g.rows)?
-    write(std.path.join(out, "llms.txt"), "# $title\n\n> ${if about == "" { "API docs for $title." } else { about.clone() }}\n\nGenerated from the source with $version.\n\n- [Overview]($OVERVIEW.md): the README and every package.\n\n## Packages\n\n${std.text.join(llms, "\n")}\n")?
-    Generated { title, about, packages, slugs, counts, version }
+    rows_of_guides.append_move(g.rows.clone())
+    write_index(out, all, rows_of_guides)?
+    let guide_part = if guides.is_empty() { "" } else { "## Guides\n\n${std.text.join(guide_list, "\n")}\n\n" }
+    write(std.path.join(out, "llms.txt"), "# $title\n\n> ${if about == "" { "API docs for $title." } else { about.clone() }}\n\nGenerated from the source with $version.\n\n- [Overview]($OVERVIEW.md): the README and every package.\n\n$guide_part## Packages\n\n${std.text.join(llms, "\n")}\n")?
+    Generated { title, about, packages, slugs, counts, version, guides, repo: o.repo.clone() }
 }

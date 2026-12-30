@@ -129,10 +129,28 @@ pub fn find_items(api: Api, name: str) -> Vec<Entry> {
     out
 }
 
-/// One item as Markdown for an agent: its signature, doc comment and example, from its page.
+/// The part of a guide's page under the heading that the entry `TITLE: HEADING` names, or none.
+priv fn guide_section(p: Page, name: str) -> Option<str> {
+    let out: Vec<str> = []
+    let depth: u64 = 0
+    let fence = false
+    for line in p.markdown.lines() {
+        if line.trim().starts_with("```") { fence = !fence }
+        let marks: u64 = 0
+        while !fence && marks < line.len() && line.byte(marks) == '#' { marks += 1 }
+        if depth > 0 {
+            if marks > 0 && marks <= depth { break }
+            out.push(line.clone())
+        } else if marks > 1 && "${p.title}: ${line[marks..line.len()].trim().replace("`", "")}" == name { depth = marks }
+    }
+    if depth == 0 { .None } else { .Some(std.text.join(out, "\n")) }
+}
+
+/// One item as Markdown for an agent: its signature, doc comment and example, from its page. For
+/// a guide's heading, the text under it.
 pub fn item_markdown(api: Api, e: Entry) -> str {
     let .Some(p) = find_page(api, e.page) else { return "## ${e.name}\n\n${e.text}\n" }
-    let body = blooddoc.item_section(p.markdown, e.id) ?? e.text.clone()
+    let body = blooddoc.item_section(p.markdown, e.id) ?? (guide_section(p, e.name) ?? e.text.clone())
     let at = if p.url == "" { "" } else { " (${p.url}#${e.id})" }
     "## ${e.name}\n\nIn `${p.title}`$at.\n\n${blooddoc.agent_markdown(body).trim()}\n"
 }
@@ -229,7 +247,7 @@ pub layer Server(move api: Api, move name: str): bloody_mcp.Handler {
     fn info() -> bloody_mcp.ServerInfo {
         bloody_mcp.ServerInfo {
             implementation: bloody_mcp.Implementation { name: "$name-api", version: "0.1.0", title: .Some("$name API docs") },
-        }.with_tools().with_instructions("The API reference of $name, a Blood project, generated from its source. Find an item with search_api, then read its signature, doc and example with lookup_api. read_api returns a whole package's page; \"index\" lists the packages. Copy signatures exactly.")
+        }.with_tools().with_instructions("The API reference of $name, a Blood project, generated from its source. Find an item with search_api, then read its signature, doc and example with lookup_api. read_api returns a whole package's page; \"index\" is the overview. If the project has guides, their sections are in search_api and lookup_api too, named like \"Servers: Tools\". Copy signatures exactly.")
     }
 
     fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Page fails { jsonrpc.RpcError } {
