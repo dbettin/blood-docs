@@ -66,7 +66,23 @@ pub fn home_body(home: str, logo: str) -> str {
         docslib.blood_into(mut out, s[a..z])
         at = close + 3
     }
-    let b = out.view_of()
+    // Each line of a code block becomes a line CSS can wrap under its own indent.
+    let html = out.view_of()
+    let wrapped = std.bytes.Bytes.with_capacity(html.len() + html.len() / 4)
+    let from: u64 = 0
+    loop {
+        let pre = docslib.find_from(html, from, b"<pre")
+        if pre >= html.len() {
+            wrapped.push_bytes(html[from..])
+            break
+        }
+        let body = std.bytes.find_byte(html, pre, html.len(), '>') + 1
+        let end = docslib.find_from(html, body, b"</pre>")
+        wrapped.push_bytes(html[from..body])
+        docslib.lines_into(mut wrapped, html[body..end])
+        from = end
+    }
+    let b = wrapped.view_of()
     let hit = docslib.find_from(b, 0, b"{{LOGO}}")
     if hit >= b.len() { return pagelib.to_text(out) }
     let done = std.bytes.Bytes.with_capacity(b.len() + logo.len())

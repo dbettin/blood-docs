@@ -206,7 +206,11 @@ figure.code figcaption { display: flex; align-items: center; gap: 10px; padding:
 figure.code .lang { letter-spacing: .06em; }
 figure.code .copy { margin-left: auto; background: none; border: 0; color: var(--ink-3); font: 12px var(--mono); cursor: pointer; padding: 2px 4px; }
 figure.code .copy:hover { color: var(--ink); }
-figure.code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.65 var(--mono); tab-size: 4; scrollbar-width: thin; }
+figure.code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.65 var(--mono); tab-size: 4; scrollbar-width: thin; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A line too long for the box wraps, and the rest sits two columns past the line's own indent. */
+pre .ln { display: block; padding-left: calc((var(--i) + 2) * 1ch); text-indent: calc((var(--i) + 2) * -1ch); }
+/* No wrap right after the indent, which would leave an empty row. */
+pre .ln .in { white-space: pre; }
 .badge { font: 500 11px/1 var(--mono); padding: 3px 7px; border-radius: 3px; letter-spacing: .04em; white-space: nowrap; }
 .badge.ok { color: var(--ok); background: var(--ok-soft); }
 .badge.ok::before { content: "✓ "; }
@@ -412,7 +416,7 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .explainer p { color: var(--ink-2); margin: 0 0 14px; font-size: 15.5px; }
 .explainer .more { font: 13px var(--mono); }
 .demo { background: var(--code-bg); border: 1px solid var(--code-line); border-radius: var(--radius); overflow: hidden; }
-.demo pre { margin: 0; padding: 16px 18px; font: 13.5px/1.7 var(--mono); overflow-x: auto; }
+.demo pre { margin: 0; padding: 16px 18px; font: 13.5px/1.7 var(--mono); overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .demo-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg-2); font: 12px var(--mono); color: var(--ink-3); }
 .chip { font: 500 12.5px var(--mono); padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 3px; background: transparent; color: var(--ink-2); cursor: pointer; }
 .chip:hover { color: var(--ink); border-color: var(--ink-3); }
@@ -420,7 +424,7 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .demo-out { border-top: 1px solid var(--line); padding: 12px 18px; font: 13px/1.6 var(--mono); min-height: 48px; color: var(--ink-2); }
 .demo-out .pass { color: var(--ok); }
 .demo-out .fail { color: var(--red-ink); }
-.line-hl { display: inline-block; width: 100%; background: var(--red-soft); }
+.ln:has(> .line-hl) { background: var(--red-soft); }
 .line-dim { opacity: .38; }
 .shrink { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; font: 13px var(--mono); }
 .shrink-row { display: grid; grid-template-columns: 76px 1fr 60px; align-items: center; gap: 10px; color: var(--ink-3); }
@@ -663,7 +667,7 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .vault-steps li.bad .v-note { color: var(--red-ink); font-style: normal; }
 .lock-verdict, .vault-verdict { min-height: 1.7em; margin: 18px 0 0; font-size: 14px; color: var(--ink-2); }
 .lock-verdict.ok .stamp, .stamp.ok { background: radial-gradient(circle, rgba(0,0,0,.22) 0 .6px, transparent .9px) 0 0/3px 3px, var(--ok); }
-.demo-src { margin: 18px 0 0; padding: 16px 18px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); font: 13px/1.65 var(--mono); overflow-x: auto; scrollbar-width: thin; }
+.demo-src { margin: 18px 0 0; padding: 16px 18px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); font: 13px/1.65 var(--mono); overflow-x: auto; scrollbar-width: thin; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 720px) {
   .vault-steps li { grid-template-columns: auto 1fr auto; }
   .v-note { grid-column: 2 / -1; }

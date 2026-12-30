@@ -520,6 +520,78 @@ pub fn highlight_into(mut out: std.bytes.Bytes, code: [u8], lang: str) {
     else { push_escaped(mut out, code) }
 }
 
+/// Appends `html`, highlighted code, with each line in a `<span class="ln">` whose `--i` is the
+/// line's indent in columns, so CSS can wrap a long line under its own indent. A span still open
+/// at a line feed closes before it and opens again after it. The indent goes in a `<span class="in">`,
+/// so CSS can keep a line from wrapping right after it, and a `<wbr>` follows each `.` or `(`
+/// that comes before a name. Each line keeps its line feed, so the text stays the same.
+pub fn lines_into(mut out: std.bytes.Bytes, html: [u8]) {
+    let open: Vec<str> = []
+    let at: u64 = 0
+    while at < html.len() {
+        // The indent counts the spaces and tabs before the first character, past any tags.
+        let indent: u64 = 0
+        let i = at
+        while i < html.len() && html[i] != '\n' {
+            if html[i] == '<' {
+                i = std.bytes.find_byte(html, i, html.len(), '>') + 1
+            } else if html[i] == ' ' {
+                indent += 1
+                i += 1
+            } else if html[i] == '\t' {
+                indent += 4
+                i += 1
+            } else {
+                break
+            }
+        }
+        out.push_str("<span class=\"ln\" style=\"--i:$indent\">")
+        for tag in open { out.push_str(tag) }
+        let nl = std.bytes.find_byte(html, at, html.len(), '\n')
+        while at < nl {
+            if html[at] != '<' {
+                let next = std.num.min(std.bytes.find_byte(html, at, nl, '<'), nl)
+                if at < i {
+                    next = std.num.min(next, i)
+                    out.push_str("<span class=\"in\">")
+                    out.push_bytes(html[at..next])
+                    out.push_str("</span>")
+                } else {
+                    // A break hint after `.` or `(` before a name, so a long line wraps between
+                    // names before it has to split one.
+                    let seg = at
+                    for k in at..next {
+                        if (html[k] == '.' || html[k] == '(') && k + 1 < next && is_word(html[k + 1]) && !(html[k + 1] >= '0' && html[k + 1] <= '9') {
+                            out.push_bytes(html[seg..k + 1])
+                            out.push_str("<wbr>")
+                            seg = k + 1
+                        }
+                    }
+                    out.push_bytes(html[seg..next])
+                }
+                at = next
+                continue
+            }
+            let end = std.num.min(std.bytes.find_byte(html, at, nl, '>') + 1, nl)
+            let tag = std.text.from_utf8_lossy(html[at..end])
+            if starts_at(html, at, b"</") { let _ = open.pop() ?? "" } else { open.push(tag.clone()) }
+            out.push_str(tag)
+            at = end
+        }
+        for k in 0..open.len() {
+            let t: [u8] = open[open.len() - 1 - k]
+            let e: u64 = 1
+            while e < t.len() && t[e] != ' ' && t[e] != '>' { e += 1 }
+            out.push_str("</")
+            out.push_bytes(t[1..e])
+            out.push_byte('>')
+        }
+        if nl < html.len() { out.push_byte('\n') }
+        out.push_str("</span>")
+        at = nl + 1
+    }
+}
+
 /// Highlights `code` in `lang` as HTML.
 pub fn highlight(code: str, lang: str) -> str {
     let s: [u8] = code

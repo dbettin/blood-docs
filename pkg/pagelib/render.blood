@@ -288,7 +288,8 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, doc: Doc, info_raw: [u8
         out.push_str("<pre class=\"ref-sig\"><code>")
         let sig = std.bytes.Bytes.new()
         docslib.highlight_into(mut sig, text, "blood")
-        out.push_str(link_sig(site.names, doc, text, to_text(sig)))
+        let linked: [u8] = link_sig(site.names, doc, text, to_text(sig))
+        docslib.lines_into(mut out, linked)
         out.push_str("</code></pre>\n")
         return
     }
@@ -334,7 +335,9 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, doc: Doc, info_raw: [u8
     out.push_bytes(badge.view_of())
     out.push_bytes(run.view_of())
     out.push_str("<button class=\"copy\" type=\"button\" aria-label=\"Copy code\">copy</button></figcaption><pre><code>")
-    docslib.highlight_into(mut out, shown, if info.lang == "" { "text" } else { info.lang.clone() })
+    let lit = std.bytes.Bytes.with_capacity(shown.len() * 3)
+    docslib.highlight_into(mut lit, shown, if info.lang == "" { "text" } else { info.lang.clone() })
+    docslib.lines_into(mut out, lit.view_of())
     out.push_str("</code></pre></figure>\n")
 }
 
