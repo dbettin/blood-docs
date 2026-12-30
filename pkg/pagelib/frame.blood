@@ -77,6 +77,18 @@ priv fn raw(mut v: web.View<web.NoMsg>, html: str) {
     v.raw_html(web.SafeHtml.raw_trusted(html.clone()))
 }
 
+/// Whether `slug` is a full-window app, which the top bar and the sidebar open in a new tab.
+priv fn is_app(slug: str) -> bool { slug == "tour" || slug == "playground" }
+
+/// Makes the link being written open in a new tab.
+priv fn new_tab(mut v: web.View<web.NoMsg>) { v.attr("target", "_blank"); v.rel("noopener") }
+
+/// The arrow after the label of a link that opens in a new tab, and the same in words for screen readers.
+priv fn new_tab_mark(mut v: web.View<web.NoMsg>) {
+    v.span { v => v.class("ext"); v.aria("hidden", "true"); v.text("↗") }
+    v.span { v => v.class("sr-only"); v.text(" (opens in a new tab)") }
+}
+
 /// The links of the top bar, also shown at the top of the sidebar on phones.
 priv fn top_links(mut v: web.View<web.NoMsg>, s: Shell) {
     let links: [(str, str)] = [("reference.html", "Reference"), (docslib.PACKAGES_URL, "Packages"), ("playground.html", "Playground"), ("mcp.html", "MCP")]
@@ -85,7 +97,10 @@ priv fn top_links(mut v: web.View<web.NoMsg>, s: Shell) {
             // The MCP link stays in the top bar on small screens, where the others move to the sidebar.
             if to == "mcp.html" { v.class("top-mcp"); v.title_attr("Connect an agent to these docs over MCP") }
             if to == "${s.current}.html" || (to == docslib.PACKAGES_URL && s.current.starts_with(to)) { v.aria("current", "page") }
+            let app = is_app(to.replace(".html", ""))
+            if app { new_tab(mut v) }
             v.text(label)
+            if app { new_tab_mark(mut v) }
         }
     }
 }
@@ -109,7 +124,9 @@ priv fn nav_list(mut v: web.View<web.NoMsg>, s: Shell, pages: [str], titles: Map
                 let label = docslib.nav_label(slug, title)
                 for n in names { if n.0 == slug { label = n.1.clone() } }
                 if label != title { v.title_attr(title) }
+                if is_app(slug) { new_tab(mut v) }
                 v.text(label)
+                if is_app(slug) { new_tab_mark(mut v) }
             }
         }
         for x in also { if x.0 == slug { nav_list(mut v, s, [x.1.clone()], titles, [], [], []) } }
@@ -265,7 +282,7 @@ priv fn foot_nav(mut v: web.View<web.NoMsg>, s: Shell) {
                     v.text("Site source")
                 }
             }
-            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Libraries"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
+            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
             foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub"), ("${d}about.html#community", "Community")])
         }

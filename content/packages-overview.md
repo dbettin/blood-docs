@@ -30,6 +30,6 @@ You don't add the [standard library](std). It comes with the compiler and every 
 | Search for a package | [Find packages](packages/) |
 | Add, update or publish one | [Using packages](packages) |
 | Look up a manifest field | [Package format](package-format) |
-| See what comes from the Blood project | [Included packages](batteries) |
+| See what comes from the Blood project | [First-party packages](batteries) |
 | Understand the permissions | [Capabilities](capabilities) |
 | Document your own | [Documenting code](documenting) |

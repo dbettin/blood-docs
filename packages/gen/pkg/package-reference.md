@@ -3,7 +3,7 @@ title: Package reference
 description: Every package that ships with Blood, with its README and all 19248 public items.
 ---
 
-Blood's own packages live in its repository and are versioned with the compiler. [Batteries included](batteries) sorts them by what they're for. Add one with `blood pkg add NAME`, and look things up offline with `blood map 'NAME.*' --docs`.
+Blood's own packages live in its repository and are versioned with the compiler. [First-party packages](batteries) sorts them by what they're for. Add one with `blood pkg add NAME`, and look things up offline with `blood map 'NAME.*' --docs`.
 
 Packages marked early have had the least testing. Blood's cryptography and TLS are **unaudited**, so don't use them in production.
 

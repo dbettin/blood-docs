@@ -39,11 +39,11 @@ The `needs { std.sys.Fs }` in its signature means `page_size` reads files. Its t
 | Incremental builds | `blood check` and `blood test` reuse earlier results per function. A one-line change in a 3.6-million-line codebase rechecks in about 0.2 s. | [The blood command](cli) |
 | Package permissions | A package you fetch can't touch files, the network or C code until your manifest grants it. | [Capabilities](capabilities) |
 | Many targets | macOS, Linux, Windows, iOS, Android and WebAssembly. Hello world is a few KB of WebAssembly. | [Cross-compiling](targets) |
-| Bundled libraries | Native GUI, terminal UI, HTTP, SQL, SQLite written in Blood, and about 90 more packages. | [Libraries](batteries) |
+| Bundled libraries | Native GUI, terminal UI, HTTP, SQL, SQLite written in Blood, and about 90 more packages. | [First-party packages](batteries) |
 
 ## Where to start
 
-Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order. Separate pages compare Blood with [Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) and [Effect-TS](blood-vs-effect). The [Compiler](cli) section of the sidebar documents every command and [error](diagnostics). Libraries starts with the [standard library](std). [Missing features](missing-features) lists what isn't built yet.
+Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order. Separate pages compare Blood with [Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) and [Effect-TS](blood-vs-effect). The [Compiler](cli) section of the sidebar documents every command and [error](diagnostics). [Batteries included](libraries-overview) covers the standard library and the packages the Blood project keeps. [Missing features](missing-features) lists what isn't built yet.
 
 For programs other people wrote, [awesome-blood](https://github.com/hashgraph-online/awesome-blood) links about 220 Blood libraries, tools, apps and guides, most of them by people outside the Blood project. [Blood by Example](https://bloodbyexample.com) goes from Hello World to HTTP in short annotated programs. Neither is part of these docs, so their code isn't tested here.
 

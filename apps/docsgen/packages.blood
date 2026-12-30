@@ -168,7 +168,7 @@ pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Pro
         total += count
     }
     let overview = blooddoc.gen.front_matter("Package reference", "Every package that ships with Blood, with its README and all $total public items.")
-    overview.push("Blood's own packages live in its repository and are versioned with the compiler. [Batteries included](batteries) sorts them by what they're for. Add one with `blood pkg add NAME`, and look things up offline with `blood map 'NAME.*' --docs`.\n\n")
+    overview.push("Blood's own packages live in its repository and are versioned with the compiler. [First-party packages](batteries) sorts them by what they're for. Add one with `blood pkg add NAME`, and look things up offline with `blood map 'NAME.*' --docs`.\n\n")
     overview.push("Packages marked early have had the least testing. Blood's cryptography and TLS are **unaudited**, so don't use them in production.\n\n")
     overview.push("| Package | What it does | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n")
     blooddoc.gen.write(std.path.join(out, "package-reference.md"), overview)?

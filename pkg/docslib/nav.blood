@@ -25,7 +25,7 @@ pub struct Section {
 }
 
 /// The section whose shelves `nav_with` fills.
-priv const LIBRARIES: str = "Libraries"
+priv const LIBRARIES: str = "Batteries included"
 
 /// A page built from pages/SLUG.html. `script` is its asset; empty means the benchmarks page,
 /// which embeds the benchmark data instead.
@@ -64,7 +64,11 @@ priv fn section(title: str, pages: [str]) -> Section {
 /// The sidebar sections. The builds use `nav_with`, which adds the std modules and packages.
 pub fn nav() -> Vec<Section> {
     [
-        section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground"]),
+        Section {
+            title: "Start"
+            pages: ["introduction", "install", "editors", "first-project", "tour", "playground", "with-agents", "mcp", "agent-skill", "blood-guide"]
+            groups: [("with-agents", "Agents")]
+        },
         Section {
             title: "Language"
             pages: ["basics", "control-flow", "functions", "common-types", "types", "patterns", "text-bytes", "generics-traits", "refinement-contracts", "derive", "comptime"]
@@ -77,18 +81,16 @@ pub fn nav() -> Vec<Section> {
         section("Testing", ["testing-overview", "testing", "property-testing", "model-checking", "simulation"]),
         section("Compiler", ["compiler-overview", "cli", "incremental", "llvm", "diagnostics", "debugging", "content-addressing"]),
         Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [("${PACKAGES_URL}scoring.html", "Package scores"), ("${PACKAGES_URL}publish.html", "Publish a package")] },
-        // The overview of the libraries, which the footer links to, and the Reference page, which
-        // the top bar links to and which has no sidebar.
-        Section { title: "Libraries", pages: ["libraries-overview", "reference"], in_sidebar: false },
+        // The Reference page, which the top bar links to.
+        Section { title: LIBRARIES, pages: ["reference"], in_sidebar: false },
         Section {
             title: LIBRARIES
-            pages: ["std", "batteries", "files-processes", "json", "logging", "dates-random-hashing", "command-line-apps", "native-ui", "http", "sql", "text-formats", "retries", "grpc"]
+            pages: ["libraries-overview", "std", "batteries", "files-processes", "json", "logging", "dates-random-hashing", "command-line-apps", "native-ui", "http", "sql", "text-formats", "retries", "grpc"]
             groups: [("files-processes", "Guides")]
         },
         section("Performance", ["benchmarks", "tools", "performance"]),
         section("Cross-compile", ["targets", "webassembly"]),
         section("FFI", ["ffi"]),
-        section("Agents", ["with-agents", "mcp", "agent-skill", "blood-guide"]),
         section("Releases", ["changes", "releases", "migrations", "changelog"]),
         section("Rules and limits", ["style", "conventions", "security", "missing-features"]),
         section("Compare", ["blood-vs-rust", "blood-vs-zig", "blood-vs-go", "blood-vs-effect"]),
@@ -96,7 +98,7 @@ pub fn nav() -> Vec<Section> {
     ]
 }
 
-/// `nav` with the shelves of the visible Libraries section filled: the std module pages
+/// `nav` with the shelves of the visible Batteries included section filled: the std module pages
 /// `modules`, such as `std-json`, the first-party `packages`, as (name, topic), and the `community`
 /// packages with an API reference, as (name, page). The module pages also join the section's
 /// pages, so the build writes them.
