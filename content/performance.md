@@ -33,6 +33,12 @@ pub fn bench_sum(mut b: std.perf.Bencher) -> u64 {
     }
     acc
 }
+
+test "bench_sum counts the steps it ran" {
+    let cfg = std.perf.BenchConfig { warmup_batches: 0, samples: 3, fixed_batch_iters: .Some(1000) }
+    let b = std.perf.Bencher.with_config("sum", cfg)
+    assert bench_sum(mut b) == 3000
+}
 ```
 
 ```sh

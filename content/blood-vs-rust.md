@@ -57,6 +57,10 @@ fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {
 pub fn longer(a: str, b: str) -> view str {
     if a.len() >= b.len() { a } else { b }
 }
+
+test "longer returns the longer string" {
+    assert longer("tetris", "go") == "tetris"
+}
 ```
 
 </div>
@@ -94,6 +98,12 @@ pub fn play(mut g: Game) -> u64 {
     let n = g.name
     g.advance()
     n.len()
+}
+
+test "play reads the name while advance changes the score" {
+    let g = Game { name: "tetris", score: 0 }
+    assert play(mut g) == 6
+    assert g.score == 1
 }
 ```
 

@@ -16,6 +16,13 @@ Parameters are read-only unless you say otherwise. Declare a parameter `mut` to 
 pub struct Cart { total: u64 }
 
 pub fn add(mut c: Cart, price: u64) { c.total += price }
+
+test "add changes the cart it was given" {
+    let c = Cart { total: 0 }
+    add(mut c, 30)
+    add(mut c, 12)
+    assert c.total == 42
+}
 ```
 
 ```blood refused=cannot_mutate_immutable_borrow
@@ -45,6 +52,12 @@ pub fn early(mut v: Vec<str>) -> u64 {
     v.push("x")
     n
 }
+
+test "the push comes after the last use of w" {
+    let v: Vec<str> = ["tetris", "go"]
+    assert early(mut v) == 6
+    assert v.len() == 3
+}
 ```
 
 If you move the `push` above `w.len()`, the compiler refuses it. `push` may move the elements somewhere else, and then `w` would point at freed memory.
@@ -68,6 +81,12 @@ pub fn play(mut g: Game) -> u64 {
     let n = g.name
     g.score += 1
     n.len()
+}
+
+test "the score changes while n views the name" {
+    let g = Game { name: "tetris", score: 0 }
+    assert play(mut g) == 6
+    assert g.score == 1
 }
 ```
 
@@ -96,6 +115,12 @@ pub fn play(mut g: Game) -> u64 {
     let n = g.name
     advance(mut g)
     n.len()
+}
+
+test "advance changes only the score" {
+    let g = Game { name: "tetris", score: 0 }
+    assert play(mut g) == 6
+    assert g.score == 1
 }
 ```
 
@@ -163,6 +188,12 @@ pub fn swap_out(mut p: Pair) -> str {
     p.a = "new"
     old
 }
+
+test "swap_out returns the old field and leaves a new one" {
+    let p = Pair { a: "old", b: "b" }
+    assert swap_out(mut p) == "old"
+    assert p.a == "new"
+}
 ```
 
 If you don't put a value back, you get `mut_place_empty`:
@@ -190,6 +221,10 @@ pub fn reuse() -> u64 {
     p = Pair { a: "x", b: "y" }
     n + p.a.len()
 }
+
+test "p gets a whole new value after the move" {
+    assert reuse() == 2
+}
 ```
 
 ```blood refused=use_after_move
@@ -212,6 +247,12 @@ Moving `v[0]` would leave a gap in `v`. Clone the element if you only need a cop
 pub fn keep(move s: str) -> u64 { s.len() }
 
 pub fn first_copy(v: Vec<str>) -> u64 { keep(v[0].clone()) }
+
+test "first_copy leaves v as it was" {
+    let v: Vec<str> = ["tetris", "go"]
+    assert first_copy(v) == 6
+    assert v[0] == "tetris"
+}
 ```
 
 ```blood refused=move_from_index
@@ -229,6 +270,11 @@ A function can return a view of something it was given:
 ```blood
 pub fn pick(a: view str, b: view str, first: bool) -> view str {
     if first { a } else { b }
+}
+
+test "pick returns one of its arguments" {
+    assert pick("tetris", "go", true) == "tetris"
+    assert pick("tetris", "go", false) == "go"
 }
 ```
 
@@ -266,6 +312,10 @@ pub fn total(n: u64) -> u64 {
         xs[0] + xs.len()
     }
 }
+
+test "the slice is freed, the number it gave is kept" {
+    assert total(5) == 7
+}
 ```
 
 Returning the slice itself is refused:
@@ -288,6 +338,11 @@ pub struct Arg { place: view Place }
 pub fn hold(p: Place) -> u64 {
     let a = Arg { place: p }
     a.place.steps.len()
+}
+
+test "a reads the steps through its view" {
+    let p = Place { root: 0, steps: [4, 1, 7] }
+    assert hold(p) == 3
 }
 ```
 

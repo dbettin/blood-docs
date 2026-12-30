@@ -17,6 +17,10 @@ namespace shop
 pub fn total(price: u64, count: u64) -> u64 { price * count }
 
 pub fn receipt(price: u64) -> u64 { total(price, 3) + 5 }
+
+test "a receipt is three items plus 5 for shipping" {
+    assert receipt(10) == 35
+}
 ```
 
 `blood --json show shop.total` prints the hash next to the source. It's 64 digits long. The table shows only the first eight:
