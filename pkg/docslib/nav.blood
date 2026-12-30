@@ -68,7 +68,7 @@ pub fn nav() -> Vec<Section> {
                 "basics", "keywords", "operators",
                 "control-flow", "if", "patterns", "while", "loop", "for", "iterators", "comprehensions", "break-continue", "early-return", "defer",
                 "functions", "parameters", "methods", "closures", "function-types", "generic-functions", "function-effects", "function-attributes",
-                "common-types", "types", "text-bytes", "generics-traits", "refinement-contracts", "types-linear",
+                "common-types", "types", "text-bytes", "unicode", "generics-traits", "refinement-contracts", "types-linear",
                 "derive", "comptime",
             ]
             groups: [("basics", "Basics"), ("control-flow", "Control flow"), ("functions", "Functions"), ("common-types", "Types"), ("derive", "Compile time")]
@@ -136,6 +136,7 @@ pub fn moved() -> Vec<(str, str, str)> {
         ("channels-sync", "waitflag", "shared-state.html#waitflag"),
         ("channels-sync", "singleflight", "shared-state.html#singleflight"),
         ("channels-sync", "other-primitives", "shared-state.html#semaphore-latch-and-barrier"),
+        ("text-bytes", "graphemes-and-display-width", "unicode.html#bytes-scalars-and-graphemes"),
     ]
 }
 
@@ -302,6 +303,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "generics-traits" => "Generics and traits",
         "refinement-contracts" => "Refinements",
         "text-bytes" => "Text",
+        "unicode" => "Unicode",
         "layers" => "Layers",
         "ownership-rules" => "Rules",
         "structured-concurrency" => "Tasks",

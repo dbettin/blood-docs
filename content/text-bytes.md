@@ -70,7 +70,7 @@ test "slices" {
 }
 ```
 
-A slice can't outlive the text it came from. To keep the text in a field or a `Vec<str>`, make an owned copy: `s[a..b].clone()` on a slice expression, or `.to_owned()` on a `view str` value. Calling `.clone()` on a `view str` only copies the borrow, which is why you need `.to_owned()` there. To find a safe place to cut, use `s.is_char_boundary(i)` or `s.floor_char_boundary(i)`.
+A slice can't outlive the text it came from. To keep the text in a field or a `Vec<str>`, make an owned copy: `s[a..b].clone()` on a slice expression, or `.to_owned()` on a `view str` value. Calling `.clone()` on a `view str` only copies the borrow, which is why you need `.to_owned()` there. To find a safe place to cut, use `s.is_char_boundary(i)` or `s.floor_char_boundary(i)`, as [Unicode](unicode#slicing) shows.
 
 A function can't return part of a `str` that `??`, `if` or `match` picked, as in `rest(o ?? "")`. Take the part inside each branch instead:
 
@@ -232,32 +232,9 @@ test "into_str_lossy" {
 
 `std.bytes.validate_utf8` checks bytes with SIMD and doesn't allocate. `std.sys.Fs.read_text` fails on files that aren't UTF-8, so read those with `std.sys.Fs.read`.
 
-## Graphemes and display width
+## Unicode
 
-A `str`'s `len` counts bytes. What a reader sees as one character can be several scalars: "é" written as `e` plus a combining accent, or a flag made of two regional indicators. `std.text` counts and measures these user-perceived characters:
-
-- `std.text.grapheme_count(s)` counts grapheme clusters (UAX #29). `std.text.next_grapheme(s, at)` and `prev_grapheme` find cluster boundaries as byte offsets.
-- `std.text.str_width(s)` gives the terminal cells `s` takes (UAX #11 East Asian Width, plus emoji presentation, ZWJ sequences and VS16). Wide CJK and emoji take 2, combining marks take 0. `char_width` and `grapheme_width` measure one scalar or one cluster.
-- `std.text.eq_fold(a, b)` compares under simple case folding, and `fold_char` folds one scalar. Simple folding maps one scalar to one, so `ß` stays `ß`.
-
-```blood
-test "bytes, graphemes and cells" {
-    let e = "e\u{301}"              // e + combining acute
-    assert e.len == 3
-    assert std.text.grapheme_count(e) == 1
-    assert std.text.str_width(e) == 1
-
-    let flag = "\u{1F1EF}\u{1F1F5}" // two regional indicators
-    assert flag.len == 8
-    assert std.text.grapheme_count(flag) == 1
-    assert std.text.str_width(flag) == 2
-
-    assert std.text.str_width("日本") == 4
-    assert std.text.eq_fold("Straße", "STRAßE")
-}
-```
-
-All of these work on byte offsets, allocate nothing, and run in linear time.
+A `str`'s `len` counts bytes, and what a reader sees as one character can take several scalars, such as `e` plus a combining accent. [Unicode](unicode) covers counting graphemes and terminal cells, walking characters, case, comparison and UTF-16.
 
 ## Reading binary data
 
