@@ -1,14 +1,14 @@
 ---
 title: Schedulers
-description: The scheduler decides where tasks run. Programs use a pool of OS threads, tests use fibers in a fixed order, and the playground runs tasks one after another.
+description: The scheduler decides where tasks run. Programs use a pool of OS threads, tests use fibers in a fixed order, and the Lab runs tasks one after another.
 ---
 
 Code that starts tasks lists the `std.tasks.Tasks` service in its `needs` and leaves the scheduler to its caller. A scheduler is a layer, an implementation of that service, and `main` or a test picks one with `provide`. The same function then runs on every core in a program and in the same order on every run in a test.
 
-<figure class="ov ov-three" aria-label="Two tasks under each scheduler: at the same time on the pool, taking turns on fibers, and one after the other in the playground">
+<figure class="ov ov-three" aria-label="Two tasks under each scheduler: at the same time on the pool, taking turns on fibers, and one after the other in the Lab">
 <div><b>PoolTasks</b><div class="lane" style="--w:70%">task a</div><div class="lane" style="--w:55%">task b</div><p>On OS threads, at the same time</p></div>
 <div><b>Deterministic, blood test</b><div class="lane" style="--w:40%">task a</div><div class="lane" style="--a:20%;--w:50%">task b</div><p>On fibers that take turns, in an order set by a seed</p></div>
-<div><b>The playground</b><div class="lane" style="--w:45%">task a</div><div class="lane" style="--a:45%;--w:45%">task b</div><p>Each fork runs to its end before the next starts</p></div>
+<div><b>The Lab</b><div class="lane" style="--w:45%">task a</div><div class="lane" style="--a:45%;--w:45%">task b</div><p>Each fork runs to its end before the next starts</p></div>
 </figure>
 
 | Layer | Use it in | Runs tasks |
@@ -45,8 +45,8 @@ In a built program, `Deterministic` doesn't use fibers. Each `fork` runs to its 
 
 Use `PoolTasks` outside tests.
 
-## In the playground
+## In the Lab
 
-The playground and the Run buttons build your program to WebAssembly and run it with a 5-second limit. Tests run there as a program, and everything in the list above applies. The playground also can't provide `PoolTasks`, because its programs get no `.Scheduler` capability. On these pages, an example that needs `blood test` or real threads says *run locally* instead of *run*.
+The Lab and the Run buttons build your program to WebAssembly and run it with a 5-second limit. Tests run there as a program, and everything in the list above applies. The Lab also can't provide `PoolTasks`, because its programs get no `.Scheduler` capability. On these pages, an example that needs `blood test` or real threads says *run locally* instead of *run*.
 
-A channel that's too small is the easiest way to hit this. A test that sends 10 values through `Channel.new(4)` passes under `blood test` but stops after 5 seconds in the playground. [Channels](channels-sync#channels-in-the-playground) has the program. `recv_timeout` and `WaitFlag.wait_cancel` can't block there either; with nothing ready they return at once.
+A channel that's too small is the easiest way to hit this. A test that sends 10 values through `Channel.new(4)` passes under `blood test` but stops after 5 seconds in the Lab. [Channels](channels-sync#channels-in-the-lab) has the program. `recv_timeout` and `WaitFlag.wait_cancel` can't block there either; with nothing ready they return at once.

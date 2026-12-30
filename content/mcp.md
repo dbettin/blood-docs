@@ -3,13 +3,6 @@ title: MCP server
 description: An agent connected to this server can look things up in these docs and compile and run Blood before it shows you any code.
 ---
 
-<div class="hemo-says" role="img" aria-label="Hemo-chan, a character from Blood's website, saying in JSON-RPC: Read the Blood docs!">
-<pre>{ "jsonrpc": "2.0", "id": 1,
-  "result":
-    "Read the Blood docs!" }</pre>
-<div class="hemo-slot"></div>
-</div>
-
 The server and the SDK it's written with are both on GitHub:
 
 <div class="mcp-source">
@@ -160,7 +153,7 @@ Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs:/
 
 ## Running code
 
-`run_code` builds programs the same way the [playground](playground.html) does, with the same compiler and the same rules. The playground runs the result in your browser. The server runs it in [wasmtime](https://wasmtime.dev), a WebAssembly runtime, that gives the program nothing but its output.
+`run_code` builds programs the same way the [Lab](https://lab.blooddocs.dev/) does, with the same compiler and the same rules. The Lab runs the result in your browser. The server runs it in [wasmtime](https://wasmtime.dev), a WebAssembly runtime, that gives the program nothing but its output.
 
 | Limit | Value |
 |---|---|
@@ -171,11 +164,11 @@ Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs:/
 | What it can use | `std.sys.Stdio` only: no files, network, clock, threads or C code |
 | Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex`, or community packages the [package index](packages/publish.html#get-an-api-reference) offers for running, such as `bloody_mcp` |
 
-A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the playground. Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` says the compiler is busy, and the agent has to try again.
+A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the Lab. Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` says the compiler is busy, and the agent has to try again.
 
 ## View source
 
-Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the playground and the tour, the first file is the program in the editor. On a package page, the first is the package's own source. A std module page starts with the std files its items come from, and the HTTP, SQL and gRPC guides start with their package. Those files come from the [package index's source browser](packages/src/std/), which has Blood's standard library next to every package.
+Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the Lab and the tour, the first file is the program in the editor. On a package page, the first is the package's own source. A std module page starts with the std files its items come from, and the HTTP, SQL and gRPC guides start with their package. Those files come from the [package index's source browser](packages/src/std/), which has Blood's standard library next to every package.
 
 `view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/docsmcp/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/docsmcp/sdk.blood.txt](source/apps/docsmcp/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
 

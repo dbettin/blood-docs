@@ -497,6 +497,15 @@ pub fn home_for(path: str, host: str, homes: [(str, str)]) -> str {
     path.clone()
 }
 
+/// The Lab's file, which the host names in `$PLAY_HOSTS` have as their home page.
+pub const LAB_PAGE: str = "/playground.html"
+
+/// The first host name whose home page is `page`, or "".
+pub fn host_for(page: str, homes: [(str, str)]) -> str {
+    for (h, p) in homes { if p == page { return h.clone() } }
+    ""
+}
+
 /// What `pairs` gives `host`, such as the folder its files come from, else `fallback`.
 pub fn for_host(host: str, fallback: str, pairs: [(str, str)]) -> str {
     let name = std.text.ascii_lower_str(host.split(":")[0].trim())
@@ -508,12 +517,15 @@ pub fn for_host(host: str, fallback: str, pairs: [(str, str)]) -> str {
 /// name in `moves` sends every path to the same path on its new name.
 fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)], moves: [(str, str)]) -> http.Response needs { std.sys.Fs } {
     let host = req.header("host") ?? ""
+    let raw = std.text.from_utf8_lossy(req.path())
+    let query = std.text.from_utf8_lossy(req.query())
+    let tail = if query == "" { "" } else { "?$query" }
     let moved = for_host(host, "", moves)
-    if moved != "" {
-        let raw = std.text.from_utf8_lossy(req.path())
-        let query = std.text.from_utf8_lossy(req.query())
-        let to = if query == "" { "https://$moved$raw" } else { "https://$moved$raw?$query" }
-        return http.Response.text(301, "").with_header("location", to)
+    if moved != "" { return http.Response.text(301, "").with_header("location", "https://$moved$raw$tail") }
+    // The Lab has a host name of its own; its old address on the others goes there.
+    if raw == "/playground.html" || raw == "/playground" {
+        let lab = host_for(LAB_PAGE, homes)
+        if lab != "" && for_host(host, "", homes) != LAB_PAGE { return http.Response.text(301, "").with_header("location", "https://$lab/$tail") }
     }
     let accept = req.header("accept") ?? ""
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }

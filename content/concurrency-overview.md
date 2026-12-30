@@ -108,7 +108,7 @@ Blood 0.0.26 has no `async` or `await`. A task that waits keeps a whole OS threa
 | [Channels](channels-sync) | Pass values from one task to another |
 | [Shared state](shared-state) | Let several tasks read and change one value |
 | [Parallelism](parallelism) | Split CPU work across cores |
-| [Schedulers](schedulers) | Pick where tasks run, in programs, tests and the playground |
+| [Schedulers](schedulers) | Pick where tasks run, in programs, tests and the Lab |
 | [Async](async) | See why a waiting task holds a thread, and what to do about it |
 
 </div>

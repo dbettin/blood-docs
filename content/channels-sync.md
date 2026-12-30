@@ -100,9 +100,9 @@ test "a cancelled recv stops waiting" {
 
 [Cancellation](cancellation#what-a-cancel-wakes) lists what else a cancel wakes.
 
-## Channels in the playground
+## Channels in the Lab
 
-The playground runs tasks one after another. A `fork` runs to its end before the code after it starts. A producer that sends more items than the channel has room for then waits for a reader that hasn't started, and the program never ends. This test sends 10 values through a channel with room for 4:
+The Lab runs tasks one after another. A `fork` runs to its end before the code after it starts. A producer that sends more items than the channel has room for then waits for a reader that hasn't started, and the program never ends. This test sends 10 values through a channel with room for 4:
 
 ```blood local
 test "ten values through room for four" {
@@ -124,6 +124,6 @@ test "ten values through room for four" {
 }
 ```
 
-`blood test` passes it in a few milliseconds, because there the producer and the reader take turns. In the playground it stops after 5 seconds, at the fifth `send`. With `Channel.new(16)` it passes in both, because the producer never has to wait. A program that provides `PoolTasks` runs it correctly too. A built program that provides `Deterministic` hangs the same way the playground does.
+`blood test` passes it in a few milliseconds, because there the producer and the reader take turns. In the Lab it stops after 5 seconds, at the fifth `send`. With `Channel.new(16)` it passes in both, because the producer never has to wait. A program that provides `PoolTasks` runs it correctly too. A built program that provides `Deterministic` hangs the same way the Lab does.
 
-This isn't a channel bug. Blood's own guide says it too: "On WebAssembly, tasks run in turn. A `Channel.recv` that needs a later task never returns." [Schedulers](schedulers#in-the-playground) lists the other differences.
+This isn't a channel bug. Blood's own guide says it too: "On WebAssembly, tasks run in turn. A `Channel.recv` that needs a later task never returns." [Schedulers](schedulers#in-the-lab) lists the other differences.

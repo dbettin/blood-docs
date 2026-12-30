@@ -8,7 +8,7 @@ A Blood function's signature lists the errors it can raise and the services it u
 <div class="ed-cards next-cards">
 <a class="ed-card" href="getting-started.html"><b>Getting started</b><p>Install Blood and set up your editor.</p></a>
 <a class="ed-card" href="tour/"><b>Tour</b><p>26 short lessons, each a program you can run.</p></a>
-<a class="ed-card" href="playground.html"><b>Lab</b><p>Write and run Blood in the browser, with nothing to install.</p></a>
+<a class="ed-card" href="https://lab.blooddocs.dev/"><b>Lab</b><p>Write and run Blood in the browser, with nothing to install.</p></a>
 <a class="ed-card" href="basics.html"><b>Language</b><p>Syntax, types, functions and control flow.</p></a>
 </div>
 

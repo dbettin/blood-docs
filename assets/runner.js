@@ -1,4 +1,4 @@
-// Shared by the playground and the tour: the highlighted editor, POST /api/build,
+// Shared by the Lab and the tour: the highlighted editor, POST /api/build,
 // and a worker that runs the wasm32-wasip1 module with WASI's fd_write and proc_exit and a 5 s limit.
 window.BloodRunner = (() => {
   const KW = /\b(namespace|pub|priv|fn|struct|enum|type|where|service|layer|provide|needs|fails|fail|try|catch|match|if|else|is|let|for|in|while|loop|continue|break|return|test|assert|mut|move|view|linear|impl|trait|const|defer|true|false)\b/
@@ -68,7 +68,7 @@ window.BloodRunner = (() => {
       if (buf.length > 4096) flush()
       return 0
     }
-    const imports = { env: new Proxy({}, { get: (t, k) => () => { throw new Error('the program called ' + String(k) + ', which the playground does not provide') } }),
+    const imports = { env: new Proxy({}, { get: (t, k) => () => { throw new Error('the program called ' + String(k) + ', which the Lab does not provide') } }),
       wasi_snapshot_preview1: new Proxy({ fd_write, proc_exit: (c) => { throw new Exit(c) } }, { get: (t, k) => t[k] || (() => 52) }) }
     try {
       const { instance } = await WebAssembly.instantiate(e.data, imports)

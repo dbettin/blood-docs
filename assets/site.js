@@ -209,7 +209,7 @@
     addEventListener('hashchange', fromHash)
   }
 
-  // Run a sample where it stands. The link's own target, the playground, still opens in a new tab.
+  // Run a sample where it stands. The link's own target, the Lab, still opens in a new tab.
   let runner
   const load = () => runner ||= window.BloodRunner ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/runner.js'; s.onload = ok; s.onerror = no; document.head.append(s) })
   document.addEventListener('click', async (e) => {
@@ -223,7 +223,7 @@
     if (!box) {
       box = document.createElement('div')
       box.className = 'run-box'
-      box.innerHTML = '<div class="run-bar"><span class="run-status" role="status"></span><a>Edit in the playground</a><button type="button">close</button></div><pre class="run-out" aria-live="polite"></pre>'
+      box.innerHTML = '<div class="run-bar"><span class="run-status" role="status"></span><a>Edit in the Lab</a><button type="button">close</button></div><pre class="run-out" aria-live="polite"></pre>'
       $('a', box).href = link.href
       $('button', box).addEventListener('click', () => { box.hidden = true; link.focus() })
       fig.append(box)

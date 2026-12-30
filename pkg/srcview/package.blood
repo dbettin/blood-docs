@@ -5,7 +5,7 @@ Package {
     name: "srcview"
     src: "."
     deps: [
-        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d", path: "pkg/hemopedia/text" }, caps: [] }
+        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia/text" }, caps: [] }
         Dep { name: "docslib" }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]

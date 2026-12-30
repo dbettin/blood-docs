@@ -1,16 +1,16 @@
 namespace docslib
 
-// Turns a sample with `test` blocks into a program the playground can run. `blood test` can't
+// Turns a sample with `test` blocks into a program the Lab can run. `blood test` can't
 // target WebAssembly, so each test becomes a function and a `main` calls them in order.
 
-/// What the playground runs on a program, as arguments to `blood`, in order.
+/// What the Lab runs on a program, as arguments to `blood`, in order.
 pub const PLAY_STEPS: [str; 2] = ["check", "build play.main --target wasm32-wasip1 -o play.wasm"]
 
-/// Why the playground won't build `code`, or "". `@budget` raises the compiler's own step limit
+/// Why the Lab won't build `code`, or "". `@budget` raises the compiler's own step limit
 /// and `@deriver` runs the visitor's code inside the compiler.
 pub fn refusal(code: str) -> str {
     if code.contains("@budget") || code.contains("@deriver") {
-        return "the playground doesn't build programs that use @budget or @deriver; try this one on your own machine"
+        return "the Lab doesn't build programs that use @budget or @deriver; try this one on your own machine"
     }
     ""
 }
@@ -122,7 +122,7 @@ priv fn split_params(params: [u8]) -> Vec<str> {
     out
 }
 
-/// A test the playground's `main` runs: `args` is 0 for a plain test, which returns whether it
+/// A test the Lab's `main` runs: `args` is 0 for a plain test, which returns whether it
 /// passed, or 1 or 2 for a property, which takes a seed and maybe a tape and runs `cases` times.
 priv struct PlayCase {
     name: str

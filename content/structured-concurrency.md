@@ -15,7 +15,7 @@ provide { std.tasks.PoolTasks } {
 }
 ```
 
-`Tasks` has no default layer, so `main` provides one in its body. If `main` lists `Tasks` in its own `needs` instead, the compiler refuses it with `service_wiring`. In a program, provide `std.tasks.PoolTasks`, which runs tasks on a pool of OS threads. In a test, provide `std.tasks.Tasks.Deterministic`, which runs them in the same order every time. [Schedulers](schedulers) covers both, and what changes in the playground.
+`Tasks` has no default layer, so `main` provides one in its body. If `main` lists `Tasks` in its own `needs` instead, the compiler refuses it with `service_wiring`. In a program, provide `std.tasks.PoolTasks`, which runs tasks on a pool of OS threads. In a test, provide `std.tasks.Tasks.Deterministic`, which runs them in the same order every time. [Schedulers](schedulers) covers both, and what changes in the Lab.
 
 ## all
 
@@ -74,7 +74,7 @@ test "the faster replica wins" {
 }
 ```
 
-`race` returns the first arm to finish, even if that arm failed. It cancels the rest and waits for them to stop. The faster arm comes first here because the playground runs arms one after another, so there the first arm always wins.
+`race` returns the first arm to finish, even if that arm failed. It cancels the rest and waits for them to stop. The faster arm comes first here because the Lab runs arms one after another, so there the first arm always wins.
 
 `race_ok` returns the first arm to *succeed*. An arm that fails doesn't cancel the others. If every arm fails, `race_ok` raises the first failure in source order.
 

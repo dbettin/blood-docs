@@ -1,4 +1,4 @@
-// Keyboard shortcuts on every page: the docs, the package pages, the tour and the playground.
+// Keyboard shortcuts on every page: the docs, the package pages, the tour and the Lab.
 // `?` opens a dialog that lists them, with Hemo-chan, the blood drop character from Blood's
 // website. No key acts while you type in a field or the editor, or while another dialog is open.
 // The search keys, the tour's arrows and the editor's keys belong to site.js, pkgs.js, track.js,
@@ -16,10 +16,10 @@
   const pkgs = body.classList.contains('pk') ? new URL(`${body.dataset.base || ''}/`, location.origin) : new URL('packages/', docs)
   const at = (p) => new URL(p, docs).href
   const tour = !!$('.tour') && !!$('#learn-src'), play = !!$('#play-src')
-  const here = tour ? 'Tour' : play ? 'Playground' : body.classList.contains('pk') ? 'Packages' : 'Docs'
+  const here = tour ? 'Tour' : play ? 'Lab' : body.classList.contains('pk') ? 'Packages' : 'Docs'
 
   const GO = [['h', 'Home', home.href], ['i', 'Introduction', at('introduction.html')], ['s', 'Standard library', at('std.html')],
-    ['p', 'Packages', pkgs.href], ['t', 'Tour', at('tour/')], ['l', 'Playground', at('playground.html')], ['g', 'Glossary', at('glossary.html')], ['c', 'Changelog', at('changes.html')]]
+    ['p', 'Packages', pkgs.href], ['t', 'Tour', at('tour/')], ['l', 'Lab', 'https://lab.blooddocs.dev/'], ['g', 'Glossary', at('glossary.html')], ['c', 'Changelog', at('changes.html')]]
 
   const theme = () => $('.theme-btn')?.click()
   const pager = (d) => {
@@ -52,7 +52,7 @@
       [k(mod, '↵'), 'Run the program', '', 'mod+enter'],
       [k('Tab'), 'Indent in the editor', '', 'tab'],
     ]],
-    ['Playground', [
+    ['Lab', [
       [k(mod, '↵'), 'Run the program', '', 'mod+enter'],
       ...(play && !$('#play-save') ? [] : [[k(mod, 'S'), 'Save the program', '', 'mod+s']]),
       [k('Tab'), 'Indent in the editor', '', 'tab'],
@@ -60,7 +60,7 @@
     ]],
   ]
   // The page you're on comes first after the shortcuts that work everywhere.
-  const order = { Tour: ['Everywhere', 'Tour', 'Go to', 'Playground', 'Search'], Playground: ['Everywhere', 'Playground', 'Go to', 'Tour', 'Search'] }[here] || ['Everywhere', 'Search', 'Go to', 'Tour', 'Playground']
+  const order = { Tour: ['Everywhere', 'Tour', 'Go to', 'Lab', 'Search'], Lab: ['Everywhere', 'Lab', 'Go to', 'Tour', 'Search'] }[here] || ['Everywhere', 'Search', 'Go to', 'Tour', 'Lab']
   GROUPS.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])

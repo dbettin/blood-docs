@@ -45,7 +45,7 @@ pub fn hosts_of(list: str) -> Vec<str> {
 pub fn homes_of(tour: str, play: str, hemopedia: str, sdk: str, sdk_dir: str) -> Vec<(str, str)> {
     let out: Vec<(str, str)> = []
     for h in hosts_of(tour) { out.push((h.clone(), "/tour/index.html")) }
-    for h in hosts_of(play) { out.push((h.clone(), "/playground.html")) }
+    for h in hosts_of(play) { out.push((h.clone(), site.LAB_PAGE)) }
     for h in hosts_of(hemopedia) { out.push((h.clone(), "/hemopedia.html")) }
     if sdk_dir.trim() == "" { for h in hosts_of(sdk) { out.push((h.clone(), SDK_HOME)) } }
     out
