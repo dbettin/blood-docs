@@ -97,13 +97,15 @@ cat > /usr/local/sbin/blood-docs-disk <<'U'
 #!/bin/sh
 set -eu
 p=/var/lib/blood-packages
-size() { s=0; for d in "$@"; do [ -e "$d" ] && s=$((s + $(du -sb "$d" | cut -f1))); done; echo $s; }
+# Space on disk, not file lengths: src holds over 200,000 small files.
+size() { s=0; for d in "$@"; do [ -e "$d" ] && s=$((s + $(du -sB1 "$d" | cut -f1))); done; echo $s; }
 live=$(size $p/src $p/dist $p/site); next=$(size $p/src.next $p/dist.next $p/site.next)
 needs=$((live > next ? live - next : 0))
 free=$(df -B1 --output=avail /var/lib/blood-docs | tail -n 1 | tr -d ' ')
 out=$(readlink -f /var/lib/blood-docs/state/dist)
-printf '{"checked":"%s","free":%s,"scan_needs":%s}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$free" "$needs" > "$out/disk.json.tmp"
-chown blooddocs: "$out/disk.json.tmp"; mv "$out/disk.json.tmp" "$out/disk.json"
+json=$(printf '{"checked":"%s","free":%s,"scan_needs":%s}' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$free" "$needs")
+# The folder belongs to blooddocs, so write as blooddocs: root would follow a link planted there.
+runuser -u blooddocs -- sh -c 'printf "%s\n" "$1" > "$2/disk.json.tmp" && mv -f "$2/disk.json.tmp" "$2/disk.json"' sh "$json" "$out"
 U
 chmod 755 /usr/local/sbin/blood-docs-disk
 cat > /etc/systemd/system/blood-docs-disk.service <<'U'
