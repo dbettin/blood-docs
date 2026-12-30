@@ -341,7 +341,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         }
         write(std.path.join(dist, "${pkglib.page_path(l)}.md"), package_markdown(l, s, body))?
         if l.kind == "blood" { cards_own.push_str(card(base, l, s)) } else { cards_community.push_str(card(base, l, s)) }
-        push_entry(mut search, first, l.name, if l.kind == "blood" { "Blood's own" } else { "Community · ${l.repo}" }, href, l.about)
+        push_entry(mut search, first, l.name, if l.kind == "blood" { "First-party" } else { "Community · ${l.repo}" }, href, l.about)
         first = false
         let line = "- [${l.name}]($md): ${if l.about == "" { "No description." } else { l.about.clone() }} Score ${s.total}/100."
         if l.kind == "blood" { llms_own.push(line) } else { llms_community.push(line) }

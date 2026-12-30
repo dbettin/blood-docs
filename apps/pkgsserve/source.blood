@@ -20,7 +20,7 @@ pub fn load_src(dist: str, base: str) -> Map<str, srcview.Tree> needs { std.sys.
         if kind == "blood" && blood_rev == "" { blood_rev = rev.clone() }
         out.insert(url[base.len() + 1..url.len() - 5].clone(), srcview.Tree {
             name: pkg.field("name")?.as_str()?,
-            label: if kind == "blood" { "Blood's own" } else { repo.clone() },
+            label: if kind == "blood" { "First-party" } else { repo.clone() },
             repo,
             path: pkg.opt_str("path")? ?? "",
             rev: rev.clone(),

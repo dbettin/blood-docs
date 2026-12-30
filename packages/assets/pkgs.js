@@ -185,6 +185,10 @@
     let sorted = cards
     let order = ''
     const apply = () => {
+      // Only first-party packages have a category, so the menu shows only with them.
+      const own = kind === 'blood'
+      cat.closest('label').hidden = !own
+      if (!own) cat.value = ''
       const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
       if (order !== sort.value) {
         const by = {

@@ -71,7 +71,12 @@
 .chip:hover { border-color: var(--line-2); transform: translateY(-1px); }
 .chip[aria-pressed="true"] { color: var(--ink); background: var(--red-soft); border-color: var(--ink-3); }
 .selects { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; font-size: 13px; color: var(--ink-2); }
-.selects select { margin-left: 6px; font: 13.5px var(--sans); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 4px 6px; }
+.selects label:has(select) { position: relative; display: flex; align-items: center; gap: 10px; }
+.selects label[hidden] { display: none; }
+.selects select { appearance: none; min-width: 0; font: 13.5px/1.4 var(--sans); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 7px 38px 7px 12px; cursor: pointer; text-overflow: ellipsis; transition: border-color .15s; }
+.selects select:hover { border-color: var(--ink-3); }
+/* The same arrow as Copy for agent, in place of the browser's. */
+.selects label:has(select)::after { content: ""; position: absolute; right: 16px; top: 50%; width: 6px; height: 6px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .selects .check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .selects input[type="checkbox"] { accent-color: var(--red); }
 .count { margin: 0; font-size: 12.5px; color: var(--ink-3); }
@@ -93,6 +98,10 @@
 .empty { text-align: center; color: var(--ink-3); padding: 40px 0; }
 
 @media (max-width: 860px) { .browse { padding: 30px 20px 60px; } }
+@media (max-width: 560px) {
+  .selects label:has(select) { flex: 1 1 100%; }
+  .selects select { flex: 1; }
+}
 @media (max-width: 760px) { .pk-grades { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 

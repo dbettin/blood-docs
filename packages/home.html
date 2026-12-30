@@ -10,11 +10,11 @@
     <label class="filter"><span class="sr">Filter</span><input type="search" id="q" placeholder="Filter by name or description" autocomplete="off" spellcheck="false"></label>
     <div class="chips" role="group" aria-label="Which packages">
       <button type="button" class="chip" data-kind="all" aria-pressed="true">All <small>{{TOTAL}}</small></button>
-      <button type="button" class="chip" data-kind="blood" aria-pressed="false">Blood's own <small>{{OWN_COUNT}}</small></button>
+      <button type="button" class="chip" data-kind="blood" aria-pressed="false">First-party <small>{{OWN_COUNT}}</small></button>
       <button type="button" class="chip" data-kind="community" aria-pressed="false">Community <small>{{COMMUNITY_COUNT}}</small></button>
     </div>
     <div class="selects">
-      <label>Category <select id="cat"><option value="">Any</option>{{CATEGORIES}}</select></label>
+      <label hidden>Category <select id="cat"><option value="">Any</option>{{CATEGORIES}}</select></label>
       <label>Sort by <select id="sort">
         <option value="score">Best score</option>
         <option value="rating">Best rating</option>
