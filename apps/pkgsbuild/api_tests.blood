@@ -29,5 +29,6 @@ test "the playground takes packages whose community deps it also takes" {
         names.sort()
         assert names == ["hemopedia", "hemopedia.text"]
         for p in got.packages { assert p.deps == (if p.name == "hemopedia" { [] } else { ["md"] }) }
+        for p in got.packages { assert p.uses == (if p.name == "hemopedia" { ["hemopedia.text"] } else { [] }) }
     }
 }

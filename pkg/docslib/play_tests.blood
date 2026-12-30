@@ -30,3 +30,17 @@ test "a community package comes from its commit, with capabilities the sandbox c
     // A name that isn't on the list never reaches the manifest.
     assert !play_manifest(["evil"], [mcp.clone()]).contains("evil")
 }
+
+test "the community packages a community package uses get a Grant, one each, along the chain" {
+    let base = PlayPackage { name: "mcp", url: "https://github.com/d/mcp.git", rev: "r1", path: "pkg/mcp" }
+    let ext = PlayPackage { name: "mcp.ext", url: "https://github.com/d/mcp.git", rev: "r1", path: "pkg/mcp/ext", uses: ["mcp"] }
+    let docs = PlayPackage { name: "docs", url: "https://github.com/e/docs.git", rev: "r2", uses: ["mcp.ext", "mcp"] }
+    let all = [base, ext, docs]
+    assert !play_manifest(["mcp"], all).contains("grants")
+    let one = play_manifest(["mcp.ext"], all)
+    assert one.contains("    grants: [\n        Grant { via: [\"mcp.ext\", \"mcp\"], source: .Git { url: \"https://github.com/d/mcp.git\", path: \"pkg/mcp\" }, caps: [.Clock, .Random, .Scheduler] }\n    ]\n}\n")
+    // Two levels down, the chain names each step, and `mcp` gets one Grant though two paths reach it.
+    let two = play_manifest(["docs"], all)
+    assert two.contains("        Grant { via: [\"docs\", \"mcp.ext\"], source: .Git { url: \"https://github.com/d/mcp.git\", path: \"pkg/mcp/ext\" }, caps: [.Clock, .Random, .Scheduler] }\n        Grant { via: [\"docs\", \"mcp.ext\", \"mcp\"], source: .Git { url: \"https://github.com/d/mcp.git\", path: \"pkg/mcp\" }, caps: [.Clock, .Random, .Scheduler] }\n    ]\n")
+    assert two.split("Grant {").len() == 3
+}

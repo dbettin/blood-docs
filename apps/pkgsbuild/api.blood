@@ -53,6 +53,7 @@ pub fn add_community_api(root: str, base: str, listings: [pkglib.Listing], mut l
 pub fn play_packages(root: str, listings: [pkglib.Listing]) -> docslib.PlayPackages needs { std.sys.Fs } fails { std.sys.IoError } {
     let out: Vec<docslib.PlayPackage> = []
     let ids: Set<str> = Set.new()
+    let names: Map<str, str> = Map.new()
     // A package can only join once the ones it needs have, so this goes round until no more do.
     let grew = true
     while grew {
@@ -65,9 +66,14 @@ pub fn play_packages(root: str, listings: [pkglib.Listing]) -> docslib.PlayPacka
             }
             if !ok { continue }
             let own: Vec<str> = []
-            for d in l.deps { if d.starts_with("blood:") { own.push(d[6..d.len()].clone()) } }
-            out.push(docslib.PlayPackage { name: l.name.clone(), url: "https://github.com/${l.repo}.git", rev: l.rev.clone(), path: l.path.clone(), deps: own })
+            let uses: Vec<str> = []
+            for d in l.deps {
+                if d.starts_with("blood:") { own.push(d[6..d.len()].clone()) }
+                if d.starts_with("git:") && names.lookup(d[4..d.len()]) is .Some(n) { uses.push(n) }
+            }
+            out.push(docslib.PlayPackage { name: l.name.clone(), url: "https://github.com/${l.repo}.git", rev: l.rev.clone(), path: l.path.clone(), deps: own, uses })
             let _ = ids.insert(l.id.clone())
+            names.insert(l.id.clone(), l.name.clone())
             grew = true
         }
     }
