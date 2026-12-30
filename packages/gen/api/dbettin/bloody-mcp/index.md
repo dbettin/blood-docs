@@ -17,7 +17,7 @@ Build Model Context Protocol servers and clients in Blood.
 | [bloody_mcp.ext.interceptors](bloody_mcp-ext-interceptors) | Preview support for the interceptors extension (SEP-2624, `io.modelcontextprotocol/interceptors`): validators, mutators and sinks that an interceptor server offers through `interceptors/list` and `interceptor/invoke`, and the chain an invoker runs them in. The extension is a draft that may still change; add this package only to opt in. | 42 |
 | [bloody_mcp.ext.skills](bloody_mcp-ext-skills) | The skills extension (unofficial, from a draft SEP that may change), for servers that offer skills and clients that read them. | 17 |
 | [bloody_mcp.ext.tasks](bloody_mcp-ext-tasks) | The tasks extension (unofficial, from a draft SEP that may change). A tool call returns at once and the client polls for its result. | 19 |
-| [bloody_mcp.http](bloody_mcp-http) | The MCP Streamable HTTP transport (2026-07-28) over Blood's `http` package. | 92 |
+| [bloody_mcp.http](bloody_mcp-http) | The MCP Streamable HTTP transport (2026-07-28) over Blood's `http` package. | 94 |
 | [bloody_mcp.preview](bloody_mcp-preview) | Preview support for the planned `2027-03-30` protocol revision: unified typed tool results (SEP-3676) and version tags for primitives (SEP-3681). A server answers requests at `2027-03-30` with these drafts and keeps answering `2026-07-28` requests as `bloody_mcp` does. Both SEPs are drafts that may still change; add this package only to opt in. | 63 |
 | [bloody_mcp.stdio](bloody_mcp-stdio) | MCP over stdin and stdout, for servers run by a client and clients that run a server as a child process. | 6 |
 
@@ -35,46 +35,47 @@ Build Model Context Protocol servers and clients in Blood.
 
 <p align="center">
   <a href="https://github.com/dbettin/bloody-mcp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/dbettin/bloody-mcp/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="docs/installation.md"><img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-dc2626"></a>
+  <a href="docs/installation.md"><img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-dc2626"></a>
   <a href="https://modelcontextprotocol.io/specification/2026-07-28"><img alt="MCP 2026-07-28" src="https://img.shields.io/badge/MCP-2026--07--28-b91c1c"></a>
-  <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.26" src="https://img.shields.io/badge/Blood-0.0.26-7f1d1d"></a>
+  <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.27" src="https://img.shields.io/badge/Blood-0.0.27-7f1d1d"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444"></a>
 </p>
 
-MCP lets AI apps call tools and read data that your program provides. With this SDK you write that program in Blood and serve it over stdio or HTTP. You can also write the client that calls it. OAuth 2.1 works on both sides.
+<p align="center">
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp.html"><b>API docs</b></a> ·
+  <a href="#guides"><b>Guides</b></a> ·
+  <a href="#examples"><b>Examples</b></a>
+</p>
 
-The SDK passes the [official conformance suite](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/testing.md#conformance-suite) for the 2026-07-28 spec, and CI runs it on every push along with calls to and from the TypeScript SDK. On four cores the server handled 58,724 requests per second in under 10 MB of memory ([benchmarks](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/benchmarks.md)).
-
-It supports the 2026-07-28 spec and no older one. Some clients still open with the old `initialize` request by default, including the official TypeScript and Rust ones. Turn on [their 2026-07-28 mode](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/testing.md#against-the-official-sdks) to connect.
-
-## Install
-
-You need Blood 0.0.26 and Clang 16 or later. In your project, add the core package and the stdio transport:
-
-```sh
-blood pkg add github:dbettin/bloody-mcp@v0.1.0 --path=pkg/bloody_mcp --name=bloody_mcp \
-  --caps=.Clock --caps=.Random --caps=.Scheduler
-blood pkg add jsonrpc
-blood pkg add github:dbettin/bloody-mcp@v0.1.0 --path=pkg/bloody_mcp/stdio --name=bloody_mcp.stdio \
-  --caps=.Clock --caps=.Process --caps=.Random --caps=.Scheduler --caps=.Stdio
-```
-
-Each `--caps` flag names something the package may use, such as the clock, and Blood refuses the rest. [Installation](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/installation.md) has the commands for HTTP and the extensions.
+MCP lets AI apps call tools and read data that your program provides. This SDK passes the [official conformance suite](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/testing.md#conformance-suite) and served 58,724 requests per second on four cores, in under 10 MB of memory ([benchmarks](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/benchmarks.md)).
 
 ## Quick start
 
-### Server
+You need Blood 0.0.27 and Clang 16 or later. Create a project and add the SDK:
 
-A server is a `layer`, Blood's word for an implementation you plug in when the program starts. This one has a single tool:
+```sh
+blood new weather && cd weather
+blood pkg add github:dbettin/bloody-mcp@v0.2.0 --path=pkg/bloody_mcp --name=bloody_mcp \
+  --caps=.Clock --caps=.Random --caps=.Scheduler
+blood pkg add jsonrpc
+blood pkg add github:dbettin/bloody-mcp@v0.2.0 --path=pkg/bloody_mcp/stdio --name=bloody_mcp.stdio \
+  --caps=.Clock --caps=.Process --caps=.Random --caps=.Scheduler --caps=.Stdio
+```
+
+Put a server with two tools in `main.blood`:
 
 ```rust
 namespace weather
 
 @derive(std.Json, bloody_mcp.Args)
-priv struct ForecastArgs {
+priv struct Forecast {
     /// The city to forecast.
     city: str
 }
+
+@derive(std.Json, bloody_mcp.Args)
+priv struct ToFahrenheit { celsius: i64 }
 
 priv layer Weather: bloody_mcp.Handler {
     fn info() -> bloody_mcp.ServerInfo {
@@ -82,14 +83,20 @@ priv layer Weather: bloody_mcp.Handler {
     }
 
     fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Page fails { jsonrpc.RpcError } {
-        bloody_mcp.Tool.Page { tools: [bloody_mcp.Tool.from_args<ForecastArgs>("forecast", "Gets the forecast for a city")] }
+        bloody_mcp.Tool.Page {
+            tools: [
+                bloody_mcp.Tool.from_args<Forecast>("forecast", "Gets the forecast for a city"),
+                bloody_mcp.Tool.from_args<ToFahrenheit>("to_fahrenheit", "Converts from Celsius"),
+            ],
+        }
     }
 
-    fn call_tool(call: bloody_mcp.Tool.Call, mut ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Result fails { jsonrpc.RpcError } {
+    fn call_tool(call: bloody_mcp.Tool.Call, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Result fails { jsonrpc.RpcError } {
         match call.name {
-            "forecast" => {
-                let args = call.input<ForecastArgs>()?
-                bloody_mcp.Tool.Result.text("Sunny in ${args.city}")
+            "forecast" => bloody_mcp.Tool.Result.text("Sunny in ${call.input<Forecast>()?.city}"),
+            "to_fahrenheit" => {
+                let args = call.input<ToFahrenheit>()?
+                bloody_mcp.Tool.Result.text("${args.celsius * 9 / 5 + 32} °F")
             },
             _ => fail bloody_mcp.unknown_tool(call.name),
         }
@@ -101,58 +108,65 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
 }
 ```
 
-`bloody_mcp.Args` writes the tool's JSON Schema from the struct, and `call.input` checks each call against it. The same `Weather` layer also runs [over HTTP](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/http.md#serving). To add access checks or logging, [wrap it in another layer](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/servers.md#wrapping-a-server).
+Build it, then add `weather` to your agent as a stdio server:
 
-### Client
-
-A client can start that server as a child process and call the tool:
-
-```rust
-let info = bloody_mcp.Implementation { name: "my-client", version: "1.0.0" }
-provide { bloody_mcp.ClientHandler.Refuse } {
-    let forecast: str = bloody_mcp.stdio.with_client(std.sys.command("/path/to/server"), info) { c =>
-        c.call_tool("forecast", r#"{"city":"Oslo"}"#)?.text_content()
-    }?
-}
+```sh
+blood build weather.main -o weather
 ```
 
-## Packages
+To add a tool, write a struct for its arguments, list it, and handle its name in `call_tool`. `bloody_mcp.Args` turns the struct into the tool's JSON Schema, and `call.input` checks each call against it. The same `Weather` layer also runs [over HTTP](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/http.md#serving).
 
-You add only the packages you use. The `ext` packages follow MCP extensions that are still drafts, so they may change.
+> [!NOTE]
+> The SDK supports the 2026-07-28 spec and no older one. Some clients still open with the old `initialize` request, including the official TypeScript and Rust SDKs until you turn on [their 2026-07-28 mode](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/testing.md#against-the-official-sdks).
 
-| Package | What it does |
+## API docs
+
+Each package has a reference page with every type and function, built by [hemopedia](https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia). [Installation](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/installation.md) has the command that adds each one. The `ext` packages follow MCP extensions that are still drafts, so they may change.
+
+| Package | What it has |
 |---|---|
-| [`bloody_mcp`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp) | Has the protocol types, `Handler` for servers and `Client` for clients |
-| [`bloody_mcp.stdio`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/stdio) | Runs a server or client over stdin and stdout |
-| [`bloody_mcp.http`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/http) | Runs them over Streamable HTTP, with OAuth |
-| [`bloody_mcp.ext.tasks`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks) | Lets a tool call finish later |
-| [`bloody_mcp.ext.skills`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/skills) | Offers skill folders to the client's model |
-| [`bloody_mcp.ext.events`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events) | Sends events by polling, stream or webhook |
-| [`bloody_mcp.ext.apps`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/apps) | Gives a tool a user interface |
-| [`bloody_mcp.ext.cards`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards) | Publishes and finds Server Cards |
-| [`bloody_mcp.ext.files`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/files) | Takes files in tool calls and offers downloads |
-| [`bloody_mcp.ext.interceptors`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors) | Checks or changes messages on their way through |
-| [`bloody_mcp.preview`](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview) | Serves the draft 2027-03-30 revision next to the current one |
+| [`bloody_mcp`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp.html) | The protocol types, `Handler` for servers and `Client` for clients |
+| [`bloody_mcp.stdio`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/stdio.html) | Servers and clients over stdin and stdout |
+| [`bloody_mcp.http`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/http.html) | Servers and clients over Streamable HTTP, with OAuth 2.1 |
+| [`bloody_mcp.ext.tasks`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/ext/tasks.html) | Tool calls that finish later |
+| [`bloody_mcp.ext.skills`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/ext/skills.html) | Skill folders for the client's model |
+| [`bloody_mcp.ext.events`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/ext/events.html) | Events by polling, stream or webhook |
+| [`bloody_mcp.ext.apps`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/ext/apps.html) | Tools with a user interface |
+| [`bloody_mcp.ext.cards`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/ext/cards.html) | Server Cards, which describe a server to clients |
+| [`bloody_mcp.ext.files`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/ext/files.html) | Files in tool calls, and downloads |
+| [`bloody_mcp.ext.interceptors`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/ext/interceptors.html) | Checks and changes to messages on their way through |
+| [`bloody_mcp.preview`](https://blood-docs.exe.xyz/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp/preview.html) | The draft 2027-03-30 revision, next to the current one |
 
 ## Guides
 
-- [Servers](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/servers.md): tools, resources, prompts, asking for input, and wrapping layers
-- [Clients](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/clients.md): calls, subscriptions and signing in
-- [HTTP and authorization](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/http.md): deploying a server and checking tokens
-- [Extensions](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/extensions.md): every `ext` package, with examples
-- [Testing](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/testing.md): testing your handler, and how this SDK is tested
+- [Servers](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/servers.md): tools, resources, prompts, and asking the user for input
+- [Clients](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/clients.md): calling a server, subscriptions and signing in
+- [HTTP and authorization](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/http.md): deploying a server and checking tokens
+- [Extensions](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/extensions.md): the `ext` packages, with examples
+- [Testing](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/docs/testing.md): testing your handler, and how this SDK is tested
+
+## Examples
+
+The [Blood docs](https://blood-docs.exe.xyz/mcp.html) run their MCP server on this SDK. Connect an agent to `https://blood-docs.exe.xyz/mcp` to try it, or read [its source](https://github.com/dbettin/blood-docs/blob/main/apps/docsmcp/sdk.blood).
+
+| Example | What it shows |
+|---|---|
+| [`demo-server`](https://github.com/dbettin/bloody-mcp/tree/680cad14304242cf0f7d1fac5a85b4777723e123/examples/demo-server) | Tools, resources and a prompt, over stdio or HTTP |
+| [`stdio-client`](https://github.com/dbettin/bloody-mcp/tree/680cad14304242cf0f7d1fac5a85b4777723e123/examples/stdio-client) | A client that starts a server and calls its tools |
+| [`http-client`](https://github.com/dbettin/bloody-mcp/tree/680cad14304242cf0f7d1fac5a85b4777723e123/examples/http-client) | A client for a server on your own machine |
 
 ## Contributing
 
-Run `blood test` from the repository root. The [demo server](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/examples/demo-server) shows most features in one program:
-
-```sh
-blood build demo_server.main -o /tmp/demo-server
-/tmp/demo-server --http 8000
-```
-
-Report security problems by email, as described in [SECURITY.md](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/SECURITY.md). Blood's own TLS and cryptography are pre-alpha and unaudited, so read that page before you put a server on the internet.
+Run `blood test` from the repository root. Report security problems by email, as [SECURITY.md](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/SECURITY.md) describes. Blood's own TLS and cryptography are pre-alpha and unaudited, so read that page before you put a server on the internet.
 
 ## License
 
-[MIT](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/LICENSE), © 2026 Dave Bettin. This is a community project and isn't affiliated with the Blood language project. Hemo-chan comes from [Blood's website](https://github.com/anomalyco/blood), © 2026 Anomaly, also [MIT](https://github.com/dbettin/bloody-mcp/tree/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/docs/assets/LICENSE).
+A Bloody MCP SDK is released under the [MIT License](https://github.com/dbettin/bloody-mcp/tree/680cad14304242cf0f7d1fac5a85b4777723e123/LICENSE).
+
+Hemo-chan, the blood drop at the top, comes from [Blood's website](https://github.com/anomalyco/blood) and is used under [its MIT License](https://github.com/dbettin/bloody-mcp/tree/680cad14304242cf0f7d1fac5a85b4777723e123/docs/assets/LICENSE).
+
+---
+
+<p align="center">
+  <sub>Made by <a href="https://github.com/dbettin">Dave Bettin</a>. A community project, not affiliated with the Blood language project.</sub>
+</p>

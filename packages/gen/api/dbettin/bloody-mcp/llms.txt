@@ -2,7 +2,7 @@
 
 > Build Model Context Protocol servers and clients in Blood.
 
-Generated from the source with blood 0.0.26.
+Generated from the source with blood 0.0.27.
 
 - [Overview](index.md): the README and every package.
 
@@ -16,6 +16,6 @@ Generated from the source with blood 0.0.26.
 - [bloody_mcp.ext.interceptors](bloody_mcp-ext-interceptors.md): Preview support for the interceptors extension (SEP-2624, `io.modelcontextprotocol/interceptors`): validators, mutators and sinks that an interceptor server offers through `interceptors/list` and `interceptor/invoke`, and the chain an invoker runs them in. The extension is a draft that may still change; add this package only to opt in. 42 public items.
 - [bloody_mcp.ext.skills](bloody_mcp-ext-skills.md): The skills extension (unofficial, from a draft SEP that may change), for servers that offer skills and clients that read them. 17 public items.
 - [bloody_mcp.ext.tasks](bloody_mcp-ext-tasks.md): The tasks extension (unofficial, from a draft SEP that may change). A tool call returns at once and the client polls for its result. 19 public items.
-- [bloody_mcp.http](bloody_mcp-http.md): The MCP Streamable HTTP transport (2026-07-28) over Blood's `http` package. 92 public items.
+- [bloody_mcp.http](bloody_mcp-http.md): The MCP Streamable HTTP transport (2026-07-28) over Blood's `http` package. 94 public items.
 - [bloody_mcp.preview](bloody_mcp-preview.md): Preview support for the planned `2027-03-30` protocol revision: unified typed tool results (SEP-3676) and version tags for primitives (SEP-3681). A server answers requests at `2027-03-30` with these drafts and keeps answering `2026-07-28` requests as `bloody_mcp` does. Both SEPs are drafts that may still change; add this package only to opt in. 63 public items.
 - [bloody_mcp.stdio](bloody_mcp-stdio.md): MCP over stdin and stdout, for servers run by a client and clients that run a server as a child process. 6 public items.

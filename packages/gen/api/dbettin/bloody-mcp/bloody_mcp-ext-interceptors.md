@@ -10,18 +10,18 @@ Preview support for the interceptors extension (SEP-2624, `io.modelcontextprotoc
 <!-- /untrusted -->
 
 ```sh
-blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp/ext/interceptors --name bloody_mcp.ext.interceptors
+blood pkg add github:dbettin/bloody-mcp --rev 680cad14304242cf0f7d1fac5a85b4777723e123 --path pkg/bloody_mcp/ext/interceptors --name bloody_mcp.ext.interceptors
 ```
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain">bloody_mcp.ext.interceptors.Chain</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Chain">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L436" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain">bloody_mcp.ext.interceptors.Chain</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Chain">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L436" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -39,7 +39,7 @@ The interceptors an invoker applies, with their overrides checked.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-new" data-of="bloody_mcp.ext.interceptors.Chain"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-new">bloody_mcp.ext.interceptors.Chain.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L448" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.new on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-new" data-of="bloody_mcp.ext.interceptors.Chain"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-new">bloody_mcp.ext.interceptors.Chain.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L448" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.new on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -54,7 +54,7 @@ overrides that reach events or phases the interceptor doesn't declare.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-start" data-of="bloody_mcp.ext.interceptors.Chain"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-start">bloody_mcp.ext.interceptors.Chain.start</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L521" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.start on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-start" data-of="bloody_mcp.ext.interceptors.Chain"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-start">bloody_mcp.ext.interceptors.Chain.start</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L521" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.start on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -71,7 +71,7 @@ invocation context as a JSON object, or empty.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Call"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Call">bloody_mcp.ext.interceptors.Chain.Call</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L487" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Call on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Call"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Call">bloody_mcp.ext.interceptors.Chain.Call</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L487" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Call on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -87,7 +87,7 @@ One `interceptor/invoke` the invoker sends to server `server`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Entry"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Entry">bloody_mcp.ext.interceptors.Chain.Entry</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L427" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Entry on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Entry"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Entry">bloody_mcp.ext.interceptors.Chain.Entry</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L427" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Entry on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -104,7 +104,7 @@ invoker's overrides.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Error"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Error">bloody_mcp.ext.interceptors.Chain.Error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L442" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Error on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Error"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Error">bloody_mcp.ext.interceptors.Chain.Error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L442" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Error on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -118,7 +118,7 @@ Why a chain can't be built.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Override"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Override">bloody_mcp.ext.interceptors.Chain.Override</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L414" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Override on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Override"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Override">bloody_mcp.ext.interceptors.Chain.Override</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L414" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Override on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -136,7 +136,7 @@ own defaults.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Report"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Report">bloody_mcp.ext.interceptors.Chain.Report</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L654" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Report on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Report"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Report">bloody_mcp.ext.interceptors.Chain.Report</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L654" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Report on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -156,7 +156,7 @@ What a chain decided.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Run">bloody_mcp.ext.interceptors.Chain.Run</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Chain-Run">3 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L496" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Run on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Run">bloody_mcp.ext.interceptors.Chain.Run</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Chain-Run">3 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L496" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Run on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -175,7 +175,7 @@ to `Chain.Run.feed` until there are none, then read `Chain.Run.finish`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Run-feed" data-of="bloody_mcp.ext.interceptors.Chain.Run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Run-feed">bloody_mcp.ext.interceptors.Chain.Run.feed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L582" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Run.feed on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Run-feed" data-of="bloody_mcp.ext.interceptors.Chain.Run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Run-feed">bloody_mcp.ext.interceptors.Chain.Run.feed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L582" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Run.feed on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -190,7 +190,7 @@ result as JSON text, or why it failed (an error response, a timeout, a lost conn
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Run-finish" data-of="bloody_mcp.ext.interceptors.Chain.Run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Run-finish">bloody_mcp.ext.interceptors.Chain.Run.finish</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L671" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Run.finish on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Run-finish" data-of="bloody_mcp.ext.interceptors.Chain.Run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Run-finish">bloody_mcp.ext.interceptors.Chain.Run.finish</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L671" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Run.finish on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -204,7 +204,7 @@ What the run decided. Call it once `Chain.Run.next` returns `.None`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Run-next" data-of="bloody_mcp.ext.interceptors.Chain.Run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Run-next">bloody_mcp.ext.interceptors.Chain.Run.next</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L566" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Run.next on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Chain-Run-next" data-of="bloody_mcp.ext.interceptors.Chain.Run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Chain-Run-next">bloody_mcp.ext.interceptors.Chain.Run.next</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L566" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Chain.Run.next on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -220,7 +220,7 @@ The next invocation to send, or `.None` once the chain has decided.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor">bloody_mcp.ext.interceptors.Interceptor</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Interceptor">4 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L77" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor">bloody_mcp.ext.interceptors.Interceptor</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Interceptor">4 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L77" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -241,7 +241,7 @@ An interceptor, as `interceptors/list` describes it.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-covers" data-of="bloody_mcp.ext.interceptors.Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-covers">bloody_mcp.ext.interceptors.Interceptor.covers</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L119" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.covers on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-covers" data-of="bloody_mcp.ext.interceptors.Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-covers">bloody_mcp.ext.interceptors.Interceptor.covers</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L119" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.covers on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -255,7 +255,7 @@ Whether the interceptor runs on `event` in `phase`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-new" data-of="bloody_mcp.ext.interceptors.Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-new">bloody_mcp.ext.interceptors.Interceptor.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L101" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.new on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-new" data-of="bloody_mcp.ext.interceptors.Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-new">bloody_mcp.ext.interceptors.Interceptor.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L101" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.new on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -269,7 +269,7 @@ An interceptor named `name` of `kind` on `events` in `phase`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-with_hook" data-of="bloody_mcp.ext.interceptors.Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-with_hook">bloody_mcp.ext.interceptors.Interceptor.with_hook</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L106" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.with_hook on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-with_hook" data-of="bloody_mcp.ext.interceptors.Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-with_hook">bloody_mcp.ext.interceptors.Interceptor.with_hook</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L106" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.with_hook on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -283,7 +283,7 @@ The interceptor, also running on `events` in `phase`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-with_priority" data-of="bloody_mcp.ext.interceptors.Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-with_priority">bloody_mcp.ext.interceptors.Interceptor.with_priority</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L114" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.with_priority on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-with_priority" data-of="bloody_mcp.ext.interceptors.Interceptor"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-with_priority">bloody_mcp.ext.interceptors.Interceptor.with_priority</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L114" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.with_priority on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -300,7 +300,7 @@ is the default.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Call"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Call">bloody_mcp.ext.interceptors.Interceptor.Call</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L162" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Call on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Call"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Call">bloody_mcp.ext.interceptors.Interceptor.Call</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L162" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Call on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -317,7 +317,7 @@ The parameters of `interceptor/invoke`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Compat"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Compat">bloody_mcp.ext.interceptors.Interceptor.Compat</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L68" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Compat on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Compat"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Compat">bloody_mcp.ext.interceptors.Interceptor.Compat</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L68" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Compat on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -331,7 +331,7 @@ The protocol versions an interceptor works with.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Hook"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Hook">bloody_mcp.ext.interceptors.Interceptor.Hook</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L60" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Hook on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Hook"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Hook">bloody_mcp.ext.interceptors.Interceptor.Hook</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L60" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Hook on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -346,7 +346,7 @@ interceptor runs on.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Message"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Message">bloody_mcp.ext.interceptors.Interceptor.Message</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L180" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Message on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Message"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Message">bloody_mcp.ext.interceptors.Interceptor.Message</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L180" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Message on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -360,7 +360,7 @@ One finding of a validator.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Page"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Page">bloody_mcp.ext.interceptors.Interceptor.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L155" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Page on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Page"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Page">bloody_mcp.ext.interceptors.Interceptor.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L155" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Page on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -374,7 +374,7 @@ The result of `interceptors/list`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Result"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Result">bloody_mcp.ext.interceptors.Interceptor.Result</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Interceptor-Result">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L190" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Result on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Result"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Result">bloody_mcp.ext.interceptors.Interceptor.Result</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Interceptor-Result">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L190" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Result on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -392,7 +392,7 @@ The result of `interceptor/invoke`: the fields every result has, then those of i
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Result-blocks" data-of="bloody_mcp.ext.interceptors.Interceptor.Result"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Result-blocks">bloody_mcp.ext.interceptors.Interceptor.Result.blocks</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L222" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Result.blocks on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptor-Result-blocks" data-of="bloody_mcp.ext.interceptors.Interceptor.Result"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptor-Result-blocks">bloody_mcp.ext.interceptors.Interceptor.Result.blocks</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L222" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptor.Result.blocks on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -414,7 +414,7 @@ with no severity pass.
 
 ## Enums
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Direction"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Direction">bloody_mcp.ext.interceptors.Direction</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L480" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Direction on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Direction"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Direction">bloody_mcp.ext.interceptors.Direction</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L480" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Direction on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -430,7 +430,7 @@ receiving.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Kind"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Kind">bloody_mcp.ext.interceptors.Kind</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L22" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Kind on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Kind"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Kind">bloody_mcp.ext.interceptors.Kind</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L22" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Kind on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -448,7 +448,7 @@ What kind of interceptor this is.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Mode"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Mode">bloody_mcp.ext.interceptors.Mode</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L43" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Mode on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Mode"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Mode">bloody_mcp.ext.interceptors.Mode</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L43" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Mode on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -463,7 +463,7 @@ or applying it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Phase"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Phase">bloody_mcp.ext.interceptors.Phase</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L34" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Phase on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Phase"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Phase">bloody_mcp.ext.interceptors.Phase</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L34" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Phase on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -477,7 +477,7 @@ Whether an interceptor runs as an operation starts or as it completes.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Severity"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Severity">bloody_mcp.ext.interceptors.Severity</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L51" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Severity on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Severity"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Severity">bloody_mcp.ext.interceptors.Severity</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L51" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Severity on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -491,7 +491,7 @@ How serious a validator's finding is. Only an error blocks.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict">bloody_mcp.ext.interceptors.Verdict</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Verdict">5 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L238" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict">bloody_mcp.ext.interceptors.Verdict</a><a class="ref-of" href="#of-bloody_mcp-ext-interceptors-Verdict">5 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L238" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -513,7 +513,7 @@ What one interceptor decided.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-fail" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-fail">bloody_mcp.ext.interceptors.Verdict.fail</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L253" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.fail on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-fail" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-fail">bloody_mcp.ext.interceptors.Verdict.fail</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L253" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.fail on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -527,7 +527,7 @@ A validator's blocking failure, explained by `message` at `path` (a JSON path, o
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-mutated" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-mutated">bloody_mcp.ext.interceptors.Verdict.mutated</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L263" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.mutated on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-mutated" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-mutated">bloody_mcp.ext.interceptors.Verdict.mutated</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L263" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.mutated on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -541,7 +541,7 @@ A mutator's result: `payload` (JSON text) and whether it differs from what it wa
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-pass" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-pass">bloody_mcp.ext.interceptors.Verdict.pass</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L248" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.pass on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-pass" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-pass">bloody_mcp.ext.interceptors.Verdict.pass</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L248" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.pass on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -555,7 +555,7 @@ A validator's pass.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-recorded" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-recorded">bloody_mcp.ext.interceptors.Verdict.recorded</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L268" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.recorded on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-recorded" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-recorded">bloody_mcp.ext.interceptors.Verdict.recorded</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L268" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.recorded on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -569,7 +569,7 @@ A sink's acknowledgment that it accepted the event.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-warn" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-warn">bloody_mcp.ext.interceptors.Verdict.warn</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L258" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.warn on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Verdict-warn" data-of="bloody_mcp.ext.interceptors.Verdict"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Verdict-warn">bloody_mcp.ext.interceptors.Verdict.warn</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L258" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Verdict.warn on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -588,7 +588,7 @@ A validator's warning, which never blocks.
 
 ## Services
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptors"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptors">bloody_mcp.ext.interceptors.Interceptors</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L273" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptors on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Interceptors"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Interceptors">bloody_mcp.ext.interceptors.Interceptors</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L273" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Interceptors on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -605,7 +605,7 @@ The interceptors an interceptor server offers.
 
 ## Layers
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Enforce"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Enforce">bloody_mcp.ext.interceptors.Enforce</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L327" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Enforce on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Enforce"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Enforce">bloody_mcp.ext.interceptors.Enforce</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L327" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Enforce on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -627,7 +627,7 @@ provide { std.tasks.PoolTasks, Weather, Guards, bloody_mcp.ext.interceptors.Enfo
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-Server"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Server">bloody_mcp.ext.interceptors.Server</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L285" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Server on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-Server"><a class="ref-name" href="#bloody_mcp-ext-interceptors-Server">bloody_mcp.ext.interceptors.Server</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L285" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.Server on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -645,7 +645,7 @@ Serves `interceptors/list` and `interceptor/invoke` for `Interceptors` above the
 
 ## Functions
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-discover"><a class="ref-name" href="#bloody_mcp-ext-interceptors-discover">bloody_mcp.ext.interceptors.discover</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L698" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.discover on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-discover"><a class="ref-name" href="#bloody_mcp-ext-interceptors-discover">bloody_mcp.ext.interceptors.discover</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L698" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.discover on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -659,7 +659,7 @@ The interceptors server `c` offers, optionally only those hooked on `event`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-dispatch_sinks"><a class="ref-name" href="#bloody_mcp-ext-interceptors-dispatch_sinks">bloody_mcp.ext.interceptors.dispatch_sinks</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L723" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.dispatch_sinks on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-dispatch_sinks"><a class="ref-name" href="#bloody_mcp-ext-interceptors-dispatch_sinks">bloody_mcp.ext.interceptors.dispatch_sinks</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L723" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.dispatch_sinks on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -674,7 +674,7 @@ operation the chain guarded has gone ahead.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-run">bloody_mcp.ext.interceptors.run</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L706" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.run on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-run"><a class="ref-name" href="#bloody_mcp-ext-interceptors-run">bloody_mcp.ext.interceptors.run</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L706" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.run on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -693,7 +693,7 @@ in the report for `dispatch_sinks`.
 
 ## Constants
 
-<div class="ref-item" id="bloody_mcp-ext-interceptors-EXTENSION"><a class="ref-name" href="#bloody_mcp-ext-interceptors-EXTENSION">bloody_mcp.ext.interceptors.EXTENSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.EXTENSION on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-interceptors-EXTENSION"><a class="ref-name" href="#bloody_mcp-ext-interceptors-EXTENSION">bloody_mcp.ext.interceptors.EXTENSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.ext.interceptors.EXTENSION on GitHub">pkg/bloody_mcp/ext/interceptors/interceptors.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -717,4 +717,4 @@ The extension identifier.
 
 | File | Items |
 |---|---|
-| [pkg/bloody_mcp/ext/interceptors/interceptors.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/interceptors/interceptors.blood) | 42 |
+| [pkg/bloody_mcp/ext/interceptors/interceptors.blood](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/interceptors/interceptors.blood) | 42 |

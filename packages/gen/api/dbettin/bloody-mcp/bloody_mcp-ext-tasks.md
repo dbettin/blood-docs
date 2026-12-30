@@ -10,18 +10,18 @@ The tasks extension (unofficial, from a draft SEP that may change). A tool call 
 <!-- /untrusted -->
 
 ```sh
-blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp/ext/tasks --name bloody_mcp.ext.tasks
+blood pkg add github:dbettin/bloody-mcp --rev 680cad14304242cf0f7d1fac5a85b4777723e123 --path pkg/bloody_mcp/ext/tasks --name bloody_mcp.ext.tasks
 ```
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-Job"><a class="ref-name" href="#bloody_mcp-ext-tasks-Job">bloody_mcp.ext.tasks.Job</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L36" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Job on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-Job"><a class="ref-name" href="#bloody_mcp-ext-tasks-Job">bloody_mcp.ext.tasks.Job</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L36" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Job on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -41,7 +41,7 @@ handler gave them to `start`.
 
 ## Enums
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-Status"><a class="ref-name" href="#bloody_mcp-ext-tasks-Status">bloody_mcp.ext.tasks.Status</a><a class="ref-of" href="#of-bloody_mcp-ext-tasks-Status">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L11" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Status on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-Status"><a class="ref-name" href="#bloody_mcp-ext-tasks-Status">bloody_mcp.ext.tasks.Status</a><a class="ref-of" href="#of-bloody_mcp-ext-tasks-Status">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L11" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Status on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -59,7 +59,7 @@ Where a task stands. `Completed`, `Failed` and `Cancelled` are final.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-Status-is_final" data-of="bloody_mcp.ext.tasks.Status"><a class="ref-name" href="#bloody_mcp-ext-tasks-Status-is_final">bloody_mcp.ext.tasks.Status.is_final</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L29" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Status.is_final on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-Status-is_final" data-of="bloody_mcp.ext.tasks.Status"><a class="ref-name" href="#bloody_mcp-ext-tasks-Status-is_final">bloody_mcp.ext.tasks.Status.is_final</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L29" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Status.is_final on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -71,7 +71,7 @@ pub fn bloody_mcp.ext.tasks.Status.is_final(s: Status) -> bool
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-Status-to_str" data-of="bloody_mcp.ext.tasks.Status"><a class="ref-name" href="#bloody_mcp-ext-tasks-Status-to_str">bloody_mcp.ext.tasks.Status.to_str</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Status.to_str on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-Status-to_str" data-of="bloody_mcp.ext.tasks.Status"><a class="ref-name" href="#bloody_mcp-ext-tasks-Status-to_str">bloody_mcp.ext.tasks.Status.to_str</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Status.to_str on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -88,7 +88,7 @@ pub fn bloody_mcp.ext.tasks.Status.to_str(s: Status) -> str
 
 ## Services
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-Store"><a class="ref-name" href="#bloody_mcp-ext-tasks-Store">bloody_mcp.ext.tasks.Store</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L50" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Store on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-Store"><a class="ref-name" href="#bloody_mcp-ext-tasks-Store">bloody_mcp.ext.tasks.Store</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L50" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Store on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -102,7 +102,7 @@ Keeps tasks, and the jobs not yet picked up, for the server's lifetime.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-Work"><a class="ref-name" href="#bloody_mcp-ext-tasks-Work">bloody_mcp.ext.tasks.Work</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L45" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Work on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-Work"><a class="ref-name" href="#bloody_mcp-ext-tasks-Work">bloody_mcp.ext.tasks.Work</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L45" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Work on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -120,7 +120,7 @@ Runs a task's work on a worker thread, reporting through `status`, `input`,
 
 ## Layers
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-Store-Memory"><a class="ref-name" href="#bloody_mcp-ext-tasks-Store-Memory">bloody_mcp.ext.tasks.Store.Memory</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L106" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Store.Memory on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-Store-Memory"><a class="ref-name" href="#bloody_mcp-ext-tasks-Store-Memory">bloody_mcp.ext.tasks.Store.Memory</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L106" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.Store.Memory on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -138,7 +138,7 @@ process ends. Clients are told to poll every `poll_interval`.
 
 ## Functions
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-complete"><a class="ref-name" href="#bloody_mcp-ext-tasks-complete">bloody_mcp.ext.tasks.complete</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L526" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.complete on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-complete"><a class="ref-name" href="#bloody_mcp-ext-tasks-complete">bloody_mcp.ext.tasks.complete</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L526" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.complete on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -152,7 +152,7 @@ Finishes the task with `result`, what the tool call would have returned.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-error"><a class="ref-name" href="#bloody_mcp-ext-tasks-error">bloody_mcp.ext.tasks.error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L533" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.error on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-error"><a class="ref-name" href="#bloody_mcp-ext-tasks-error">bloody_mcp.ext.tasks.error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L533" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.error on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -166,7 +166,7 @@ Fails the task with `error`, as if the tool call had failed with it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-input"><a class="ref-name" href="#bloody_mcp-ext-tasks-input">bloody_mcp.ext.tasks.input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L511" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.input on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-input"><a class="ref-name" href="#bloody_mcp-ext-tasks-input">bloody_mcp.ext.tasks.input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L511" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.input on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -182,7 +182,7 @@ the task.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-request"><a class="ref-name" href="#bloody_mcp-ext-tasks-request">bloody_mcp.ext.tasks.request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L409" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.request on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-request"><a class="ref-name" href="#bloody_mcp-ext-tasks-request">bloody_mcp.ext.tasks.request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L409" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.request on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -197,7 +197,7 @@ from `bloody_mcp.Handler.extension_request`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-run_workers"><a class="ref-name" href="#bloody_mcp-ext-tasks-run_workers">bloody_mcp.ext.tasks.run_workers</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L465" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.run_workers on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-run_workers"><a class="ref-name" href="#bloody_mcp-ext-tasks-run_workers">bloody_mcp.ext.tasks.run_workers</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L465" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.run_workers on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -218,7 +218,7 @@ next to the server, and close the store when the server stops:
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-sleep"><a class="ref-name" href="#bloody_mcp-ext-tasks-sleep">bloody_mcp.ext.tasks.sleep</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L497" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.sleep on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-sleep"><a class="ref-name" href="#bloody_mcp-ext-tasks-sleep">bloody_mcp.ext.tasks.sleep</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L497" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.sleep on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -232,7 +232,7 @@ Sleeps for `d`, waking early when the task is cancelled. `false` when it was.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-start"><a class="ref-name" href="#bloody_mcp-ext-tasks-start">bloody_mcp.ext.tasks.start</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L400" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.start on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-start"><a class="ref-name" href="#bloody_mcp-ext-tasks-start">bloody_mcp.ext.tasks.start</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L400" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.start on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -248,7 +248,7 @@ extension. Return its result from `call_tool`; the task handle replaces it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-status"><a class="ref-name" href="#bloody_mcp-ext-tasks-status">bloody_mcp.ext.tasks.status</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L492" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.status on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-status"><a class="ref-name" href="#bloody_mcp-ext-tasks-status">bloody_mcp.ext.tasks.status</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L492" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.status on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -262,7 +262,7 @@ Sets the task's status message.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-wanted"><a class="ref-name" href="#bloody_mcp-ext-tasks-wanted">bloody_mcp.ext.tasks.wanted</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L393" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.wanted on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-wanted"><a class="ref-name" href="#bloody_mcp-ext-tasks-wanted">bloody_mcp.ext.tasks.wanted</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L393" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.wanted on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -276,7 +276,7 @@ Whether the request lets the server answer with a task.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-work"><a class="ref-name" href="#bloody_mcp-ext-tasks-work">bloody_mcp.ext.tasks.work</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L477" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.work on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-work"><a class="ref-name" href="#bloody_mcp-ext-tasks-work">bloody_mcp.ext.tasks.work</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L477" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.work on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -293,7 +293,7 @@ Runs queued jobs until the store closes.
 
 ## Constants
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-EXTENSION"><a class="ref-name" href="#bloody_mcp-ext-tasks-EXTENSION">bloody_mcp.ext.tasks.EXTENSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L7" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.EXTENSION on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-EXTENSION"><a class="ref-name" href="#bloody_mcp-ext-tasks-EXTENSION">bloody_mcp.ext.tasks.EXTENSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L7" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.EXTENSION on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -307,7 +307,7 @@ The tasks extension's identifier.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-tasks-MAX_PER_OWNER"><a class="ref-name" href="#bloody_mcp-ext-tasks-MAX_PER_OWNER">bloody_mcp.ext.tasks.MAX_PER_OWNER</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood#L102" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.MAX_PER_OWNER on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-tasks-MAX_PER_OWNER"><a class="ref-name" href="#bloody_mcp-ext-tasks-MAX_PER_OWNER">bloody_mcp.ext.tasks.MAX_PER_OWNER</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood#L102" target="_blank" rel="noopener" title="bloody_mcp.ext.tasks.MAX_PER_OWNER on GitHub">pkg/bloody_mcp/ext/tasks/tasks.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -332,4 +332,4 @@ oldest finished one, and is refused while all of them are still running.
 
 | File | Items |
 |---|---|
-| [pkg/bloody_mcp/ext/tasks/tasks.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/tasks/tasks.blood) | 19 |
+| [pkg/bloody_mcp/ext/tasks/tasks.blood](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/tasks/tasks.blood) | 19 |

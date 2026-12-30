@@ -10,18 +10,18 @@ Preview support for Server Cards (SEP-2127, extension `io.modelcontextprotocol/s
 <!-- /untrusted -->
 
 ```sh
-blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp/ext/cards --name bloody_mcp.ext.cards
+blood pkg add github:dbettin/bloody-mcp --rev 680cad14304242cf0f7d1fac5a85b4777723e123 --path pkg/bloody_mcp/ext/cards --name bloody_mcp.ext.cards
 ```
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog">bloody_mcp.ext.cards.Catalog</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Catalog">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L346" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog">bloody_mcp.ext.cards.Catalog</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Catalog">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L346" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -39,7 +39,7 @@ An AI Catalog: the AI artifacts a domain publishes, here MCP Server Cards.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Catalog-cards" data-of="bloody_mcp.ext.cards.Catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog-cards">bloody_mcp.ext.cards.Catalog.cards</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L354" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog.cards on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Catalog-cards" data-of="bloody_mcp.ext.cards.Catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog-cards">bloody_mcp.ext.cards.Catalog.cards</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L354" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog.cards on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -53,7 +53,7 @@ The entries that hold Server Cards, by `url` or inline.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Catalog-check" data-of="bloody_mcp.ext.cards.Catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog-check">bloody_mcp.ext.cards.Catalog.check</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L364" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog.check on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Catalog-check" data-of="bloody_mcp.ext.cards.Catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog-check">bloody_mcp.ext.cards.Catalog.check</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L364" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog.check on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -70,7 +70,7 @@ Checks each entry: an identifier, and exactly one of `url` (an http or https URL
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Catalog-Entry"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog-Entry">bloody_mcp.ext.cards.Catalog.Entry</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L320" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog.Entry on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Catalog-Entry"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog-Entry">bloody_mcp.ext.cards.Catalog.Entry</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L320" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog.Entry on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -84,7 +84,7 @@ One entry of an AI Catalog: a card by `url`, or inline as `data`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Catalog-Host"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog-Host">bloody_mcp.ext.cards.Catalog.Host</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L333" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog.Host on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Catalog-Host"><a class="ref-name" href="#bloody_mcp-ext-cards-Catalog-Host">bloody_mcp.ext.cards.Catalog.Host</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L333" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Catalog.Host on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -98,7 +98,7 @@ Who publishes a catalog.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Document"><a class="ref-name" href="#bloody_mcp-ext-cards-Document">bloody_mcp.ext.cards.Document</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L439" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Document on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Document"><a class="ref-name" href="#bloody_mcp-ext-cards-Document">bloody_mcp.ext.cards.Document</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L439" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Document on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -112,7 +112,7 @@ One document `Serve` answers.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Documents"><a class="ref-name" href="#bloody_mcp-ext-cards-Documents">bloody_mcp.ext.cards.Documents</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L447" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Documents on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Documents"><a class="ref-name" href="#bloody_mcp-ext-cards-Documents">bloody_mcp.ext.cards.Documents</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L447" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Documents on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -126,7 +126,7 @@ The documents of a `Site`, checked and written once, for `Serve`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Error"><a class="ref-name" href="#bloody_mcp-ext-cards-Error">bloody_mcp.ext.cards.Error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L187" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Error on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Error"><a class="ref-name" href="#bloody_mcp-ext-cards-Error">bloody_mcp.ext.cards.Error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L187" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Error on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -140,7 +140,7 @@ Why a card, catalog or fetched document isn't valid.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Header"><a class="ref-name" href="#bloody_mcp-ext-cards-Header">bloody_mcp.ext.cards.Header</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Header">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L56" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Header on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Header"><a class="ref-name" href="#bloody_mcp-ext-cards-Header">bloody_mcp.ext.cards.Header</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Header">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L56" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Header on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -160,7 +160,7 @@ An HTTP header a remote requires or accepts (`KeyValueInput` in the schema).
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Header-required" data-of="bloody_mcp.ext.cards.Header"><a class="ref-name" href="#bloody_mcp-ext-cards-Header-required">bloody_mcp.ext.cards.Header.required</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L80" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Header.required on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Header-required" data-of="bloody_mcp.ext.cards.Header"><a class="ref-name" href="#bloody_mcp-ext-cards-Header-required">bloody_mcp.ext.cards.Header.required</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L80" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Header.required on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -176,7 +176,7 @@ A header the user must supply, such as an API key: required, and secret when `se
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Hosted"><a class="ref-name" href="#bloody_mcp-ext-cards-Hosted">bloody_mcp.ext.cards.Hosted</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Hosted">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L382" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Hosted on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Hosted"><a class="ref-name" href="#bloody_mcp-ext-cards-Hosted">bloody_mcp.ext.cards.Hosted</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Hosted">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L382" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Hosted on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -198,7 +198,7 @@ A card and where it's served: `card_url` of its first remote.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Hosted-entry" data-of="bloody_mcp.ext.cards.Hosted"><a class="ref-name" href="#bloody_mcp-ext-cards-Hosted-entry">bloody_mcp.ext.cards.Hosted.entry</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L402" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Hosted.entry on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Hosted-entry" data-of="bloody_mcp.ext.cards.Hosted"><a class="ref-name" href="#bloody_mcp-ext-cards-Hosted-entry">bloody_mcp.ext.cards.Hosted.entry</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L402" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Hosted.entry on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -212,7 +212,7 @@ How the catalog lists this card.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Hosted-new" data-of="bloody_mcp.ext.cards.Hosted"><a class="ref-name" href="#bloody_mcp-ext-cards-Hosted-new">bloody_mcp.ext.cards.Hosted.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L393" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Hosted.new on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Hosted-new" data-of="bloody_mcp.ext.cards.Hosted"><a class="ref-name" href="#bloody_mcp-ext-cards-Hosted-new">bloody_mcp.ext.cards.Hosted.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L393" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Hosted.new on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -228,7 +228,7 @@ pub fn bloody_mcp.ext.cards.Hosted.new(card: ServerCard) -> Hosted fails { Error
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Icon"><a class="ref-name" href="#bloody_mcp-ext-cards-Icon">bloody_mcp.ext.cards.Icon</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L133" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Icon on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Icon"><a class="ref-name" href="#bloody_mcp-ext-cards-Icon">bloody_mcp.ext.cards.Icon</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L133" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Icon on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -244,7 +244,7 @@ An icon a client can show.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Input"><a class="ref-name" href="#bloody_mcp-ext-cards-Input">bloody_mcp.ext.cards.Input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L32" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Input on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Input"><a class="ref-name" href="#bloody_mcp-ext-cards-Input">bloody_mcp.ext.cards.Input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L32" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Input on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -261,7 +261,7 @@ A value a user supplies or a card presets, for a remote's URL variables and head
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Remote"><a class="ref-name" href="#bloody_mcp-ext-cards-Remote">bloody_mcp.ext.cards.Remote</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Remote">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L87" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Remote on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Remote"><a class="ref-name" href="#bloody_mcp-ext-cards-Remote">bloody_mcp.ext.cards.Remote</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Remote">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L87" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Remote on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -283,7 +283,7 @@ Where and how to connect to the server over HTTP.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Remote-streamable_http" data-of="bloody_mcp.ext.cards.Remote"><a class="ref-name" href="#bloody_mcp-ext-cards-Remote-streamable_http">bloody_mcp.ext.cards.Remote.streamable_http</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L106" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Remote.streamable_http on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Remote-streamable_http" data-of="bloody_mcp.ext.cards.Remote"><a class="ref-name" href="#bloody_mcp-ext-cards-Remote-streamable_http">bloody_mcp.ext.cards.Remote.streamable_http</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L106" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Remote.streamable_http on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -297,7 +297,7 @@ A Streamable HTTP remote at `url` that speaks the protocol versions this SDK spe
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Remote-with_header" data-of="bloody_mcp.ext.cards.Remote"><a class="ref-name" href="#bloody_mcp-ext-cards-Remote-with_header">bloody_mcp.ext.cards.Remote.with_header</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L111" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Remote.with_header on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Remote-with_header" data-of="bloody_mcp.ext.cards.Remote"><a class="ref-name" href="#bloody_mcp-ext-cards-Remote-with_header">bloody_mcp.ext.cards.Remote.with_header</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L111" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Remote.with_header on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -313,7 +313,7 @@ The remote with `header` added.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Repository"><a class="ref-name" href="#bloody_mcp-ext-cards-Repository">bloody_mcp.ext.cards.Repository</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L120" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Repository on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Repository"><a class="ref-name" href="#bloody_mcp-ext-cards-Repository">bloody_mcp.ext.cards.Repository</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L120" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Repository on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -329,7 +329,7 @@ Where the server's source lives.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-ServerCard"><a class="ref-name" href="#bloody_mcp-ext-cards-ServerCard">bloody_mcp.ext.cards.ServerCard</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-ServerCard">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L148" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.ServerCard on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-ServerCard"><a class="ref-name" href="#bloody_mcp-ext-cards-ServerCard">bloody_mcp.ext.cards.ServerCard</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-ServerCard">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L148" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.ServerCard on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -352,7 +352,7 @@ prompts or resources, which a client reads at run time.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-ServerCard-check" data-of="bloody_mcp.ext.cards.ServerCard"><a class="ref-name" href="#bloody_mcp-ext-cards-ServerCard-check">bloody_mcp.ext.cards.ServerCard.check</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L196" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.ServerCard.check on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-ServerCard-check" data-of="bloody_mcp.ext.cards.ServerCard"><a class="ref-name" href="#bloody_mcp-ext-cards-ServerCard-check">bloody_mcp.ext.cards.ServerCard.check</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L196" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.ServerCard.check on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -366,7 +366,7 @@ Checks the card against the schema's rules, failing with the first one it breaks
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-ServerCard-from_info" data-of="bloody_mcp.ext.cards.ServerCard"><a class="ref-name" href="#bloody_mcp-ext-cards-ServerCard-from_info">bloody_mcp.ext.cards.ServerCard.from_info</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L174" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.ServerCard.from_info on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-ServerCard-from_info" data-of="bloody_mcp.ext.cards.ServerCard"><a class="ref-name" href="#bloody_mcp-ext-cards-ServerCard-from_info">bloody_mcp.ext.cards.ServerCard.from_info</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L174" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.ServerCard.from_info on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -384,7 +384,7 @@ identity in `info`, reached at the Streamable HTTP endpoint `url`. Its descripti
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Site"><a class="ref-name" href="#bloody_mcp-ext-cards-Site">bloody_mcp.ext.cards.Site</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Site">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L408" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Site on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Site"><a class="ref-name" href="#bloody_mcp-ext-cards-Site">bloody_mcp.ext.cards.Site</a><a class="ref-of" href="#of-bloody_mcp-ext-cards-Site">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L408" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Site on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -407,7 +407,7 @@ them and `extra` entries, at `CATALOG_PATH`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Site-catalog_document" data-of="bloody_mcp.ext.cards.Site"><a class="ref-name" href="#bloody_mcp-ext-cards-Site-catalog_document">bloody_mcp.ext.cards.Site.catalog_document</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L422" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Site.catalog_document on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Site-catalog_document" data-of="bloody_mcp.ext.cards.Site"><a class="ref-name" href="#bloody_mcp-ext-cards-Site-catalog_document">bloody_mcp.ext.cards.Site.catalog_document</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L422" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Site.catalog_document on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -422,7 +422,7 @@ entry is invalid.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Site-documents" data-of="bloody_mcp.ext.cards.Site"><a class="ref-name" href="#bloody_mcp-ext-cards-Site-documents">bloody_mcp.ext.cards.Site.documents</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L453" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Site.documents on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Site-documents" data-of="bloody_mcp.ext.cards.Site"><a class="ref-name" href="#bloody_mcp-ext-cards-Site-documents">bloody_mcp.ext.cards.Site.documents</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L453" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Site.documents on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -441,7 +441,7 @@ The site's documents, failing when its catalog is invalid or two documents share
 
 ## Layers
 
-<div class="ref-item" id="bloody_mcp-ext-cards-Serve"><a class="ref-name" href="#bloody_mcp-ext-cards-Serve">bloody_mcp.ext.cards.Serve</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L499" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Serve on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-Serve"><a class="ref-name" href="#bloody_mcp-ext-cards-Serve">bloody_mcp.ext.cards.Serve</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L499" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.Serve on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -459,7 +459,7 @@ other request.
 
 ## Functions
 
-<div class="ref-item" id="bloody_mcp-ext-cards-card_url"><a class="ref-name" href="#bloody_mcp-ext-cards-card_url">bloody_mcp.ext.cards.card_url</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L282" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.card_url on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-card_url"><a class="ref-name" href="#bloody_mcp-ext-cards-card_url">bloody_mcp.ext.cards.card_url</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L282" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.card_url on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -474,7 +474,7 @@ query or fragment, plus `/server-card`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-catalog_identifier"><a class="ref-name" href="#bloody_mcp-ext-cards-catalog_identifier">bloody_mcp.ext.cards.catalog_identifier</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L302" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.catalog_identifier on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-catalog_identifier"><a class="ref-name" href="#bloody_mcp-ext-cards-catalog_identifier">bloody_mcp.ext.cards.catalog_identifier</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L302" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.catalog_identifier on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -489,7 +489,7 @@ labels reversed>:mcp:<name>`, so `com.example/weather` is `urn:air:example.com:m
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-discover"><a class="ref-name" href="#bloody_mcp-ext-cards-discover">bloody_mcp.ext.cards.discover</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L572" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.discover on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-discover"><a class="ref-name" href="#bloody_mcp-ext-cards-discover">bloody_mcp.ext.cards.discover</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L572" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.discover on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -504,7 +504,7 @@ fetched. Fails on the first card it can't read.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-etag"><a class="ref-name" href="#bloody_mcp-ext-cards-etag">bloody_mcp.ext.cards.etag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L492" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.etag on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-etag"><a class="ref-name" href="#bloody_mcp-ext-cards-etag">bloody_mcp.ext.cards.etag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L492" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.etag on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -518,7 +518,7 @@ A strong entity tag: the base64 SHA-256 of `body`, quoted.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-fetch_card"><a class="ref-name" href="#bloody_mcp-ext-cards-fetch_card">bloody_mcp.ext.cards.fetch_card</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L566" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.fetch_card on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-fetch_card"><a class="ref-name" href="#bloody_mcp-ext-cards-fetch_card">bloody_mcp.ext.cards.fetch_card</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L566" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.fetch_card on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -532,7 +532,7 @@ The Server Card at `url`, asked for with its media type.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-fetch_catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-fetch_catalog">bloody_mcp.ext.cards.fetch_catalog</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L559" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.fetch_catalog on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-fetch_catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-fetch_catalog">bloody_mcp.ext.cards.fetch_catalog</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L559" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.fetch_catalog on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -547,7 +547,7 @@ The AI Catalog of the domain at `origin` (such as `https://example.com`), from
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-parse_card"><a class="ref-name" href="#bloody_mcp-ext-cards-parse_card">bloody_mcp.ext.cards.parse_card</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L551" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.parse_card on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-parse_card"><a class="ref-name" href="#bloody_mcp-ext-cards-parse_card">bloody_mcp.ext.cards.parse_card</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L551" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.parse_card on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -561,7 +561,7 @@ pub fn bloody_mcp.ext.cards.parse_card(body: str) -> ServerCard fails { Error }
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-parse_catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-parse_catalog">bloody_mcp.ext.cards.parse_catalog</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L544" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.parse_catalog on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-parse_catalog"><a class="ref-name" href="#bloody_mcp-ext-cards-parse_catalog">bloody_mcp.ext.cards.parse_catalog</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L544" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.parse_catalog on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -575,7 +575,7 @@ pub fn bloody_mcp.ext.cards.parse_catalog(body: str) -> Catalog fails { Error }
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-respond"><a class="ref-name" href="#bloody_mcp-ext-cards-respond">bloody_mcp.ext.cards.respond</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L469" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.respond on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-respond"><a class="ref-name" href="#bloody_mcp-ext-cards-respond">bloody_mcp.ext.cards.respond</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L469" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.respond on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -592,7 +592,7 @@ but `GET`, `HEAD` and `OPTIONS`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-url_path"><a class="ref-name" href="#bloody_mcp-ext-cards-url_path">bloody_mcp.ext.cards.url_path</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L291" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.url_path on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-url_path"><a class="ref-name" href="#bloody_mcp-ext-cards-url_path">bloody_mcp.ext.cards.url_path</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L291" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.url_path on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -609,7 +609,7 @@ The path part of `url` (`/` when it has none), without its query or fragment.
 
 ## Constants
 
-<div class="ref-item" id="bloody_mcp-ext-cards-CARD_SCHEMA"><a class="ref-name" href="#bloody_mcp-ext-cards-CARD_SCHEMA">bloody_mcp.ext.cards.CARD_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CARD_SCHEMA on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-CARD_SCHEMA"><a class="ref-name" href="#bloody_mcp-ext-cards-CARD_SCHEMA">bloody_mcp.ext.cards.CARD_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CARD_SCHEMA on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -623,7 +623,7 @@ The JSON Schema every card names in `$schema`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-CARD_SUFFIX"><a class="ref-name" href="#bloody_mcp-ext-cards-CARD_SUFFIX">bloody_mcp.ext.cards.CARD_SUFFIX</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L23" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CARD_SUFFIX on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-CARD_SUFFIX"><a class="ref-name" href="#bloody_mcp-ext-cards-CARD_SUFFIX">bloody_mcp.ext.cards.CARD_SUFFIX</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L23" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CARD_SUFFIX on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -637,7 +637,7 @@ The suffix a card's location adds to the MCP endpoint's URL.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-CARD_TYPE"><a class="ref-name" href="#bloody_mcp-ext-cards-CARD_TYPE">bloody_mcp.ext.cards.CARD_TYPE</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CARD_TYPE on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-CARD_TYPE"><a class="ref-name" href="#bloody_mcp-ext-cards-CARD_TYPE">bloody_mcp.ext.cards.CARD_TYPE</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CARD_TYPE on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -651,7 +651,7 @@ The media type of a Server Card.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-CATALOG_PATH"><a class="ref-name" href="#bloody_mcp-ext-cards-CATALOG_PATH">bloody_mcp.ext.cards.CATALOG_PATH</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CATALOG_PATH on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-CATALOG_PATH"><a class="ref-name" href="#bloody_mcp-ext-cards-CATALOG_PATH">bloody_mcp.ext.cards.CATALOG_PATH</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CATALOG_PATH on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -665,7 +665,7 @@ Where a domain publishes its AI Catalog.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-CATALOG_TYPE"><a class="ref-name" href="#bloody_mcp-ext-cards-CATALOG_TYPE">bloody_mcp.ext.cards.CATALOG_TYPE</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CATALOG_TYPE on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-CATALOG_TYPE"><a class="ref-name" href="#bloody_mcp-ext-cards-CATALOG_TYPE">bloody_mcp.ext.cards.CATALOG_TYPE</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.CATALOG_TYPE on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -679,7 +679,7 @@ The media type of an AI Catalog.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-EXTENSION"><a class="ref-name" href="#bloody_mcp-ext-cards-EXTENSION">bloody_mcp.ext.cards.EXTENSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L13" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.EXTENSION on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-EXTENSION"><a class="ref-name" href="#bloody_mcp-ext-cards-EXTENSION">bloody_mcp.ext.cards.EXTENSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L13" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.EXTENSION on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -693,7 +693,7 @@ The extension identifier.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-cards-MAX_DOCUMENT_BYTES"><a class="ref-name" href="#bloody_mcp-ext-cards-MAX_DOCUMENT_BYTES">bloody_mcp.ext.cards.MAX_DOCUMENT_BYTES</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood#L541" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.MAX_DOCUMENT_BYTES on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-cards-MAX_DOCUMENT_BYTES"><a class="ref-name" href="#bloody_mcp-ext-cards-MAX_DOCUMENT_BYTES">bloody_mcp.ext.cards.MAX_DOCUMENT_BYTES</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood#L541" target="_blank" rel="noopener" title="bloody_mcp.ext.cards.MAX_DOCUMENT_BYTES on GitHub">pkg/bloody_mcp/ext/cards/cards.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -717,4 +717,4 @@ The largest discovery document `fetch_catalog` and `fetch_card` read, 1 MiB.
 
 | File | Items |
 |---|---|
-| [pkg/bloody_mcp/ext/cards/cards.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/cards/cards.blood) | 43 |
+| [pkg/bloody_mcp/ext/cards/cards.blood](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/ext/cards/cards.blood) | 43 |

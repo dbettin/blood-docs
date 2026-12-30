@@ -12,7 +12,7 @@ Lock {
       name: "bloody_mcp"
       url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
-      commit: "f6b1bff17872018fc4a8367d509dd6298e01c1bc"
+      commit: "680cad14304242cf0f7d1fac5a85b4777723e123"
       hash: "blake3:d63bba4f78a163b12f26f0afa1186baac510cb0af7daedfc5559eb4a092c6bc3"
       path: "pkg/bloody_mcp"
       deps: ["jsonrpc"]
@@ -22,7 +22,7 @@ Lock {
       name: "bloody_mcp.http"
       url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
-      commit: "f6b1bff17872018fc4a8367d509dd6298e01c1bc"
+      commit: "680cad14304242cf0f7d1fac5a85b4777723e123"
       hash: "blake3:b7a4a6175158eeb54b602cc027f1fd657e6d9e6c3bfee7fac43b8c5c293c5460"
       path: "pkg/bloody_mcp/http"
       deps: ["bloody_mcp", "http", "jsonrpc", "tls"]
@@ -32,7 +32,7 @@ Lock {
       name: "bloody_mcp.stdio"
       url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
-      commit: "f6b1bff17872018fc4a8367d509dd6298e01c1bc"
+      commit: "680cad14304242cf0f7d1fac5a85b4777723e123"
       hash: "blake3:a1fffe4bfcf18b58d3da99dfd35cab5610250720946a4806812b3909d0d89629"
       path: "pkg/bloody_mcp/stdio"
       deps: ["bloody_mcp", "jsonrpc"]

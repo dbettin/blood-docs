@@ -10,18 +10,18 @@ Preview support for the planned `2027-03-30` protocol revision: unified typed to
 <!-- /untrusted -->
 
 ```sh
-blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp/preview --name bloody_mcp.preview
+blood pkg add github:dbettin/bloody-mcp --rev 680cad14304242cf0f7d1fac5a85b4777723e123 --path pkg/bloody_mcp/preview --name bloody_mcp.preview
 ```
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="bloody_mcp-preview-Called"><a class="ref-name" href="#bloody_mcp-preview-Called">bloody_mcp.preview.Called</a><a class="ref-of" href="#of-bloody_mcp-preview-Called">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.preview.Called on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Called"><a class="ref-name" href="#bloody_mcp-preview-Called">bloody_mcp.preview.Called</a><a class="ref-of" href="#of-bloody_mcp-preview-Called">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.preview.Called on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -43,7 +43,7 @@ A completed typed tool call.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-preview-Called-decode" data-of="bloody_mcp.preview.Called"><a class="ref-name" href="#bloody_mcp-preview-Called-decode">bloody_mcp.preview.Called.decode</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L34" target="_blank" rel="noopener" title="bloody_mcp.preview.Called.decode on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Called-decode" data-of="bloody_mcp.preview.Called"><a class="ref-name" href="#bloody_mcp-preview-Called-decode">bloody_mcp.preview.Called.decode</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L34" target="_blank" rel="noopener" title="bloody_mcp.preview.Called.decode on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -57,7 +57,7 @@ Decodes the value as `T`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Called-text" data-of="bloody_mcp.preview.Called"><a class="ref-name" href="#bloody_mcp-preview-Called-text">bloody_mcp.preview.Called.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L29" target="_blank" rel="noopener" title="bloody_mcp.preview.Called.text on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Called-text" data-of="bloody_mcp.preview.Called"><a class="ref-name" href="#bloody_mcp-preview-Called-text">bloody_mcp.preview.Called.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L29" target="_blank" rel="noopener" title="bloody_mcp.preview.Called.text on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -74,7 +74,7 @@ text, not the quoted JSON.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-preview-Options"><a class="ref-name" href="#bloody_mcp-preview-Options">bloody_mcp.preview.Options</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L193" target="_blank" rel="noopener" title="bloody_mcp.preview.Options on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Options"><a class="ref-name" href="#bloody_mcp-preview-Options">bloody_mcp.preview.Options</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L193" target="_blank" rel="noopener" title="bloody_mcp.preview.Options on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -91,7 +91,7 @@ How a `Revision` server treats version tags.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Registry"><a class="ref-name" href="#bloody_mcp-preview-Registry">bloody_mcp.preview.Registry</a><a class="ref-of" href="#of-bloody_mcp-preview-Registry">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L38" target="_blank" rel="noopener" title="bloody_mcp.preview.Registry on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Registry"><a class="ref-name" href="#bloody_mcp-preview-Registry">bloody_mcp.preview.Registry</a><a class="ref-of" href="#of-bloody_mcp-preview-Registry">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L38" target="_blank" rel="noopener" title="bloody_mcp.preview.Registry on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -110,7 +110,7 @@ Schema documents a validation can reference by absolute `$id`, besides the built
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-preview-Registry-from_schemas" data-of="bloody_mcp.preview.Registry"><a class="ref-name" href="#bloody_mcp-preview-Registry-from_schemas">bloody_mcp.preview.Registry.from_schemas</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L45" target="_blank" rel="noopener" title="bloody_mcp.preview.Registry.from_schemas on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Registry-from_schemas" data-of="bloody_mcp.preview.Registry"><a class="ref-name" href="#bloody_mcp-preview-Registry-from_schemas">bloody_mcp.preview.Registry.from_schemas</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L45" target="_blank" rel="noopener" title="bloody_mcp.preview.Registry.from_schemas on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -128,7 +128,7 @@ schemas or shadow a built-in identifier.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-preview-SchemaError"><a class="ref-name" href="#bloody_mcp-preview-SchemaError">bloody_mcp.preview.SchemaError</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L79" target="_blank" rel="noopener" title="bloody_mcp.preview.SchemaError on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-SchemaError"><a class="ref-name" href="#bloody_mcp-preview-SchemaError">bloody_mcp.preview.SchemaError</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L79" target="_blank" rel="noopener" title="bloody_mcp.preview.SchemaError on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -142,7 +142,7 @@ Why a schema or a value doesn't check out.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool">bloody_mcp.preview.Tool</a><a class="ref-of" href="#of-bloody_mcp-preview-Tool">5 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L42" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool">bloody_mcp.preview.Tool</a><a class="ref-of" href="#of-bloody_mcp-preview-Tool">5 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L42" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -166,7 +166,7 @@ A tool at `2027-03-30`: like `bloody_mcp.Tool`, with a required `outputSchema` a
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-legacy" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-legacy">bloody_mcp.preview.Tool.legacy</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L90" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.legacy on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-legacy" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-legacy">bloody_mcp.preview.Tool.legacy</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L90" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.legacy on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -181,7 +181,7 @@ is an object schema, as that revision requires.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-new" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-new">bloody_mcp.preview.Tool.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L68" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.new on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-new" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-new">bloody_mcp.preview.Tool.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L68" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.new on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -196,7 +196,7 @@ and returning values matching `output_schema`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-returning" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-returning">bloody_mcp.preview.Tool.returning</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L73" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.returning on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-returning" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-returning">bloody_mcp.preview.Tool.returning</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L73" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.returning on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -210,7 +210,7 @@ A tool whose output schema is the JSON Schema of `R`, derived with `@derive(std.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-tagged" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-tagged">bloody_mcp.preview.Tool.tagged</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L83" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.tagged on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-tagged" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-tagged">bloody_mcp.preview.Tool.tagged</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L83" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.tagged on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -224,7 +224,7 @@ The tool with its version tag set to `definition_tag` of its definition.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-with_version_tag" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-with_version_tag">bloody_mcp.preview.Tool.with_version_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L78" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.with_version_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-with_version_tag" data-of="bloody_mcp.preview.Tool"><a class="ref-name" href="#bloody_mcp-preview-Tool-with_version_tag">bloody_mcp.preview.Tool.with_version_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L78" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.with_version_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -240,7 +240,7 @@ The tool with version tag `tag`.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-Page"><a class="ref-name" href="#bloody_mcp-preview-Tool-Page">bloody_mcp.preview.Tool.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L105" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Page on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-Page"><a class="ref-name" href="#bloody_mcp-preview-Tool-Page">bloody_mcp.preview.Tool.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L105" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Page on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -257,7 +257,7 @@ The result of `tools/list` at `2027-03-30`.
 
 ## Enums
 
-<div class="ref-item" id="bloody_mcp-preview-TagPolicy"><a class="ref-name" href="#bloody_mcp-preview-TagPolicy">bloody_mcp.preview.TagPolicy</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L181" target="_blank" rel="noopener" title="bloody_mcp.preview.TagPolicy on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-TagPolicy"><a class="ref-name" href="#bloody_mcp-preview-TagPolicy">bloody_mcp.preview.TagPolicy</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L181" target="_blank" rel="noopener" title="bloody_mcp.preview.TagPolicy on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -275,7 +275,7 @@ What a server does with the version tag a request was prepared with (SEP-3681).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-TagVerdict"><a class="ref-name" href="#bloody_mcp-preview-TagVerdict">bloody_mcp.preview.TagVerdict</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L384" target="_blank" rel="noopener" title="bloody_mcp.preview.TagVerdict on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-TagVerdict"><a class="ref-name" href="#bloody_mcp-preview-TagVerdict">bloody_mcp.preview.TagVerdict</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L384" target="_blank" rel="noopener" title="bloody_mcp.preview.TagVerdict on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -293,7 +293,7 @@ What checking a request's version tag decided.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result">bloody_mcp.preview.Tool.Result</a><a class="ref-of" href="#of-bloody_mcp-preview-Tool-Result">5 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L115" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result">bloody_mcp.preview.Tool.Result</a><a class="ref-of" href="#of-bloody_mcp-preview-Tool-Result">5 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L115" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -314,7 +314,7 @@ What one tool call returns: one JSON value on success, or an error message the m
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-Result-error" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-error">bloody_mcp.preview.Tool.Result.error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L139" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.error on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-Result-error" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-error">bloody_mcp.preview.Tool.Result.error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L139" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.error on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -328,7 +328,7 @@ A failed result explaining the failure to the model.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-Result-json" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-json">bloody_mcp.preview.Tool.Result.json</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L129" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.json on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-Result-json" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-json">bloody_mcp.preview.Tool.Result.json</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L129" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.json on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -342,7 +342,7 @@ A successful result holding `value` encoded as JSON.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-Result-text" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-text">bloody_mcp.preview.Tool.Result.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L134" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.text on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-Result-text" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-text">bloody_mcp.preview.Tool.Result.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L134" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.text on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -356,7 +356,7 @@ A successful result holding the string `text`, which a host shows the model as i
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-Result-value" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-value">bloody_mcp.preview.Tool.Result.value</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L124" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.value on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-Result-value" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-value">bloody_mcp.preview.Tool.Result.value</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L124" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.value on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -370,7 +370,7 @@ A successful result holding `json`, one JSON value as text.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-Tool-Result-with_schema" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-with_schema">bloody_mcp.preview.Tool.Result.with_schema</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L145" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.with_schema on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tool-Result-with_schema" data-of="bloody_mcp.preview.Tool.Result"><a class="ref-name" href="#bloody_mcp-preview-Tool-Result-with_schema">bloody_mcp.preview.Tool.Result.with_schema</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L145" target="_blank" rel="noopener" title="bloody_mcp.preview.Tool.Result.with_schema on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -390,7 +390,7 @@ that returned no rows, or the one branch of a union that matched.
 
 ## Services
 
-<div class="ref-item" id="bloody_mcp-preview-Tools"><a class="ref-name" href="#bloody_mcp-preview-Tools">bloody_mcp.preview.Tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L153" target="_blank" rel="noopener" title="bloody_mcp.preview.Tools on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Tools"><a class="ref-name" href="#bloody_mcp-preview-Tools">bloody_mcp.preview.Tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L153" target="_blank" rel="noopener" title="bloody_mcp.preview.Tools on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -407,7 +407,7 @@ The tools of a `Revision` server, written once for both revisions.
 
 ## Layers
 
-<div class="ref-item" id="bloody_mcp-preview-Revision"><a class="ref-name" href="#bloody_mcp-preview-Revision">bloody_mcp.preview.Revision</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L206" target="_blank" rel="noopener" title="bloody_mcp.preview.Revision on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-Revision"><a class="ref-name" href="#bloody_mcp-preview-Revision">bloody_mcp.preview.Revision</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L206" target="_blank" rel="noopener" title="bloody_mcp.preview.Revision on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -423,7 +423,7 @@ version tags added at `2027-03-30`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-VersionTags"><a class="ref-name" href="#bloody_mcp-preview-VersionTags">bloody_mcp.preview.VersionTags</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/http.blood#L36" target="_blank" rel="noopener" title="bloody_mcp.preview.VersionTags on GitHub">pkg/bloody_mcp/preview/http.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-VersionTags"><a class="ref-name" href="#bloody_mcp-preview-VersionTags">bloody_mcp.preview.VersionTags</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/http.blood#L36" target="_blank" rel="noopener" title="bloody_mcp.preview.VersionTags on GitHub">pkg/bloody_mcp/preview/http.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -441,7 +441,7 @@ answers version tag refusals with `409`, above the `http.Exchange` below.
 
 ## Functions
 
-<div class="ref-item" id="bloody_mcp-preview-call_meta"><a class="ref-name" href="#bloody_mcp-preview-call_meta">bloody_mcp.preview.call_meta</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L96" target="_blank" rel="noopener" title="bloody_mcp.preview.call_meta on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-call_meta"><a class="ref-name" href="#bloody_mcp-preview-call_meta">bloody_mcp.preview.call_meta</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L96" target="_blank" rel="noopener" title="bloody_mcp.preview.call_meta on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -455,7 +455,7 @@ The `_meta` members a call prepared from `tool` sends: its version tag, if it ha
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-call_tool"><a class="ref-name" href="#bloody_mcp-preview-call_tool">bloody_mcp.preview.call_tool</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L130" target="_blank" rel="noopener" title="bloody_mcp.preview.call_tool on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-call_tool"><a class="ref-name" href="#bloody_mcp-preview-call_tool">bloody_mcp.preview.call_tool</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L130" target="_blank" rel="noopener" title="bloody_mcp.preview.call_tool on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -471,7 +471,7 @@ object as text, `""` for none), sending its version tag, and checks the result. 
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-call_tool_http"><a class="ref-name" href="#bloody_mcp-preview-call_tool_http">bloody_mcp.preview.call_tool_http</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L144" target="_blank" rel="noopener" title="bloody_mcp.preview.call_tool_http on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-call_tool_http"><a class="ref-name" href="#bloody_mcp-preview-call_tool_http">bloody_mcp.preview.call_tool_http</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L144" target="_blank" rel="noopener" title="bloody_mcp.preview.call_tool_http on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -486,7 +486,7 @@ in `Mcp-Version-Tag` and the tool's `x-mcp-header` arguments in `Mcp-Param-*` he
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-canonical_json"><a class="ref-name" href="#bloody_mcp-preview-canonical_json">bloody_mcp.preview.canonical_json</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L436" target="_blank" rel="noopener" title="bloody_mcp.preview.canonical_json on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-canonical_json"><a class="ref-name" href="#bloody_mcp-preview-canonical_json">bloody_mcp.preview.canonical_json</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L436" target="_blank" rel="noopener" title="bloody_mcp.preview.canonical_json on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -501,7 +501,7 @@ keep their written form. Version tags hash this so key order and spacing don't c
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-check_result"><a class="ref-name" href="#bloody_mcp-preview-check_result">bloody_mcp.preview.check_result</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L71" target="_blank" rel="noopener" title="bloody_mcp.preview.check_result on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-check_result"><a class="ref-name" href="#bloody_mcp-preview-check_result">bloody_mcp.preview.check_result</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L71" target="_blank" rel="noopener" title="bloody_mcp.preview.check_result on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -518,7 +518,7 @@ output schema and its own result schema.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-check_tools"><a class="ref-name" href="#bloody_mcp-preview-check_tools">bloody_mcp.preview.check_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L112" target="_blank" rel="noopener" title="bloody_mcp.preview.check_tools on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-check_tools"><a class="ref-name" href="#bloody_mcp-preview-check_tools">bloody_mcp.preview.check_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L112" target="_blank" rel="noopener" title="bloody_mcp.preview.check_tools on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -534,7 +534,7 @@ allowed form.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-definition_tag"><a class="ref-name" href="#bloody_mcp-preview-definition_tag">bloody_mcp.preview.definition_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L329" target="_blank" rel="noopener" title="bloody_mcp.preview.definition_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-definition_tag"><a class="ref-name" href="#bloody_mcp-preview-definition_tag">bloody_mcp.preview.definition_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L329" target="_blank" rel="noopener" title="bloody_mcp.preview.definition_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -549,7 +549,7 @@ SHA-256 of its canonical form, so replicas agree on it whatever the member order
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-is_schema_object"><a class="ref-name" href="#bloody_mcp-preview-is_schema_object">bloody_mcp.preview.is_schema_object</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L90" target="_blank" rel="noopener" title="bloody_mcp.preview.is_schema_object on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-is_schema_object"><a class="ref-name" href="#bloody_mcp-preview-is_schema_object">bloody_mcp.preview.is_schema_object</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L90" target="_blank" rel="noopener" title="bloody_mcp.preview.is_schema_object on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -564,7 +564,7 @@ Whether `schema` (JSON text) is a JSON object, as every root `outputSchema`,
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-is_version_tag"><a class="ref-name" href="#bloody_mcp-preview-is_version_tag">bloody_mcp.preview.is_version_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L356" target="_blank" rel="noopener" title="bloody_mcp.preview.is_version_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-is_version_tag"><a class="ref-name" href="#bloody_mcp-preview-is_version_tag">bloody_mcp.preview.is_version_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L356" target="_blank" rel="noopener" title="bloody_mcp.preview.is_version_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -578,7 +578,7 @@ Whether `tag` has the form SEP-3681 allows: 1 to 256 of `A-Z a-z 0-9 . _ ~ : + /
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-is_version_tag_mismatch"><a class="ref-name" href="#bloody_mcp-preview-is_version_tag_mismatch">bloody_mcp.preview.is_version_tag_mismatch</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L40" target="_blank" rel="noopener" title="bloody_mcp.preview.is_version_tag_mismatch on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-is_version_tag_mismatch"><a class="ref-name" href="#bloody_mcp-preview-is_version_tag_mismatch">bloody_mcp.preview.is_version_tag_mismatch</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L40" target="_blank" rel="noopener" title="bloody_mcp.preview.is_version_tag_mismatch on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -593,7 +593,7 @@ Refresh `tools/list` and prepare the call again before retrying.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-json_equal"><a class="ref-name" href="#bloody_mcp-preview-json_equal">bloody_mcp.preview.json_equal</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L407" target="_blank" rel="noopener" title="bloody_mcp.preview.json_equal on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-json_equal"><a class="ref-name" href="#bloody_mcp-preview-json_equal">bloody_mcp.preview.json_equal</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L407" target="_blank" rel="noopener" title="bloody_mcp.preview.json_equal on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -608,7 +608,7 @@ order.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-list_tools"><a class="ref-name" href="#bloody_mcp-preview-list_tools">bloody_mcp.preview.list_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L121" target="_blank" rel="noopener" title="bloody_mcp.preview.list_tools on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-list_tools"><a class="ref-name" href="#bloody_mcp-preview-list_tools">bloody_mcp.preview.list_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L121" target="_blank" rel="noopener" title="bloody_mcp.preview.list_tools on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -622,7 +622,7 @@ pub fn bloody_mcp.preview.list_tools<T: ?Discard + bloody_mcp.Transport>(mut c: 
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-list_tools_http"><a class="ref-name" href="#bloody_mcp-preview-list_tools_http">bloody_mcp.preview.list_tools_http</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood#L136" target="_blank" rel="noopener" title="bloody_mcp.preview.list_tools_http on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-list_tools_http"><a class="ref-name" href="#bloody_mcp-preview-list_tools_http">bloody_mcp.preview.list_tools_http</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood#L136" target="_blank" rel="noopener" title="bloody_mcp.preview.list_tools_http on GitHub">pkg/bloody_mcp/preview/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -636,7 +636,7 @@ pub fn bloody_mcp.preview.list_tools_http(mut c: bloody_mcp.http.Client, cursor:
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-parse_schema"><a class="ref-name" href="#bloody_mcp-preview-parse_schema">bloody_mcp.preview.parse_schema</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L84" target="_blank" rel="noopener" title="bloody_mcp.preview.parse_schema on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-parse_schema"><a class="ref-name" href="#bloody_mcp-preview-parse_schema">bloody_mcp.preview.parse_schema</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L84" target="_blank" rel="noopener" title="bloody_mcp.preview.parse_schema on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -650,7 +650,7 @@ pub fn bloody_mcp.preview.parse_schema(text: str) -> std.json.Value fails { Sche
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-pinned_tag"><a class="ref-name" href="#bloody_mcp-preview-pinned_tag">bloody_mcp.preview.pinned_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L369" target="_blank" rel="noopener" title="bloody_mcp.preview.pinned_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-pinned_tag"><a class="ref-name" href="#bloody_mcp-preview-pinned_tag">bloody_mcp.preview.pinned_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L369" target="_blank" rel="noopener" title="bloody_mcp.preview.pinned_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -665,7 +665,7 @@ when it isn't a well-formed tag.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-prompt_tag"><a class="ref-name" href="#bloody_mcp-preview-prompt_tag">bloody_mcp.preview.prompt_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L338" target="_blank" rel="noopener" title="bloody_mcp.preview.prompt_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-prompt_tag"><a class="ref-name" href="#bloody_mcp-preview-prompt_tag">bloody_mcp.preview.prompt_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L338" target="_blank" rel="noopener" title="bloody_mcp.preview.prompt_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -679,7 +679,7 @@ The version tag of a prompt: its whole definition.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-resource_tag"><a class="ref-name" href="#bloody_mcp-preview-resource_tag">bloody_mcp.preview.resource_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L344" target="_blank" rel="noopener" title="bloody_mcp.preview.resource_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-resource_tag"><a class="ref-name" href="#bloody_mcp-preview-resource_tag">bloody_mcp.preview.resource_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L344" target="_blank" rel="noopener" title="bloody_mcp.preview.resource_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -694,7 +694,7 @@ which change with its contents.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-supported_versions"><a class="ref-name" href="#bloody_mcp-preview-supported_versions">bloody_mcp.preview.supported_versions</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L30" target="_blank" rel="noopener" title="bloody_mcp.preview.supported_versions on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-supported_versions"><a class="ref-name" href="#bloody_mcp-preview-supported_versions">bloody_mcp.preview.supported_versions</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L30" target="_blank" rel="noopener" title="bloody_mcp.preview.supported_versions on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -708,7 +708,7 @@ The protocol versions a `Revision` server accepts, newest first.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-tag_verdict"><a class="ref-name" href="#bloody_mcp-preview-tag_verdict">bloody_mcp.preview.tag_verdict</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L396" target="_blank" rel="noopener" title="bloody_mcp.preview.tag_verdict on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-tag_verdict"><a class="ref-name" href="#bloody_mcp-preview-tag_verdict">bloody_mcp.preview.tag_verdict</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L396" target="_blank" rel="noopener" title="bloody_mcp.preview.tag_verdict on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -724,7 +724,7 @@ which carry no tag, pass.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-template_matches"><a class="ref-name" href="#bloody_mcp-preview-template_matches">bloody_mcp.preview.template_matches</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L489" target="_blank" rel="noopener" title="bloody_mcp.preview.template_matches on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-template_matches"><a class="ref-name" href="#bloody_mcp-preview-template_matches">bloody_mcp.preview.template_matches</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L489" target="_blank" rel="noopener" title="bloody_mcp.preview.template_matches on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -739,7 +739,7 @@ matches one or more characters other than `/`; `{+name}` and `{#name}` match any
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-template_tag"><a class="ref-name" href="#bloody_mcp-preview-template_tag">bloody_mcp.preview.template_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L350" target="_blank" rel="noopener" title="bloody_mcp.preview.template_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-template_tag"><a class="ref-name" href="#bloody_mcp-preview-template_tag">bloody_mcp.preview.template_tag</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L350" target="_blank" rel="noopener" title="bloody_mcp.preview.template_tag on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -753,7 +753,7 @@ The version tag of a resource template: its definition without `annotations.last
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-validate"><a class="ref-name" href="#bloody_mcp-preview-validate">bloody_mcp.preview.validate</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L96" target="_blank" rel="noopener" title="bloody_mcp.preview.validate on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-validate"><a class="ref-name" href="#bloody_mcp-preview-validate">bloody_mcp.preview.validate</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L96" target="_blank" rel="noopener" title="bloody_mcp.preview.validate on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -768,7 +768,7 @@ through `registry`. Fails with the first rule the value breaks, naming where.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-version_tag_header_mismatch"><a class="ref-name" href="#bloody_mcp-preview-version_tag_header_mismatch">bloody_mcp.preview.version_tag_header_mismatch</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/http.blood#L14" target="_blank" rel="noopener" title="bloody_mcp.preview.version_tag_header_mismatch on GitHub">pkg/bloody_mcp/preview/http.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-version_tag_header_mismatch"><a class="ref-name" href="#bloody_mcp-preview-version_tag_header_mismatch">bloody_mcp.preview.version_tag_header_mismatch</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/http.blood#L14" target="_blank" rel="noopener" title="bloody_mcp.preview.version_tag_header_mismatch on GitHub">pkg/bloody_mcp/preview/http.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -783,7 +783,7 @@ when it does or the request isn't at `2027-03-30`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-version_tag_mismatch"><a class="ref-name" href="#bloody_mcp-preview-version_tag_mismatch">bloody_mcp.preview.version_tag_mismatch</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L378" target="_blank" rel="noopener" title="bloody_mcp.preview.version_tag_mismatch on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-version_tag_mismatch"><a class="ref-name" href="#bloody_mcp-preview-version_tag_mismatch">bloody_mcp.preview.version_tag_mismatch</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L378" target="_blank" rel="noopener" title="bloody_mcp.preview.version_tag_mismatch on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -800,7 +800,7 @@ The error for a call the server can't run under the definition it was prepared w
 
 ## Constants
 
-<div class="ref-item" id="bloody_mcp-preview-AUDIO_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-AUDIO_SCHEMA">bloody_mcp.preview.AUDIO_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L24" target="_blank" rel="noopener" title="bloody_mcp.preview.AUDIO_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-AUDIO_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-AUDIO_SCHEMA">bloody_mcp.preview.AUDIO_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L24" target="_blank" rel="noopener" title="bloody_mcp.preview.AUDIO_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -814,7 +814,7 @@ The JSON Schema of an MCP audio content block (`urn:mcp:audio`).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-CONTENT_BLOCK_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-CONTENT_BLOCK_SCHEMA">bloody_mcp.preview.CONTENT_BLOCK_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L31" target="_blank" rel="noopener" title="bloody_mcp.preview.CONTENT_BLOCK_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-CONTENT_BLOCK_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-CONTENT_BLOCK_SCHEMA">bloody_mcp.preview.CONTENT_BLOCK_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L31" target="_blank" rel="noopener" title="bloody_mcp.preview.CONTENT_BLOCK_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -829,7 +829,7 @@ legacy text block, or one of the four media blocks.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-CONTENT_LIST_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-CONTENT_LIST_SCHEMA">bloody_mcp.preview.CONTENT_LIST_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L34" target="_blank" rel="noopener" title="bloody_mcp.preview.CONTENT_LIST_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-CONTENT_LIST_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-CONTENT_LIST_SCHEMA">bloody_mcp.preview.CONTENT_LIST_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L34" target="_blank" rel="noopener" title="bloody_mcp.preview.CONTENT_LIST_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -843,7 +843,7 @@ The schema of a list of mixed content blocks, for a tool whose result mixes text
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-EMBEDDED_RESOURCE_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-EMBEDDED_RESOURCE_SCHEMA">bloody_mcp.preview.EMBEDDED_RESOURCE_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L28" target="_blank" rel="noopener" title="bloody_mcp.preview.EMBEDDED_RESOURCE_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-EMBEDDED_RESOURCE_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-EMBEDDED_RESOURCE_SCHEMA">bloody_mcp.preview.EMBEDDED_RESOURCE_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L28" target="_blank" rel="noopener" title="bloody_mcp.preview.EMBEDDED_RESOURCE_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -857,7 +857,7 @@ The JSON Schema of an MCP embedded resource (`urn:mcp:embedded-resource`).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-ERR_VERSION_TAG_MISMATCH"><a class="ref-name" href="#bloody_mcp-preview-ERR_VERSION_TAG_MISMATCH">bloody_mcp.preview.ERR_VERSION_TAG_MISMATCH</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L25" target="_blank" rel="noopener" title="bloody_mcp.preview.ERR_VERSION_TAG_MISMATCH on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-ERR_VERSION_TAG_MISMATCH"><a class="ref-name" href="#bloody_mcp-preview-ERR_VERSION_TAG_MISMATCH">bloody_mcp.preview.ERR_VERSION_TAG_MISMATCH</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L25" target="_blank" rel="noopener" title="bloody_mcp.preview.ERR_VERSION_TAG_MISMATCH on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -871,7 +871,7 @@ The server can't honor the version tag the request was prepared with (provisiona
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-IMAGE_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-IMAGE_SCHEMA">bloody_mcp.preview.IMAGE_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L22" target="_blank" rel="noopener" title="bloody_mcp.preview.IMAGE_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-IMAGE_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-IMAGE_SCHEMA">bloody_mcp.preview.IMAGE_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L22" target="_blank" rel="noopener" title="bloody_mcp.preview.IMAGE_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -885,7 +885,7 @@ The JSON Schema of an MCP image content block (`urn:mcp:image`).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-MAX_SCHEMA_DEPTH"><a class="ref-name" href="#bloody_mcp-preview-MAX_SCHEMA_DEPTH">bloody_mcp.preview.MAX_SCHEMA_DEPTH</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.preview.MAX_SCHEMA_DEPTH on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-MAX_SCHEMA_DEPTH"><a class="ref-name" href="#bloody_mcp-preview-MAX_SCHEMA_DEPTH">bloody_mcp.preview.MAX_SCHEMA_DEPTH</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.preview.MAX_SCHEMA_DEPTH on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -899,7 +899,7 @@ The deepest a value or schema may nest.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-MAX_SCHEMA_STEPS"><a class="ref-name" href="#bloody_mcp-preview-MAX_SCHEMA_STEPS">bloody_mcp.preview.MAX_SCHEMA_STEPS</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.preview.MAX_SCHEMA_STEPS on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-MAX_SCHEMA_STEPS"><a class="ref-name" href="#bloody_mcp-preview-MAX_SCHEMA_STEPS">bloody_mcp.preview.MAX_SCHEMA_STEPS</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.preview.MAX_SCHEMA_STEPS on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -913,7 +913,7 @@ The most schema checks one validation may take.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-META_STALE"><a class="ref-name" href="#bloody_mcp-preview-META_STALE">bloody_mcp.preview.META_STALE</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L23" target="_blank" rel="noopener" title="bloody_mcp.preview.META_STALE on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-META_STALE"><a class="ref-name" href="#bloody_mcp-preview-META_STALE">bloody_mcp.preview.META_STALE</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L23" target="_blank" rel="noopener" title="bloody_mcp.preview.META_STALE on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -927,7 +927,7 @@ Result `_meta` key marking a result produced under an outdated definition (SEP-3
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-META_VERSION_TAG"><a class="ref-name" href="#bloody_mcp-preview-META_VERSION_TAG">bloody_mcp.preview.META_VERSION_TAG</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.preview.META_VERSION_TAG on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-META_VERSION_TAG"><a class="ref-name" href="#bloody_mcp-preview-META_VERSION_TAG">bloody_mcp.preview.META_VERSION_TAG</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.preview.META_VERSION_TAG on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -941,7 +941,7 @@ pub const bloody_mcp.preview.META_VERSION_TAG: str
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-PROTOCOL_VERSION"><a class="ref-name" href="#bloody_mcp-preview-PROTOCOL_VERSION">bloody_mcp.preview.PROTOCOL_VERSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.preview.PROTOCOL_VERSION on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-PROTOCOL_VERSION"><a class="ref-name" href="#bloody_mcp-preview-PROTOCOL_VERSION">bloody_mcp.preview.PROTOCOL_VERSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.preview.PROTOCOL_VERSION on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -955,7 +955,7 @@ The revision these drafts target.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-RESOURCE_LINK_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-RESOURCE_LINK_SCHEMA">bloody_mcp.preview.RESOURCE_LINK_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood#L26" target="_blank" rel="noopener" title="bloody_mcp.preview.RESOURCE_LINK_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-RESOURCE_LINK_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-RESOURCE_LINK_SCHEMA">bloody_mcp.preview.RESOURCE_LINK_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood#L26" target="_blank" rel="noopener" title="bloody_mcp.preview.RESOURCE_LINK_SCHEMA on GitHub">pkg/bloody_mcp/preview/schema.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -969,7 +969,7 @@ The JSON Schema of an MCP resource link (`urn:mcp:resource-link`).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-STRING_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-STRING_SCHEMA">bloody_mcp.preview.STRING_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood#L27" target="_blank" rel="noopener" title="bloody_mcp.preview.STRING_SCHEMA on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-STRING_SCHEMA"><a class="ref-name" href="#bloody_mcp-preview-STRING_SCHEMA">bloody_mcp.preview.STRING_SCHEMA</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood#L27" target="_blank" rel="noopener" title="bloody_mcp.preview.STRING_SCHEMA on GitHub">pkg/bloody_mcp/preview/revision.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -983,7 +983,7 @@ The `resultSchema` of every execution error.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-preview-VERSION_TAG_HEADER"><a class="ref-name" href="#bloody_mcp-preview-VERSION_TAG_HEADER">bloody_mcp.preview.VERSION_TAG_HEADER</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/http.blood#L10" target="_blank" rel="noopener" title="bloody_mcp.preview.VERSION_TAG_HEADER on GitHub">pkg/bloody_mcp/preview/http.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-preview-VERSION_TAG_HEADER"><a class="ref-name" href="#bloody_mcp-preview-VERSION_TAG_HEADER">bloody_mcp.preview.VERSION_TAG_HEADER</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/http.blood#L10" target="_blank" rel="noopener" title="bloody_mcp.preview.VERSION_TAG_HEADER on GitHub">pkg/bloody_mcp/preview/http.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1007,7 +1007,7 @@ The header that mirrors a request's version tag.
 
 | File | Items |
 |---|---|
-| [pkg/bloody_mcp/preview/client.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/client.blood) | 11 |
-| [pkg/bloody_mcp/preview/http.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/http.blood) | 3 |
-| [pkg/bloody_mcp/preview/revision.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/revision.blood) | 33 |
-| [pkg/bloody_mcp/preview/schema.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/preview/schema.blood) | 16 |
+| [pkg/bloody_mcp/preview/client.blood](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/client.blood) | 11 |
+| [pkg/bloody_mcp/preview/http.blood](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/http.blood) | 3 |
+| [pkg/bloody_mcp/preview/revision.blood](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/revision.blood) | 33 |
+| [pkg/bloody_mcp/preview/schema.blood](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/preview/schema.blood) | 16 |

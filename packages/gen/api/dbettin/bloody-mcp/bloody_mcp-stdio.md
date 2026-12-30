@@ -10,18 +10,18 @@ MCP over stdin and stdout, for servers run by a client and clients that run a se
 <!-- /untrusted -->
 
 ```sh
-blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp/stdio --name bloody_mcp.stdio
+blood pkg add github:dbettin/bloody-mcp --rev 680cad14304242cf0f7d1fac5a85b4777723e123 --path pkg/bloody_mcp/stdio --name bloody_mcp.stdio
 ```
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="bloody_mcp-stdio-ChildProcess"><a class="ref-name" href="#bloody_mcp-stdio-ChildProcess">bloody_mcp.stdio.ChildProcess</a><a class="ref-of" href="#of-bloody_mcp-stdio-ChildProcess">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/stdio/client.blood#L5" target="_blank" rel="noopener" title="bloody_mcp.stdio.ChildProcess on GitHub">pkg/bloody_mcp/stdio/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-stdio-ChildProcess"><a class="ref-name" href="#bloody_mcp-stdio-ChildProcess">bloody_mcp.stdio.ChildProcess</a><a class="ref-of" href="#of-bloody_mcp-stdio-ChildProcess">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/stdio/client.blood#L5" target="_blank" rel="noopener" title="bloody_mcp.stdio.ChildProcess on GitHub">pkg/bloody_mcp/stdio/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -40,7 +40,7 @@ line. The server's stderr goes to this process's stderr.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-stdio-ChildProcess-close" data-of="bloody_mcp.stdio.ChildProcess"><a class="ref-name" href="#bloody_mcp-stdio-ChildProcess-close">bloody_mcp.stdio.ChildProcess.close</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/stdio/client.blood#L25" target="_blank" rel="noopener" title="bloody_mcp.stdio.ChildProcess.close on GitHub">pkg/bloody_mcp/stdio/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-stdio-ChildProcess-close" data-of="bloody_mcp.stdio.ChildProcess"><a class="ref-name" href="#bloody_mcp-stdio-ChildProcess-close">bloody_mcp.stdio.ChildProcess.close</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/stdio/client.blood#L25" target="_blank" rel="noopener" title="bloody_mcp.stdio.ChildProcess.close on GitHub">pkg/bloody_mcp/stdio/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -55,7 +55,7 @@ killing it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-stdio-ChildProcess-spawn" data-of="bloody_mcp.stdio.ChildProcess"><a class="ref-name" href="#bloody_mcp-stdio-ChildProcess-spawn">bloody_mcp.stdio.ChildProcess.spawn</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/stdio/client.blood#L12" target="_blank" rel="noopener" title="bloody_mcp.stdio.ChildProcess.spawn on GitHub">pkg/bloody_mcp/stdio/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-stdio-ChildProcess-spawn" data-of="bloody_mcp.stdio.ChildProcess"><a class="ref-name" href="#bloody_mcp-stdio-ChildProcess-spawn">bloody_mcp.stdio.ChildProcess.spawn</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/stdio/client.blood#L12" target="_blank" rel="noopener" title="bloody_mcp.stdio.ChildProcess.spawn on GitHub">pkg/bloody_mcp/stdio/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -74,7 +74,7 @@ Starts `cmd` as an MCP server.
 
 ## Functions
 
-<div class="ref-item" id="bloody_mcp-stdio-serve"><a class="ref-name" href="#bloody_mcp-stdio-serve">bloody_mcp.stdio.serve</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/stdio/server.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.stdio.serve on GitHub">pkg/bloody_mcp/stdio/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-stdio-serve"><a class="ref-name" href="#bloody_mcp-stdio-serve">bloody_mcp.stdio.serve</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/stdio/server.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.stdio.serve on GitHub">pkg/bloody_mcp/stdio/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -96,7 +96,7 @@ request it names: `Context.cancelled` turns true and no result is sent. It also 
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-stdio-with_client"><a class="ref-name" href="#bloody_mcp-stdio-with_client">bloody_mcp.stdio.with_client</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/stdio/client.blood#L65" target="_blank" rel="noopener" title="bloody_mcp.stdio.with_client on GitHub">pkg/bloody_mcp/stdio/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-stdio-with_client"><a class="ref-name" href="#bloody_mcp-stdio-with_client">bloody_mcp.stdio.with_client</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/stdio/client.blood#L65" target="_blank" rel="noopener" title="bloody_mcp.stdio.with_client on GitHub">pkg/bloody_mcp/stdio/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -114,7 +114,7 @@ Starts `cmd` as an MCP server, runs `body` with a client for it that identifies 
 
 ## Constants
 
-<div class="ref-item" id="bloody_mcp-stdio-MAX_LINE_BYTES"><a class="ref-name" href="#bloody_mcp-stdio-MAX_LINE_BYTES">bloody_mcp.stdio.MAX_LINE_BYTES</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/stdio/server.blood#L7" target="_blank" rel="noopener" title="bloody_mcp.stdio.MAX_LINE_BYTES on GitHub">pkg/bloody_mcp/stdio/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-stdio-MAX_LINE_BYTES"><a class="ref-name" href="#bloody_mcp-stdio-MAX_LINE_BYTES">bloody_mcp.stdio.MAX_LINE_BYTES</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/stdio/server.blood#L7" target="_blank" rel="noopener" title="bloody_mcp.stdio.MAX_LINE_BYTES on GitHub">pkg/bloody_mcp/stdio/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -139,5 +139,5 @@ connection with an `Invalid` I/O error.
 
 | File | Items |
 |---|---|
-| [pkg/bloody_mcp/stdio/client.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/stdio/client.blood) | 4 |
-| [pkg/bloody_mcp/stdio/server.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/stdio/server.blood) | 2 |
+| [pkg/bloody_mcp/stdio/client.blood](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/stdio/client.blood) | 4 |
+| [pkg/bloody_mcp/stdio/server.blood](https://github.com/dbettin/bloody-mcp/blob/680cad14304242cf0f7d1fac5a85b4777723e123/pkg/bloody_mcp/stdio/server.blood) | 2 |
