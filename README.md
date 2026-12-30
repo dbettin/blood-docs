@@ -15,7 +15,7 @@
   <img alt="Unofficial" src="https://img.shields.io/badge/unofficial-not%20affiliated-444">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444"></a>
   <a href="https://lab.blooddocs.dev/#z=VY9LS8NAFIX38ysOoYsEakxL7KKYFAQXrhU3KpLHTDsQ75R5aMow_12SNLXe5b3fuYfv6GoYq11j8aLUg9zDg7ZwmxyBMUE4VN03j6dVgptyPIlKdgZ-jgR4BgBSgFBilWXwI3P1EwFhhAi3WLPA2NHVEISvSlKcgDhvh5fGtqk5mfTZtlIhXKrm_ZN61FrpS2fHLXqzxStv7t0mL1HgbZUtcZdlS-TrjxESSqOHJPTmHJujnSSOAlaf4BEt_KTbJ7sQIaCpbHP485w0inIAKUAaWKVQy310dhvmn0D6o6Xln8rZOFoMXe8UJbuRDSywXw&n=Typed%20failures&run" title="Run a program with a typed failure in the Blood Lab"><img alt="Lab results" src="https://blooddocs.dev/assets/lab-badge.svg"></a>
-  <a href="https://hemopedia.blooddocs.dev"><img alt="Made with hemopedia" src="https://raw.githubusercontent.com/dbettin/hemopedia/main/docs/assets/made-with-hemopedia.svg" height="20"></a>
+  <a href="https://hemopedia.blooddocs.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dbettin/hemopedia/main/docs/assets/made-with-hemopedia-dark.svg"><img src="https://raw.githubusercontent.com/dbettin/hemopedia/main/docs/assets/made-with-hemopedia.svg" height="32" alt="Made with hemopedia"></picture></a>
 </p>
 
 <p align="center">
