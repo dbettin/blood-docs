@@ -66,7 +66,7 @@ Neither changes anything on the server. The docs server runs programs in a WebAs
 <a class="code" href="https://github.com/dbettin/bloody-mcp" target="_blank" rel="noopener"><b>Bloody MCP</b><span>An SDK for MCP servers and clients in Blood, on the 2026-07-28 spec. This site's MCP servers use it.</span><small>github.com/dbettin/bloody-mcp</small></a>
 <a class="mail" href="https://mcpbits.substack.com" target="_blank" rel="noopener"><b>MCP Bits</b><span>A weekly newsletter on accepted SEPs, SDK releases and security fixes.</span><small>mcpbits.substack.com</small></a>
 <a class="board" href="https://mcpspecyet.org" target="_blank" rel="noopener"><b>MCP spec yet?</b><span>Every MCP feature by stage, from open SEP to core spec, and the official SDKs that support it.</span><small>mcpspecyet.org</small></a>
-<a class="book" href="https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia" target="_blank" rel="noopener"><b>hemopedia</b><span>API docs for any Blood project, like <code>cargo doc</code>. This site's std and package pages come from it. <code>hemopedia mcp</code> serves them to an agent.</span><small>github.com/dbettin/blood-docs</small></a>
+<a class="book" href="https://hemopedia.blooddocs.dev" target="_blank" rel="noopener"><b>hemopedia</b><span>API docs for any Blood project, like <code>cargo doc</code>. This site's std and package pages come from it. <code>hemopedia mcp</code> serves them to an agent.</span><small>hemopedia.blooddocs.dev</small></a>
 </div>
 
 ## How it's built

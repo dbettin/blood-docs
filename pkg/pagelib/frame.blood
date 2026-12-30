@@ -325,7 +325,7 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                     v.link("https://github.com/anomalyco/blood-web") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("blood-web") }
                     if s.has_api {
                         v.text(", API reference by ")
-                        v.link("https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("hemopedia") }
+                        v.link("https://hemopedia.blooddocs.dev") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("hemopedia") }
                     }
                 }
             }

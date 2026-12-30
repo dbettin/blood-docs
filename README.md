@@ -51,7 +51,7 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 | Package | What it does |
 |---|---|
 | `pkg/docslib` | Sidebar order, code-block parsing, syntax highlighting and the playground's package, shared by the others |
-| `pkg/hemopedia` | API docs for any Blood project, like `cargo doc`: the reference's layout, the generator the std and package pages come from, the `hemopedia` command and MCP tools for agents. Packages of their own: [its README](pkg/hemopedia/README.md) |
+| `pkg/hemopedia` | [hemopedia](https://hemopedia.blooddocs.dev), API docs for any Blood project, like `cargo doc`: the reference's layout, the generator the std and package pages come from, the `hemopedia` command and MCP tools for agents. Packages of their own: [its README](pkg/hemopedia/README.md) |
 | `pkg/pagelib` | Markdown to HTML, the links on names and the frame around every page, shared with the package site |
 | `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt`, `sitemap.xml` and the View source copies in `source/` |
 | `apps/docsverify` | Compiles every example and runs its tests |

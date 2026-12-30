@@ -98,7 +98,7 @@ To give a server of your own the same tools, load the pages with `hemopedia.mcp.
 ## Use the layout on your own pages
 
 ```sh
-blood pkg add github:dbettin/blood-docs --path=pkg/hemopedia --name=hemopedia
+blood pkg add github:dbettin/blood-docs --branch=main --path=pkg/hemopedia --name=hemopedia
 ```
 
 It needs no capabilities. Its one dependency, `docslib`, comes from the same repository.

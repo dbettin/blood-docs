@@ -245,7 +245,7 @@ pub fn shell(g: Generated, slug: str, title: str, article: str, toc: [pagelib.To
     let foot: Vec<str> = []
     for x in g.guides { if x.foot { foot.push("<a href=\"${x.slug}.html\"${if x.slug == slug { " aria-current=\"page\"" } else { "" }}>${esc(x.title)}</a>") } }
     if !foot.is_empty() { out.push_str("<nav class=\"foot-links\" aria-label=\"More\">${std.text.join(foot, "")}</nav>") }
-    out.push_str("<a class=\"badge\" href=\"https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia\">${hemopedia.BADGE}</a></footer></body></html>\n")
+    out.push_str("<a class=\"badge\" href=\"https://hemopedia.blooddocs.dev\">${hemopedia.BADGE}</a></footer></body></html>\n")
     std.text.from_utf8_lossy(out.view_of())
 }
 
