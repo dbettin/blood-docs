@@ -102,6 +102,14 @@ test "left out: a copy of Blood, or more packages than the limit, not counting p
     assert left_out(big, "r", Set.new()) == "101 packages, more than 100"
 }
 
+test "a package whose path can't be a page is left out" {
+    assert page_safe("shy4mm/There-will-be-Blood/libs/common")
+    assert !page_safe("shy4mm/There-will-be-Blood./libs/common")
+    assert page_safe("a/.config/b") && page_safe("a/b.c/d") && page_safe("a/console/conf")
+    assert !page_safe("a/b /c") && !page_safe("a/b:c") && !page_safe("a/b%5Cc")
+    assert !page_safe("a/Aux/b") && !page_safe("a/con.txt") && !page_safe("a/COM1") && page_safe("a/com0")
+}
+
 priv fn named(name: str, program: bool) -> Manifest {
     Manifest { name: name.clone(), doc: "", program, caps: [], caps_open: false, deps: [], native: false }
 }
