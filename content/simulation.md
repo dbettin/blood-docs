@@ -110,6 +110,10 @@ test "every crash point" {
 
 `bad.first_bad()` returns the first step that failed. For `InPlace` it's `(0, true)`, which means even a crash after the operation finished lost data, because nothing was flushed.
 
+Inside `run`, a cut looks like a failed system call. The step at the cut fails with `std.sys.IoError` code 91, which prints as "Protocol wrong type for socket". Every write, sync or rename after it fails the same way. An `errdefer` that deletes a temp file can't touch the disk either, so `verify` sees what a real power cut would leave behind.
+
+If `run` fails before any cut, there's nothing to sweep. `baseline()` returns false, `passed()` returns false and `checks()` returns 0. Check `baseline()` first when a sweep fails with no `first_bad()` step to look at.
+
 ## A failing disk
 
 To make the disk fail, call `std.sim.Disk.faults`. With `eio_at: N`, the Nth write, sync or truncate fails with `EIO`. `space` caps the disk at that many bytes, and a write past the cap fails with `ENOSPC`:

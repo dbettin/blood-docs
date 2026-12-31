@@ -4,7 +4,7 @@ namespace examples.std_os
 // with the code above it back to the last example or `namespace` line.
 
 /// Runs every example in order: `blood run examples.std_os.main`.
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+pub fn main() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     std.sys.Stdio.write_out("== std.os.args\n")?
     ex_args()?
     std.sys.Stdio.write_out("== std.os.Fd\n")?
@@ -364,7 +364,7 @@ fn ex_args() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.
 }
 
 /// std.os.Fd
-fn ex_Fd() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+fn ex_Fd() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     // Fd is linear: it must be closed or handed back with into_raw.
     let fd = std.os.from_raw(0)
     let line = "descriptor ${fd.borrow().raw_fd()}"
@@ -387,7 +387,7 @@ fn ex_target() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, st
 }
 
 /// std.os.from_raw
-fn ex_from_raw() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+fn ex_from_raw() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     let fd = std.os.from_raw(3)
     let n = fd.borrow().raw_fd()
     let _ = std.os.into_raw(move fd)
@@ -395,7 +395,7 @@ fn ex_from_raw() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, 
 }
 
 /// std.os.into_raw
-fn ex_into_raw() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+fn ex_into_raw() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     let fd = std.os.from_raw(5)
     let raw: i32 = std.os.into_raw(move fd)
     // raw is still open; whoever holds it must close it or call from_raw again.
@@ -454,7 +454,7 @@ fn ex_macos() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std
 }
 
 /// std.os.BorrowedFd
-fn ex_BorrowedFd() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+fn ex_BorrowedFd() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     let fd = std.os.from_raw(7)
     let a = fd.borrow()
     let line = "$a, same as a second borrow: ${a == fd.borrow()}"
@@ -501,7 +501,7 @@ fn ex_ECONNREFUSED() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Err
 }
 
 /// std.os.TcpConnectStart
-fn ex_TcpConnectStart() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+fn ex_TcpConnectStart() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     // A real dial returns this from std.os.tcp_connect_start; here the socket is a stand-in number.
     let start = std.os.TcpConnectStart.InProgress { fd: std.os.from_raw(8) }
     let (state, raw): (str, i32) = match start {
@@ -980,7 +980,7 @@ fn ex_PollBatch() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno,
 }
 
 /// std.os.Fd.borrow
-fn ex_Fd_borrow() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+fn ex_Fd_borrow() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     let fd = std.os.from_raw(4)
     let b: std.os.BorrowedFd = fd.borrow()
     // Borrowing leaves fd owned, so it still has to be released.
@@ -1242,7 +1242,7 @@ fn ex_remaining_ms() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Err
 }
 
 /// std.os.poll_batch_fd
-fn ex_poll_batch_fd() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+fn ex_poll_batch_fd() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     let fd = std.os.from_raw(4)
     let b = std.os.poll_batch_fd(fd.borrow(), std.os.POLLOUT)
     let _ = std.os.into_raw(move fd)
@@ -1284,7 +1284,7 @@ fn ex_current_egid() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Err
 }
 
 /// std.os.borrow_fd_opt
-fn ex_borrow_fd_opt() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+fn ex_borrow_fd_opt() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     let some: Option<std.os.Fd> = Option.Some(std.os.from_raw(6))
     let line: str = match std.os.borrow_fd_opt(some) { .Some(b) => "borrowed ${b.raw_fd()}", .None => "nothing" }
     let _ = match some { .Some(fd) => std.os.into_raw(move fd), .None => -1 }
@@ -1536,7 +1536,7 @@ fn ex_EALREADY() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, 
 }
 
 /// std.os.BorrowedFd.raw_fd
-fn ex_BorrowedFd_raw_fd() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+fn ex_BorrowedFd_raw_fd() needs { std.sys.Stdio, std.os.Libc } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
     let fd = std.os.from_raw(9)
     let n: i32 = fd.borrow().raw_fd()
     let _ = std.os.into_raw(move fd)

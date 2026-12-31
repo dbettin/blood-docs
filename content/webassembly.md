@@ -44,7 +44,7 @@ blood build words.count_words --target wasm32-unknown-unknown --emit cdylib -o w
 
 With blood 0.0.21, this module is 3,880 bytes, or 1,773 after gzip. It has no imports, so you don't need a JavaScript glue file or a WASI shim to load it. Its exports are `memory`, your function, `blood_alloc` and `blood_free` for passing data in, `__wasm_call_ctors`, and `__blood_last_trap_ptr`.
 
-To build for WebAssembly you need `wasm-ld` and a Clang with the `wasm32` backend. Apple's Clang doesn't have that backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them.
+To build for WebAssembly you need `wasm-ld` and a Clang with the `wasm32` backend. Apple's Clang doesn't have that backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. On Windows, `winget install LLVM.LLVM` or `scoop install llvm` installs both; [Cross-compiling](targets#webassembly) says where Blood looks for `wasm-ld.exe`.
 
 Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18 ([#307](https://github.com/anomalyco/blood/issues/307)). That range includes the Clang 18 that Ubuntu 24.04 ships. The fix is in 0.0.21. The module above was built with Clang 19; [Cross-compiling](targets#webassembly) has the setup.
 
@@ -69,7 +69,8 @@ e.blood_free(ptr, text.length)
 A few more things matter when you call a module:
 
 - A `u64` comes back as a JavaScript `BigInt`, which is why the output is `3n`. A `u32` comes back as a signed number, so write `x >>> 0` to read it unsigned.
-- `blood_alloc` returns 0 when it fails.
+- `blood_alloc` returns 0 when it fails. Memory it hands out again after `blood_free` still holds the old bytes, so write every byte you pass in.
+- A `bool` is one byte, 0 or 1. Inside a struct, array or slice you pass through memory, any other value traps on entry, even for a `mut` struct the function only writes. A single `mut b: bool` reads any nonzero byte as `true`.
 - When memory grows, typed array views on `memory.buffer` go stale, so make new ones after any call that might allocate.
 - If the module exports `__wasm_call_ctors()`, call it once before anything else.
 - A trap inside the module (a failed bounds check, say) runs `unreachable`. JavaScript sees that as a `WebAssembly.RuntimeError`.

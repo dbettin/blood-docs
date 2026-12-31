@@ -52,7 +52,7 @@ This is mostly an honor system. Someone who wants to can clear their browser sto
 
 ## Where the facts come from
 
-Blood's own packages are read from Blood's repository at the `v0.0.28` tag. `pkg/README.md` at that tag supplies:
+Blood's own packages are read from Blood's repository at the `v0.0.29` tag. `pkg/README.md` at that tag supplies:
 
 - their descriptions, categories and "early" marks
 - the list of unaudited cryptography packages: the ones its warning names, and every package it lists under Cryptography

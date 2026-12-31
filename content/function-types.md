@@ -57,6 +57,30 @@ test "a callback that can fail" {
 
 `Vec.retain`, `Vec.sort_by` and `Vec.from_fn` take their closures this way.
 
+## Callbacks that use services
+
+A closure type has no `needs` clause, and it doesn't need one. A closure you pass to a function can call any [service](effects) the calling code has, and it uses the layers that code's `provide` set up. The same goes for a named function with `needs`, passed where a closure type is expected:
+
+```blood
+pub fn sum_lengths(xs: [str], f: str -> u64) -> u64 {
+    let total: u64 = 0
+    for x in xs { total += f(x) }
+    total
+}
+
+fn aged(s: str) -> u64 needs { std.sys.Clock } { std.sys.Clock.now() + s.len() }
+
+test "callbacks use the caller's services" {
+    let words: [str; 2] = ["ab", "cde"]
+    provide { std.sys.Clock.Fixed } {
+        assert sum_lengths(words) { w => std.sys.Clock.now() + 1 } == 2
+        assert sum_lengths(words, aged) == 5
+    }
+}
+```
+
+`sum_lengths` never mentions `std.sys.Clock`, and its callers don't have to wrap it. Two cases are stricter. A callback that `par_map` or `par_for` runs on other threads gets only the services marked `shareable`. And a closure can't allocate in the [arena](ownership-rules#12-slices-made-in-an-arena) of a `provide { Arena }` around it unless the function it's passed to is `@inline`. The compiler refuses that with `service_wiring`.
+
 ## Function pointers
 
 A `fn(A) -> B` value holds a named function, or a closure that captures nothing and can't fail. Unlike a closure, you can store it in a variable, an array or a struct field:
@@ -74,6 +98,17 @@ test "function pointers" {
     let total: u64 = 0
     for g in steps { total += g(3) }
     assert total == 15
+}
+```
+
+A `fn` value carries no services. Storing a named function that has `needs` or `fails` as a `fn(...)` value is refused with `second_class_closure`. Call it directly, or pass it to a closure parameter as above:
+
+```blood refused=second_class_closure
+fn aged(n: u64) -> u64 needs { std.sys.Clock } { std.sys.Clock.now() + n }
+
+pub fn pick() -> u64 needs { std.sys.Clock } {
+    let f: fn(u64) -> u64 = aged
+    f(1)
 }
 ```
 

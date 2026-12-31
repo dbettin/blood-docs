@@ -1,6 +1,6 @@
 {
-  "version": "blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)",
-  "at": "2026-12-30T20:58:32.886Z",
+  "version": "blood 0.0.29 (#60aab0c7, store vintage #0a10e4f8)",
+  "at": "2026-12-31T21:38:31.238Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -63,6 +63,11 @@
       "tests": 1
     },
     "basics-b5153a7831": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "basics-f69c54f2a0": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -257,7 +262,7 @@
       "kind": "check",
       "tests": 1
     },
-    "command-line-apps-60923a74ce": {
+    "command-line-apps-456425d831": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -298,6 +303,11 @@
       "tests": 1
     },
     "common-types-987a459887": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-types-c177b2d818": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -787,6 +797,11 @@
       "kind": "check",
       "tests": 1
     },
+    "function-types-6b80be7fb1": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "function-types-22a0e32bb1": {
       "ok": true,
       "kind": "check",
@@ -1082,12 +1097,22 @@
       "kind": "check",
       "tests": 1
     },
+    "logging-ca30362d9b": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
     "logging-20493c1e73": {
       "ok": true,
       "kind": "check",
       "tests": 2
     },
     "logging-763783f092": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "logging-d7ae085bbf": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1577,6 +1602,16 @@
       "kind": "check",
       "tests": 2
     },
+    "retries-0e645f6b39": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "retries-147505a72a": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "retries-87c0e5eea9": {
       "ok": true,
       "kind": "check",
@@ -1852,6 +1887,11 @@
       "kind": "check",
       "tests": 1
     },
+    "text-bytes-b8145ff1c9": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "text-formats-d82f5067da": {
       "ok": true,
       "kind": "check",
@@ -1897,12 +1937,27 @@
       "kind": "check",
       "tests": 1
     },
-    "text-formats-411e5eecbb": {
+    "text-formats-53347053fe": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
     "text-formats-24b9ee76dc": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "text-formats-65b93cdb9b": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "text-formats-14c5939620": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "text-formats-eec5d6b68f": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2188,6 +2243,13 @@
         "for_break_value_without_else"
       ]
     },
+    "function-types-70fa7bc9c8": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "second_class_closure"
+      ]
+    },
     "function-types-edf1ecbf02": {
       "ok": true,
       "kind": "refused",
@@ -2207,6 +2269,13 @@
       "kind": "refused",
       "codes": [
         "syntax_error"
+      ]
+    },
+    "generics-traits-53fea1d764": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "old_syntax"
       ]
     },
     "generics-traits-53e28b429a": {

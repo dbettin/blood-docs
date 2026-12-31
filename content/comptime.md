@@ -77,6 +77,7 @@ const DEEP: u64 = depth(5000)
 | `@objc`, `@objc_class`, `@objc_block` | Objective-C interop |
 | `@target(os: ...)` | Code that only exists on some targets |
 | `@prelude` | Make a `std` name usable without its path |
+| `@sealed` | Stop other packages from building a struct or implementing a trait or service. [Visibility](basics#visibility) explains it |
 | `@deriver(...)` | Name a trait's derive function |
 | `@std.Json(...)`, `@std.Name(...)`, `@sql.Row(...)` and others | Settings for one derive, defined by its trait. [Derive](derive#your-own-attributes) shows how to add your own |
 

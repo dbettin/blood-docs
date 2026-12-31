@@ -36,6 +36,8 @@ A package you add, first-party or not, can't open files or use the network until
 | Log lines | [`std.Log`](logging) | std |
 | Command-line options | [`cli`](command-line-apps) | std |
 | An HTTP API | [`http`](http) | First-party |
+| Counters and histograms for Prometheus | [`metrics`](logging#metrics) | First-party |
+| Retries, rate limits and connection pools | [`schedule`, `ratelimit`, `pool`](retries) | First-party |
 | A SQL database | [`sql`](sql) | First-party |
 | A window, or an app in the terminal | [`ui`, `tui`](native-ui) | First-party |
 | CSV, TOML, regex, Markdown, YAML, XML | [CSV, TOML, regex and Markdown](text-formats) | First-party |
@@ -52,14 +54,14 @@ A package you add, first-party or not, can't open files or use the network until
 | [First-party packages](batteries) | See every package the Blood project keeps |
 | [Files and processes](files-processes) | Read, write, lock and run other programs |
 | [JSON](json) | Read JSON whose shape you don't know in advance |
-| [Logging](logging) | Log events and choose where they go |
+| [Logging](logging) | Log events, choose where they go, and count requests with `metrics` |
 | [Dates, random numbers and hashing](dates-random-hashing) | Parse a date, pick a random number or hash some bytes |
 | [Command-line apps](command-line-apps) | Turn a struct into options and help text |
 | [Native UI](native-ui) | Draw on the desktop, in a browser or in a terminal |
 | [HTTP APIs](http) | Describe an API and get its router and client |
 | [SQL](sql) | Query SQLite or PostgreSQL into structs |
 | [CSV, TOML, regex and Markdown](text-formats) | Read a CSV file, edit a TOML one or match a regular expression |
-| [Retries, backoff and cron](retries) | Try a failed call again, or run one on a schedule |
+| [Retries, backoff and cron](retries) | Try a failed call again, run one on a schedule, or limit how often one runs |
 | [gRPC and Protobuf](grpc) | Call a gRPC service or write one |
 
 </div>

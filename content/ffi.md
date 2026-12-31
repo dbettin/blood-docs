@@ -99,7 +99,7 @@ Package {
     name: "stats"
     ffi: Ffi {
         symbols: ["stats_*"]
-        common: Link { c_sources: ["stats.c"] }
+        links: [Link { c_sources: ["stats.c"] }]
     }
 }
 ```
@@ -111,7 +111,7 @@ Package {
 - It compiles C sources into your program, with `c_sources`, `include_dirs` and `c_flags`.
 - It links installed libraries, with `libs: ["z"]`, `lib_dirs`, `frameworks` and `ld_flags`.
 
-Put platform-specific settings under `macos`, `linux` or `windows` instead of `common`.
+For settings that only apply on some systems, add another `Link` with a `target`, such as `Link { target: "macos", frameworks: ["Metal"] }`. [Ffi and Link](package-format#ffi-and-link) lists what `target` takes. Before 0.0.29 these went in `common`, `macos`, `linux` and `windows` sections, which still work.
 
 If the linker can't find an installed library on macOS or Linux, set `LIBRARY_PATH` to its folder when you build. A shared library also has to be found when the program runs. `LD_LIBRARY_PATH` is one way to do that, or `DYLD_LIBRARY_PATH` on macOS.
 
@@ -199,6 +199,8 @@ A `[T]` parameter takes a pointer and a length from C. `(NULL, 0)` is an empty s
 
 A `std.ffi.CStr` parameter can't be `NULL`. If C passes `NULL` anyway, the call traps on entry, on every target including WebAssembly. When C may pass `NULL`, take `Option<std.ffi.CStr>` instead; `NULL` then arrives as `.None`.
 
+An export also checks the values inside a struct, array or slice that C hands it. A `bool` field must hold 0 or 1, and an enum field must hold one of the enum's tags. Anything else traps on entry. The check runs for `mut s: S` and `mut xs: [S]` too, even when the function only writes them. So C should zero such a buffer before the call, or the export can return `S` by value instead. Padding bytes aren't checked. A lone `mut b: bool` isn't strict: any nonzero byte arrives as `true`.
+
 `@c_fn` marks a function C calls back through a pointer. To install one as a signal handler, mark it `signal_safe: true`. A plain `@export` or `@c_fn` can't be a signal handler.
 
 Build a library with a header:
@@ -208,7 +210,7 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 blood build mylib --emit staticlib --target ios-arm64 -o libmylib.a
 ```
 
-The header declares every `@export` and the `@repr(C)` types they use. It also declares the runtime functions a C program may call:
+The header declares every `@export` and the `@repr(C)` types they use. Since 0.0.29 it writes a field with extra alignment as `BLOOD_ALIGNAS(N)`, a macro the header defines, instead of C11's `_Alignas(N)`, so older C compilers read it too. Don't name your own macro or `@export` constant `BLOOD_ALIGNAS`. The header also declares the runtime functions a C program may call:
 
 - `blood_thread_enter`
 - `blood_thread_leave`

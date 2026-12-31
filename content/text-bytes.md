@@ -272,6 +272,33 @@ test "write a header" {
 
 If you'd rather not write those calls yourself, [`@derive(bind.Pack)`](derive) generates compact binary encoders and decoders for your types.
 
+### Varints and LEB128
+
+A varint stores a number in as few bytes as it needs, 7 bits to a byte. `bind.Pack` writes unsigned integers this way. Signed ones are ZigZag-encoded first, so `-1` becomes the single byte `0x01`. LEB128 as DWARF uses it would write `0x7F`. `bind` only accepts the shortest form: `80 00` is a 0 written in two bytes, and `Pack.unpack` fails on it with `std.Malformed`.
+
+Formats such as DWARF, Protobuf and Mach-O do write those longer forms. To read them, use `bind.read_uleb128`. It reads one unsigned varint at an offset and doesn't allocate:
+
+```blood
+test "varints" {
+    let long: [u8; 3] = [0x80, 0x00, 7]
+    match bind.read_uleb128(long, 0) {
+        .Ok { value, next } => {
+            assert value == 0
+            assert next == 2
+        }
+        _ => assert false
+    }
+    assert bind.read_uleb128(long, 3) == .Truncated
+
+    let dst: [u8; 4] = [0, 0, 0, 0]
+    assert bind.varint_len(300) == 2
+    assert bind.put_u64_varint(mut dst, 1, 300) == 2
+    assert dst[1] == 0xAC
+}
+```
+
+`read_uleb128` returns `.Overflow` when the value doesn't fit in a `u64`. `bind.put_u64_varint` writes the short form into a slice you already have. For signed LEB128, the [`binfmt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/binfmt) package has `read_uleb128` and `read_sleb128` on a `std.bytes.Reader`, and `push_uleb128` and `push_sleb128` on a `Vec<u8>`.
+
 ## Scanning bytes
 
 `std.bytes` has fast scans that work on slices: `find_byte`, `find`, `next_line`, `common_prefix_len` and `cmp`. They take a `[from, to)` range and return an absolute position, or `to` when nothing matches.

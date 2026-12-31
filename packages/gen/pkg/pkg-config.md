@@ -7,7 +7,7 @@ description: Settings from `.env` (dotenv) and TOML, secrets kept out of errors.
 blood pkg add config
 ```
 
-This page has the README from [pkg/config](https://github.com/anomalyco/blood/tree/v0.0.28/pkg/config) at v0.0.28, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/config](https://github.com/anomalyco/blood/tree/v0.0.29/pkg/config) at v0.0.29, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood configuration core: `.env` and TOML parsing, provenance-tracked snapshots, deterministic layered merging, and secret-safe accumulated error reporting over `std.Redacted<T>` and [`pkg/toml`](pkg-toml). No FFI; the in-memory parsers and snapshot merging require no capabilities, while file and environment loaders on `Loader` / `load_*` declare `std.sys.Fs` and `std.sys.Env`.
 
@@ -43,13 +43,13 @@ blood test pkg/config/
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.28. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Traits
 
-<div class="ref-item" id="config-Config"><a class="ref-name" href="#config-Config">config.Config</a><a class="ref-of" href="#of-config-Config">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/derive_config.blood#L89" target="_blank" rel="noopener" title="config.Config on GitHub">pkg/config/derive_config.blood ↗</a></div>
+<div class="ref-item" id="config-Config"><a class="ref-name" href="#config-Config">config.Config</a><a class="ref-of" href="#of-config-Config">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/derive_config.blood#L89" target="_blank" rel="noopener" title="config.Config on GitHub">pkg/config/derive_config.blood ↗</a></div>
 
 ```blood sig
 pub trait config.Config
@@ -61,7 +61,7 @@ Typed configuration decoder derived via `@derive(config.Config)`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="config-Config-from_snapshot" data-of="config.Config"><a class="ref-name" href="#config-Config-from_snapshot">config.Config.from_snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/derive_config.blood#L92" target="_blank" rel="noopener" title="config.Config.from_snapshot on GitHub">pkg/config/derive_config.blood ↗</a></div>
+<div class="ref-item" id="config-Config-from_snapshot" data-of="config.Config"><a class="ref-name" href="#config-Config-from_snapshot">config.Config.from_snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/derive_config.blood#L92" target="_blank" rel="noopener" title="config.Config.from_snapshot on GitHub">pkg/config/derive_config.blood ↗</a></div>
 
 ```blood sig
 fn config.Config.from_snapshot(snapshot: Snapshot) -> Self from {} fails { Error }
@@ -72,7 +72,7 @@ invalid field issue in struct declaration order into one `Error`.
 
 </div>
 
-<div class="ref-item" id="config-Value"><a class="ref-name" href="#config-Value">config.Value</a><a class="ref-of" href="#of-config-Value">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/derive_config.blood#L17" target="_blank" rel="noopener" title="config.Value on GitHub">pkg/config/derive_config.blood ↗</a></div>
+<div class="ref-item" id="config-Value"><a class="ref-name" href="#config-Value">config.Value</a><a class="ref-of" href="#of-config-Value">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/derive_config.blood#L17" target="_blank" rel="noopener" title="config.Value on GitHub">pkg/config/derive_config.blood ↗</a></div>
 
 ```blood sig
 pub trait config.Value
@@ -87,7 +87,7 @@ invalid raw values are never echoed in diagnostics.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="config-Value-from_config" data-of="config.Value"><a class="ref-name" href="#config-Value-from_config">config.Value.from_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/derive_config.blood#L19" target="_blank" rel="noopener" title="config.Value.from_config on GitHub">pkg/config/derive_config.blood ↗</a></div>
+<div class="ref-item" id="config-Value-from_config" data-of="config.Value"><a class="ref-name" href="#config-Value-from_config">config.Value.from_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/derive_config.blood#L19" target="_blank" rel="noopener" title="config.Value.from_config on GitHub">pkg/config/derive_config.blood ↗</a></div>
 
 ```blood sig
 fn config.Value.from_config(raw: str, key: str, origin: Origin) -> Self from {} fails { Error }
@@ -100,7 +100,7 @@ Decodes `raw`; `key` and `origin` describe where the value came from.
 
 ## Structs
 
-<div class="ref-item" id="config-ConfigAttrs"><a class="ref-name" href="#config-ConfigAttrs">config.ConfigAttrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/derive_config.blood#L6" target="_blank" rel="noopener" title="config.ConfigAttrs on GitHub">pkg/config/derive_config.blood ↗</a></div>
+<div class="ref-item" id="config-ConfigAttrs"><a class="ref-name" href="#config-ConfigAttrs">config.ConfigAttrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/derive_config.blood#L6" target="_blank" rel="noopener" title="config.ConfigAttrs on GitHub">pkg/config/derive_config.blood ↗</a></div>
 
 ```blood sig
 pub struct config.ConfigAttrs { key: str, env: str }
@@ -111,7 +111,7 @@ Attribute keys accepted inside `@config.Config(...)` on struct fields.
 - `key: str`: Explicit dotted snapshot key (defaults to the field's own name).
 - `env: str`: Optional alternate key checked first before `key` (for example `"PORT"`).
 
-<div class="ref-item" id="config-dotenv-Entry"><a class="ref-name" href="#config-dotenv-Entry">config.dotenv.Entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/dotenv/lib.blood#L11" target="_blank" rel="noopener" title="config.dotenv.Entry on GitHub">pkg/config/dotenv/lib.blood ↗</a></div>
+<div class="ref-item" id="config-dotenv-Entry"><a class="ref-name" href="#config-dotenv-Entry">config.dotenv.Entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/dotenv/lib.blood#L11" target="_blank" rel="noopener" title="config.dotenv.Entry on GitHub">pkg/config/dotenv/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct config.dotenv.Entry { key: str, value: str, line: u64, col: u64 }
@@ -121,7 +121,7 @@ One parsed `.env` assignment with the 1-based `line:col` where its key starts.
 
 Intentionally omits `std.Show` so raw values are not printed implicitly.
 
-<div class="ref-item" id="config-Error"><a class="ref-name" href="#config-Error">config.Error</a><a class="ref-of" href="#of-config-Error">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/error.blood#L57" target="_blank" rel="noopener" title="config.Error on GitHub">pkg/config/error.blood ↗</a></div>
+<div class="ref-item" id="config-Error"><a class="ref-name" href="#config-Error">config.Error</a><a class="ref-of" href="#of-config-Error">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/error.blood#L57" target="_blank" rel="noopener" title="config.Error on GitHub">pkg/config/error.blood ↗</a></div>
 
 ```blood sig
 pub struct config.Error { issues: std.Vec<Issue> }
@@ -133,7 +133,7 @@ Every issue collected during a parse or decode pass so callers see all failures 
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="config-Error-is_empty" data-of="config.Error"><a class="ref-name" href="#config-Error-is_empty">config.Error.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/error.blood#L77" target="_blank" rel="noopener" title="config.Error.is_empty on GitHub">pkg/config/error.blood ↗</a></div>
+<div class="ref-item" id="config-Error-is_empty" data-of="config.Error"><a class="ref-name" href="#config-Error-is_empty">config.Error.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/error.blood#L77" target="_blank" rel="noopener" title="config.Error.is_empty on GitHub">pkg/config/error.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Error.is_empty(err: Error) -> bool
@@ -141,7 +141,7 @@ pub fn config.Error.is_empty(err: Error) -> bool
 
 Whether `err` holds zero issues.
 
-<div class="ref-item" id="config-Error-len" data-of="config.Error"><a class="ref-name" href="#config-Error-len">config.Error.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/error.blood#L72" target="_blank" rel="noopener" title="config.Error.len on GitHub">pkg/config/error.blood ↗</a></div>
+<div class="ref-item" id="config-Error-len" data-of="config.Error"><a class="ref-name" href="#config-Error-len">config.Error.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/error.blood#L72" target="_blank" rel="noopener" title="config.Error.len on GitHub">pkg/config/error.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Error.len(err: Error) -> u64
@@ -149,7 +149,7 @@ pub fn config.Error.len(err: Error) -> u64
 
 Number of accumulated issues in `err`.
 
-<div class="ref-item" id="config-Error-new" data-of="config.Error"><a class="ref-name" href="#config-Error-new">config.Error.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/error.blood#L62" target="_blank" rel="noopener" title="config.Error.new on GitHub">pkg/config/error.blood ↗</a></div>
+<div class="ref-item" id="config-Error-new" data-of="config.Error"><a class="ref-name" href="#config-Error-new">config.Error.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/error.blood#L62" target="_blank" rel="noopener" title="config.Error.new on GitHub">pkg/config/error.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Error.new() -> Error
@@ -157,7 +157,7 @@ pub fn config.Error.new() -> Error
 
 Creates an empty `Error`.
 
-<div class="ref-item" id="config-Error-push" data-of="config.Error"><a class="ref-name" href="#config-Error-push">config.Error.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/error.blood#L67" target="_blank" rel="noopener" title="config.Error.push on GitHub">pkg/config/error.blood ↗</a></div>
+<div class="ref-item" id="config-Error-push" data-of="config.Error"><a class="ref-name" href="#config-Error-push">config.Error.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/error.blood#L67" target="_blank" rel="noopener" title="config.Error.push on GitHub">pkg/config/error.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Error.push(mut err: Error, move issue: Issue)
@@ -167,7 +167,7 @@ Appends one `Issue` to `err`.
 
 </div>
 
-<div class="ref-item" id="config-Issue"><a class="ref-name" href="#config-Issue">config.Issue</a><a class="ref-of" href="#of-config-Issue">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/error.blood#L19" target="_blank" rel="noopener" title="config.Issue on GitHub">pkg/config/error.blood ↗</a></div>
+<div class="ref-item" id="config-Issue"><a class="ref-name" href="#config-Issue">config.Issue</a><a class="ref-of" href="#of-config-Issue">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/error.blood#L19" target="_blank" rel="noopener" title="config.Issue on GitHub">pkg/config/error.blood ↗</a></div>
 
 ```blood sig
 pub struct config.Issue { key: str, kind: IssueKind, message: str, origin: std.Option<Origin>, secret: bool }
@@ -182,7 +182,7 @@ When `secret` is `true`, `Issue.invalid_value` never copies `raw` (or its length
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="config-Issue-invalid_value" data-of="config.Issue"><a class="ref-name" href="#config-Issue-invalid_value">config.Issue.invalid_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/error.blood#L29" target="_blank" rel="noopener" title="config.Issue.invalid_value on GitHub">pkg/config/error.blood ↗</a></div>
+<div class="ref-item" id="config-Issue-invalid_value" data-of="config.Issue"><a class="ref-name" href="#config-Issue-invalid_value">config.Issue.invalid_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/error.blood#L29" target="_blank" rel="noopener" title="config.Issue.invalid_value on GitHub">pkg/config/error.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Issue.invalid_value(key: str, expected: str, raw: str, move origin: Option<Origin>, secret: bool) -> Issue
@@ -193,7 +193,7 @@ replaced with `<REDACTED>` so sensitive values never enter error text.
 
 </div>
 
-<div class="ref-item" id="config-Loader"><a class="ref-name" href="#config-Loader">config.Loader</a><a class="ref-of" href="#of-config-Loader">12 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L190" target="_blank" rel="noopener" title="config.Loader on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader"><a class="ref-name" href="#config-Loader">config.Loader</a><a class="ref-of" href="#of-config-Loader">12 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L190" target="_blank" rel="noopener" title="config.Loader on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub struct config.Loader
@@ -212,7 +212,7 @@ implicitly.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="config-Loader-decode" data-of="config.Loader"><a class="ref-name" href="#config-Loader-decode">config.Loader.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L344" target="_blank" rel="noopener" title="config.Loader.decode on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-decode" data-of="config.Loader"><a class="ref-name" href="#config-Loader-decode">config.Loader.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L344" target="_blank" rel="noopener" title="config.Loader.decode on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.decode<C: Config>(move loader: Loader) -> C from {} fails { Error }
@@ -220,7 +220,7 @@ pub fn config.Loader.decode<C: Config>(move loader: Loader) -> C from {} fails {
 
 Finishes `loader` and decodes the merged `Snapshot` into `C` via `Config`.
 
-<div class="ref-item" id="config-Loader-finish" data-of="config.Loader"><a class="ref-name" href="#config-Loader-finish">config.Loader.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L330" target="_blank" rel="noopener" title="config.Loader.finish on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-finish" data-of="config.Loader"><a class="ref-name" href="#config-Loader-finish">config.Loader.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L330" target="_blank" rel="noopener" title="config.Loader.finish on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.finish(move loader: Loader) -> Snapshot fails { Error }
@@ -229,7 +229,7 @@ pub fn config.Loader.finish(move loader: Loader) -> Snapshot fails { Error }
 Consumes `loader` and returns the merged `Snapshot`, or fails with a single `Error`
 containing every accumulated `Issue`.
 
-<div class="ref-item" id="config-Loader-new" data-of="config.Loader"><a class="ref-name" href="#config-Loader-new">config.Loader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L196" target="_blank" rel="noopener" title="config.Loader.new on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-new" data-of="config.Loader"><a class="ref-name" href="#config-Loader-new">config.Loader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L196" target="_blank" rel="noopener" title="config.Loader.new on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.new() -> Loader
@@ -237,7 +237,7 @@ pub fn config.Loader.new() -> Loader
 
 Creates an empty `Loader` with no sources and no recorded errors.
 
-<div class="ref-item" id="config-Loader-with_defaults" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_defaults">config.Loader.with_defaults</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L205" target="_blank" rel="noopener" title="config.Loader.with_defaults on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-with_defaults" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_defaults">config.Loader.with_defaults</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L205" target="_blank" rel="noopener" title="config.Loader.with_defaults on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.with_defaults(move loader: Loader, move pairs: Vec<(str, str)>) -> Loader
@@ -246,7 +246,7 @@ pub fn config.Loader.with_defaults(move loader: Loader, move pairs: Vec<(str, st
 Merges `pairs` as entries tagged with `Origin.Default` (`Origin.default_val`), returning
 the updated loader.
 
-<div class="ref-item" id="config-Loader-with_dotenv_file" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_dotenv_file">config.Loader.with_dotenv_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L242" target="_blank" rel="noopener" title="config.Loader.with_dotenv_file on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-with_dotenv_file" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_dotenv_file">config.Loader.with_dotenv_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L242" target="_blank" rel="noopener" title="config.Loader.with_dotenv_file on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.with_dotenv_file(move loader: Loader, path: str, optional: bool = false) -> Loader needs { std.sys.Fs }
@@ -256,7 +256,7 @@ Loads a `.env` file like `load_dotenv_file` and merges it, or appends its issues
 returning the updated loader. When `optional` is `true` and the file is absent, nothing is
 merged.
 
-<div class="ref-item" id="config-Loader-with_dotenv_str" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_dotenv_str">config.Loader.with_dotenv_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L260" target="_blank" rel="noopener" title="config.Loader.with_dotenv_str on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-with_dotenv_str" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_dotenv_str">config.Loader.with_dotenv_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L260" target="_blank" rel="noopener" title="config.Loader.with_dotenv_str on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.with_dotenv_str(move loader: Loader, text: str, label: str) -> Loader
@@ -265,7 +265,7 @@ pub fn config.Loader.with_dotenv_str(move loader: Loader, text: str, label: str)
 Parses inline `.env` `text` tagged with `label` like `parse_dotenv_config` and merges
 it, or appends its issues on failure, returning the updated loader.
 
-<div class="ref-item" id="config-Loader-with_env_keys" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_env_keys">config.Loader.with_env_keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L296" target="_blank" rel="noopener" title="config.Loader.with_env_keys on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-with_env_keys" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_env_keys">config.Loader.with_env_keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L296" target="_blank" rel="noopener" title="config.Loader.with_env_keys on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.with_env_keys(move loader: Loader, keys: [str]) -> Loader needs { std.sys.Env }
@@ -274,7 +274,7 @@ pub fn config.Loader.with_env_keys(move loader: Loader, keys: [str]) -> Loader n
 Loads the listed keys from `std.sys.Env` like `load_env_keys` and merges them, returning the
 updated loader.
 
-<div class="ref-item" id="config-Loader-with_env_prefixed" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_env_prefixed">config.Loader.with_env_prefixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L306" target="_blank" rel="noopener" title="config.Loader.with_env_prefixed on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-with_env_prefixed" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_env_prefixed">config.Loader.with_env_prefixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L306" target="_blank" rel="noopener" title="config.Loader.with_env_prefixed on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.with_env_prefixed(move loader: Loader, prefix: str, keys: [str]) -> Loader needs { std.sys.Env }
@@ -283,7 +283,7 @@ pub fn config.Loader.with_env_prefixed(move loader: Loader, prefix: str, keys: [
 Loads the listed keys prefixed by `prefix` from `std.sys.Env` like `load_env_prefixed` and
 merges them under their unprefixed names, returning the updated loader.
 
-<div class="ref-item" id="config-Loader-with_override_pairs" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_override_pairs">config.Loader.with_override_pairs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L316" target="_blank" rel="noopener" title="config.Loader.with_override_pairs on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-with_override_pairs" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_override_pairs">config.Loader.with_override_pairs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L316" target="_blank" rel="noopener" title="config.Loader.with_override_pairs on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.with_override_pairs(move loader: Loader, move pairs: Vec<(str, str)>) -> Loader
@@ -292,7 +292,7 @@ pub fn config.Loader.with_override_pairs(move loader: Loader, move pairs: Vec<(s
 Merges `pairs` tagged with `Origin.Inline` (`"override"`) as the next higher-precedence
 layer, returning the updated loader.
 
-<div class="ref-item" id="config-Loader-with_snapshot" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_snapshot">config.Loader.with_snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L219" target="_blank" rel="noopener" title="config.Loader.with_snapshot on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-with_snapshot" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_snapshot">config.Loader.with_snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L219" target="_blank" rel="noopener" title="config.Loader.with_snapshot on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.with_snapshot(move loader: Loader, move snap: Snapshot) -> Loader
@@ -301,7 +301,7 @@ pub fn config.Loader.with_snapshot(move loader: Loader, move snap: Snapshot) -> 
 Merges a pre-built `Snapshot` as the next higher-precedence layer, returning the updated
 loader.
 
-<div class="ref-item" id="config-Loader-with_toml_file" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_toml_file">config.Loader.with_toml_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L269" target="_blank" rel="noopener" title="config.Loader.with_toml_file on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-with_toml_file" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_toml_file">config.Loader.with_toml_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L269" target="_blank" rel="noopener" title="config.Loader.with_toml_file on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.with_toml_file(move loader: Loader, path: str, optional: bool = false) -> Loader needs { std.sys.Fs }
@@ -311,7 +311,7 @@ Loads a TOML file like `load_toml_file` and merges its flattened keys (replacing
 indexed entries for any TOML array, including `[]`), or appends its issues on failure, returning
 the updated loader. When `optional` is `true` and the file is absent, nothing is merged.
 
-<div class="ref-item" id="config-Loader-with_toml_str" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_toml_str">config.Loader.with_toml_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L284" target="_blank" rel="noopener" title="config.Loader.with_toml_str on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Loader-with_toml_str" data-of="config.Loader"><a class="ref-name" href="#config-Loader-with_toml_str">config.Loader.with_toml_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L284" target="_blank" rel="noopener" title="config.Loader.with_toml_str on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Loader.with_toml_str(move loader: Loader, text: str, source_name: str) -> Loader
@@ -323,7 +323,7 @@ appends its issues on failure, returning the updated loader.
 
 </div>
 
-<div class="ref-item" id="config-Location"><a class="ref-name" href="#config-Location">config.Location</a><a class="ref-of" href="#of-config-Location">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L6" target="_blank" rel="noopener" title="config.Location on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Location"><a class="ref-name" href="#config-Location">config.Location</a><a class="ref-of" href="#of-config-Location">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L6" target="_blank" rel="noopener" title="config.Location on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub struct config.Location
@@ -335,7 +335,7 @@ Opaque, strictly positive (1-based) source line and column.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="config-Location-col" data-of="config.Location"><a class="ref-name" href="#config-Location-col">config.Location.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L26" target="_blank" rel="noopener" title="config.Location.col on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Location-col" data-of="config.Location"><a class="ref-name" href="#config-Location-col">config.Location.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L26" target="_blank" rel="noopener" title="config.Location.col on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Location.col(loc: Location) -> u64
@@ -343,7 +343,7 @@ pub fn config.Location.col(loc: Location) -> u64
 
 1-based column number.
 
-<div class="ref-item" id="config-Location-line" data-of="config.Location"><a class="ref-name" href="#config-Location-line">config.Location.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L22" target="_blank" rel="noopener" title="config.Location.line on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Location-line" data-of="config.Location"><a class="ref-name" href="#config-Location-line">config.Location.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L22" target="_blank" rel="noopener" title="config.Location.line on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Location.line(loc: Location) -> u64
@@ -351,7 +351,7 @@ pub fn config.Location.line(loc: Location) -> u64
 
 1-based line number.
 
-<div class="ref-item" id="config-Location-new" data-of="config.Location"><a class="ref-name" href="#config-Location-new">config.Location.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L13" target="_blank" rel="noopener" title="config.Location.new on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Location-new" data-of="config.Location"><a class="ref-name" href="#config-Location-new">config.Location.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L13" target="_blank" rel="noopener" title="config.Location.new on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Location.new(line: u64, col: u64) -> Option<Location>
@@ -361,7 +361,7 @@ Returns `Some` when both `line` and `col` are `>= 1`, or `None` when either is z
 
 </div>
 
-<div class="ref-item" id="config-Snapshot"><a class="ref-name" href="#config-Snapshot">config.Snapshot</a><a class="ref-of" href="#of-config-Snapshot">11 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood#L20" target="_blank" rel="noopener" title="config.Snapshot on GitHub">pkg/config/snapshot.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot"><a class="ref-name" href="#config-Snapshot">config.Snapshot</a><a class="ref-of" href="#of-config-Snapshot">11 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood#L20" target="_blank" rel="noopener" title="config.Snapshot on GitHub">pkg/config/snapshot.blood ↗</a></div>
 
 ```blood sig
 pub struct config.Snapshot
@@ -377,7 +377,7 @@ compare unequal.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="config-Snapshot-contains" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-contains">config.Snapshot.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood#L45" target="_blank" rel="noopener" title="config.Snapshot.contains on GitHub">pkg/config/snapshot.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-contains" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-contains">config.Snapshot.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood#L45" target="_blank" rel="noopener" title="config.Snapshot.contains on GitHub">pkg/config/snapshot.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.contains(s: Snapshot, key: str) -> bool
@@ -385,7 +385,7 @@ pub fn config.Snapshot.contains(s: Snapshot, key: str) -> bool
 
 Whether `s` holds an entry for `key`.
 
-<div class="ref-item" id="config-Snapshot-decode" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-decode">config.Snapshot.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L339" target="_blank" rel="noopener" title="config.Snapshot.decode on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-decode" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-decode">config.Snapshot.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L339" target="_blank" rel="noopener" title="config.Snapshot.decode on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.decode<C: Config>(s: Snapshot) -> C from {} fails { Error }
@@ -393,7 +393,7 @@ pub fn config.Snapshot.decode<C: Config>(s: Snapshot) -> C from {} fails { Error
 
 Decodes `s` into `C` via its `Config` implementation.
 
-<div class="ref-item" id="config-Snapshot-from_pairs" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-from_pairs">config.Snapshot.from_pairs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood#L69" target="_blank" rel="noopener" title="config.Snapshot.from_pairs on GitHub">pkg/config/snapshot.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-from_pairs" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-from_pairs">config.Snapshot.from_pairs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood#L69" target="_blank" rel="noopener" title="config.Snapshot.from_pairs on GitHub">pkg/config/snapshot.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.from_pairs(move pairs: Vec<(str, str)>, label: str) -> Snapshot
@@ -402,7 +402,7 @@ pub fn config.Snapshot.from_pairs(move pairs: Vec<(str, str)>, label: str) -> Sn
 Builds a `Snapshot` from `(key, value)` pairs tagged with `Origin.Inline` and `label`.
 When a key appears more than once, the later entry wins while keeping its first position.
 
-<div class="ref-item" id="config-Snapshot-get" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-get">config.Snapshot.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L353" target="_blank" rel="noopener" title="config.Snapshot.get on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-get" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-get">config.Snapshot.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L353" target="_blank" rel="noopener" title="config.Snapshot.get on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.get<T: Value>(s: Snapshot, key: str) -> Option<T> from {} fails { Error }
@@ -413,7 +413,7 @@ Decodes `key` as `T` via `Value`, returning `None` when absent and failing with 
 empty `Error` is normalized to a redacted `InvalidValue` issue carrying `key` and its origin;
 non-empty custom errors propagate unchanged.
 
-<div class="ref-item" id="config-Snapshot-get_str" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-get_str">config.Snapshot.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood#L51" target="_blank" rel="noopener" title="config.Snapshot.get_str on GitHub">pkg/config/snapshot.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-get_str" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-get_str">config.Snapshot.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood#L51" target="_blank" rel="noopener" title="config.Snapshot.get_str on GitHub">pkg/config/snapshot.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.get_str(s: Snapshot, key: str) -> Option<view str>
@@ -421,7 +421,7 @@ pub fn config.Snapshot.get_str(s: Snapshot, key: str) -> Option<view str>
 
 Borrows the raw value string stored under `key`, or `None` when absent.
 
-<div class="ref-item" id="config-Snapshot-is_empty" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-is_empty">config.Snapshot.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood#L225" target="_blank" rel="noopener" title="config.Snapshot.is_empty on GitHub">pkg/config/snapshot.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-is_empty" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-is_empty">config.Snapshot.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood#L225" target="_blank" rel="noopener" title="config.Snapshot.is_empty on GitHub">pkg/config/snapshot.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.is_empty(s: Snapshot) -> bool
@@ -430,7 +430,7 @@ pub fn config.Snapshot.is_empty(s: Snapshot) -> bool
 Whether `s` holds zero entries. A zero-entry snapshot parsed from TOML with an empty array can
 still clear earlier indexed entries when merged (and compares unequal to `Snapshot.new`).
 
-<div class="ref-item" id="config-Snapshot-len" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-len">config.Snapshot.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood#L218" target="_blank" rel="noopener" title="config.Snapshot.len on GitHub">pkg/config/snapshot.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-len" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-len">config.Snapshot.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood#L218" target="_blank" rel="noopener" title="config.Snapshot.len on GitHub">pkg/config/snapshot.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.len(s: Snapshot) -> u64
@@ -438,7 +438,7 @@ pub fn config.Snapshot.len(s: Snapshot) -> u64
 
 Number of distinct keys stored in `s`.
 
-<div class="ref-item" id="config-Snapshot-merge" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-merge">config.Snapshot.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood#L208" target="_blank" rel="noopener" title="config.Snapshot.merge on GitHub">pkg/config/snapshot.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-merge" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-merge">config.Snapshot.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood#L208" target="_blank" rel="noopener" title="config.Snapshot.merge on GitHub">pkg/config/snapshot.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.merge(move low: Snapshot, move high: Snapshot) -> Snapshot
@@ -454,7 +454,7 @@ array prefixes are moved without cloning). Single-key layers such as `Snapshot.f
 `.env`, and environment variables overwrite
 only their exact keys.
 
-<div class="ref-item" id="config-Snapshot-new" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-new">config.Snapshot.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood#L29" target="_blank" rel="noopener" title="config.Snapshot.new on GitHub">pkg/config/snapshot.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-new" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-new">config.Snapshot.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood#L29" target="_blank" rel="noopener" title="config.Snapshot.new on GitHub">pkg/config/snapshot.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.new() -> Snapshot
@@ -462,7 +462,7 @@ pub fn config.Snapshot.new() -> Snapshot
 
 Creates an empty `Snapshot` with no heap allocations.
 
-<div class="ref-item" id="config-Snapshot-origin" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-origin">config.Snapshot.origin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood#L60" target="_blank" rel="noopener" title="config.Snapshot.origin on GitHub">pkg/config/snapshot.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-origin" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-origin">config.Snapshot.origin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood#L60" target="_blank" rel="noopener" title="config.Snapshot.origin on GitHub">pkg/config/snapshot.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.origin(s: Snapshot, key: str) -> Option<view Origin>
@@ -470,7 +470,7 @@ pub fn config.Snapshot.origin(s: Snapshot, key: str) -> Option<view Origin>
 
 Borrows the winning `Origin` stored under `key`, or `None` when absent.
 
-<div class="ref-item" id="config-Snapshot-require" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-require">config.Snapshot.require</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L371" target="_blank" rel="noopener" title="config.Snapshot.require on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-Snapshot-require" data-of="config.Snapshot"><a class="ref-name" href="#config-Snapshot-require">config.Snapshot.require</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L371" target="_blank" rel="noopener" title="config.Snapshot.require on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Snapshot.require<T: Value>(s: Snapshot, key: str) -> T from {} fails { Error }
@@ -484,7 +484,7 @@ when present but invalid.
 
 ## Enums
 
-<div class="ref-item" id="config-IssueKind"><a class="ref-name" href="#config-IssueKind">config.IssueKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/error.blood#L6" target="_blank" rel="noopener" title="config.IssueKind on GitHub">pkg/config/error.blood ↗</a></div>
+<div class="ref-item" id="config-IssueKind"><a class="ref-name" href="#config-IssueKind">config.IssueKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/error.blood#L6" target="_blank" rel="noopener" title="config.IssueKind on GitHub">pkg/config/error.blood ↗</a></div>
 
 ```blood sig
 pub enum config.IssueKind { Missing, InvalidValue, InvalidSyntax, UnknownKey, DuplicateKey }
@@ -492,7 +492,7 @@ pub enum config.IssueKind { Missing, InvalidValue, InvalidSyntax, UnknownKey, Du
 
 Category of a single configuration parsing or validation issue.
 
-<div class="ref-item" id="config-Origin"><a class="ref-name" href="#config-Origin">config.Origin</a><a class="ref-of" href="#of-config-Origin">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L32" target="_blank" rel="noopener" title="config.Origin on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Origin"><a class="ref-name" href="#config-Origin">config.Origin</a><a class="ref-of" href="#of-config-Origin">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L32" target="_blank" rel="noopener" title="config.Origin on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub enum config.Origin { Default { key: str }, File { label: str, key: str, location: std.Option<Location> }, DotEnv { label: str, key: str, location: std.Option<Location> }, Env { name: str }, Cli { name: str }, Inline { label: str, key: str } }
@@ -506,7 +506,7 @@ metadata that actually applies to its source; `Location` is optional and never f
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="config-Origin-cli" data-of="config.Origin"><a class="ref-name" href="#config-Origin-cli">config.Origin.cli</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L62" target="_blank" rel="noopener" title="config.Origin.cli on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Origin-cli" data-of="config.Origin"><a class="ref-name" href="#config-Origin-cli">config.Origin.cli</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L62" target="_blank" rel="noopener" title="config.Origin.cli on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Origin.cli(name: str) -> Origin
@@ -514,7 +514,7 @@ pub fn config.Origin.cli(name: str) -> Origin
 
 Provenance for command-line flag or argument `name`.
 
-<div class="ref-item" id="config-Origin-default_val" data-of="config.Origin"><a class="ref-name" href="#config-Origin-default_val">config.Origin.default_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L42" target="_blank" rel="noopener" title="config.Origin.default_val on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Origin-default_val" data-of="config.Origin"><a class="ref-name" href="#config-Origin-default_val">config.Origin.default_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L42" target="_blank" rel="noopener" title="config.Origin.default_val on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Origin.default_val(key: str) -> Origin
@@ -522,7 +522,7 @@ pub fn config.Origin.default_val(key: str) -> Origin
 
 Provenance for a built-in default value of `key`.
 
-<div class="ref-item" id="config-Origin-dotenv" data-of="config.Origin"><a class="ref-name" href="#config-Origin-dotenv">config.Origin.dotenv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L52" target="_blank" rel="noopener" title="config.Origin.dotenv on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Origin-dotenv" data-of="config.Origin"><a class="ref-name" href="#config-Origin-dotenv">config.Origin.dotenv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L52" target="_blank" rel="noopener" title="config.Origin.dotenv on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Origin.dotenv(label: str, key: str, location: Option<Location>) -> Origin
@@ -530,7 +530,7 @@ pub fn config.Origin.dotenv(label: str, key: str, location: Option<Location>) ->
 
 Provenance for `key` (or a keyless syntax/I/O diagnostic) from `.env` input `label`.
 
-<div class="ref-item" id="config-Origin-env" data-of="config.Origin"><a class="ref-name" href="#config-Origin-env">config.Origin.env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L57" target="_blank" rel="noopener" title="config.Origin.env on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Origin-env" data-of="config.Origin"><a class="ref-name" href="#config-Origin-env">config.Origin.env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L57" target="_blank" rel="noopener" title="config.Origin.env on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Origin.env(name: str) -> Origin
@@ -538,7 +538,7 @@ pub fn config.Origin.env(name: str) -> Origin
 
 Provenance for process environment variable `name` (physical variable name).
 
-<div class="ref-item" id="config-Origin-file" data-of="config.Origin"><a class="ref-name" href="#config-Origin-file">config.Origin.file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L47" target="_blank" rel="noopener" title="config.Origin.file on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Origin-file" data-of="config.Origin"><a class="ref-name" href="#config-Origin-file">config.Origin.file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L47" target="_blank" rel="noopener" title="config.Origin.file on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Origin.file(label: str, key: str, location: Option<Location>) -> Origin
@@ -546,7 +546,7 @@ pub fn config.Origin.file(label: str, key: str, location: Option<Location>) -> O
 
 Provenance for `key` (or a keyless file-level diagnostic) read from structured file `label`.
 
-<div class="ref-item" id="config-Origin-inline" data-of="config.Origin"><a class="ref-name" href="#config-Origin-inline">config.Origin.inline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood#L67" target="_blank" rel="noopener" title="config.Origin.inline on GitHub">pkg/config/origin.blood ↗</a></div>
+<div class="ref-item" id="config-Origin-inline" data-of="config.Origin"><a class="ref-name" href="#config-Origin-inline">config.Origin.inline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood#L67" target="_blank" rel="noopener" title="config.Origin.inline on GitHub">pkg/config/origin.blood ↗</a></div>
 
 ```blood sig
 pub fn config.Origin.inline(label: str, key: str) -> Origin
@@ -559,7 +559,7 @@ Provenance for an inline `(key, value)` entry tagged with source `label`.
 
 ## Functions
 
-<div class="ref-item" id="config-derive_config"><a class="ref-name" href="#config-derive_config">config.derive_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/derive_config.blood#L417" target="_blank" rel="noopener" title="config.derive_config on GitHub">pkg/config/derive_config.blood ↗</a></div>
+<div class="ref-item" id="config-derive_config"><a class="ref-name" href="#config-derive_config">config.derive_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/derive_config.blood#L417" target="_blank" rel="noopener" title="config.derive_config on GitHub">pkg/config/derive_config.blood ↗</a></div>
 
 ```blood sig
 pub fn config.derive_config(s: std.meta.Schema) -> std.meta.DerivePlan fails { std.meta.Refused }
@@ -567,7 +567,7 @@ pub fn config.derive_config(s: std.meta.Schema) -> std.meta.DerivePlan fails { s
 
 Compile-time deriver for `@derive(config.Config)`.
 
-<div class="ref-item" id="config-dotenv-parse"><a class="ref-name" href="#config-dotenv-parse">config.dotenv.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/dotenv/lib.blood#L743" target="_blank" rel="noopener" title="config.dotenv.parse on GitHub">pkg/config/dotenv/lib.blood ↗</a></div>
+<div class="ref-item" id="config-dotenv-parse"><a class="ref-name" href="#config-dotenv-parse">config.dotenv.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/dotenv/lib.blood#L743" target="_blank" rel="noopener" title="config.dotenv.parse on GitHub">pkg/config/dotenv/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn config.dotenv.parse(text: str, label: str) -> Vec<Entry> fails { config.Error }
@@ -578,7 +578,7 @@ Parses `.env` text tagged with `label`, preserving duplicate keys in source orde
 Accumulates all syntax issues before failing with [`config.Error`](pkg-config.html#config-Error); no raw value text,
 invalid key text, or line content is echoed into any reported error.
 
-<div class="ref-item" id="config-load_dotenv_file"><a class="ref-name" href="#config-load_dotenv_file">config.load_dotenv_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L175" target="_blank" rel="noopener" title="config.load_dotenv_file on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-load_dotenv_file"><a class="ref-name" href="#config-load_dotenv_file">config.load_dotenv_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L175" target="_blank" rel="noopener" title="config.load_dotenv_file on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.load_dotenv_file(path: str, optional: bool = false) -> Snapshot needs { std.sys.Fs } fails { Error }
@@ -591,7 +591,7 @@ When `optional` is `true` and the file is absent (`IoKind.NotFound`), returns an
 `Snapshot`. All other I/O failures (such as permission denied or a directory) and invalid
 UTF-8 still fail with a `Error` that never echoes file contents.
 
-<div class="ref-item" id="config-load_env_keys"><a class="ref-name" href="#config-load_env_keys">config.load_env_keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L152" target="_blank" rel="noopener" title="config.load_env_keys on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-load_env_keys"><a class="ref-name" href="#config-load_env_keys">config.load_env_keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L152" target="_blank" rel="noopener" title="config.load_env_keys on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.load_env_keys(keys: [str]) -> Snapshot needs { std.sys.Env }
@@ -600,7 +600,7 @@ pub fn config.load_env_keys(keys: [str]) -> Snapshot needs { std.sys.Env }
 Reads each environment variable named in `keys` from `std.sys.Env` via `load_env_prefixed`
 with an empty prefix.
 
-<div class="ref-item" id="config-load_env_prefixed"><a class="ref-name" href="#config-load_env_prefixed">config.load_env_prefixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L144" target="_blank" rel="noopener" title="config.load_env_prefixed on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-load_env_prefixed"><a class="ref-name" href="#config-load_env_prefixed">config.load_env_prefixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L144" target="_blank" rel="noopener" title="config.load_env_prefixed on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.load_env_prefixed(prefix: str, keys: [str]) -> Snapshot needs { std.sys.Env }
@@ -614,7 +614,7 @@ provenance recording the full environment variable name.
 declare the exact keys to read instead of scanning unrelated environment variables. Unset
 variables are omitted; variables set to `""` are preserved as empty strings.
 
-<div class="ref-item" id="config-load_toml_file"><a class="ref-name" href="#config-load_toml_file">config.load_toml_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/toml_source.blood#L359" target="_blank" rel="noopener" title="config.load_toml_file on GitHub">pkg/config/toml_source.blood ↗</a></div>
+<div class="ref-item" id="config-load_toml_file"><a class="ref-name" href="#config-load_toml_file">config.load_toml_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/toml_source.blood#L359" target="_blank" rel="noopener" title="config.load_toml_file on GitHub">pkg/config/toml_source.blood ↗</a></div>
 
 ```blood sig
 pub fn config.load_toml_file(path: str, optional: bool = false) -> Snapshot needs { std.sys.Fs } fails { Error }
@@ -628,7 +628,7 @@ When `optional` is `true` and the file is absent (`IoKind.NotFound`), returns an
 UTF-8, duplicate flattened keys, and TOML syntax errors still fail with an opaque `Error`
 naming `path`.
 
-<div class="ref-item" id="config-parse_bool"><a class="ref-name" href="#config-parse_bool">config.parse_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L383" target="_blank" rel="noopener" title="config.parse_bool on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-parse_bool"><a class="ref-name" href="#config-parse_bool">config.parse_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L383" target="_blank" rel="noopener" title="config.parse_bool on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.parse_bool(raw: str) -> Option<bool>
@@ -639,7 +639,7 @@ Parses a boolean string ASCII case-insensitively with no whitespace trimming.
 Accepts `"true"`, `"1"`, and `"yes"` as `true`, and `"false"`, `"0"`, and `"no"` as `false`.
 Returns `None` for every other input (including `""`, `"on"`, and `"off"`).
 
-<div class="ref-item" id="config-parse_dotenv_config"><a class="ref-name" href="#config-parse_dotenv_config">config.parse_dotenv_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood#L158" target="_blank" rel="noopener" title="config.parse_dotenv_config on GitHub">pkg/config/loader.blood ↗</a></div>
+<div class="ref-item" id="config-parse_dotenv_config"><a class="ref-name" href="#config-parse_dotenv_config">config.parse_dotenv_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood#L158" target="_blank" rel="noopener" title="config.parse_dotenv_config on GitHub">pkg/config/loader.blood ↗</a></div>
 
 ```blood sig
 pub fn config.parse_dotenv_config(text: str, label: str) -> Snapshot fails { Error }
@@ -648,7 +648,7 @@ pub fn config.parse_dotenv_config(text: str, label: str) -> Snapshot fails { Err
 Parses `.env` text tagged with `label` into an immutable `Snapshot`. Later entries win
 when a key is repeated, retaining the winning entry's provenance.
 
-<div class="ref-item" id="config-parse_toml_config"><a class="ref-name" href="#config-parse_toml_config">config.parse_toml_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/toml_source.blood#L346" target="_blank" rel="noopener" title="config.parse_toml_config on GitHub">pkg/config/toml_source.blood ↗</a></div>
+<div class="ref-item" id="config-parse_toml_config"><a class="ref-name" href="#config-parse_toml_config">config.parse_toml_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/toml_source.blood#L346" target="_blank" rel="noopener" title="config.parse_toml_config on GitHub">pkg/config/toml_source.blood ↗</a></div>
 
 ```blood sig
 pub fn config.parse_toml_config(text: str, source_name: str) -> Snapshot fails { Error }
@@ -675,10 +675,10 @@ Parse failures report the 1-based `line:col` from `pkg/toml` with the fixed opaq
 
 | File | Items |
 |---|---|
-| [pkg/config/derive_config.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/derive_config.blood) | 6 |
-| [pkg/config/dotenv/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/dotenv/lib.blood) | 2 |
-| [pkg/config/error.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/error.blood) | 8 |
-| [pkg/config/loader.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/loader.blood) | 21 |
-| [pkg/config/origin.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/origin.blood) | 11 |
-| [pkg/config/snapshot.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/snapshot.blood) | 9 |
-| [pkg/config/toml_source.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/config/toml_source.blood) | 2 |
+| [pkg/config/derive_config.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/derive_config.blood) | 6 |
+| [pkg/config/dotenv/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/dotenv/lib.blood) | 2 |
+| [pkg/config/error.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/error.blood) | 8 |
+| [pkg/config/loader.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/loader.blood) | 21 |
+| [pkg/config/origin.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/origin.blood) | 11 |
+| [pkg/config/snapshot.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/snapshot.blood) | 9 |
+| [pkg/config/toml_source.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/config/toml_source.blood) | 2 |

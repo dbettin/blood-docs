@@ -14,7 +14,7 @@ A Blood package is a folder with a `package.blood` in it. The file holds the pac
 | [Git sources](#git-sources) | `url` `tag` `branch` `rev` `path` `version` `hash` |
 | [Grant](#grant) | `via` `source` `caps` `allow_ffi` `allow_callbacks` |
 | [Capabilities](#capabilities) | `.Fs` `.Net` `.Process` `.Env` `.Stdio` `.Tty` `.Clock` `.Random` `.Db` `.Scheduler` |
-| [Ffi and Link](#ffi-and-link) | `symbols` `common` `macos` `linux` `windows` `archives` `c_sources` `include_dirs` `c_flags` `libs` `lib_dirs` `frameworks` `ld_flags` |
+| [Ffi and Link](#ffi-and-link) | `symbols` `links` `target` `common` `macos` `linux` `windows` `archives` `c_sources` `include_dirs` `c_flags` `libs` `lib_dirs` `frameworks` `ld_flags` |
 | [Windows](#windows-executable-details) | `icon` `product` `description` `company` `copyright` |
 | [Batch](#batch) | `name` `include` `exclude` `marks` |
 | [workspace.blood](#workspace-blood) | `members` `toolchain` `grants` `default` |
@@ -65,7 +65,7 @@ Package {
     name: "app"
     version: "0.3.0"
     entry: "app.main"
-    toolchain: "0.0.28"
+    toolchain: "0.0.29"
     deps: [
         Dep { name: "regex", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
@@ -202,28 +202,35 @@ For a workspace dependency, your `caps` and its `Dep.caps` must both cover what 
 ```blood show
 ffi: Ffi {
     symbols: ["stats_*", "deflate"]
-    common: Link { c_sources: ["stats.c"], include_dirs: ["include"] }
-    macos: Link { frameworks: ["Metal"] }
-    linux: Link { libs: ["z"] }
+    links: [
+        Link { c_sources: ["stats.c"], include_dirs: ["include"] }
+        Link { target: "macos", frameworks: ["Metal"] }
+        Link { target: "linux", libs: ["z"] }
+        Link { target: "linux-arm64", c_flags: ["-DSTATS_NEON"] }
+    ]
 }
 ```
 
 | `Ffi` field | Means |
 |---|---|
 | `symbols` | Every C name the package's [`extern service`](ffi) and `@export` items may use, exactly or with a trailing `*` |
-| `common` | How to link on every system |
-| `macos`, `linux`, `windows` | Added to `common` on that system |
+| `links` | How to link, as a list of `Link` entries. Since 0.0.29 |
+| `common`, `macos`, `linux`, `windows` | The older way to say the same: one `Link` for every system, and one each added on that system. Still accepted |
 | `archives` | Prebuilt C libraries to download, one `Archive { target, url, sha256 }` for each target, such as `"linux-x64"` or `"macos-arm64"`. The `url` is an `https://` `.tar.gz` or `.zip`. Blood downloads only the archive for the target it builds, checks the SHA-256, and links what its `include/` and `lib/` folders hold. Since 0.0.27 |
 
 A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 
+A `Link` in `links` applies to the targets its `target` names. Leave `target` out for every target. Otherwise write `"apple"` for every Apple system, one system's lowercase name (`linux`, `macos`, `windows`, `wasm`, `ios`, `maccatalyst`, `tvos`, `visionos`, `watchos` or `android`), or one target's short name such as `"linux-arm64"`. A full triple like `"aarch64-unknown-linux-gnu"` fails with "'target' wants canonical target name 'linux-arm64'". Blood merges every entry that matches, in the order you wrote them. `blood rewrite --pass ffi-links --apply` moves the older sections into `links` for you.
+
 `crypto.awslc` and `tls.awslc` get AWS-LC from a prebuilt archive. A build for a target with no entry in `archives` stops with "declares no prebuilt native archive for target".
 
-Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin the same SHA-256 share one download.
+Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin the same SHA-256 share one download. If you set `BLOOD_PKG_CACHE`, that folder takes the place of `v1/pkgs`, and archives go in its `native/`.
 
-- `blood pkg fetch` downloads them ahead of time.
+- `blood pkg fetch` downloads them ahead of time. It needs a `package.lock`, which `blood pkg lock` writes, and it downloads only the archive for the machine you run it on.
 - `--frozen` and `BLOOD_OFFLINE=1` never download one.
 - Since 0.0.28, `blood --read-only-store test` and `build` still download them.
+
+`blood check` reads each `Archive` strictly. `target` must be the short name, so `"x86_64-unknown-linux-gnu"` fails with "'target' wants canonical target name 'linux-x64'". A `url` with a user name, a `?query` or a `#fragment` is refused. The `sha256` must be 64 lowercase hex digits, so a digest copied in capitals fails too. For a musl build, since 0.0.29, an archive's `target` is the full triple, `"x86_64-unknown-linux-musl"` or `"aarch64-unknown-linux-musl"`. `"linux-x64-musl"` fails with "is not a target".
 
 | `Link` field | Takes |
 |---|---|
@@ -236,7 +243,7 @@ Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin th
 
 Blood refuses any other flag, because some compiler and linker flags can run code or write files. Write each flag as one string: `"-Iinclude"`, not `"-I", "include"`. Paths are relative to the package and can't leave it. The one exception: `-I`, `-L` and `-rpath` may name `/usr/include`, `/usr/lib`, their `/usr/local` versions, or Homebrew's under `/opt/homebrew`.
 
-The two Windows linker flags are for desktop programs. `-Wl,/SUBSYSTEM:WINDOWS` builds a program that starts without a console window. `-Wl,/DELAYLOAD:<name>.dll` loads that DLL the first time the program calls into it, instead of at startup. The name must be a bare file name ending in `.dll`, such as `"-Wl,/DELAYLOAD:dwmapi.dll"`. In `common`, `linux` or `macos`, Blood refuses both.
+The two Windows linker flags are for desktop programs. `-Wl,/SUBSYSTEM:WINDOWS` builds a program that starts without a console window. `-Wl,/DELAYLOAD:<name>.dll` loads that DLL the first time the program calls into it, instead of at startup. The name must be a bare file name ending in `.dll`, such as `"-Wl,/DELAYLOAD:dwmapi.dll"`. Anywhere else, such as a `Link` for `linux` or for every target, Blood refuses both.
 
 ## Windows executable details
 
@@ -301,7 +308,7 @@ A file goes in the first batch whose patterns match it. A pattern that matches n
 ```blood show title="workspace.blood"
 Workspace {
     members: ["app", "pkg/*"]
-    toolchain: "0.0.28"
+    toolchain: "0.0.29"
     grants: [Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }]
 }
 ```

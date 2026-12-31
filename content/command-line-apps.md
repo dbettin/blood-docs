@@ -420,11 +420,11 @@ The `std.sys.Tty` service talks to the terminal behind a descriptor. `std.sys.Ho
 
 A descriptor that isn't a terminal fails with an `IoError` whose code is `ENOTTY`, so piped output falls back to a fixed width.
 
-The calls take a `std.os.Fd`. For the standard streams, borrow the number with `std.os.from_raw` and hand it back with `std.os.into_raw`, so the stream isn't closed. `std` has no test layer for `Tty`, but a layer of your own is three functions:
+The calls take a `std.os.Fd`. For the standard streams, borrow the number with `std.os.from_raw` and hand it back with `std.os.into_raw`, so the stream isn't closed. Since 0.0.29, `from_raw` needs `std.os.Libc`, so the package declares `ffi: Ffi {}` in its [manifest](packages). `std` has no test layer for `Tty`, but a layer of your own is three functions:
 
 ```blood
 /// The width to wrap output to: the terminal's columns, or 80 when stdout is no terminal.
-fn width() -> u64 needs { std.sys.Tty } {
+fn width() -> u64 needs { std.sys.Tty, std.os.Libc } {
     let out = std.os.from_raw(1)
     let size = (try std.sys.Tty.winsize(out)).ok()
     let _ = std.os.into_raw(move out)
@@ -452,8 +452,8 @@ layer NoTty: std.sys.Tty {
 }
 
 test "the width falls back to 80" {
-    provide { NarrowTty } { assert width() == 40 }
-    provide { NoTty } { assert width() == 80 }
+    provide { NarrowTty, std.os.Libc } { assert width() == 40 }
+    provide { NoTty, std.os.Libc } { assert width() == 80 }
 }
 ```
 
@@ -461,7 +461,7 @@ Always put `restore` in a `defer` right after `raw_mode`, or a failure leaves th
 
 ```blood show
 pub fn main() fails { std.sys.IoError } {
-    provide { std.sys.Host } {
+    provide { std.sys.Host, std.os.Libc } {
         let stdin = std.os.from_raw(0)
         defer { let _ = std.os.into_raw(move stdin) }
         let saved = std.sys.Tty.raw_mode(stdin)?

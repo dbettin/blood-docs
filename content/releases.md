@@ -11,7 +11,7 @@ Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`,
 
 ## Known bugs
 
-These bugs are still in blood 0.0.28.
+These bugs are still in blood 0.0.29.
 
 If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug. Later notes dropped it, but it's still there:
 
@@ -78,6 +78,34 @@ Every release ships its notes next to the compiler, so you can read them offline
 ls ~/.blood/toolchains/v{{VERSION}}/share/migrations/
 ```
 
+### To 0.0.29
+
+Blood 0.0.29 refuses to build a project pinned to an older version, so put `BLOOD_TOOLCHAIN=local` in front of the commands you run before the pin moves. If a manifest depends on `crypto.awslc`, add `caps: [.Random]` to that `Dep` before you update. Then run:
+
+```sh
+BLOOD_TOOLCHAIN=local blood pkg update
+BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.29 --from 0.0.28
+BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.29 --from 0.0.28 --apply
+blood load .
+```
+
+`blood rewrite` makes 103 renames on its own and prints a note for 262 other changes. Commit `package.lock` before `--apply`, or pass `--allow-dirty`. The first `blood load .` rebuilds your local caches.
+
+| Change | What to do |
+|---|---|
+| A pin below 0.0.29 is refused with "older than the minimum allowed checkout pin". | Move the pin to 0.0.29, or run with `BLOOD_TOOLCHAIN=0.0.28` to stay on the old compiler. |
+| `pub impl`, and `pub` or `priv` on an `impl` method or a `layer` operation, fail with `syntax_error`. `priv impl` fails with `privacy_violation` when everything in its head is public. | Delete the `pub` or `priv`. To keep an `impl` private, wrap the type in a `priv` newtype. |
+| `@sealed` is a reserved attribute. | Rename your own attribute called `sealed`, or write it with its package, as in `@mypkg.sealed`. |
+| `std.os.from_raw` needs `std.os.Libc`. | Add `std.os.Libc` to the function's `needs` and `ffi: Ffi {}` to the package. In tests, use `std.os.Fd.virtual(n)` instead. |
+| `std.sys.Poller` can't be cloned. | Move it instead of calling `.clone()`. To wake it from another thread, use `Poller.waker` and `Waker.share`. |
+| `SimFs`, `SimNet` and `MemFs` hand out virtual descriptors with a negative `raw_fd()`. | Read the number with `fd.borrow().virtual_id()`. |
+| `yaml.parse` and 26 other parse functions are gone. | Call `yaml.Doc.parse(input)`, and pass `yaml.Options { documents: .Stream }` for several documents. [Text formats](text-formats#reading-yaml) has the details. |
+| `decimal`, `lz4`, `metrics`, `msgpack`, `tree_sitter`, `trie`, `tui`, `uint` and `arrow` dropped their `*_with`, `*_str` and `*_bytes` twins. | `blood rewrite` renames about half of the calls. For the rest, its note gives the new call, usually with a defaulted argument or an `Option` field. |
+| `metrics.Registry` has one `register` instead of 20 `register_*` methods, and `Config.prefix` is an `Option<str>`. | Follow the `blood rewrite` notes. An empty prefix now fails; pass `.None` for none. |
+| `pkg/log`'s record types moved to `std.log`. `log.OwnedRecord` is `std.log.Record`. | Change the type names. |
+| `jwt.Validation.require_aud` is gone. | Set `audience` to an `AudiencePolicy`. It defaults to `.Absent`. |
+| `zip` checks paths on read by default, and `sql.where_all` and friends wrap each clause in parentheses. | Nothing, unless a test compares the SQL text exactly. |
+| `blood map --smells` is gone. | Use `blood lint --dead`. |
 ### To 0.0.28
 
 If a manifest depends on `crypto.openssl` or `tls.openssl`, change those `Dep` lines first. Otherwise `blood pkg update` stops with "official package 'crypto.openssl' not found". Then run:
@@ -346,6 +374,19 @@ Report ordinary bugs as [GitHub issues](https://github.com/anomalyco/blood/issue
 Open a release to see its main changes.
 
 <details class="rel" open>
+<summary><b>0.0.29</b> · 2026-12-31 · @sealed, RSA and ECDSA, std.Log.Sim</summary>
+
+- `@sealed` closes a trait, service or struct to other packages, and `impl` visibility follows stricter rules.
+- `blood check`, `blood test` and `blood build` in a workspace stage only the package you name and what it depends on.
+- `std.Log.Sim` captures log events and spans in a test, without `pkg/log`.
+- `crypto.Crypto` signs and verifies with RSA, P-256 and P-384 through `crypto.awslc`.
+- Three new packages: `s3.sigv4` signs AWS requests, `epub` reads and writes EPUB books, and `bibtex` reads BibTeX files. `html` parses HTML into a tree, and `xml` gets a writer.
+- `Ffi.links` links native libraries per target, and `blood pkg` gets `graph`, `show` and `search --sig`.
+- Many packages lost their `*_with` and `*_str` twins in favor of default arguments. `yaml` has three parse methods instead of 27.
+
+</details>
+
+<details class="rel">
 <summary><b>0.0.28</b> · 2026-12-30 · AWS-LC, smooth wheel scrolling</summary>
 
 - `crypto.awslc` and `tls.awslc` replace the OpenSSL packages. AWS-LC is linked statically on Linux, macOS, Windows, iOS and Android, and `tls.awslc` can serve TLS 1.3 as well as connect.

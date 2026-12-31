@@ -45,21 +45,23 @@ Each package name links to its folder in the Blood repository at v{{VERSION}}, w
 ## Data formats
 
 - [`arrow`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/arrow) *(early)*: Apache Arrow arrays, record batches, compute kernels and IPC files
+- [`bibtex`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/bibtex) *(early)*: Reads BibTeX databases. New in 0.0.29
 - [`cbor`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/cbor) *(early)*: CBOR encoding and decoding
 - [`config`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/config): Settings from `.env` and TOML files, with secrets kept out of errors
 - [`csv`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/csv): CSV and TSV reading and writing
+- [`epub`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/epub) *(early)*: Reads and writes EPUB books. New in 0.0.29
 - [`gguf`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/gguf) *(early)*: GGUF model headers, metadata and tensor tables
-- [`html`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/html) *(early)*: Escapes HTML, CSS, JavaScript and URLs for where they appear, with `html"..."` strings that escape what you interpolate
+- [`html`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/html) *(early)*: Escapes HTML, CSS, JavaScript and URLs for where they appear, with `html"..."` strings that escape what you interpolate. Since 0.0.29 it also [parses HTML](text-formats#reading-html) into a tree
 - [`md`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/md): Markdown and GFM to HTML or terminal text
 - [`mermaid`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mermaid): Mermaid flowcharts, pie charts, and sequence, state and class diagrams, laid out and exported as SVG. `render_text` draws a diagram as plain text for a terminal, with box-drawing characters or ASCII, and `to_text` does the same for a diagram you already laid out
 - [`msgpack`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/msgpack) *(early)*: MessagePack encoding and decoding
 - [`parquet`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/parquet) *(early)*: Reads and writes Apache Parquet files
-- [`pdf`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pdf) *(alpha)*: Reads, splits and merges PDFs, and extracts raw text
+- [`pdf`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pdf) *(alpha)*: Reads, splits and merges PDFs, and extracts raw text. Since 0.0.29 it also reads the title, page sizes and outline
 - [`proto`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/proto): Protobuf encoding and decoding
 - [`proto.gen`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/proto/gen): Protobuf code generation
 - [`semver`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/semver) *(early)*: Semantic versions and version requirements
 - [`toml`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/toml): Parses, edits and formats TOML, keeping comments
-- [`xml`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/xml): Scans XML 1.0 a chunk at a time
+- [`xml`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/xml): Scans XML 1.0 a chunk at a time, and writes it
 - [`yaml`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/yaml) *(early)*: Parses and writes YAML 1.2.2
 
 ## Compression and archives
@@ -94,6 +96,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 - [`jwt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/jwt) *(early)*: Signs and verifies JSON Web Tokens
 - [`mcp`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp) *(early)*: Model Context Protocol servers, and [`mcp.stdio`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/stdio) to run one over standard I/O. Since 0.0.27 it also has a client, [`mcp.client`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/client), which [`mcp.process`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/process) connects to a server it starts as a subprocess; Streamable HTTP for both sides in [`mcp.http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/http); OAuth helpers in [`mcp.oauth`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/oauth); the Events, Skills and Tasks extensions in [`mcp.events`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/events), [`mcp.skills`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/skills) and [`mcp.tasks`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/tasks); and an in-memory client and server pair for tests in [`mcp.testing`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/testing)
 - [`quic`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/quic) *(early)*: QUIC v1 through ngtcp2 and OpenSSL, on macOS and Linux only. It has no 0-RTT, client certificates, Retry tokens or client connection migration yet, and one `Server` runs on one socket and one thread
+- [`s3.sigv4`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/s3/sigv4) *(early)*: Signs AWS requests and presigned URLs with SigV4, for S3 and other AWS APIs. It sends nothing itself, so pair it with `http`. New in 0.0.29
 - [`tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls): TLS 1.3 and certificate checks, without sockets
 - [`tls.awslc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/awslc) *(early)*: TLS 1.3 clients and servers on AWS-LC, linked statically. New in 0.0.28, replacing `tls.openssl`
 - [`tls.io`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/io): TLS 1.3 over sockets
@@ -132,7 +135,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 
 - [`bls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/bls) *(early)*: BLS12-381 signatures, through the native `blst` library
 - [`crypto`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/crypto) *(early)*: One interface for cryptography, so you can swap the library behind it
-- [`crypto.awslc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/crypto/awslc) *(early)*: `crypto` on AWS-LC and the reference Argon2, linked statically. New in 0.0.28, replacing `crypto.openssl`
+- [`crypto.awslc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/crypto/awslc) *(early)*: `crypto` on AWS-LC and the reference Argon2, linked statically. New in 0.0.28, replacing `crypto.openssl`. Since 0.0.29 it also [signs with RSA and ECDSA](security#signing-with-rsa-and-ecdsa)
 - [`kzg`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/kzg) *(early)*: KZG polynomial commitments, through `blst`
 - [`merkle`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/merkle) *(early)*: Merkle trees and inclusion proofs
 - [`secp256k1`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/secp256k1) *(early)*: ECDSA verification and key recovery, through `libsecp256k1`

@@ -40,8 +40,13 @@ test "shouting" {
 |---|---|
 | `std.test.assert_eq(label, got, want)` | Two values are equal, printing `label` on failure |
 | `std.test.assert_msg(ok, label)` | `ok` is true, printing `label` on failure |
+| `std.test.assert_ne(label, got, unexpected)` | Two values differ. Since 0.0.29 |
+| `std.test.assert_close(label, got, want, tol)` | Two `f64` values are at most `tol` apart. Since 0.0.29 |
+| `std.test.assert_contains(label, text, part)` | `text` contains `part`. Since 0.0.29 |
 | `std.test.fail_msg(label)` | Fails the test with `label` |
 | `std.test.expect(got, content)` | `got` equals the text `content` |
+
+`std.test.wait_until(timeout, poll, cond)` calls `cond` every `poll` until it returns `true` or `timeout` passes, and returns whether it did. It needs `std.sys.Clock`, so give the test `Clock.Test` to keep it from really waiting.
 
 Failures from these report the caller's line. When an `expect` fails, `blood test --update` rewrites its `content` in your source to what the code produced. Review the change with `git diff`.
 
@@ -89,6 +94,7 @@ test "save writes the file" {
 | `std.sys.Env.Test` | Environment variables and arguments you set |
 | `std.sys.Random.Fixed` | Repeatable random numbers |
 | `std.sim.NetEnv` | In-memory sockets |
+| `std.sim.SimDisk` with `std.sys.SimFs` | A disk that can lose power. `std.sim.sim_fs_cut_sweep` cuts the power at every step of a save; see [Simulation](simulation#crashing-at-every-step) |
 | `std.tasks.Tasks.Deterministic` | Seeded, repeatable concurrency |
 | `http.Call.Loopback` | HTTP calls that go straight to your router |
 | `sql.sqlite.Memory` | An in-memory SQLite database. It needs a `std.sys.Clock` and, since 0.0.27, a `std.sys.Random` in the same `provide`, such as `provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory }`. The random source seeds SQL's `random()` and `randomblob()` |

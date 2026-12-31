@@ -7,7 +7,7 @@ description: Early. TrueType/OpenType parser. 64 public items.
 blood pkg add text.font
 ```
 
-This page has the README from [pkg/text](https://github.com/anomalyco/blood/tree/v0.0.28/pkg/text) at v0.0.28, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/text](https://github.com/anomalyco/blood/tree/v0.0.29/pkg/text) at v0.0.29, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Early pre-alpha TrueType and OpenType parsing in pure Blood: zero FFI, zero `unsafe`, `caps: []`,
 no dependencies beyond `std`. `Face.from_bytes` is zero-copy over the caller's `[u8]`, and
@@ -162,13 +162,13 @@ and will be migrated onto `pkg/text/font` and retired in follow-up PRs:
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.28. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Traits
 
-<div class="ref-item" id="text-font-OutlineSink"><a class="ref-name" href="#text-font-OutlineSink">text.font.OutlineSink</a><a class="ref-of" href="#of-text-font-OutlineSink">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L194" target="_blank" rel="noopener" title="text.font.OutlineSink on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-OutlineSink"><a class="ref-name" href="#text-font-OutlineSink">text.font.OutlineSink</a><a class="ref-of" href="#of-text-font-OutlineSink">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L194" target="_blank" rel="noopener" title="text.font.OutlineSink on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub trait text.font.OutlineSink
@@ -185,31 +185,31 @@ the sink contract for future cubic outline formats.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="text-font-OutlineSink-close" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-close">text.font.OutlineSink.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L199" target="_blank" rel="noopener" title="text.font.OutlineSink.close on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-OutlineSink-close" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-close">text.font.OutlineSink.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L199" target="_blank" rel="noopener" title="text.font.OutlineSink.close on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 fn text.font.OutlineSink.close(mut sink: Self)
 ```
 
-<div class="ref-item" id="text-font-OutlineSink-cubic_to" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-cubic_to">text.font.OutlineSink.cubic_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L198" target="_blank" rel="noopener" title="text.font.OutlineSink.cubic_to on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-OutlineSink-cubic_to" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-cubic_to">text.font.OutlineSink.cubic_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L198" target="_blank" rel="noopener" title="text.font.OutlineSink.cubic_to on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 fn text.font.OutlineSink.cubic_to(mut sink: Self, c1x: f32, c1y: f32, c2x: f32, c2y: f32, x: f32, y: f32)
 ```
 
-<div class="ref-item" id="text-font-OutlineSink-line_to" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-line_to">text.font.OutlineSink.line_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L196" target="_blank" rel="noopener" title="text.font.OutlineSink.line_to on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-OutlineSink-line_to" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-line_to">text.font.OutlineSink.line_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L196" target="_blank" rel="noopener" title="text.font.OutlineSink.line_to on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 fn text.font.OutlineSink.line_to(mut sink: Self, x: f32, y: f32)
 ```
 
-<div class="ref-item" id="text-font-OutlineSink-move_to" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-move_to">text.font.OutlineSink.move_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L195" target="_blank" rel="noopener" title="text.font.OutlineSink.move_to on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-OutlineSink-move_to" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-move_to">text.font.OutlineSink.move_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L195" target="_blank" rel="noopener" title="text.font.OutlineSink.move_to on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 fn text.font.OutlineSink.move_to(mut sink: Self, x: f32, y: f32)
 ```
 
-<div class="ref-item" id="text-font-OutlineSink-quad_to" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-quad_to">text.font.OutlineSink.quad_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L197" target="_blank" rel="noopener" title="text.font.OutlineSink.quad_to on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-OutlineSink-quad_to" data-of="text.font.OutlineSink"><a class="ref-name" href="#text-font-OutlineSink-quad_to">text.font.OutlineSink.quad_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L197" target="_blank" rel="noopener" title="text.font.OutlineSink.quad_to on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 fn text.font.OutlineSink.quad_to(mut sink: Self, cx: f32, cy: f32, x: f32, y: f32)
@@ -220,7 +220,7 @@ fn text.font.OutlineSink.quad_to(mut sink: Self, cx: f32, cy: f32, x: f32, y: f3
 
 ## Structs
 
-<div class="ref-item" id="text-font-Bounds"><a class="ref-name" href="#text-font-Bounds">text.font.Bounds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L158" target="_blank" rel="noopener" title="text.font.Bounds on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Bounds"><a class="ref-name" href="#text-font-Bounds">text.font.Bounds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L158" target="_blank" rel="noopener" title="text.font.Bounds on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.Bounds { x_min: i16, y_min: i16, x_max: i16, y_max: i16 }
@@ -233,7 +233,7 @@ Axis-aligned glyph bounding box in font design units.
 - `x_max: i16`: Maximum X coordinate.
 - `y_max: i16`: Maximum Y coordinate.
 
-<div class="ref-item" id="text-font-Error"><a class="ref-name" href="#text-font-Error">text.font.Error</a><a class="ref-of" href="#of-text-font-Error">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L101" target="_blank" rel="noopener" title="text.font.Error on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Error"><a class="ref-name" href="#text-font-Error">text.font.Error</a><a class="ref-of" href="#of-text-font-Error">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L101" target="_blank" rel="noopener" title="text.font.Error on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.Error { kind: text.font.Error.Kind, at: u64 }
@@ -248,7 +248,7 @@ A font parsing or validation failure, with the byte offset where it was detected
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="text-font-Error-message" data-of="text.font.Error"><a class="ref-name" href="#text-font-Error-message">text.font.Error.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L139" target="_blank" rel="noopener" title="text.font.Error.message on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Error-message" data-of="text.font.Error"><a class="ref-name" href="#text-font-Error-message">text.font.Error.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L139" target="_blank" rel="noopener" title="text.font.Error.message on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Error.message(err: Error) -> str
@@ -258,7 +258,7 @@ Human-readable description of the failure kind.
 
 </div>
 
-<div class="ref-item" id="text-font-Face"><a class="ref-name" href="#text-font-Face">text.font.Face</a><a class="ref-of" href="#of-text-font-Face">20 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L457" target="_blank" rel="noopener" title="text.font.Face on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face"><a class="ref-name" href="#text-font-Face">text.font.Face</a><a class="ref-of" href="#of-text-font-Face">20 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L457" target="_blank" rel="noopener" title="text.font.Face on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.Face
@@ -270,7 +270,7 @@ Parsed TrueType or OpenType face borrowing its source font bytes.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="text-font-Face-advance_width" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-advance_width">text.font.Face.advance_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood#L1423" target="_blank" rel="noopener" title="text.font.Face.advance_width on GitHub">pkg/text/font/tables.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-advance_width" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-advance_width">text.font.Face.advance_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood#L1423" target="_blank" rel="noopener" title="text.font.Face.advance_width on GitHub">pkg/text/font/tables.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.advance_width(face: Face, glyph: GlyphId) -> u16
@@ -287,7 +287,7 @@ check, a missing target glyph span, a nonempty target glyph shorter than the 10-
 reaches `MAX_COMPOUND_DEPTH`, or exceeds `MAX_COMPOUND_COMPONENTS` before a terminal glyph,
 returns `glyph`'s own `hmtx` advance width rather than an intermediate component's.
 
-<div class="ref-item" id="text-font-Face-bounds" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-bounds">text.font.Face.bounds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L511" target="_blank" rel="noopener" title="text.font.Face.bounds on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-bounds" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-bounds">text.font.Face.bounds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L511" target="_blank" rel="noopener" title="text.font.Face.bounds on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.bounds(face: Face) -> Bounds
@@ -295,7 +295,7 @@ pub fn text.font.Face.bounds(face: Face) -> Bounds
 
 Returns the face-wide bounding box in font design units.
 
-<div class="ref-item" id="text-font-Face-coordinates" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-coordinates">text.font.Face.coordinates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L468" target="_blank" rel="noopener" title="text.font.Face.coordinates on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-coordinates" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-coordinates">text.font.Face.coordinates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L468" target="_blank" rel="noopener" title="text.font.Face.coordinates on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.coordinates(face: Face) -> [i16] from { face }
@@ -304,7 +304,7 @@ pub fn text.font.Face.coordinates(face: Face) -> [i16] from { face }
 Returns the normalized F2Dot14 variation coordinates for this face view; empty for the
 default instance.
 
-<div class="ref-item" id="text-font-Face-family_name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-family_name">text.font.Face.family_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood#L1681" target="_blank" rel="noopener" title="text.font.Face.family_name on GitHub">pkg/text/font/tables.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-family_name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-family_name">text.font.Face.family_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood#L1681" target="_blank" rel="noopener" title="text.font.Face.family_name on GitHub">pkg/text/font/tables.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.family_name(face: Face) -> Option<str>
@@ -312,7 +312,7 @@ pub fn text.font.Face.family_name(face: Face) -> Option<str>
 
 Returns the font family name (`name` ID 1).
 
-<div class="ref-item" id="text-font-Face-from_bytes" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-from_bytes">text.font.Face.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/sfnt.blood#L410" target="_blank" rel="noopener" title="text.font.Face.from_bytes on GitHub">pkg/text/font/sfnt.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-from_bytes" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-from_bytes">text.font.Face.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/sfnt.blood#L410" target="_blank" rel="noopener" title="text.font.Face.from_bytes on GitHub">pkg/text/font/sfnt.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.from_bytes(bytes: [u8], index: u32 = 0) -> Face from { bytes } fails { Error }
@@ -321,7 +321,7 @@ pub fn text.font.Face.from_bytes(bytes: [u8], index: u32 = 0) -> Face from { byt
 Parses and indexes face `index` from borrowed font `bytes`.
 Enforces the 256 MiB parse-work budget, failing with `Error.Kind.LimitExceeded` if exceeded.
 
-<div class="ref-item" id="text-font-Face-full_name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-full_name">text.font.Face.full_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood#L1687" target="_blank" rel="noopener" title="text.font.Face.full_name on GitHub">pkg/text/font/tables.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-full_name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-full_name">text.font.Face.full_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood#L1687" target="_blank" rel="noopener" title="text.font.Face.full_name on GitHub">pkg/text/font/tables.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.full_name(face: Face) -> Option<str>
@@ -329,7 +329,7 @@ pub fn text.font.Face.full_name(face: Face) -> Option<str>
 
 Returns the full font name (`name` ID 4).
 
-<div class="ref-item" id="text-font-Face-glyph_bounds" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-glyph_bounds">text.font.Face.glyph_bounds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/glyf.blood#L74" target="_blank" rel="noopener" title="text.font.Face.glyph_bounds on GitHub">pkg/text/font/glyf.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-glyph_bounds" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-glyph_bounds">text.font.Face.glyph_bounds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/glyf.blood#L74" target="_blank" rel="noopener" title="text.font.Face.glyph_bounds on GitHub">pkg/text/font/glyf.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.glyph_bounds(face: Face, glyph: GlyphId) -> Option<Bounds> fails { Error }
@@ -338,7 +338,7 @@ pub fn text.font.Face.glyph_bounds(face: Face, glyph: GlyphId) -> Option<Bounds>
 Returns the stored header bounds of `glyph`, or `.None` for an out-of-range, zero-length,
 or zero-contour glyph. Non-TrueType faces fail with `.UnsupportedOutline`.
 
-<div class="ref-item" id="text-font-Face-glyph_count" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-glyph_count">text.font.Face.glyph_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L508" target="_blank" rel="noopener" title="text.font.Face.glyph_count on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-glyph_count" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-glyph_count">text.font.Face.glyph_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L508" target="_blank" rel="noopener" title="text.font.Face.glyph_count on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.glyph_count(face: Face) -> u16
@@ -346,7 +346,7 @@ pub fn text.font.Face.glyph_count(face: Face) -> u16
 
 Returns the number of glyphs in the face.
 
-<div class="ref-item" id="text-font-Face-glyph_id" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-glyph_id">text.font.Face.glyph_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood#L1166" target="_blank" rel="noopener" title="text.font.Face.glyph_id on GitHub">pkg/text/font/tables.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-glyph_id" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-glyph_id">text.font.Face.glyph_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood#L1166" target="_blank" rel="noopener" title="text.font.Face.glyph_id on GitHub">pkg/text/font/tables.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.glyph_id(face: Face, scalar: u32, variation_selector: Option<u32> = .None) -> Option<GlyphId>
@@ -368,7 +368,7 @@ across `Face.from_bytes`, `Store.insert`, and `Store.insert_collection_into`). I
 format 14 subtable is selected, variation selectors return `.None` while base mapping keeps
 working.
 
-<div class="ref-item" id="text-font-Face-kern_advance" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-kern_advance">text.font.Face.kern_advance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood#L1281" target="_blank" rel="noopener" title="text.font.Face.kern_advance on GitHub">pkg/text/font/tables.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-kern_advance" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-kern_advance">text.font.Face.kern_advance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood#L1281" target="_blank" rel="noopener" title="text.font.Face.kern_advance on GitHub">pkg/text/font/tables.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.kern_advance(face: Face, left: GlyphId, right: GlyphId) -> i16
@@ -381,7 +381,7 @@ Applies horizontal, non-minimum, non-cross-stream `kern` version 0 (subtable ver
 format 0) subtables in order (up to 64), honoring additive and override subtables and saturating
 the result to `i16`.
 
-<div class="ref-item" id="text-font-Face-left_side_bearing" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-left_side_bearing">text.font.Face.left_side_bearing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood#L1442" target="_blank" rel="noopener" title="text.font.Face.left_side_bearing on GitHub">pkg/text/font/tables.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-left_side_bearing" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-left_side_bearing">text.font.Face.left_side_bearing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood#L1442" target="_blank" rel="noopener" title="text.font.Face.left_side_bearing on GitHub">pkg/text/font/tables.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.left_side_bearing(face: Face, glyph: GlyphId) -> i16
@@ -398,7 +398,7 @@ check, a missing target glyph span, a nonempty target glyph shorter than the 10-
 reaches `MAX_COMPOUND_DEPTH`, or exceeds `MAX_COMPOUND_COMPONENTS` before a terminal glyph,
 returns `glyph`'s own `hmtx` left side bearing rather than an intermediate component's.
 
-<div class="ref-item" id="text-font-Face-line_metrics" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-line_metrics">text.font.Face.line_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L485" target="_blank" rel="noopener" title="text.font.Face.line_metrics on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-line_metrics" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-line_metrics">text.font.Face.line_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L485" target="_blank" rel="noopener" title="text.font.Face.line_metrics on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.line_metrics(face: Face, pixels_per_em: f32) -> Face.LineMetrics fails { Error }
@@ -406,7 +406,7 @@ pub fn text.font.Face.line_metrics(face: Face, pixels_per_em: f32) -> Face.LineM
 
 Scales the face-wide vertical metrics to `pixels_per_em`.
 
-<div class="ref-item" id="text-font-Face-metrics" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-metrics">text.font.Face.metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L464" target="_blank" rel="noopener" title="text.font.Face.metrics on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-metrics" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-metrics">text.font.Face.metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L464" target="_blank" rel="noopener" title="text.font.Face.metrics on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.metrics(face: Face) -> Face.Metrics
@@ -414,7 +414,7 @@ pub fn text.font.Face.metrics(face: Face) -> Face.Metrics
 
 Returns the face-wide metrics in font design units.
 
-<div class="ref-item" id="text-font-Face-name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-name">text.font.Face.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood#L1673" target="_blank" rel="noopener" title="text.font.Face.name on GitHub">pkg/text/font/tables.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-name">text.font.Face.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood#L1673" target="_blank" rel="noopener" title="text.font.Face.name on GitHub">pkg/text/font/tables.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.name(face: Face, name_id: u16) -> Option<str>
@@ -438,7 +438,7 @@ string spans, or language IDs `>= 0x8000` without a version 1 language-tag entry
 UTF-16BE records (platforms 0 and 3) decode lossily, replacing unpaired surrogates and any
 trailing odd byte with `U+FFFD`.
 
-<div class="ref-item" id="text-font-Face-outline_format" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-outline_format">text.font.Face.outline_format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L505" target="_blank" rel="noopener" title="text.font.Face.outline_format on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-outline_format" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-outline_format">text.font.Face.outline_format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L505" target="_blank" rel="noopener" title="text.font.Face.outline_format on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.outline_format(face: Face) -> OutlineFormat
@@ -447,7 +447,7 @@ pub fn text.font.Face.outline_format(face: Face) -> OutlineFormat
 Returns the outline data format of the face, resolved from its SFNT flavor and table presence
 (see `OutlineFormat` for flavor rules and precedence).
 
-<div class="ref-item" id="text-font-Face-outline_into" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-outline_into">text.font.Face.outline_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/glyf.blood#L630" target="_blank" rel="noopener" title="text.font.Face.outline_into on GitHub">pkg/text/font/glyf.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-outline_into" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-outline_into">text.font.Face.outline_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/glyf.blood#L630" target="_blank" rel="noopener" title="text.font.Face.outline_into on GitHub">pkg/text/font/glyf.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.outline_into<S: OutlineSink>(face: Face, glyph: GlyphId, mut scratch: Scratch, mut out: S) fails { Error }
@@ -460,7 +460,7 @@ skipped. Non-TrueType faces and compound point matches referencing phantom-point
 (`n..n+4`) fail with `.UnsupportedOutline`. All decoding completes before the first sink
 callback, so failures leave `out` untouched.
 
-<div class="ref-item" id="text-font-Face-postscript_name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-postscript_name">text.font.Face.postscript_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood#L1690" target="_blank" rel="noopener" title="text.font.Face.postscript_name on GitHub">pkg/text/font/tables.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-postscript_name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-postscript_name">text.font.Face.postscript_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood#L1690" target="_blank" rel="noopener" title="text.font.Face.postscript_name on GitHub">pkg/text/font/tables.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.postscript_name(face: Face) -> Option<str>
@@ -468,7 +468,7 @@ pub fn text.font.Face.postscript_name(face: Face) -> Option<str>
 
 Returns the PostScript font name (`name` ID 6).
 
-<div class="ref-item" id="text-font-Face-subfamily_name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-subfamily_name">text.font.Face.subfamily_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood#L1684" target="_blank" rel="noopener" title="text.font.Face.subfamily_name on GitHub">pkg/text/font/tables.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-subfamily_name" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-subfamily_name">text.font.Face.subfamily_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood#L1684" target="_blank" rel="noopener" title="text.font.Face.subfamily_name on GitHub">pkg/text/font/tables.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.subfamily_name(face: Face) -> Option<str>
@@ -476,7 +476,7 @@ pub fn text.font.Face.subfamily_name(face: Face) -> Option<str>
 
 Returns the font subfamily name (`name` ID 2).
 
-<div class="ref-item" id="text-font-Face-table_bytes" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-table_bytes">text.font.Face.table_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/sfnt.blood#L533" target="_blank" rel="noopener" title="text.font.Face.table_bytes on GitHub">pkg/text/font/sfnt.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-table_bytes" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-table_bytes">text.font.Face.table_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/sfnt.blood#L533" target="_blank" rel="noopener" title="text.font.Face.table_bytes on GitHub">pkg/text/font/sfnt.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.table_bytes(face: Face, tag: Tag) -> Option<[u8]> from { face }
@@ -484,7 +484,7 @@ pub fn text.font.Face.table_bytes(face: Face, tag: Tag) -> Option<[u8]> from { f
 
 Returns the bytes of table `tag` from this face's table directory, when present.
 
-<div class="ref-item" id="text-font-Face-with_coordinates" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-with_coordinates">text.font.Face.with_coordinates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L473" target="_blank" rel="noopener" title="text.font.Face.with_coordinates on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-with_coordinates" data-of="text.font.Face"><a class="ref-name" href="#text-font-Face-with_coordinates">text.font.Face.with_coordinates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L473" target="_blank" rel="noopener" title="text.font.Face.with_coordinates on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Face.with_coordinates(face: Face, coordinates: [i16]) -> Face from { face, coordinates } fails { Error }
@@ -496,7 +496,7 @@ slices fail with `Error.Kind.UnsupportedVariation`.
 
 </div>
 
-<div class="ref-item" id="text-font-Face-LineMetrics"><a class="ref-name" href="#text-font-Face-LineMetrics">text.font.Face.LineMetrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L428" target="_blank" rel="noopener" title="text.font.Face.LineMetrics on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-LineMetrics"><a class="ref-name" href="#text-font-Face-LineMetrics">text.font.Face.LineMetrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L428" target="_blank" rel="noopener" title="text.font.Face.LineMetrics on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.Face.LineMetrics { ascent: f32, descent: f32, line_gap: f32, line_height: f32 }
@@ -509,7 +509,7 @@ Scaled vertical metrics in pixels.
 - `line_gap: f32`: Extra line spacing in pixels.
 - `line_height: f32`: Total line height in pixels (`ascent - descent + line_gap`).
 
-<div class="ref-item" id="text-font-Face-Metrics"><a class="ref-name" href="#text-font-Face-Metrics">text.font.Face.Metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L392" target="_blank" rel="noopener" title="text.font.Face.Metrics on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Face-Metrics"><a class="ref-name" href="#text-font-Face-Metrics">text.font.Face.Metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L392" target="_blank" rel="noopener" title="text.font.Face.Metrics on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.Face.Metrics { units_per_em: u16, ascent: i32, descent: i32, line_gap: i32, cap_height: i32, x_height: i32, underline_offset: i32, underline_thickness: i32, strikeout_offset: i32, strikeout_thickness: i32 }
@@ -532,7 +532,7 @@ than 32 bytes or with an unsupported version (outside 1.0, 2.0, 2.5, 3.0 and 4.0
 - `strikeout_offset: i32`: Strikeout position relative to the baseline from `OS/2`, typically positive above the baseline (`0` when `OS/2` is absent or ignored).
 - `strikeout_thickness: i32`: Strikeout stroke thickness from `OS/2` (`0` when `OS/2` is absent or ignored).
 
-<div class="ref-item" id="text-font-FaceId"><a class="ref-name" href="#text-font-FaceId">text.font.FaceId</a><a class="ref-of" href="#of-text-font-FaceId">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L28" target="_blank" rel="noopener" title="text.font.FaceId on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-FaceId"><a class="ref-name" href="#text-font-FaceId">text.font.FaceId</a><a class="ref-of" href="#of-text-font-FaceId">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L28" target="_blank" rel="noopener" title="text.font.FaceId on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.FaceId
@@ -544,7 +544,7 @@ Identifier for a face registered in a `Store` (distinct from a collection `index
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="text-font-FaceId-from_u32" data-of="text.font.FaceId"><a class="ref-name" href="#text-font-FaceId-from_u32">text.font.FaceId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L33" target="_blank" rel="noopener" title="text.font.FaceId.from_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-FaceId-from_u32" data-of="text.font.FaceId"><a class="ref-name" href="#text-font-FaceId-from_u32">text.font.FaceId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L33" target="_blank" rel="noopener" title="text.font.FaceId.from_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.FaceId.from_u32(raw: u32) -> Option<FaceId>
@@ -552,7 +552,7 @@ pub fn text.font.FaceId.from_u32(raw: u32) -> Option<FaceId>
 
 Builds a face index from a `u32`, or `.None` when `raw == std.u32.MAX`.
 
-<div class="ref-item" id="text-font-FaceId-to_u32" data-of="text.font.FaceId"><a class="ref-name" href="#text-font-FaceId-to_u32">text.font.FaceId.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L42" target="_blank" rel="noopener" title="text.font.FaceId.to_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-FaceId-to_u32" data-of="text.font.FaceId"><a class="ref-name" href="#text-font-FaceId-to_u32">text.font.FaceId.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L42" target="_blank" rel="noopener" title="text.font.FaceId.to_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.FaceId.to_u32(id: FaceId) -> u32
@@ -562,7 +562,7 @@ Returns the numeric face index.
 
 </div>
 
-<div class="ref-item" id="text-font-GlyphId"><a class="ref-name" href="#text-font-GlyphId">text.font.GlyphId</a><a class="ref-of" href="#of-text-font-GlyphId">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L49" target="_blank" rel="noopener" title="text.font.GlyphId on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-GlyphId"><a class="ref-name" href="#text-font-GlyphId">text.font.GlyphId</a><a class="ref-of" href="#of-text-font-GlyphId">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L49" target="_blank" rel="noopener" title="text.font.GlyphId on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.GlyphId
@@ -574,7 +574,7 @@ Glyph identifier; `GlyphId.NOTDEF` (`0`) is the missing-glyph slot.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="text-font-GlyphId-from_u16" data-of="text.font.GlyphId"><a class="ref-name" href="#text-font-GlyphId-from_u16">text.font.GlyphId.from_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L57" target="_blank" rel="noopener" title="text.font.GlyphId.from_u16 on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-GlyphId-from_u16" data-of="text.font.GlyphId"><a class="ref-name" href="#text-font-GlyphId-from_u16">text.font.GlyphId.from_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L57" target="_blank" rel="noopener" title="text.font.GlyphId.from_u16 on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.GlyphId.from_u16(raw: u16) -> GlyphId
@@ -582,7 +582,7 @@ pub fn text.font.GlyphId.from_u16(raw: u16) -> GlyphId
 
 Converts a `u16` glyph index into a `GlyphId` (all `u16` values fit below `std.u32.MAX`).
 
-<div class="ref-item" id="text-font-GlyphId-from_u32" data-of="text.font.GlyphId"><a class="ref-name" href="#text-font-GlyphId-from_u32">text.font.GlyphId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L68" target="_blank" rel="noopener" title="text.font.GlyphId.from_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-GlyphId-from_u32" data-of="text.font.GlyphId"><a class="ref-name" href="#text-font-GlyphId-from_u32">text.font.GlyphId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L68" target="_blank" rel="noopener" title="text.font.GlyphId.from_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.GlyphId.from_u32(raw: u32) -> Option<GlyphId>
@@ -590,7 +590,7 @@ pub fn text.font.GlyphId.from_u32(raw: u32) -> Option<GlyphId>
 
 Builds a glyph index from a `u32`, or `.None` when `raw == std.u32.MAX`.
 
-<div class="ref-item" id="text-font-GlyphId-to_u32" data-of="text.font.GlyphId"><a class="ref-name" href="#text-font-GlyphId-to_u32">text.font.GlyphId.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L77" target="_blank" rel="noopener" title="text.font.GlyphId.to_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-GlyphId-to_u32" data-of="text.font.GlyphId"><a class="ref-name" href="#text-font-GlyphId-to_u32">text.font.GlyphId.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L77" target="_blank" rel="noopener" title="text.font.GlyphId.to_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.GlyphId.to_u32(id: GlyphId) -> u32
@@ -600,7 +600,7 @@ Returns the numeric glyph index.
 
 </div>
 
-<div class="ref-item" id="text-font-Scratch"><a class="ref-name" href="#text-font-Scratch">text.font.Scratch</a><a class="ref-of" href="#of-text-font-Scratch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L367" target="_blank" rel="noopener" title="text.font.Scratch on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Scratch"><a class="ref-name" href="#text-font-Scratch">text.font.Scratch</a><a class="ref-of" href="#of-text-font-Scratch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L367" target="_blank" rel="noopener" title="text.font.Scratch on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.Scratch
@@ -612,7 +612,7 @@ Reusable scratch buffers for allocation-free steady-state outline extraction.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="text-font-Scratch-new" data-of="text.font.Scratch"><a class="ref-name" href="#text-font-Scratch-new">text.font.Scratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L376" target="_blank" rel="noopener" title="text.font.Scratch.new on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Scratch-new" data-of="text.font.Scratch"><a class="ref-name" href="#text-font-Scratch-new">text.font.Scratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L376" target="_blank" rel="noopener" title="text.font.Scratch.new on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Scratch.new() -> Scratch
@@ -622,7 +622,7 @@ Creates empty scratch buffers without heap allocation.
 
 </div>
 
-<div class="ref-item" id="text-font-Store"><a class="ref-name" href="#text-font-Store">text.font.Store</a><a class="ref-of" href="#of-text-font-Store">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L522" target="_blank" rel="noopener" title="text.font.Store on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Store"><a class="ref-name" href="#text-font-Store">text.font.Store</a><a class="ref-of" href="#of-text-font-Store">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L522" target="_blank" rel="noopener" title="text.font.Store on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.Store
@@ -636,7 +636,7 @@ without re-parsing.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="text-font-Store-face" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-face">text.font.Store.face</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L606" target="_blank" rel="noopener" title="text.font.Store.face on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Store-face" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-face">text.font.Store.face</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L606" target="_blank" rel="noopener" title="text.font.Store.face on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Store.face(store: Store, id: FaceId) -> Option<Face> from { store }
@@ -644,7 +644,7 @@ pub fn text.font.Store.face(store: Store, id: FaceId) -> Option<Face> from { sto
 
 Returns a borrowed view of the registered face `id`, or `.None` when out of range.
 
-<div class="ref-item" id="text-font-Store-insert" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-insert">text.font.Store.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L544" target="_blank" rel="noopener" title="text.font.Store.insert on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Store-insert" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-insert">text.font.Store.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L544" target="_blank" rel="noopener" title="text.font.Store.insert on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Store.insert(mut store: Store, move bytes: Vec<u8>, index: u32 = 0) -> FaceId fails { Error }
@@ -654,7 +654,7 @@ Inserts one face parsed from `bytes` at collection `index` and returns its `Face
 Enforces the 256 MiB parse-work budget (failing with `Error.Kind.LimitExceeded` if exceeded)
 and checks limits before mutating, so failure leaves the store unchanged.
 
-<div class="ref-item" id="text-font-Store-insert_collection_into" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-insert_collection_into">text.font.Store.insert_collection_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L567" target="_blank" rel="noopener" title="text.font.Store.insert_collection_into on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Store-insert_collection_into" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-insert_collection_into">text.font.Store.insert_collection_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L567" target="_blank" rel="noopener" title="text.font.Store.insert_collection_into on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Store.insert_collection_into(mut store: Store, move bytes: Vec<u8>, mut out: Vec<FaceId>) fails { Error }
@@ -665,7 +665,7 @@ Parses every face in a font collection and appends them to the store and `out` a
 256 MiB aggregate parse-work budget across the collection; any failure restores the store's
 registered faces and `out` to their prior lengths without keeping `bytes`.
 
-<div class="ref-item" id="text-font-Store-is_empty" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-is_empty">text.font.Store.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L539" target="_blank" rel="noopener" title="text.font.Store.is_empty on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Store-is_empty" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-is_empty">text.font.Store.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L539" target="_blank" rel="noopener" title="text.font.Store.is_empty on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Store.is_empty(store: Store) -> bool
@@ -673,7 +673,7 @@ pub fn text.font.Store.is_empty(store: Store) -> bool
 
 Returns whether the store holds no registered faces.
 
-<div class="ref-item" id="text-font-Store-len" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-len">text.font.Store.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L536" target="_blank" rel="noopener" title="text.font.Store.len on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Store-len" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-len">text.font.Store.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L536" target="_blank" rel="noopener" title="text.font.Store.len on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Store.len(store: Store) -> u64
@@ -681,7 +681,7 @@ pub fn text.font.Store.len(store: Store) -> u64
 
 Returns the number of registered faces.
 
-<div class="ref-item" id="text-font-Store-new" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-new">text.font.Store.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L528" target="_blank" rel="noopener" title="text.font.Store.new on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Store-new" data-of="text.font.Store"><a class="ref-name" href="#text-font-Store-new">text.font.Store.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L528" target="_blank" rel="noopener" title="text.font.Store.new on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Store.new() -> Store
@@ -691,7 +691,7 @@ Creates an empty face store.
 
 </div>
 
-<div class="ref-item" id="text-font-Tag"><a class="ref-name" href="#text-font-Tag">text.font.Tag</a><a class="ref-of" href="#of-text-font-Tag">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L84" target="_blank" rel="noopener" title="text.font.Tag on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Tag"><a class="ref-name" href="#text-font-Tag">text.font.Tag</a><a class="ref-of" href="#of-text-font-Tag">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L84" target="_blank" rel="noopener" title="text.font.Tag on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct text.font.Tag
@@ -703,7 +703,7 @@ Four-byte big-endian OpenType table tag.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="text-font-Tag-from_bytes" data-of="text.font.Tag"><a class="ref-name" href="#text-font-Tag-from_bytes">text.font.Tag.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L92" target="_blank" rel="noopener" title="text.font.Tag.from_bytes on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Tag-from_bytes" data-of="text.font.Tag"><a class="ref-name" href="#text-font-Tag-from_bytes">text.font.Tag.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L92" target="_blank" rel="noopener" title="text.font.Tag.from_bytes on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Tag.from_bytes(bytes: [u8; 4]) -> Tag
@@ -711,7 +711,7 @@ pub fn text.font.Tag.from_bytes(bytes: [u8; 4]) -> Tag
 
 Builds a tag from four bytes in big-endian order.
 
-<div class="ref-item" id="text-font-Tag-from_u32" data-of="text.font.Tag"><a class="ref-name" href="#text-font-Tag-from_u32">text.font.Tag.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L89" target="_blank" rel="noopener" title="text.font.Tag.from_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Tag-from_u32" data-of="text.font.Tag"><a class="ref-name" href="#text-font-Tag-from_u32">text.font.Tag.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L89" target="_blank" rel="noopener" title="text.font.Tag.from_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Tag.from_u32(raw: u32) -> Tag
@@ -719,7 +719,7 @@ pub fn text.font.Tag.from_u32(raw: u32) -> Tag
 
 Builds a tag from its packed big-endian `u32` value.
 
-<div class="ref-item" id="text-font-Tag-to_u32" data-of="text.font.Tag"><a class="ref-name" href="#text-font-Tag-to_u32">text.font.Tag.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L97" target="_blank" rel="noopener" title="text.font.Tag.to_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Tag-to_u32" data-of="text.font.Tag"><a class="ref-name" href="#text-font-Tag-to_u32">text.font.Tag.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L97" target="_blank" rel="noopener" title="text.font.Tag.to_u32 on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.Tag.to_u32(tag: Tag) -> u32
@@ -732,7 +732,7 @@ Returns the packed big-endian `u32` value.
 
 ## Enums
 
-<div class="ref-item" id="text-font-Error-Kind"><a class="ref-name" href="#text-font-Error-Kind">text.font.Error.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L110" target="_blank" rel="noopener" title="text.font.Error.Kind on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-Error-Kind"><a class="ref-name" href="#text-font-Error-Kind">text.font.Error.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L110" target="_blank" rel="noopener" title="text.font.Error.Kind on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub enum text.font.Error.Kind { InvalidMagic, InvalidIndex, Truncated, OffsetOverflow, ChecksumMismatch, MissingTable, InvalidTable, CyclicGlyph, LimitExceeded, UnsupportedOutline, UnsupportedVariation, InvalidSize }
@@ -753,7 +753,7 @@ Failure categories for font parsing, validation and outline extraction.
 - `UnsupportedVariation`: Non-empty variation coordinates were supplied, which are not yet supported.
 - `InvalidSize`: A requested pixel size or metric value is invalid.
 
-<div class="ref-item" id="text-font-OutlineFormat"><a class="ref-name" href="#text-font-OutlineFormat">text.font.OutlineFormat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L175" target="_blank" rel="noopener" title="text.font.OutlineFormat on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-OutlineFormat"><a class="ref-name" href="#text-font-OutlineFormat">text.font.OutlineFormat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L175" target="_blank" rel="noopener" title="text.font.OutlineFormat on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub enum text.font.OutlineFormat { TrueType, Cff, Cff2, AppleHvgl, BitmapOnly }
@@ -774,7 +774,7 @@ ahead of `hvgl`, and `hvgl` ahead of bitmap-only tables (`sbix`, `CBDT`, `EBDT`,
 
 ## Functions
 
-<div class="ref-item" id="text-font-collection_count"><a class="ref-name" href="#text-font-collection_count">text.font.collection_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/sfnt.blood#L42" target="_blank" rel="noopener" title="text.font.collection_count on GitHub">pkg/text/font/sfnt.blood ↗</a></div>
+<div class="ref-item" id="text-font-collection_count"><a class="ref-name" href="#text-font-collection_count">text.font.collection_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/sfnt.blood#L42" target="_blank" rel="noopener" title="text.font.collection_count on GitHub">pkg/text/font/sfnt.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.collection_count(bytes: [u8]) -> u32 fails { Error }
@@ -783,7 +783,7 @@ pub fn text.font.collection_count(bytes: [u8]) -> u32 fails { Error }
 Returns the number of font faces in `bytes`: `1` for a single SFNT (requiring at least the
 12-byte offset-table header), or `numFonts` for `ttcf` (up to `MAX_COLLECTION_FACES`).
 
-<div class="ref-item" id="text-font-verify_checksums"><a class="ref-name" href="#text-font-verify_checksums">text.font.verify_checksums</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/sfnt.blood#L402" target="_blank" rel="noopener" title="text.font.verify_checksums on GitHub">pkg/text/font/sfnt.blood ↗</a></div>
+<div class="ref-item" id="text-font-verify_checksums"><a class="ref-name" href="#text-font-verify_checksums">text.font.verify_checksums</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/sfnt.blood#L402" target="_blank" rel="noopener" title="text.font.verify_checksums on GitHub">pkg/text/font/sfnt.blood ↗</a></div>
 
 ```blood sig
 pub fn text.font.verify_checksums(bytes: [u8], index: u32 = 0) fails { Error }
@@ -795,7 +795,7 @@ verified only for standalone single-face SFNT files, not `ttcf` collections.
 
 ## Constants
 
-<div class="ref-item" id="text-font-GlyphId-NOTDEF"><a class="ref-name" href="#text-font-GlyphId-NOTDEF">text.font.GlyphId.NOTDEF</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L54" target="_blank" rel="noopener" title="text.font.GlyphId.NOTDEF on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-GlyphId-NOTDEF"><a class="ref-name" href="#text-font-GlyphId-NOTDEF">text.font.GlyphId.NOTDEF</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L54" target="_blank" rel="noopener" title="text.font.GlyphId.NOTDEF on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub const text.font.GlyphId.NOTDEF: GlyphId
@@ -803,7 +803,7 @@ pub const text.font.GlyphId.NOTDEF: GlyphId
 
 The missing-glyph identifier (`0`).
 
-<div class="ref-item" id="text-font-MAX_COLLECTION_FACES"><a class="ref-name" href="#text-font-MAX_COLLECTION_FACES">text.font.MAX_COLLECTION_FACES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L10" target="_blank" rel="noopener" title="text.font.MAX_COLLECTION_FACES on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-MAX_COLLECTION_FACES"><a class="ref-name" href="#text-font-MAX_COLLECTION_FACES">text.font.MAX_COLLECTION_FACES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L10" target="_blank" rel="noopener" title="text.font.MAX_COLLECTION_FACES on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub const text.font.MAX_COLLECTION_FACES: u32
@@ -811,7 +811,7 @@ pub const text.font.MAX_COLLECTION_FACES: u32
 
 Maximum number of faces accepted in one TrueType Collection (`ttcf`).
 
-<div class="ref-item" id="text-font-MAX_COMPOUND_COMPONENTS"><a class="ref-name" href="#text-font-MAX_COMPOUND_COMPONENTS">text.font.MAX_COMPOUND_COMPONENTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L14" target="_blank" rel="noopener" title="text.font.MAX_COMPOUND_COMPONENTS on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-MAX_COMPOUND_COMPONENTS"><a class="ref-name" href="#text-font-MAX_COMPOUND_COMPONENTS">text.font.MAX_COMPOUND_COMPONENTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L14" target="_blank" rel="noopener" title="text.font.MAX_COMPOUND_COMPONENTS on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub const text.font.MAX_COMPOUND_COMPONENTS: u32
@@ -819,7 +819,7 @@ pub const text.font.MAX_COMPOUND_COMPONENTS: u32
 
 Maximum total components expanded for one compound glyph.
 
-<div class="ref-item" id="text-font-MAX_COMPOUND_DEPTH"><a class="ref-name" href="#text-font-MAX_COMPOUND_DEPTH">text.font.MAX_COMPOUND_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L12" target="_blank" rel="noopener" title="text.font.MAX_COMPOUND_DEPTH on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-MAX_COMPOUND_DEPTH"><a class="ref-name" href="#text-font-MAX_COMPOUND_DEPTH">text.font.MAX_COMPOUND_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L12" target="_blank" rel="noopener" title="text.font.MAX_COMPOUND_DEPTH on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub const text.font.MAX_COMPOUND_DEPTH: u32
@@ -827,7 +827,7 @@ pub const text.font.MAX_COMPOUND_DEPTH: u32
 
 Maximum nesting depth for compound glyph components.
 
-<div class="ref-item" id="text-font-MAX_FONT_BYTES"><a class="ref-name" href="#text-font-MAX_FONT_BYTES">text.font.MAX_FONT_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L6" target="_blank" rel="noopener" title="text.font.MAX_FONT_BYTES on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-MAX_FONT_BYTES"><a class="ref-name" href="#text-font-MAX_FONT_BYTES">text.font.MAX_FONT_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L6" target="_blank" rel="noopener" title="text.font.MAX_FONT_BYTES on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub const text.font.MAX_FONT_BYTES: u64
@@ -835,7 +835,7 @@ pub const text.font.MAX_FONT_BYTES: u64
 
 Maximum supported font byte length (256 MiB).
 
-<div class="ref-item" id="text-font-MAX_OUTLINE_COORDINATE"><a class="ref-name" href="#text-font-MAX_OUTLINE_COORDINATE">text.font.MAX_OUTLINE_COORDINATE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L18" target="_blank" rel="noopener" title="text.font.MAX_OUTLINE_COORDINATE on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-MAX_OUTLINE_COORDINATE"><a class="ref-name" href="#text-font-MAX_OUTLINE_COORDINATE">text.font.MAX_OUTLINE_COORDINATE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L18" target="_blank" rel="noopener" title="text.font.MAX_OUTLINE_COORDINATE on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub const text.font.MAX_OUTLINE_COORDINATE: f32
@@ -843,7 +843,7 @@ pub const text.font.MAX_OUTLINE_COORDINATE: f32
 
 Maximum absolute coordinate magnitude accepted in an outline.
 
-<div class="ref-item" id="text-font-MAX_OUTLINE_POINTS"><a class="ref-name" href="#text-font-MAX_OUTLINE_POINTS">text.font.MAX_OUTLINE_POINTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L16" target="_blank" rel="noopener" title="text.font.MAX_OUTLINE_POINTS on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-MAX_OUTLINE_POINTS"><a class="ref-name" href="#text-font-MAX_OUTLINE_POINTS">text.font.MAX_OUTLINE_POINTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L16" target="_blank" rel="noopener" title="text.font.MAX_OUTLINE_POINTS on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub const text.font.MAX_OUTLINE_POINTS: u32
@@ -851,7 +851,7 @@ pub const text.font.MAX_OUTLINE_POINTS: u32
 
 Maximum points collected for one outline.
 
-<div class="ref-item" id="text-font-MAX_TABLES"><a class="ref-name" href="#text-font-MAX_TABLES">text.font.MAX_TABLES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood#L8" target="_blank" rel="noopener" title="text.font.MAX_TABLES on GitHub">pkg/text/font/lib.blood ↗</a></div>
+<div class="ref-item" id="text-font-MAX_TABLES"><a class="ref-name" href="#text-font-MAX_TABLES">text.font.MAX_TABLES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood#L8" target="_blank" rel="noopener" title="text.font.MAX_TABLES on GitHub">pkg/text/font/lib.blood ↗</a></div>
 
 ```blood sig
 pub const text.font.MAX_TABLES: u16
@@ -869,7 +869,7 @@ Maximum number of tables accepted in one font or collection face.
 
 | File | Items |
 |---|---|
-| [pkg/text/font/glyf.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/glyf.blood) | 2 |
-| [pkg/text/font/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/lib.blood) | 49 |
-| [pkg/text/font/sfnt.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/sfnt.blood) | 4 |
-| [pkg/text/font/tables.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/text/font/tables.blood) | 9 |
+| [pkg/text/font/glyf.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/glyf.blood) | 2 |
+| [pkg/text/font/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/lib.blood) | 49 |
+| [pkg/text/font/sfnt.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/sfnt.blood) | 4 |
+| [pkg/text/font/tables.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/text/font/tables.blood) | 9 |

@@ -42,7 +42,7 @@ A `workspace.blood` at the top of a project groups its packages. Members depend 
 Workspace { members: ["app", "pkg/*"] }
 ```
 
-A command run at the root covers every member unless you name what to check or test.
+A command run at the root covers every member unless you name what to check or test. Since 0.0.29, when you name one, `blood check`, `blood test` and `blood build` load only that member and what it depends on, so they finish sooner in a large workspace. If `blood build` then can't find a name that lives in a member it didn't load, it says which member.
 
 Keep programs and libraries in separate members. A member that another member lists in `deps` is a library.
 
@@ -107,7 +107,7 @@ Other packages from the same repository then follow that commit.
 ### remove, update, lock, fetch
 
 ```sh
-blood pkg remove csv [--test] [--dry-run]
+blood pkg remove csv [--test] [--dry-run] [--offline]
 blood pkg update [NAME] [--dry-run] [--offline]   # move to the newest allowed versions
 blood pkg lock [--offline]                        # write package.lock from the manifests
 blood pkg fetch [--offline]                       # download everything locked
@@ -132,19 +132,36 @@ tls 0.1.0
 
 The hashes are shortened here, but Blood prints them in full.
 
-`blood pkg search WORD` looks through the names and descriptions of Blood's own packages. It doesn't cover other people's; for those, search [Vials](https://vials.blooddocs.dev/), the Blood package browser.
+`blood pkg search WORD` looks through the names, descriptions and keywords of Blood's own packages. It works offline and outside a project. It doesn't cover other people's; for those, search [Vials](https://vials.blooddocs.dev/), the Blood package browser.
+
+Since 0.0.29, `search --sig` also matches the packages' public signatures and prints up to 8 of them under each hit. `blood pkg show NAME` prints one package's category, how to add it and its whole public API, before you add it:
+
+```text
+$ blood pkg show bibtex
+bibtex (early)  [pure]  BibTeX database reader
+  category: Data formats
+  add: blood pkg add bibtex
+  keywords: bibliography, citation
+  signatures (6):
+    struct bibtex.Field { name: str, value: str }
+    struct bibtex.Entry { key: str, kind: str, fields: Vec<Field> }
+    ...
+    fn bibtex.parse(src: str) -> Vec<Entry> fails { Error }
+```
+
+In a project with [several packages](#several-packages-in-one-project), `blood pkg graph` prints which member depends on which, offline. Add `--json` for a script.
 
 `info` shows one package's source, hash, dependencies, capabilities and where it's cached:
 
 ```text
 $ blood pkg info http
 http 0.1.0
-  source: https://github.com/anomalyco/blood.git, tag=v0.0.28, rev=c3b7430d145e, path=pkg/http, blake3:f5ffc6d8…
+  source: https://github.com/anomalyco/blood.git, tag=v0.0.29, rev=e81cbcb1b714, path=pkg/http, blake3:5b107830…
   deps: [html, schedule, tls, tls.io]
   test_deps: [verify]
   caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
   allow_ffi: false
-  cached: ~/.cache/blood/v1/pkgs/f5ffc6d8…
+  cached: ~/.cache/blood/v1/pkgs/5b107830…
 ```
 
 ## Publishing

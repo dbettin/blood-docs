@@ -43,7 +43,7 @@ Package {
     entry: "app.main"
     ffi: Ffi {
         symbols: ["app_tick", "call_tick"]
-        common: Link { c_sources: ["load.c"] }
+        links: [Link { c_sources: ["load.c"] }]
     }
 }
 ```
@@ -101,9 +101,9 @@ To keep state between images, store it in [`std.hot`](ffi#keeping-blood-state-in
 | `ios-arm64`, `ios-sim-arm64` | staticlib, ir | On macOS with Xcode |
 | `maccatalyst-arm64` | staticlib, ir | On macOS with Xcode |
 | `tvos-arm64`, `visionos-arm64`, `watchos-arm64` (and `-sim-` variants) | staticlib, ir | On macOS with Xcode |
-| `android-arm64` | exe, cdylib, dylib, ir | Android NDK, API 28 or newer |
+| `android-arm64` | exe, cdylib, staticlib, dylib, ir | Android NDK, API 28 or newer. `staticlib` since 0.0.29 |
 
-The musl targets have no short name; pass the triple. They build only static programs and archives. With `--emit cdylib` or `--emit dylib`, the link fails with "musl targets support static executables only". Windows, WebAssembly and Android don't build static archives.
+The musl targets have no short name; pass the triple. They build only static programs and archives. With `--emit cdylib` or `--emit dylib`, the link fails with "musl targets support static executables only". Windows and WebAssembly don't build static archives. Android does since 0.0.29.
 
 `wasm32` and `wasm32-unknown-unknown` mean `wasm32-unknown`. `wasi`, `wasip1` and `wasm32-wasip1` mean `wasm32-wasi`. `--target` also takes Linux triples with a vendor, as `clang -dumpmachine` prints them (`x86_64-redhat-linux-gnu`, `x86_64-alpine-linux-musl`), and Android triples with an API level of 28 or more (`aarch64-unknown-linux-android30`).
 
@@ -170,7 +170,7 @@ A package's `c_sources` are compiled against musl's headers too, instead of your
 
 ### WebAssembly
 
-Both WebAssembly targets need a Clang with the `wasm32` backend and `wasm-ld`. On Debian or Ubuntu, that's the `clang` and `lld` packages. Apple's Command Line Tools Clang has no `wasm32` backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. `--emit ir` needs neither.
+Both WebAssembly targets need a Clang with the `wasm32` backend and `wasm-ld`. On Debian or Ubuntu, that's the `clang` and `lld` packages. Apple's Command Line Tools Clang has no `wasm32` backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. On Windows, `winget install LLVM.LLVM` or `scoop install llvm` installs both. Blood on Windows uses `BLOOD_WASM_LD` if it's set. Otherwise it takes the `wasm-ld.exe` next to the Clang that `BLOOD_CC` names, then `wasm-ld-23` or `wasm-ld` on `PATH`, then the usual LLVM, Visual Studio and Scoop folders. `--emit ir` needs neither.
 
 ```sh
 blood build app.main --target wasm32-wasi -o app.wasm

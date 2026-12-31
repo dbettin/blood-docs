@@ -1,6 +1,6 @@
 ---
 title: CSV, TOML, regex and Markdown
-description: Blood's own csv, toml, regex, md, yaml and xml packages read and write everyday text formats in pure Blood, with no capabilities.
+description: Blood's own csv, toml, regex, md, yaml, xml and html packages read and write everyday text formats in pure Blood, with no capabilities.
 ---
 
 Each format has its own package in Blood's repository. Add the one you need:
@@ -9,7 +9,7 @@ Each format has its own package in Blood's repository. Add the one you need:
 blood pkg add csv
 ```
 
-The same goes for `toml`, `regex`, `md`, `yaml` and `xml`. None of them needs a capability: they do no I/O, so you read the file yourself with [std.sys.Fs](files-processes) and pass them the text or bytes. Each package's full API is on its page in [Vials](https://vials.blooddocs.dev/).
+The same goes for `toml`, `regex`, `md`, `yaml`, `xml`, `html` and `bibtex`. None of them needs a capability: they do no I/O, so you read the file yourself with [std.sys.Fs](files-processes) and pass them the text or bytes. Each package's full API is on its page in [Vials](https://vials.blooddocs.dev/).
 
 ## Reading and writing CSV
 
@@ -220,7 +220,7 @@ fn second_tag(doc: yaml.Doc) -> Option<str> {
 }
 
 test "read yaml values" {
-    let doc = yaml.parse("name: shop\nport: 8080\ntags: [web, api]\n")?
+    let doc = yaml.Doc.parse("name: shop\nport: 8080\ntags: [web, api]\n")?
     assert port(doc) == .Some(8080)
     assert second_tag(doc) == .Some("api")
 }
@@ -228,12 +228,18 @@ test "read yaml values" {
 
 A syntax error fails with `yaml.Error`, which has a `kind`, 1-based `line` and `col`, and a message. `yaml.emit` writes a document back out.
 
-By default duplicate keys are accepted and aliases are not checked. To reject them, set `allow_duplicate_keys: false` or `validate_aliases: true` in `yaml.Options` and parse with `yaml.parse_with`. `yaml.Options` also caps depth, node count and alias expansion.
+`yaml.Doc.parse` takes the input as bytes, so a `str` or a file's `[u8]` both work. Its second argument is a `yaml.Options`, which defaults to `yaml.Options {}`.
+
+By default duplicate keys are accepted and aliases are not checked. To reject them, pass `yaml.Options { allow_duplicate_keys: false }` or `validate_aliases: true`. `yaml.Options` also caps depth, node count and alias expansion. A file with several `---` documents needs `documents: .Stream`; the default `yaml.Documents` value, `.Single`, reads one.
+
+`yaml.emit` takes an optional `yaml.EmitOptions`. Since 0.0.29, an `indent` of `0` means 1 space, not 2.
 
 The package aims at the official YAML test suite, but its README claims no pass count.
 
 > [!NOTE]
 > Since 0.0.27, `as_f64` returns `.None` for a plain integer such as `8080`, as the Core Schema says. Read those with `as_i64`, or tag the value `!!float`.
+>
+> In 0.0.29 the 27 parse functions became three methods: `yaml.Doc.parse`, `yaml.Doc.parse_into`, which reuses a `Doc` and scratch space, and `yaml.Doc.parse_view_into`, which keeps views into your input instead of copying it. `yaml.parse(s)` is now `yaml.Doc.parse(s)`, and `parse_with(s, o)` is `yaml.Doc.parse(s, o)`. `parse_into` takes the `mut doc` first. `Doc.as_bytes` and `Doc.as_bytes_with` return an `Option`, `Doc.bytes_of` is gone, and `yaml.emit_with_src` takes its options as a defaulted last argument.
 
 ## Scanning XML
 
@@ -262,3 +268,52 @@ test "read an attribute" {
 `attr.value` decodes the five predefined entities and numeric references. Text tokens aren't decoded for you; call `xml.decode(token.content(buf))`. `xml.escape_text` and `xml.escape_attr` escape text you write out.
 
 The scanner checks well-formed tokens, names and characters, and it never loads a DTD or an external entity. It doesn't match start tags to end tags, check for a single root element, resolve namespaces, or normalize line endings and whitespace: that is up to you. A malformed token fails with `xml.Error.Malformed` and stops the scanner for good.
+
+Since 0.0.29, `xml.Writer` writes XML and escapes it for you. It checks as it goes: an attribute after the element's text, an end tag with nothing open, or a name that isn't a valid XML name fails with `xml.Writer.Error`, and the output stays as it was before that call.
+
+```blood
+test "write a feed" {
+    let w = xml.Writer.new()
+    w.declaration()?
+    w.begin_element("feed")?
+    w.attr("lang", "en")?
+    w.text_element("title", "Fish & chips")?
+    w.end_element()?
+    assert w.finish()? == "<?xml version=\"1.0\" encoding=\"UTF-8\"?><feed lang=\"en\"><title>Fish &amp; chips</title></feed>"
+}
+```
+
+`xml.Writer.Options` sets `indent`, whether an empty element is written `<a/>` or `<a></a>`, and limits on depth and size.
+
+## Reading HTML
+
+Since 0.0.29, [`html`](https://vials.blooddocs.dev/p/html.html) parses a page into an `html.Tree`, the way a browser would forgive it: unclosed `<p>` tags and unquoted attributes are fine. Nodes are numbered, and the document is node 0:
+
+```blood
+test "find a link on a page" {
+    let page = "<html><head><title>Shop</title></head><body><p>Hi <a href=/cart>cart</a><p>bye</body></html>"
+    let tree = html.parse(page)?
+    assert tree.title() == .Some("Shop")
+    let link = tree.find_first(0, "a") ?? 0
+    assert tree.attr(link, "href") == .Some("/cart")
+    assert tree.text_content(link) == "cart"
+}
+```
+
+`children`, `walk` and `nodes` go through the rest of the tree. `html.ParseOptions` caps the input size, node count, attributes and depth, and a page over a cap fails with `html.ParseError`. The parser doesn't run scripts or load anything the page links to.
+
+## Books and bibliographies
+
+Three packages, all new in 0.0.29 and marked early, read other document formats:
+
+- [`bibtex`](https://vials.blooddocs.dev/p/bibtex.html) reads a BibTeX file into entries, in order. `bibtex.parse(src)` fails with a `bibtex.Error` that has a `kind` and a byte offset `at`.
+- [`epub`](https://vials.blooddocs.dev/p/epub.html) opens an EPUB 2 or 3 book with `epub.Book.open(bytes)` and lists its metadata, manifest and chapters. `epub.encode(metadata, chapters)` writes an EPUB 3 book.
+- [`pdf`](https://vials.blooddocs.dev/p/pdf.html) gets `pdf.read_info` for the title and author, `pdf.page_box` for page sizes and `pdf.read_outlines` for the table of contents.
+
+```blood
+test "read a reference" {
+    let refs = bibtex.parse("@book{knuth84, title = {The TeXbook}, year = 1984}")?
+    assert refs[0].key == "knuth84" && refs[0].kind == "book"
+    assert refs[0].get("title") == .Some("The TeXbook")
+}
+```
