@@ -152,7 +152,20 @@ test "replace with captures" {
 }
 ```
 
-The syntax is close to Rust's `regex` crate and RE2: classes, `\d \w \s`, Unicode properties such as `\p{Greek}` (UCD 16.0.0), `^ $ \A \z \b`, named groups, greedy and lazy repeats, and inline flags `i m s x U`. The default engine never backtracks: matching and searching run in time linear in the input, and capture extraction is bounded too. Backreferences, lookbehind and positive lookahead are refused; negative lookahead works only over one character or class. When you need those, `regex.compile_pcre` is a separate backtracking engine that gives up when a match exceeds its step budget. Set `dialect: .PosixEre` or `.PosixBre` in `CompileOptions` for POSIX syntax.
+The syntax is close to Rust's `regex` crate and RE2. It supports:
+
+- classes, and `\d \w \s`
+- Unicode properties such as `\p{Greek}` (UCD 16.0.0)
+- the anchors `^ $ \A \z \b`
+- named groups
+- greedy and lazy repeats
+- the inline flags `i m s x U`
+
+The default engine never backtracks. Matching and searching run in time linear in the input, and capture extraction is bounded too.
+
+Backreferences, lookbehind and positive lookahead are refused. Negative lookahead works only over one character or class. When you need those, `regex.compile_pcre` is a separate backtracking engine that gives up when a match exceeds its step budget.
+
+Set `dialect: .PosixEre` or `.PosixBre` in `CompileOptions` for POSIX syntax.
 
 With the default options, a pattern also has to fit compile-time limits: 4,096 bytes and 64 captures. For a long or user-supplied pattern, pass `regex.CompileOptions { budget: .Runtime }`, which raises the limits and falls back to a slower engine instead of refusing.
 
@@ -186,7 +199,15 @@ For trusted input, set `unsafe_html = true` on the options to pass raw HTML thro
 
 ## Reading YAML
 
-[`yaml`](/packages/p/yaml.html) is *early*. It parses YAML 1.2.2 into a `yaml.Doc`, a flat table of nodes that you walk by `NodeId`. `doc.get(map, key)` finds a key in a mapping, `doc.at(seq, i)` an item in a sequence, and `as_str`, `as_i64`, `as_bool` and `as_f64` read a scalar under the YAML 1.2 Core Schema. Each lookup returns an `Option`, so a small function that uses `?` reads best:
+[`yaml`](/packages/p/yaml.html) is *early*. It parses YAML 1.2.2 into a `yaml.Doc`, a flat table of nodes that you walk by `NodeId`.
+
+| Function | What it does |
+|---|---|
+| `doc.get(map, key)` | Finds a key in a mapping. |
+| `doc.at(seq, i)` | Finds an item in a sequence. |
+| `as_str`, `as_i64`, `as_bool`, `as_f64` | Read a scalar under the YAML 1.2 Core Schema. |
+
+Each lookup returns an `Option`, so a small function that uses `?` reads best:
 
 ```blood
 fn port(doc: yaml.Doc) -> Option<i64> {
@@ -205,7 +226,14 @@ test "read yaml values" {
 }
 ```
 
-A syntax error fails with `yaml.Error`, which has a `kind`, 1-based `line` and `col`, and a message. By default duplicate keys are accepted and aliases are not checked; set `allow_duplicate_keys: false` or `validate_aliases: true` in `yaml.Options` and parse with `yaml.parse_with` to reject them. `yaml.Options` also caps depth, node count and alias expansion. The package aims at the official YAML test suite but its README claims no pass count. `yaml.emit` writes a document back out. Since 0.0.27, `as_f64` returns `.None` for a plain integer such as `8080`, as the Core Schema says. Read those with `as_i64`, or tag the value `!!float`.
+A syntax error fails with `yaml.Error`, which has a `kind`, 1-based `line` and `col`, and a message. `yaml.emit` writes a document back out.
+
+By default duplicate keys are accepted and aliases are not checked. To reject them, set `allow_duplicate_keys: false` or `validate_aliases: true` in `yaml.Options` and parse with `yaml.parse_with`. `yaml.Options` also caps depth, node count and alias expansion.
+
+The package aims at the official YAML test suite, but its README claims no pass count.
+
+> [!NOTE]
+> Since 0.0.27, `as_f64` returns `.None` for a plain integer such as `8080`, as the Core Schema says. Read those with `as_i64`, or tag the value `!!float`.
 
 ## Scanning XML
 

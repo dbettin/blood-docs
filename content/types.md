@@ -219,7 +219,15 @@ Converting a float works differently: a value that doesn't fit stops at the inte
 
 ## Box
 
-`Box<T>` puts one value on the heap with a single owner. On 64-bit targets the box itself is an 8-byte handle. You won't need one often, because `Vec` and recursive enums already cover most cases. Use `Box.new(x)` to make one, `.view()` to read it, `.set(x)` to replace the value and `.take()` to move it out. `.view_of()` and `.view_of_mut()` lend it as a slice of one element.
+`Box<T>` puts one value on the heap with a single owner. On 64-bit targets the box itself is an 8-byte handle. You won't need one often, because `Vec` and recursive enums already cover most cases.
+
+| Call | What it does |
+|---|---|
+| `Box.new(x)` | Makes a box. |
+| `.view()` | Reads the value. |
+| `.set(x)` | Replaces the value. |
+| `.take()` | Moves the value out. |
+| `.view_of()`, `.view_of_mut()` | Lend the box as a slice of one element. |
 
 ## Copy, affine and linear
 

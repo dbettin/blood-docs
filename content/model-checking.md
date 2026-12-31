@@ -3,7 +3,15 @@ title: Model checking
 description: blood test can try every state your design can reach and show you the steps that break it.
 ---
 
-Some bugs need an unlucky order of events, such as a message arriving after the connection has closed, or two people pressing a button at the same moment. To find them, you write a small model of the system. The checker starts from the model's first state and tries every legal move. From each new state it tries every move again, and it stops when no new states are left. It's how you might work through a board game from the opening position, trying every line of play.
+Some bugs need an unlucky order of events, such as a message arriving after the connection has closed, or two people pressing a button at the same moment. To find them, you write a small model of the system.
+
+The checker explores the model:
+
+1. It starts from the model's first state and tries every legal move.
+2. From each new state it tries every move again.
+3. It stops when no new states are left.
+
+It's how you might work through a board game from the opening position, trying every line of play.
 
 An *invariant* is a rule that must hold in every state: "both doors are never open" is one. A *liveness property* is a promise that something good eventually happens, like "everyone who waits gets in".
 
@@ -231,7 +239,9 @@ A struct can derive it too. Its diagram is the one for its field whose type deri
 
 ## Checking that random runs reach the interesting cases
 
-A random campaign that passes may never have tried the case you care about. `verify.ReachTracker` records named checks across all the trials of a `verify.simulate` run, then fails the run if a promise about coverage wasn't kept. `simulate` gives each trial a fresh tape and a fresh tracker. Your closure returns `verify.Check.Pass`, `verify.Check.Reject`, or `verify.Check.fail(op, kind, detail)` for a failure of its own.
+A random campaign that passes may never have tried the case you care about. `verify.ReachTracker` records named checks across all the trials of a `verify.simulate` run. It then fails the run if a promise about coverage wasn't kept.
+
+`simulate` gives each trial a fresh tape and a fresh tracker. Your closure returns `verify.Check.Pass`, `verify.Check.Reject`, or `verify.Check.fail(op, kind, detail)` for a failure of its own.
 
 | Call | Fails |
 |---|---|

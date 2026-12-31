@@ -77,7 +77,14 @@ test "vectors and maps" {
 
 `Map` and `Set` hash without a random seed. That keeps them fast and their behavior the same on every run, but they [aren't safe against keys an attacker chooses](types#securemap).
 
-`std.SlotMap` is new in 0.0.21. Use it for things you add and remove while other code holds on to them, such as connections or timers. `insert` returns a `SlotMap.Key<T>`, and looking one up takes two array reads with no hashing. Each key also carries a generation. Once you `remove` a value, its old key finds nothing, even after a new value reuses the slot. If you need to pass a key as a number (for a poll token or a timer payload), `key.raw()` turns it into one `u64` and `SlotMap.Key.from_raw` turns it back. Raw numbers are easy to guess. Check one that comes from a peer like any other input: having it doesn't mean the peer may use that slot. When you never remove anything, use `std.arena.Arena` instead.
+`std.SlotMap` is new in 0.0.21. Use it for things you add and remove while other code holds on to them, such as connections or timers. When you never remove anything, use `std.arena.Arena` instead.
+
+`insert` returns a `SlotMap.Key<T>`, and looking one up takes two array reads with no hashing. Each key also carries a generation. Once you `remove` a value, its old key finds nothing, even after a new value reuses the slot.
+
+If you need to pass a key as a number (for a poll token or a timer payload), `key.raw()` turns it into one `u64`. `SlotMap.Key.from_raw` turns it back.
+
+> [!WARNING]
+> Raw numbers are easy to guess. Check one that comes from a peer like any other input: having it doesn't mean the peer may use that slot.
 
 ```blood
 test "slot map keys go stale" {

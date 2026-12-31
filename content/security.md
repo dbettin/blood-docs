@@ -3,7 +3,9 @@ title: What Blood protects
 description: Blood checks memory safety and package permissions at compile time. It's pre-alpha, though: the checker has known gaps and the cryptography is unaudited.
 ---
 
-Blood is designed so that safe code can't corrupt memory and a dependency can't reach your files or the network unless you let it. The checker is early pre-alpha, though. It still accepts some unsafe programs. Blood's authors also say not to use its cryptography or TLS in production. Most of these details come from Blood's [security policy](https://github.com/anomalyco/blood/blob/v{{VERSION}}/.github/SECURITY.md) for 0.0.26.
+Blood is designed so that safe code can't corrupt memory. It's also designed so that a dependency can't reach your files or the network unless you let it.
+
+The checker is early pre-alpha, though. It still accepts some unsafe programs. Blood's authors also say not to use its cryptography or TLS in production. Most of these details come from Blood's [security policy](https://github.com/anomalyco/blood/blob/v{{VERSION}}/.github/SECURITY.md) for 0.0.26.
 
 | Area | What Blood does | What it doesn't do |
 |---|---|---|
@@ -18,7 +20,19 @@ Blood is designed so that safe code can't corrupt memory and a dependency can't 
 
 ## Cryptography and TLS
 
-Nobody independent has audited `std.crypto`, BLAKE3 in `std.hash`, or the `tls`, `tls.io`, `http.tls`, `crypto`, `jwt`, `bls`, `kzg`, `merkle` and `secp256k1` packages. Expect their APIs to change. Blood's CI runs them against known test vectors and checks that they run in constant time, but those checks have gaps: arm64 has no dynamic constant-time test, `--dev` builds have none at all, and Argon2 isn't covered. Never put real secrets through a `--dev` build.
+Nobody independent has audited this code:
+
+- `std.crypto`
+- BLAKE3 in `std.hash`
+- the `tls`, `tls.io`, `http.tls`, `crypto`, `jwt`, `bls`, `kzg`, `merkle` and `secp256k1` packages
+
+Expect their APIs to change. Blood's CI runs them against known test vectors and checks that they run in constant time. Those checks have gaps:
+
+- arm64 has no dynamic constant-time test.
+- `--dev` builds have no constant-time test at all.
+- Argon2 isn't covered.
+
+Never put real secrets through a `--dev` build.
 
 For a production server, end TLS in front of Blood (with a proxy like Caddy or nginx, or Cloudflare) or [use AWS-LC](#using-aws-lc-instead) through its C library. `blood update` doesn't use Blood's TLS either; it downloads with `curl` or `gh`.
 
@@ -34,7 +48,15 @@ The `crypto` package (HMAC, PBKDF2, Argon2, Ed25519 and AES-GCM) and the `tls` p
 | AWS-LC | `crypto.awslc.Sys, crypto.awslc.Live`, `tls.awslc.Sys, tls.awslc.Live` | Amazon's fork of BoringSSL, plus the reference Argon2, linked into your program. New in 0.0.28 |
 | None | `tls.Disabled` | Refuses every TLS connection with `tls.Error.Disabled`. For a program that only speaks plain HTTP, such as a server behind a proxy, and for tests. New in 0.0.27 |
 
-In 0.0.28 `crypto.awslc` and `tls.awslc` replaced `crypto.openssl` and `tls.openssl`, which called the system's OpenSSL 3 on Linux only. You don't install AWS-LC. The first build for a target downloads a prebuilt archive of it, checks the archive's SHA-256 against the one the package pins, and links it statically, so the program doesn't load `libssl` or `libcrypto` at run time. Archives exist for `linux-x64`, `linux-arm64`, `macos-arm64`, `macos-x64`, `windows-x64`, `ios-arm64`, `ios-sim-arm64` and `android-arm64`. Building for any other target, such as a musl one, `windows-arm64` or WebAssembly, stops with "package 'crypto.awslc' declares no prebuilt native archive for target 'wasm32-wasi'".
+In 0.0.28 `crypto.awslc` and `tls.awslc` replaced `crypto.openssl` and `tls.openssl`. Those called the system's OpenSSL 3 on Linux only.
+
+You don't install AWS-LC. The first build for a target sets it up:
+
+1. It downloads a prebuilt archive of AWS-LC.
+2. It checks the archive's SHA-256 against the one the package pins.
+3. It links AWS-LC statically, so the program doesn't load `libssl` or `libcrypto` at run time.
+
+Archives exist for `linux-x64`, `linux-arm64`, `macos-arm64`, `macos-x64`, `windows-x64`, `ios-arm64`, `ios-sim-arm64` and `android-arm64`. Building for any other target, such as a musl one, `windows-arm64` or WebAssembly, stops with "package 'crypto.awslc' declares no prebuilt native archive for target 'wasm32-wasi'".
 
 The packages run C code, so you add them with `--allow-ffi`:
 
@@ -58,7 +80,15 @@ pub fn main() needs { std.sys.Stdio } fails { crypto.Error, std.sys.IoError } {
 }
 ```
 
-It prints `tag starts with 110`. In a test you can provide `crypto.Unaudited` instead and get the same tag. Forget the `provide` and `blood check` stops with `service_wiring`. For TLS, add `tls` with `--caps Fs` and `tls.awslc` with `--allow-ffi --caps Fs,Random`, then provide `tls.awslc.Sys, tls.awslc.Live`. `--frozen` and `BLOOD_OFFLINE=1` never download, and a build without the archive stops with "prebuilt native archive '…' for target 'linux-x64' is not cached". Run `blood pkg fetch` while you're online to get it first.
+It prints `tag starts with 110`. In a test you can provide `crypto.Unaudited` instead and get the same tag. Forget the `provide` and `blood check` stops with `service_wiring`.
+
+TLS through AWS-LC is set up the same way:
+
+1. Add `tls` with `--caps Fs`.
+2. Add `tls.awslc` with `--allow-ffi --caps Fs,Random`.
+3. Provide `tls.awslc.Sys, tls.awslc.Live`.
+
+`--frozen` and `BLOOD_OFFLINE=1` never download. A build without the archive stops with "prebuilt native archive '…' for target 'linux-x64' is not cached". Run `blood pkg fetch` while you're online to get it first.
 
 The AWS-LC backends have limits of their own:
 
@@ -68,7 +98,19 @@ The AWS-LC backends have limits of their own:
 - Ed25519 verification follows AWS-LC's rules, which accept some odd public keys that `crypto.Unaudited` rejects. If keys come from people you don't trust, check them first.
 - The Blood bindings to AWS-LC are unaudited too, and they make no FIPS claim.
 
-Since 0.0.27 the packages that open connections use these services too. `http` (its client and `run_tls`), `grpc`, `otel.grpc`, `pg`, `sql.pg`, `redis` and `ui.terminal` need `tls.Tls`, and `jwt` and the password exchange in `pg` and `sql.pg` need `crypto.Crypto`. Provide a layer for each once, in `main` or in a test, and add `needs { tls.Tls }` to helpers in between. Wrapping a single helper in `provide { tls.Unaudited }` compiles, but `tls.Unaudited` keeps its connections per `provide` block, so they fail at run time. A package that names `tls.Tls` or provides a layer for it needs its own `Dep` on `tls`: `blood pkg add tls --caps Fs`.
+Since 0.0.27 the packages that open connections use these services too:
+
+| Service | Needed by |
+|---|---|
+| `tls.Tls` | `http` (its client and `run_tls`), `grpc`, `otel.grpc`, `pg`, `sql.pg`, `redis` and `ui.terminal` |
+| `crypto.Crypto` | `jwt`, and the password exchange in `pg` and `sql.pg` |
+
+Provide a layer for each once, in `main` or in a test. Add `needs { tls.Tls }` to helpers in between.
+
+> [!WARNING]
+> Wrapping a single helper in `provide { tls.Unaudited }` compiles, but its connections fail at run time. `tls.Unaudited` keeps its connections per `provide` block.
+
+A package that names `tls.Tls` or provides a layer for it needs its own `Dep` on `tls`: `blood pkg add tls --caps Fs`.
 
 ## Keeping secrets out of logs
 
@@ -90,7 +132,12 @@ test "a redacted password never prints" {
 }
 ```
 
-JSON goes one way only. Decoding reads the real value and wraps it, but encoding always writes the string `"<REDACTED>"`, so the value doesn't survive a round trip. To send the secret on purpose, encode `expose()` yourself. If decoding fails, the `std.json.Bad` error names `std.Redacted` and not the field, so it doesn't echo the secret. A missing field fails too; use `Option<std.Redacted<T>>` for a secret that's optional.
+JSON goes one way only:
+
+- Decoding reads the real value and wraps it.
+- Encoding always writes the string `"<REDACTED>"`, so the value doesn't survive a round trip. To send the secret on purpose, encode `expose()` yourself.
+- If decoding fails, the `std.json.Bad` error names `std.Redacted` and not the field, so it doesn't echo the secret.
+- A missing field fails too. Use `Option<std.Redacted<T>>` for a secret that's optional.
 
 Read the value with `expose()`, or take it back with `into_inner()`. `Redacted` has no `==`, because a normal comparison stops at the first differing byte and leaks timing. Compare with `eq_str` or `eq_bytes`, which take the same time however much matches.
 

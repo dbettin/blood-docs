@@ -69,7 +69,13 @@ test "only retry errors worth retrying" {
 }
 ```
 
-A `RetryBudget.new(capacity, reward)` is a token bucket that many callers share. Each retry spends tokens and each success adds `reward` back, up to `capacity`. When the bucket runs dry, callers stop retrying, so an outage of a backend doesn't turn into a flood of retries against it. The bucket only spends on retries the schedule would make, never on the final failure. Pass it by reference across tasks, or wrap it in `std.sync.Shared.new(budget)` to store it.
+A `RetryBudget.new(capacity, reward)` is a token bucket that many callers share:
+
+- Each retry spends tokens.
+- Each success adds `reward` back, up to `capacity`.
+- When the bucket runs dry, callers stop retrying. An outage of a backend then doesn't turn into a flood of retries against it.
+
+The bucket only spends on retries the schedule would make, never on the final failure. Pass it by reference across tasks, or wrap it in `std.sync.Shared.new(budget)` to store it.
 
 ## Building a schedule
 
@@ -173,7 +179,11 @@ test "a bad field is refused" {
 }
 ```
 
-The package has no time-zone database. `next_after_at_offset` takes a fixed offset. For a zone with daylight saving time, `next_after_with_offset(after_ns, offset_at_utc, gap, fold)` takes a function that returns the offset at a given time, and `GapPolicy` and `FoldPolicy` decide what happens to a time the clock change skips or repeats. To run a job, sleep until the next firing time with `std.sys.Clock.sleep` and loop.
+The package has no time-zone database. `next_after_at_offset` takes a fixed offset.
+
+For a zone with daylight saving time, use `next_after_with_offset(after_ns, offset_at_utc, gap, fold)`. It takes a function that returns the offset at a given time. `GapPolicy` and `FoldPolicy` decide what happens to a time the clock change skips or repeats.
+
+To run a job, sleep until the next firing time with `std.sys.Clock.sleep` and loop.
 
 ## Pooling connections and other resources
 
@@ -196,7 +206,9 @@ test "reuse a connection" {
 }
 ```
 
-The ticket is a [linear](linear-types) value, so the compiler makes you give every one back with `release`, `release_if_healthy` or `discard`. That's how the pool always knows how many resources are in use. Call `discard(ticket)` when creating the resource fails. `release` returns `.Some(value)` when the pool won't keep it, because the pool is closed or the resource is too old. Close that value yourself.
+The ticket is a [linear](linear-types) value, so the compiler makes you give every one back with `release`, `release_if_healthy` or `discard`. That's how the pool always knows how many resources are in use.
+
+Call `discard(ticket)` when creating the resource fails. `release` returns `.Some(value)` when the pool won't keep it, because the pool is closed or the resource is too old. Close that value yourself.
 
 Every call takes the current time as `now_ns`, so the pool needs no clock. `Config` sets the limits:
 

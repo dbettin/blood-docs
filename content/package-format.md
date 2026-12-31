@@ -38,7 +38,9 @@ shop/
     shared.blood
 ```
 
-Every `.blood` file under the folder belongs to the package, including files in subfolders. A subfolder with its own `package.blood` starts a different package. Put one under a folder called `internal/` to keep it to yourself: only packages below the folder that holds `internal/` can depend on it. Blood skips files and folders whose names start with a dot. A package with no source files is an error.
+Every `.blood` file under the folder belongs to the package, including files in subfolders. Blood skips files and folders whose names start with a dot. A package with no source files is an error.
+
+A subfolder with its own `package.blood` starts a different package. Put one under a folder called `internal/` to keep it to yourself: only packages below the folder that holds `internal/` can depend on it.
 
 A file is a test file if it's called `tests.blood`, ends in `_tests.blood`, `_test.blood` or `_spec.blood`, or sits under a `tests/` folder.
 
@@ -152,7 +154,11 @@ error: package.blood: dependency 'shared' at '../shared' does not resolve to a w
 | `version` | The oldest version you accept |
 | `hash` | The exact contents you expect: `blake3:` and 64 lowercase hex digits |
 
-A program gets one copy of each package. If several packages ask for different versions of the same one, Blood uses the newest version any of them asked for, as long as the versions are compatible. Two versions are compatible when their major numbers match. Below 1.0 the minor numbers have to match too. Below 0.1, a version is only compatible with itself.
+A program gets one copy of each package. If several packages ask for different versions of the same one, Blood uses the newest version any of them asked for, as long as the versions are compatible:
+
+- Two versions are compatible when their major numbers match.
+- Below 1.0 the minor numbers have to match too.
+- Below 0.1, a version is only compatible with itself.
 
 ## Grant
 
@@ -211,7 +217,13 @@ ffi: Ffi {
 
 A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 
-A build for a target with no entry in `archives` stops with "declares no prebuilt native archive for target". Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin the same SHA-256 share one download. `blood pkg fetch` downloads them ahead of time. `--frozen` and `BLOOD_OFFLINE=1` never download one. Since 0.0.28, `blood --read-only-store test` and `build` do. `crypto.awslc` and `tls.awslc` get AWS-LC this way.
+`crypto.awslc` and `tls.awslc` get AWS-LC from a prebuilt archive. A build for a target with no entry in `archives` stops with "declares no prebuilt native archive for target".
+
+Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin the same SHA-256 share one download.
+
+- `blood pkg fetch` downloads them ahead of time.
+- `--frozen` and `BLOOD_OFFLINE=1` never download one.
+- Since 0.0.28, `blood --read-only-store test` and `build` still download them.
 
 | `Link` field | Takes |
 |---|---|

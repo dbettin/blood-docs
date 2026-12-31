@@ -3,9 +3,17 @@ title: Cancellation and timeouts
 description: race, all and with_timeout cancel tasks for you, and a CancelSource stops a group of tasks from outside.
 ---
 
-Cancelling a task in Blood asks it to stop. The task keeps running until it next sleeps, waits on a channel or checks for itself. At that point the wait fails with `std.tasks.Cancelled`, or acts as if the channel were closed, and the task returns through its normal error path. A task that never waits and never checks runs to the end. This is called cooperative cancellation.
+Cancelling a task in Blood asks it to stop. The task keeps running until it next sleeps, waits on a channel or checks for itself. This is called cooperative cancellation.
 
-Blood cancels tasks for you in three places. `race` cancels the arms that lost, `all` cancels the other arms when one fails, and `with_timeout` cancels its block when time runs out. Cancelling a scope cancels every task inside it, and the tasks inside any scope nested in it.
+At that point the wait fails with `std.tasks.Cancelled`, or acts as if the channel were closed. The task returns through its normal error path. A task that never waits and never checks runs to the end.
+
+Blood cancels tasks for you in these places:
+
+- `race` cancels the arms that lost.
+- `all` cancels the other arms when one fails.
+- `with_timeout` cancels its block when time runs out.
+
+Cancelling a scope cancels every task inside it, and the tasks inside any scope nested in it.
 
 ## with_timeout
 
@@ -30,7 +38,9 @@ test "a slow call times out" {
 
 When time runs out, `with_timeout` cancels its block, waits for it to stop and fails with `std.tasks.Timeout`. A time of zero or less fails at once without running the block.
 
-The timer runs as a task of its own, next to the block. That needs a scheduler that really runs tasks at the same time: `PoolTasks` in a program, or `Deterministic` under `blood test`. In the Lab and in a built program with `Deterministic`, tasks run one after another, so the block finishes before the timer starts. That's why this example says *run locally* instead of *run*.
+The timer runs as a task of its own, next to the block. That needs a scheduler that really runs tasks at the same time: `PoolTasks` in a program, or `Deterministic` under `blood test`.
+
+In the Lab and in a built program with `Deterministic`, tasks run one after another. The block finishes before the timer starts. That's why this example says *run locally* instead of *run*.
 
 ## Cancelling one task
 
@@ -141,7 +151,13 @@ test "a cancelled task closes its file" {
 }
 ```
 
-Cleanup sometimes has to wait, to flush a buffer or send a goodbye to a server. Since 0.0.27, a built program keeps the cancel out of `defer` and `errdefer`. A `std.tasks.sleep` there waits its full time. `for_n_unordered` runs every index, and a socket read or write finishes. To put a limit on a slow cleanup, open a new `scope` or `with_timeout` inside it. A cancel of that new scope still stops its own waits.
+Cleanup sometimes has to wait, to flush a buffer or send a goodbye to a server. Since 0.0.27, a built program keeps the cancel out of `defer` and `errdefer`:
+
+- A `std.tasks.sleep` there waits its full time.
+- `for_n_unordered` runs every index.
+- A socket read or write finishes.
+
+To put a limit on a slow cleanup, open a new `scope` or `with_timeout` inside it. A cancel of that new scope still stops its own waits.
 
 `blood test` runs `Deterministic` tests as fibers in Blood's VM, and there the cancel does reach a `sleep` inside `defer`, which fails with `Cancelled`. Write cleanup that handles that failure, as `sleep(d) ?? ()` does, and it behaves the same in a test and in a program.
 

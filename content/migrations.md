@@ -3,7 +3,12 @@ title: Migration files
 description: A migration file lists renames and rewrites. blood rewrite applies them everywhere your code uses those names, resolving each name the way the compiler does.
 ---
 
-The renames that `blood rewrite --to` applies for each Blood release come from migration files that ship with the compiler. You can write the same kind of file to rename a function in your own code along with its callers, or to rewrite calls to an old API into a new shape. Blood lists any places it couldn't fix. It matches names the way the compiler resolves them. A local variable that happens to share an old name is left alone.
+The renames that `blood rewrite --to` applies for each Blood release come from migration files that ship with the compiler. You can write the same kind of file yourself:
+
+- to rename a function in your own code along with its callers
+- to rewrite calls to an old API into a new shape
+
+Blood lists any places it couldn't fix. It matches names the way the compiler resolves them. A local variable that happens to share an old name is left alone.
 
 ## Writing a migration file
 

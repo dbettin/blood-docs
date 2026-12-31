@@ -3,7 +3,14 @@ title: References compared with Rust
 description: Blood has Rust's borrow rules but no reference types and no lifetimes. The compiler works out what each borrow points into by reading your code.
 ---
 
-If you know Rust's borrow checker, you already know Blood's rules. A value can have many readers or one writer, and a borrow can't outlive what it points into. What's different is how you write it. Blood has no `&T` or `&mut T` type. A parameter borrows unless it's marked `mut` or `move`. A local that points into another value is called a [view](ownership#views). The compiler works out what each view points into, which is the job a lifetime does in Rust, so you never write one.
+If you know Rust's borrow checker, you already know Blood's rules:
+
+- A value can have many readers or one writer.
+- A borrow can't outlive what it points into.
+
+What's different is how you write it. Blood has no `&T` or `&mut T` type. A parameter borrows unless it's marked `mut` or `move`.
+
+A local that points into another value is called a [view](ownership#views). The compiler works out what each view points into, which is the job a lifetime does in Rust. You never write a lifetime.
 
 | Rust | Blood |
 |---|---|
@@ -102,7 +109,9 @@ Write `let b = a.clone()` when you want two lists.
 
 ### Mutable borrows you can keep
 
-Rust lets you keep `&mut v[0]` in a variable and write through it with `*r`. Blood has no `*` and no way to keep a `mut` borrow of one value. You write to the element itself with `v[0] += 10`, or loop with `for x in mut v`. The one writable borrow you can keep is a slice from `slice_mut`. It has the same type as a read-only slice, `[T]`, and the compiler remembers that it may write:
+Rust lets you keep `&mut v[0]` in a variable and write through it with `*r`. Blood has no `*` and no way to keep a `mut` borrow of one value. You write to the element itself with `v[0] += 10`, or loop with `for x in mut v`.
+
+The one writable borrow you can keep is a slice from `slice_mut`. It has the same type as a read-only slice, `[T]`, and the compiler remembers that it may write:
 
 ```blood
 pub fn reset(mut s: [u64]) { s[0] = 0 }
@@ -144,7 +153,11 @@ test "two writable halves" {
 
 All of it happens when you run `blood check`, `blood test` or `blood build`. Nothing about borrows is checked while the program runs, and there are no borrow flags as in `RefCell`.
 
-A borrow ends at its last use, as with Rust's non-lexical lifetimes. Rust checks each call against the signature of the function it calls. Blood reads the body instead. For each function it records what the result can point into and which parts of each `mut` argument the body changes, and checks every call against that. This is why Blood accepts a `mut` call that changes a field you aren't viewing ([Blood vs Rust](blood-vs-rust) has the example). It also means that changing a function's body can break its callers. Blood rechecks them in the same run, so you see the error at once, in the caller.
+A borrow ends at its last use, as with Rust's non-lexical lifetimes.
+
+Rust checks each call against the signature of the function it calls. Blood reads the body instead. For each function it records what the result can point into and which parts of each `mut` argument the body changes. It checks every call against that record.
+
+This is why Blood accepts a `mut` call that changes a field you aren't viewing ([Blood vs Rust](blood-vs-rust) has the example). It also means that changing a function's body can break its callers. Blood rechecks them in the same run, so you see the error at once, in the caller.
 
 > [!WARNING]
 > The checker is pre-alpha and still accepts some programs Rust refuses. One is `f(p, g(mut p))`, where `f` sees `p` after `g` changed it; Rust refuses the same call with E0502. [Known bugs](releases) has the example. The ownership page lists [other gaps](ownership#what-the-checker-refuses).
@@ -276,7 +289,9 @@ There's no way to return a writable borrow of one element, as Rust does with `fn
 
 ## References in structs
 
-A struct field can hold a view. Its type is `view T`, and the struct gets no lifetime parameter. Here `Words` walks a line, and each word it returns is a view of the line, not of `Words`. That lets the test hold two words at once while `next` changes `ws.pos`. Rust needs `'a` in three places to say the same:
+A struct field can hold a view. Its type is `view T`, and the struct gets no lifetime parameter.
+
+Here `Words` walks a line, and each word it returns is a view of the line, not of `Words`. That lets the test hold two words at once while `next` changes `ws.pos`. Rust needs `'a` in three places to say the same:
 
 <div class="vs">
 

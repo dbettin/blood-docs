@@ -3,7 +3,9 @@ title: Shared state
 description: When several tasks need the same value, put it behind a Mutex, an Atomic or a Shared handle, and the checker lets tasks reach it.
 ---
 
-A task can only reach outside values that are safe to use from several threads at once. Blood calls those types `Shareable`. A plain number is one, and so are the types on this page. A `Mutex` is like the only key to a room: one task at a time holds it, and the others wait until it's handed back.
+A task can only reach outside values that are safe to use from several threads at once. Blood calls those types `Shareable`. A plain number is one, and so are the types on this page.
+
+A `Mutex` is like the only key to a room: one task at a time holds it, and the others wait until it's handed back.
 
 | Type | Use it for |
 |---|---|
@@ -60,7 +62,12 @@ A failure inside `with` never harms the mutex. A trap can, when C code called in
 
 ## Atomic
 
-`std.sync.Atomic<T>` holds an integer or `bool` that threads update without a lock. Its operations are `load`, `store`, `swap`, `fetch_add`, `fetch_sub`, `fetch_and`, `fetch_or` and `compare_exchange`. Each one takes a memory order from `std.sync.Ordering`: `Relaxed`, `Acquire`, `Release`, `AcqRel` or `SeqCst`. A `fork` inside a scope can borrow an atomic directly. If the atomic has to outlive the scope, make it with `Shared.new_atomic`. [Parallelism](parallelism#par-for-and-chunks) has an example.
+`std.sync.Atomic<T>` holds an integer or `bool` that threads update without a lock.
+
+- Its operations are `load`, `store`, `swap`, `fetch_add`, `fetch_sub`, `fetch_and`, `fetch_or` and `compare_exchange`.
+- Each one takes a memory order from `std.sync.Ordering`: `Relaxed`, `Acquire`, `Release`, `AcqRel` or `SeqCst`.
+
+A `fork` inside a scope can borrow an atomic directly. If the atomic has to outlive the scope, make it with `Shared.new_atomic`. [Parallelism](parallelism#par-for-and-chunks) has an example.
 
 `compare_exchange(expected, new, ok_order, fail_order)` stores `new` only if the atomic still holds `expected`. It returns the value it found and whether the store happened, so a loop can retry with the newer value:
 
@@ -95,13 +102,26 @@ scope {
 std.sync.Shared.release_mutex(move s)
 ```
 
-Call `x.share()` inside the `fork` to give the task its own handle. `Shared.strong_count(s)` returns the number of handles. If yours is the only one, `Shared.try_unwrap(move s)` gives you the value; otherwise it returns your handle. A handle made with `new_mutex` or `new_atomic` uses the matching forms: `try_unwrap_mutex` and `release_mutex`, or `try_unwrap_atomic` and `release_atomic`. When the value inside is linear, release the last handle with `Shared.release_with(move s) { move v => ... }`, or `release_mutex_with`, and the block gets the value to free.
+Call `x.share()` inside the `fork` to give the task its own handle. `Shared.strong_count(s)` returns the number of handles.
+
+If yours is the only one, `Shared.try_unwrap(move s)` gives you the value. Otherwise it returns your handle.
+
+A handle made with `new_mutex` or `new_atomic` uses the matching forms:
+
+| Made with | Unwrap | Release |
+|---|---|---|
+| `new_mutex` | `try_unwrap_mutex` | `release_mutex` |
+| `new_atomic` | `try_unwrap_atomic` | `release_atomic` |
+
+When the value inside is linear, release the last handle with `Shared.release_with(move s) { move v => ... }`, or `release_mutex_with`. The block gets the value to free.
 
 Failures in the block of `with_mutex` pass through to its caller. When the lock is taken, `try_with_mutex` returns `.None` instead of waiting.
 
 ## SingleFlight
 
-`std.sync.SingleFlight<K, V, E>` (new in 0.0.21) runs one piece of work per key at a time. If a task calls it with a key whose work is already running, the task waits and gets the same result. Ten requests for the same missing cache entry load it once, for example. The result isn't kept afterwards; the next call runs the work again.
+`std.sync.SingleFlight<K, V, E>` (new in 0.0.21) runs one piece of work per key at a time. If a task calls it with a key whose work is already running, the task waits and gets the same result. Ten requests for the same missing cache entry load it once, for example.
+
+The result isn't kept afterwards; the next call runs the work again.
 
 ```blood
 @derive(Copy)
@@ -125,13 +145,34 @@ test "single flight" {
 }
 ```
 
-The work returns a `Result`. An `.Err` result goes to everyone waiting, the same as an `.Ok`. A failure is different. If the block exits with `fail` or `?`, only the caller that ran it gets the failure, and one of the waiting callers runs its own work next. If a caller's scope is cancelled, that caller fails with `std.tasks.Cancelled` and the others keep waiting.
+The work returns a `Result`. What the callers get depends on how the work ends:
 
-`run_cloned` gives each caller its own clone of the result. `run_shared` skips the clone and gives each caller a `Shared<V>` or `Shared<E>` handle. A `SingleFlight` is itself a linear handle: borrow it in a `fork` or take another with `sf.share()`, and give each one back with `sf.release()`. `sf.forget(key)` lets the next call start fresh while the current work finishes. If a work block runs its own key again, call `forget` first. Otherwise the block waits on itself until its scope is cancelled. `K`, `V` and `E` must be `Portable` and `Shareable`, and `K` needs `Eq` and `Hash`.
+- An `.Err` result goes to everyone waiting, the same as an `.Ok`.
+- If the block exits with `fail` or `?`, only the caller that ran it gets the failure. One of the waiting callers runs its own work next.
+- If a caller's scope is cancelled, that caller fails with `std.tasks.Cancelled`. The others keep waiting.
+
+`run_cloned` gives each caller its own clone of the result. `run_shared` skips the clone and gives each caller a `Shared<V>` or `Shared<E>` handle.
+
+A `SingleFlight` is itself a linear handle. Borrow it in a `fork` or take another with `sf.share()`, and give each one back with `sf.release()`.
+
+`sf.forget(key)` lets the next call start fresh while the current work finishes.
+
+> [!WARNING]
+> If a work block runs its own key again, call `forget` first. Otherwise the block waits on itself until its scope is cancelled.
+
+`K`, `V` and `E` must be `Portable` and `Shareable`. `K` also needs `Eq` and `Hash`.
 
 ## WaitFlag
 
-`std.sync.WaitFlag` wakes waiting threads without using a file descriptor. `notify_all()` sets the flag and wakes everyone waiting. `wait_timeout(ns)` waits up to `ns` nanoseconds and returns `false` if the flag wasn't set. `wait_cancel(timeout)` also returns `false` when the task's scope is cancelled; pass `.None` to wait with no time limit. `f.is_set()` checks the flag without waiting. Free it with `WaitFlag.close(move f)`.
+`std.sync.WaitFlag` wakes waiting threads without using a file descriptor.
+
+| Call | What it does |
+|---|---|
+| `notify_all()` | Sets the flag and wakes everyone waiting. |
+| `wait_timeout(ns)` | Waits up to `ns` nanoseconds. Returns `false` if the flag wasn't set. |
+| `wait_cancel(timeout)` | Like `wait_timeout`, but it also returns `false` when the task's scope is cancelled. Pass `.None` to wait with no time limit. |
+| `f.is_set()` | Checks the flag without waiting. |
+| `WaitFlag.close(move f)` | Frees the flag. |
 
 ## Semaphore, Latch and Barrier
 

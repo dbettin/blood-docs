@@ -69,7 +69,12 @@ These functions take `[T]`. In 0.0.28, a value typed `view Vec<T>`, such as a pa
 
 ## Running indices with a worker limit
 
-When the work is a count rather than a list, or you want fewer workers than the pool has, pass `n` and a limit. `std.tasks.for_n_bounded(n, max, f)` calls `f(i)` for every `i` in `0..n` on at most `max` workers and returns the results in index order. `std.tasks.for_n_unordered(n, max, f)` does the same for an `f` that returns nothing. It stops starting new indices once the enclosing scope is cancelled, and it returns after the calls already running finish.
+When the work is a count rather than a list, or you want fewer workers than the pool has, pass `n` and a limit:
+
+- `std.tasks.for_n_bounded(n, max, f)` calls `f(i)` for every `i` in `0..n` on at most `max` workers. It returns the results in index order.
+- `std.tasks.for_n_unordered(n, max, f)` does the same for an `f` that returns nothing.
+
+`for_n_unordered` stops starting new indices once the enclosing scope is cancelled. It returns after the calls already running finish.
 
 ```blood
 test "results in index order" {
@@ -111,7 +116,16 @@ Both run every worker even if the scope is cancelled. Past 64 workers, some work
 
 ## What workers can reach
 
-A worker can use only `shareable` services and thread-safe state like `Atomic` and `Mutex`. To call C from a worker, declare the C functions in a [`shareable extern service`](ffi#calling-c-from-worker-threads); an `extern service` without `shareable` is refused there. When it waits on a channel, a lock or most `std.sys` I/O, the worker gives up its slot in the pool so other work can run. Most `std.os` calls and C calls hold on to the slot instead, so keep them out of hot parallel loops. On Linux and macOS the pool can [lend a spare slot](schedulers#pooltasks) while one of those calls blocks, but only up to a limit.
+A worker can use only `shareable` services and thread-safe state like `Atomic` and `Mutex`.
+
+To call C from a worker, declare the C functions in a [`shareable extern service`](ffi#calling-c-from-worker-threads). An `extern service` without `shareable` is refused there.
+
+What happens to the worker's slot in the pool depends on what it waits for:
+
+- On a channel, a lock or most `std.sys` I/O, the worker gives up its slot so other work can run.
+- Most `std.os` calls and C calls hold on to the slot instead, so keep them out of hot parallel loops.
+
+On Linux and macOS the pool can [lend a spare slot](schedulers#pooltasks) while one of those calls blocks, but only up to a limit.
 
 ## Pool size
 

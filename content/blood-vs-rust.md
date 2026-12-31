@@ -3,7 +3,9 @@ title: Blood vs Rust
 description: Blood keeps Rust's ownership and drops its lifetimes, but it's pre-alpha and has far fewer libraries.
 ---
 
-If you know Rust, most of Blood will look familiar: it compiles to native code, has no garbage collector and checks ownership while compiling. A Blood signature also lists what a function can reach outside itself, such as the file system or the clock. The biggest practical difference is age: Rust has been stable since 2015, and Blood is still pre-alpha.
+If you know Rust, most of Blood will look familiar. It compiles to native code, has no garbage collector and checks ownership while compiling. A Blood signature also lists what a function can reach outside itself, such as the file system or the clock.
+
+The biggest practical difference is age: Rust has been stable since 2015, and Blood is still pre-alpha.
 
 The Rust examples were compiled with Rust 1.100.1 and the Blood examples with {{VERSION}}.
 
@@ -239,7 +241,16 @@ test "both errors reach the caller" {
 
 ## Speed
 
-Blood's [benchmark repository](https://github.com/anomalyco/blood-benchmarks) compares finished tools, compile times, WebAssembly size and a few programs written in both languages. One of those programs runs 10,000 workflows at once. Blood took 508 ms and 6 MiB; Rust with Tokio took 557 to 691 ms and 31 MiB. The designs differ, though: the Blood program is a hand-written event loop, and the Rust one starts a task per workflow. The numbers are for a build just after Blood 0.0.17, on a shared cloud VM.
+Blood's [benchmark repository](https://github.com/anomalyco/blood-benchmarks) compares finished tools, compile times, WebAssembly size and a few programs written in both languages.
+
+One of those programs runs 10,000 workflows at once:
+
+| Language | Time | Memory |
+|---|---:|---:|
+| Blood | 508 ms | 6 MiB |
+| Rust with Tokio | 557 to 691 ms | 31 MiB |
+
+The designs differ, though. The Blood program is a hand-written event loop, and the Rust one starts a task per workflow. The numbers are for a build just after Blood 0.0.17, on a shared cloud VM.
 
 ### Search
 

@@ -146,6 +146,10 @@ test "ten values through room for four" {
 }
 ```
 
-`blood test` passes it in a few milliseconds, because there the producer and the reader take turns. In the Lab it stops after 5 seconds, at the fifth `send`. With `Channel.new(16)` it passes in both, because the producer never has to wait. A program that provides `PoolTasks` runs it correctly too. A built program that provides `Deterministic` hangs the same way the Lab does.
+`blood test` passes it in a few milliseconds, because there the producer and the reader take turns. In the Lab it stops after 5 seconds, at the fifth `send`.
+
+- With `Channel.new(16)` it passes in both, because the producer never has to wait.
+- A program that provides `PoolTasks` runs it correctly too.
+- A built program that provides `Deterministic` hangs the same way the Lab does.
 
 This isn't a channel bug. Blood's own guide says it too: "On WebAssembly, tasks run in turn. A `Channel.recv` that needs a later task never returns." [Schedulers](schedulers#in-the-lab) lists the other differences.

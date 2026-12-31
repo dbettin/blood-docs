@@ -3,7 +3,16 @@ title: Files, processes and sockets
 description: A Blood program reaches the disk, other programs and the network through services in std.sys. Tests can swap those for versions that run in memory.
 ---
 
-The services in `std.sys` are `Fs` for files, `Process` for other programs, `Net` for sockets and `Stdio` for the terminal. A service is a set of calls. Any function that uses one has to list it in `needs`. The caller then picks an implementation, called a layer, with [`provide`](effects). `main` provides the real ones. The file examples here provide an in-memory layer instead, so they never touch your disk.
+The services in `std.sys` are:
+
+- `Fs` for files
+- `Process` for other programs
+- `Net` for sockets
+- `Stdio` for the terminal
+
+A service is a set of calls. Any function that uses one has to list it in `needs`. The caller then picks an implementation, called a layer, with [`provide`](effects).
+
+`main` provides the real layers. The file examples here provide an in-memory layer instead, so they never touch your disk.
 
 Any of these calls can fail with `std.sys.IoError`. Its `kind` is one of `NotFound`, `Denied`, `Exists`, `IsDir`, `NotEmpty`, `TimedOut`, `BrokenPipe` and a few more. The error also holds the `path`, program or address the call was about.
 
@@ -85,7 +94,14 @@ test "read a file in pieces" {
 }
 ```
 
-The second argument to `open` is a `std.sys.OpenHow`. It can be `.Read`, `.WriteOnly`, `.Truncate`, `.Append`, `.CreateNew` (fails with `Exists` if the file is there), `.ReadWrite` or one of a few others. Some of them have a `NoFollow` form that refuses a symlink. Once you have a handle, you can also call `read_at` and `write_at` to work at a given position, plus `size`, `truncate` and `sync`. `Fs.mmap_ro_os` maps a file read-only into memory.
+The second argument to `open` is a `std.sys.OpenHow`. It can be `.Read`, `.WriteOnly`, `.Truncate`, `.Append`, `.CreateNew` (fails with `Exists` if the file is there), `.ReadWrite` or one of a few others. Some of them have a `NoFollow` form that refuses a symlink.
+
+Once you have a handle, you can also call:
+
+- `read_at` and `write_at`, to work at a given position
+- `size`, `truncate` and `sync`
+
+`Fs.mmap_ro_os` maps a file read-only into memory.
 
 ## Locking a file
 
@@ -128,7 +144,14 @@ If `root` can't be listed, the walk fails with `IoError`. A directory further do
 
 ## Temporary files
 
-`std.fs_ops.TempFile.create(prefix)` creates an empty file in the system's temporary directory (`TMPDIR`, else `/tmp`), named `.<prefix>.blood-tmp-` plus the process ID and a random number, which only you can read or write. It needs `Env` to find that directory. A `TempFile` is linear: you end it with `remove`, which closes and deletes it, or `close`, which keeps the file at `path()`. `write_all` appends bytes.
+`std.fs_ops.TempFile.create(prefix)` creates an empty file in the system's temporary directory (`TMPDIR`, else `/tmp`). It needs `Env` to find that directory. The file is named `.<prefix>.blood-tmp-` plus the process ID and a random number. Only you can read or write it.
+
+A `TempFile` is linear, so you end it with one of two calls:
+
+- `remove` closes the file and deletes it.
+- `close` keeps the file at `path()`.
+
+`write_all` appends bytes.
 
 ```blood
 test "a scratch file that cleans up after itself" {
@@ -151,7 +174,13 @@ A `prefix` containing `/`, `\` or NUL fails with `Invalid`. `remove` ignores err
 
 ## Walking with .gitignore rules
 
-The `walk` package is the walker behind Blood's own `bgrep` and `bfd` tools. It skips what `.ignore` files exclude, and inside a Git repository also what `.gitignore` and `.git/info/exclude` exclude. It skips hidden entries unless you set `hidden: true`, and records a directory it can't read in `all_errors()` instead of stopping. Its `package.blood` asks for `.Env` and `.Fs`, and it uses one foreign function on macOS, so your dependency needs `Dep { name: "walk", caps: [.Env, .Fs], allow_ffi: true }`. Its README is `pkg/walk/README.md` in the Blood repository.
+The `walk` package is the walker behind Blood's own `bgrep` and `bfd` tools. Its README is `pkg/walk/README.md` in the Blood repository.
+
+- It skips what `.ignore` files exclude. Inside a Git repository it also skips what `.gitignore` and `.git/info/exclude` exclude.
+- It skips hidden entries unless you set `hidden: true`.
+- It records a directory it can't read in `all_errors()` instead of stopping.
+
+Its `package.blood` asks for `.Env` and `.Fs`, and it uses one foreign function on macOS. Your dependency needs `Dep { name: "walk", caps: [.Env, .Fs], allow_ffi: true }`.
 
 ```blood show
 fn count_files(root: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } {
@@ -284,7 +313,15 @@ test "a fake process layer" {
 
 ## Running interactive programs
 
-Some programs behave differently when their output isn't a terminal: a shell shows no prompt, and a program that asks for a password wants a terminal to ask on. The `pty` package runs a program behind a pseudo-terminal, so it sees a real terminal. It works on Linux, macOS and Windows (through ConPTY), and its README is `pkg/pty/README.md`. It ships C code for Linux and macOS, so the dependency is `Dep { name: "pty", allow_ffi: true }` and your package declares `ffi: Ffi {}`. Provide `pty.PtySys` and `std.os.Libc` in `main`.
+Some programs behave differently when their output isn't a terminal. A shell shows no prompt, and a program that asks for a password wants a terminal to ask on.
+
+The `pty` package runs a program behind a pseudo-terminal, so it sees a real terminal. It works on Linux, macOS and Windows (through ConPTY). Its README is `pkg/pty/README.md`.
+
+It ships C code for Linux and macOS, so it needs some setup:
+
+1. Add the dependency as `Dep { name: "pty", allow_ffi: true }`.
+2. Declare `ffi: Ffi {}` in your package.
+3. Provide `pty.PtySys` and `std.os.Libc` in `main`.
 
 ```blood show
 fn ask_shell() -> str needs { pty.PtySys, std.os.Libc } fails { std.sys.IoError, std.Malformed } {
@@ -297,7 +334,14 @@ fn ask_shell() -> str needs { pty.PtySys, std.os.Libc } fails { std.sys.IoError,
 }
 ```
 
-`Pty.spawn` returns a linear `Pty`, which you end with `close` or `kill_and_close`. Both return an `ExitStatus`. `read_within` appends what the program printed, including the echo of what you typed, and returns 0 once the program has exited. It fails with `TimedOut` if nothing arrives in time. `resize` changes the window size, `signal` sends `Interrupt` and the like, and `line_mode` tells you when the program has turned echo off to read a password.
+`Pty.spawn` returns a linear `Pty`, which you end with `close` or `kill_and_close`. Both return an `ExitStatus`.
+
+| Method | What it does |
+|---|---|
+| `read_within` | Appends what the program printed, including the echo of what you typed. It returns 0 once the program has exited, and fails with `TimedOut` if nothing arrives in time. |
+| `resize` | Changes the window size. |
+| `signal` | Sends `Interrupt` and the like. |
+| `line_mode` | Tells you when the program has turned echo off to read a password. |
 
 ## Standard input and output
 
@@ -325,7 +369,12 @@ test "standard input and output" {
 
 `std.io.StdinLineReader` reads standard input one line at a time and needs only `Stdio`. `next_line` returns the line without its `\n`, or `.None` at the end of the input. It also drops a `\r` just before the `\n`, so Windows line endings read the same as Unix ones. A last line with no `\n` still comes back as a line.
 
-Every reader has a limit on line length, so a huge or broken input can't fill your memory. `Options.default()` allows 1 MiB. `Options.bounded(max)` allows `max` bytes, not counting the line ending. A longer line fails with `std.io.TooLong { max }`. After that the reader stays failed and every later call fails the same way, so stop reading. `line()` gives the number of the line it would read next, which is the bad line after a failure:
+Every reader has a limit on line length, so a huge or broken input can't fill your memory:
+
+- `Options.default()` allows 1 MiB.
+- `Options.bounded(max)` allows `max` bytes, not counting the line ending.
+
+A longer line fails with `std.io.TooLong { max }`. After that the reader stays failed and every later call fails the same way, so stop reading. `line()` gives the number of the line it would read next. After a failure, that's the bad line:
 
 ```blood
 fn number_lines() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
@@ -363,13 +412,29 @@ test "a line past the limit stops the reader" {
 
 A line that isn't valid UTF-8 fails `next_line` with `std.Malformed`, but the reader moves past it and the next call reads the next line. `next_line_bytes` returns the raw bytes instead and never checks them.
 
-To read lines from a file or a pipe, `std.io.FdLineReader.new(fd, label, opts)` does the same over a `std.os.Fd` and needs `Fs` instead of `Stdio`. It's linear, because it owns the descriptor: close it with `close` or `close_quiet`. For a descriptor you've made non-blocking, `try_next_line_bytes` returns a `std.io.LineRead`: `.Line { bytes }`, `.NeedMore` when nothing is ready yet (it keeps the partial line for the next call), or `.Eof`.
+To read lines from a file or a pipe, `std.io.FdLineReader.new(fd, label, opts)` does the same over a `std.os.Fd`. It needs `Fs` instead of `Stdio`. It's linear, because it owns the descriptor: close it with `close` or `close_quiet`.
+
+For a descriptor you've made non-blocking, `try_next_line_bytes` returns a `std.io.LineRead`:
+
+- `.Line { bytes }` holds the next line.
+- `.NeedMore` means nothing is ready yet. The reader keeps the partial line for the next call.
+- `.Eof` means the input has ended.
 
 ### Buffered output
 
-Each `Stdio.write_out` is one write to the operating system. When a program prints many short lines, those writes cost more than the work. `std.io.StdoutWriter` collects the text in a buffer and writes it out in 64 KiB pieces. Use it for output in a loop, such as a filter that prints a line for every line it reads. Use plain `write_out` for a few lines, or for progress a person waits to see, since buffered text doesn't appear until the buffer fills or you flush it.
+Each `Stdio.write_out` is one write to the operating system. When a program prints many short lines, those writes cost more than the work. `std.io.StdoutWriter` collects the text in a buffer and writes it out in 64 KiB pieces.
 
-`write_str` adds text. `write_with` hands you the buffer itself, so you can build a line in place, with calls such as `push_u64` and `push_byte`, without making a `str` first. `flush` writes out what's buffered. `finish` flushes and uses up the writer. A `StdoutWriter` isn't linear, so the compiler won't remind you: call `finish` before you return, or the end of your output is lost.
+Use it for output in a loop, such as a filter that prints a line for every line it reads. Use plain `write_out` for a few lines, or for progress a person waits to see. Buffered text doesn't appear until the buffer fills or you flush it.
+
+| Method | What it does |
+|---|---|
+| `write_str` | Adds text. |
+| `write_with` | Hands you the buffer itself, so you can build a line in place without making a `str` first. It has calls such as `push_u64` and `push_byte`. |
+| `flush` | Writes out what's buffered. |
+| `finish` | Flushes and uses up the writer. |
+
+> [!WARNING]
+> A `StdoutWriter` isn't linear, so the compiler won't remind you to finish it. Call `finish` before you return, or the end of your output is lost.
 
 ```blood
 fn squares(n: u64) needs { std.sys.Stdio } fails { std.sys.IoError } {
@@ -430,7 +495,13 @@ To wait on many sockets in one thread, register each one's descriptor with `std.
 
 ## Unix-domain sockets
 
-For programs on the same machine, `std.sys.Unix` opens sockets named by a file path instead of a port. `listen(path, backlog)`, `connect(path)` and `accept(listener)` work like their `Net` versions, and the sockets they return are ordinary `std.os.Fd` values that you `send`, `recv_upto` and close through `std.sys.Net`. `pair()` gives you two sockets already connected to each other, with no path at all. `peer(fd)` returns the user and group IDs, and on Linux the process ID, of the program at the other end, so a server can check who's asking. `std.sys.Host` includes the real layer, `std.sys.Unix.Live`. It works on Linux and macOS. On Windows and WebAssembly, every call fails.
+For programs on the same machine, `std.sys.Unix` opens sockets named by a file path instead of a port.
+
+- `listen(path, backlog)`, `connect(path)` and `accept(listener)` work like their `Net` versions. The sockets they return are ordinary `std.os.Fd` values that you `send`, `recv_upto` and close through `std.sys.Net`.
+- `pair()` gives you two sockets already connected to each other, with no path at all.
+- `peer(fd)` returns the user and group IDs of the program at the other end, and on Linux its process ID. A server can use them to check who's connecting.
+
+`std.sys.Host` includes the real layer, `std.sys.Unix.Live`. It works on Linux and macOS. On Windows and WebAssembly, every call fails.
 
 ```blood
 test "a connected pair of sockets" {
@@ -471,7 +542,13 @@ test "listen on a path" {
 }
 ```
 
-`listen` never deletes anything. If a file already exists at `path`, it fails, so remove the old one first, and remove yours after closing the listener. `listen_with_mode(path, backlog, mode)` sets the socket file's permissions as it's created, which is how you keep other users out. `connect` fails with `NotFound` when there's no file, and with `Other { code: ECONNREFUSED }` when nothing is listening on it. A write to a socket whose other end has closed fails with `BrokenPipe` instead of killing the program. `pair_nonblocking()` is `pair` with both ends non-blocking.
+`listen` never deletes anything. If a file already exists at `path`, it fails. Remove the old one first, and remove yours after closing the listener.
+
+`listen_with_mode(path, backlog, mode)` sets the socket file's permissions as it's created. That's how you keep other users out. `pair_nonblocking()` is `pair` with both ends non-blocking.
+
+- `connect` fails with `NotFound` when there's no file.
+- `connect` fails with `Other { code: ECONNREFUSED }` when nothing is listening on the file.
+- A write to a socket whose other end has closed fails with `BrokenPipe` instead of killing the program.
 
 ## Faster file and socket calls
 

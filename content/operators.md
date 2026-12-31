@@ -72,7 +72,10 @@ test "pick what overflow does" {
 | [`a > b`](generics-traits#traits) | Greater than |
 | [`a >= b`](generics-traits#traits) | Greater than or equal |
 
-Comparing two unsigned integers of different widths works without a conversion: `i < n` with `i: u32` and `n: u64` widens `i`. A signed and an unsigned integer can't be compared until you convert one. Comparing a struct that has no `Eq` is refused with `trait_impl`, and the hint names the `@derive` to add. A float NaN isn't equal to anything, itself included. Test for one with `x.is_nan()`.
+- Comparing two unsigned integers of different widths works without a conversion: `i < n` with `i: u32` and `n: u64` widens `i`.
+- A signed and an unsigned integer can't be compared until you convert one.
+- Comparing a struct that has no `Eq` is refused with `trait_impl`. The hint names the `@derive` to add.
+- A float NaN isn't equal to anything, itself included. Test for one with `x.is_nan()`.
 
 ## Logical
 

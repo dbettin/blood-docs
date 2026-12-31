@@ -38,7 +38,13 @@ Package {
 }
 ```
 
-A direct dependency can use what its `Dep { caps }` lists, or less if its own manifest asks for less. Deeper in the tree, a dependency of a dependency that wants access needs a `Grant` in your root manifest, naming the chain of packages with `via`. Grants in any other manifest don't count. If the chain changes or the package asks for more, you need a new grant. A package that's also in your `deps` gets its access from its `Dep` only, never from a `Grant`.
+A direct dependency can use what its `Dep { caps }` lists, or less if its own manifest asks for less. A package that's also in your `deps` gets its access from its `Dep` only, never from a `Grant`.
+
+Deeper in the tree, a dependency of a dependency that wants access needs a `Grant` in your root manifest:
+
+- The grant names the chain of packages with `via`.
+- Grants in any other manifest don't count.
+- If the chain changes or the package asks for more, you need a new grant.
 
 Your own package may use every service its functions list in `needs`. Setting `caps` narrows that, down to nothing with `caps: []`. To give your tests more, list it in `test_caps`.
 

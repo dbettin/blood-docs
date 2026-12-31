@@ -79,7 +79,17 @@ The names are undocumented internals of Blood's runtime and may change between r
 
 ## In VS Code
 
-Blood's own VS Code extension lets you set breakpoints in `.blood` files. The program itself runs under the CodeLLDB extension. The upstream [debugger setup](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/textmate/README.md#debug-a-program) has the `tasks.json` that builds with `--dev --symbols` and the `launch.json` that starts it. Press F5, then F10 to go to the next line and F11 to step into a call. The Blood project tested this with VS Code 1.151 and CodeLLDB 1.12.3 on Linux. It shows the same kinds of values that gdb does.
+Blood's own VS Code extension lets you set breakpoints in `.blood` files. The program itself runs under the CodeLLDB extension.
+
+The upstream [debugger setup](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/textmate/README.md#debug-a-program) has the `tasks.json` that builds with `--dev --symbols` and the `launch.json` that starts it.
+
+| Key | What it does |
+|---|---|
+| F5 | Starts the program under the debugger. |
+| F10 | Goes to the next line. |
+| F11 | Steps into a call. |
+
+The Blood project tested this with VS Code 1.151 and CodeLLDB 1.12.3 on Linux. It shows the same kinds of values that gdb does.
 
 ## Debugging a test
 

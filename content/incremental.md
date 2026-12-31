@@ -13,7 +13,9 @@ This is how long `blood check` took on generated projects:
 | 35,661 | 0.9 s | 9 ms | 34 ms |
 | 1,044,881 | 20.4 s | 22 ms | 65 ms |
 
-We measured with Blood 0.0.24 on a cloud VM with 4 cores, on projects made by the generator in [blood-benchmarks](https://github.com/anomalyco/blood-benchmarks/tree/main/benches/compile-scale). The last column is the median of six edits to a function body in the middle of the project. In the largest project, the first edit after the full check took 2.4 seconds. The five after it took about 65 ms each. For the same kind of edit in Cargo, see the [benchmarks](benchmarks#recheck).
+We measured with Blood 0.0.24 on a cloud VM with 4 cores, on projects made by the generator in [blood-benchmarks](https://github.com/anomalyco/blood-benchmarks/tree/main/benches/compile-scale). The last column is the median of six edits to a function body in the middle of the project.
+
+In the largest project, the first edit after the full check took 2.4 seconds. The five after it took about 65 ms each. For the same kind of edit in Cargo, see the [benchmarks](benchmarks#recheck).
 
 ## What an edit rechecks
 
@@ -85,7 +87,14 @@ Run `blood test` twice and the second run reports `cached=2`: only the `clear` t
 
 ## How Blood knows when to stop
 
-In Blood the signature of every function, private ones included, has its parameters, its return type, the [services it needs](effects) and the [errors it can fail with](errors). If you add a print to a function that doesn't declare `needs { std.sys.Stdio }`, the compiler reports the error in that function. The compiler doesn't have to look at the callers, because the change can't reach them until the signature changes too.
+In Blood the signature of every function, private ones included, has:
+
+- its parameters
+- its return type
+- the [services it needs](effects)
+- the [errors it can fail with](errors)
+
+If you add a print to a function that doesn't declare `needs { std.sys.Stdio }`, the compiler reports the error in that function. The compiler doesn't have to look at the callers. The change can't reach them until the signature changes too.
 
 For each result, Blood also records what it read to produce it (the code of one function, say, and the signature of another). After an edit, it follows those records outward from the changed code. Wherever a recheck gives the same result as before, it stops: everything that read that result is still valid.
 
@@ -93,7 +102,9 @@ Moving a function down the file or changing its spacing doesn't count as a chang
 
 ## Reusing compiled code
 
-`blood build` keeps compiled machine code per function. A small program that prints a receipt has 503 functions in its build, nearly all from the standard library. After an edit to `price`, `blood build --dev` took about a quarter of a second. It reused 502 of those functions, compiled the remaining one and linked the program again. With `--release` the build took about as long and compiled two.
+`blood build` keeps compiled machine code per function. A small program that prints a receipt has 503 functions in its build, nearly all from the standard library.
+
+After an edit to `price`, `blood build --dev` took about a quarter of a second. It reused 502 of those functions, compiled the remaining one and linked the program again. With `--release` the build took about as long and compiled two.
 
 Each Blood release ships the standard library already checked and compiled, so even the first build of a new project skips it.
 
