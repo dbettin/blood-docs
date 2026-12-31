@@ -794,7 +794,6 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .foot-in a.foot-src { display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); }
 .foot-about p.foot-credit { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
 .foot-about p a { white-space: nowrap; }
-.foot-credit a, .foot-about p a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .foot-in a.foot-made { display: inline-block; margin-top: 20px; }
 .foot-made svg { display: block; }
 .foot-made:hover svg { filter: brightness(1.12); }
@@ -803,7 +802,6 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 /* Three columns leave a phone about 100px each, less than "Introduction" needs. */
 @media (max-width: 480px) { .foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .hero .unofficial-note { margin-bottom: 8px; }
-.hero .unofficial-note a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); }
 @media (max-width: 720px) { .unofficial { display: none; } }
 
 /* Playground */

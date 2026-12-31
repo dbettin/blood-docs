@@ -132,7 +132,7 @@
 .src-view .code code { background: none; border: 0; padding: 0; font: inherit; }
 
 .foot-about .scanned { margin: -8px 0 20px; font-size: 13px; color: var(--ink-3); }
-.foot-about .scanned time { color: var(--ink-2); border-bottom: 1px dotted var(--line-2); cursor: help; }
+.foot-about .scanned time { color: var(--ink-2); cursor: help; }
 
 /* Scoring page: score and rating side by side, and the score's parts as one bar. */
 .two-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 22px 0 8px; }
