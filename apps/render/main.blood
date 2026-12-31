@@ -10,7 +10,9 @@ priv const ORIGIN: str = "https://blooddocs.dev"
 priv const NOT_FOUND_BODY: str = "<main id=\"main\" class=\"content\"><article><div class=\"page-head\"><div class=\"eyebrow\">404</div></div><h1>Page not found</h1><p class=\"lede\">There's no page at this address. It may have moved, or the link may have a typo.</p><p>Start from <a href=\"/\">the home page</a>, <a href=\"/introduction.html\">the introduction</a> or <a href=\"/reference.html\">the reference</a>, or press <kbd>/</kbd> to search the docs.</p></article></main>"
 
 /// The one public address of the page `slug`: its blooddocs.dev address, or the Lab's own host.
+/// The tour's links go to its own host, but its canonical address stays on blooddocs.dev.
 priv fn public_url(slug: str) -> str {
+    if slug == "tour" { return "$ORIGIN/tour/" }
     let href = manual.page_href(slug)
     if href.starts_with("https://") { href } else { "$ORIGIN/$href" }
 }
@@ -239,8 +241,8 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         ws.add_html(route, chrome.frame(shell, files(css, js, extra), logo, nav, titles) { v => article(mut v, page, version, r, prev, next) })
     }
     // The tour used to be two pages and then tour.html, Missing features was called Not yet, and Defaults was a page whose facts now sit with what they are about.
-    ws.add_raw("learn.html", redirect("tour/", "A tour of Blood", [], ""))
-    ws.add_raw("tour.html", redirect("tour/", "A tour of Blood", [], ""))
+    ws.add_raw("learn.html", redirect(manual.TOUR_URL, "A tour of Blood", [], ""))
+    ws.add_raw("tour.html", redirect(manual.TOUR_URL, "A tour of Blood", [], ""))
     ws.add_raw("not-yet.html", redirect("missing-features.html", "Missing features", [], ""))
     ws.add_raw("defaults.html", redirect("security.html", "What Blood protects", [], ""))
     // Install and Editor support became one page, Getting started. Its headings kept their ids.

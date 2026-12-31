@@ -144,7 +144,7 @@ a Blood program that joins three words with commas and run it.
 | `list_pages` | Lists every page by section, with a one-line summary |
 | `lookup_std` | Returns the exact signature and doc comment of a std item, such as `std.sys.Fs.read_text` or just `read_text` |
 | `run_code` | Compiles a program and runs it. Returns stdout, stderr, the exit code, or the compiler's errors with line numbers in the agent's own code |
-| `list_lessons` | Lists the lessons of the [tour](tour/) in order |
+| `list_lessons` | Lists the lessons of the [tour](https://tour.blooddocs.dev/) in order |
 | `read_lesson` | Returns one lesson, by id or number: its text, its program and what the program prints |
 | `run_lesson` | Runs a lesson's program, or the agent's changed version of it, and says whether the output matches the lesson's |
 | `view_source` | Lists the files of this site's repository that make a page and returns the text of any one of them. `{"page": "mcp"}` lists this server's own code |
