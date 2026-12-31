@@ -103,16 +103,31 @@
   // release the reader saw last, if any, and changes into the new one in a puff of smoke when the
   // card lands. hemo.js paints it on her arms and body, inside her outline and under her face.
   let wearing = ''
+  // A dark red knit sweater: a ribbed collar and cuffs, a faint stitch pattern, and the number in
+  // cream with a dark edge.
   function sweater(c, part) {
     if (!wearing) return
-    c.fillStyle = '#2f4a8a'
-    if (part < 2) { c.fillRect(-12, -6, 24, 13); c.fillStyle = '#24396c'; c.fillRect(-12, 6, 24, 3.4); return }
-    c.beginPath(); c.moveTo(0, 63); c.quadraticCurveTo(50, 75, 100, 63); c.lineTo(100, 100); c.lineTo(0, 100); c.fill()
-    c.strokeStyle = '#24396c'; c.lineWidth = 3.4
-    c.beginPath(); c.moveTo(0, 64.2); c.quadraticCurveTo(50, 76.2, 100, 64.2); c.stroke()
-    c.fillStyle = '#fff7ed'; c.font = '800 14px ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'
+    const deep = '#5e0f1b'
+    const ribs = (x0, x1, y0, y1, step, w) => {
+      c.strokeStyle = '#7a1626'; c.lineWidth = w; c.beginPath()
+      for (let x = x0; x <= x1; x += step) { c.moveTo(x, y0); c.lineTo(x, y1) }
+      c.stroke()
+    }
+    if (part < 2) { c.fillStyle = '#8a1a2a'; c.fillRect(-12, -6, 24, 15); c.fillStyle = deep; c.fillRect(-12, 5, 24, 4.5); ribs(-11, 11, 5, 9.5, 1.6, .55); return }
+    const neck = () => { c.beginPath(); c.moveTo(0, 63); c.quadraticCurveTo(50, 75, 100, 63) }
+    const shade = c.createLinearGradient(0, 62, 0, 88)
+    shade.addColorStop(0, '#a02334'); shade.addColorStop(1, '#741424')
+    neck(); c.lineTo(100, 100); c.lineTo(0, 100); c.fillStyle = shade; c.fill()
+    // Rows of small V stitches.
+    c.strokeStyle = 'rgba(255, 190, 190, .1)'; c.lineWidth = .7; c.beginPath()
+    for (let y = 70, row = 0; y < 92; y += 3.2, row++) for (let x = (row % 2) * 1.6; x < 100; x += 3.2) { c.moveTo(x, y); c.lineTo(x + .8, y + 1.2); c.lineTo(x + 1.6, y) }
+    c.stroke()
+    c.save(); neck(); c.lineTo(100, 68); c.quadraticCurveTo(50, 80, 0, 68); c.closePath(); c.fillStyle = deep; c.fill(); c.clip(); ribs(0, 100, 60, 82, 2.2, .7); c.restore()
+    c.font = '800 12.5px ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'
     // A long number is squeezed to fit across her front.
-    c.translate(50, 80); c.scale(Math.min(1, 44 / c.measureText(wearing).width), 1); c.fillText(wearing, 0, 0)
+    c.translate(50, 79); c.scale(Math.min(1, 40 / c.measureText(wearing).width), 1)
+    c.lineWidth = 2; c.strokeStyle = deep; c.lineJoin = 'round'; c.strokeText(wearing, 0, 0)
+    c.fillStyle = '#fff3e6'; c.fillText(wearing, 0, 0)
   }
   function change(at) {
     const puffs = [...root.querySelectorAll('.news-puff i')]
