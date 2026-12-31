@@ -5,7 +5,7 @@
 set -eu
 
 url=https://github.com/anomalyco/blood-web.git
-files="apps/render/package.blood apps/pkgsbuild/package.blood pkg/chrome/package.blood"
+files="apps/render/package.blood apps/catalog/package.blood pkg/chrome/package.blood"
 
 old=$(sed -n 's/.*blood-web\.git", rev: "\([0-9a-f]*\)".*/\1/p' $files | sort -u)
 [ "$(printf '%s\n' "$old" | wc -l)" -eq 1 ] || { echo "the package files pin different blood-web commits: $old" >&2; exit 1; }

@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: sudo bash setup.sh   Installs or updates the docs site on a Linux machine with systemd,
-# from /tmp/deploy.tar.xz, which deploy/pack.sh makes. `docsrelease` installs the compiler and
+# from /tmp/deploy.tar.xz, which deploy/pack.sh makes. `upgrade` installs the compiler and
 # builds the pages, now and every hour after. Set DOCS_HOSTS below to the site's host name. To serve
 # the tour as the home page of its own name, point that name here and add TOUR_HOSTS=tour.example.com.
 set -eu
@@ -33,7 +33,7 @@ WorkingDirectory=/var/lib/blood-docs
 Environment=HOME=/var/lib/blood-docs
 # The community packages the playground offers, from Vials on this machine.
 Environment=PLAY_PACKAGES=http://localhost:8100/api/play.json
-ExecStart=/opt/blood-docs/bin/docsrelease site state
+ExecStart=/opt/blood-docs/bin/upgrade site state
 TimeoutStartSec=90min
 Nice=10
 MemoryMax=3G
@@ -65,8 +65,8 @@ Wants=network-online.target
 [Service]
 User=blooddocs
 WorkingDirectory=/var/lib/blood-docs/state
-Environment=DOCS_HOSTS=blooddocs.dev,www.blooddocs.dev,mcp.blooddocs.dev,tour.blooddocs.dev,lab.blooddocs.dev,play.blooddocs.dev,hemopedia.blooddocs.dev,blood-docs.exe.xyz TOUR_HOSTS=tour.blooddocs.dev PLAY_HOSTS=lab.blooddocs.dev MOVED_HOSTS=play.blooddocs.dev=lab.blooddocs.dev HEMOPEDIA_HOSTS=hemopedia.blooddocs.dev SDK_HOSTS=mcp.blooddocs.dev SDK_DIR=/opt/bloody-mcp-docs PACKAGES_PORT=8100 VIALS_HOSTS=vials.blooddocs.dev HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime PLAY_PACKAGES=/var/lib/blood-docs/state/play-packages.json
-ExecStart=/opt/blood-docs/bin/docsmcp site 8000 dist
+Environment=DOCS_HOSTS=blooddocs.dev,www.blooddocs.dev,mcp.blooddocs.dev,tour.blooddocs.dev,lab.blooddocs.dev,play.blooddocs.dev,hemopedia.blooddocs.dev,blood-docs.exe.xyz TOUR_HOSTS=tour.blooddocs.dev PLAY_HOSTS=lab.blooddocs.dev MOVED_HOSTS=play.blooddocs.dev=lab.blooddocs.dev SITES=mcp.blooddocs.dev=/opt/bloody-mcp-docs,hemopedia.blooddocs.dev=/opt/hemopedia-docs PACKAGES_PORT=8100 VIALS_HOSTS=vials.blooddocs.dev HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime PLAY_PACKAGES=/var/lib/blood-docs/state/play-packages.json
+ExecStart=/opt/blood-docs/bin/server site 8000 dist
 Restart=always
 RestartSec=2
 MemoryMax=3G
@@ -215,6 +215,13 @@ mkdir -p $R; rm -rf $R/bin; mv $R.new/bin $R/bin; rm -rf $R.new
 systemctl daemon-reload
 systemctl start blood-docs-release.service || { journalctl -u blood-docs-release -n 20 --no-pager; exit 1; }
 journalctl -u blood-docs-release -n 3 --no-pager
+# The hemopedia sites in SITES, from /tmp/sites.tar.xz, which deploy/pack-sites.sh makes. Each
+# folder is swapped in whole; without the file they stay as they are.
+if [ -f /tmp/sites.tar.xz ]; then
+  rm -rf /tmp/sites.new; mkdir /tmp/sites.new; tar -C /tmp/sites.new --no-same-owner -xJf /tmp/sites.tar.xz; chmod -R a+rX /tmp/sites.new
+  for d in /tmp/sites.new/*; do n=/opt/$(basename "$d"); rm -rf "$n.old"; if [ -d "$n" ]; then mv "$n" "$n.old"; fi; mv "$d" "$n"; rm -rf "$n.old"; done
+  rm -rf /tmp/sites.new
+fi
 systemctl reset-failed blood-docs 2>/dev/null || true
 systemctl enable -q blood-docs; systemctl restart blood-docs
 systemctl enable -q --now blood-docs-release.timer blood-docs-restart.path blood-docs-disk.timer blood-docs-email.timer

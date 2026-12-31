@@ -6,7 +6,7 @@ description: An agent connected to this server can look things up in these docs 
 The server and the SDK it's written with are both on GitHub:
 
 <div class="mcp-source">
-<a href="https://github.com/dbettin/blood-docs/tree/main/apps/docsmcp"><b>This server</b><span>dbettin/blood-docs, in apps/docsmcp</span></a>
+<a href="https://github.com/dbettin/blood-docs/tree/main/apps/server"><b>This server</b><span>dbettin/blood-docs, in apps/server</span></a>
 <a href="https://github.com/dbettin/bloody-mcp"><b>Bloody MCP</b><span>dbettin/bloody-mcp, the SDK</span></a>
 </div>
 
@@ -126,7 +126,7 @@ Most clients read an `mcpServers` block like this one:
 }
 ```
 
-The server speaks MCP 2026-07-28, where every request stands alone. A client that still opens a session with `initialize` gets an error. To run the server on your own machine, clone the [site's repository](https://github.com/dbettin/blood-docs), build the site, then start `docsmcp stdio dist` as a stdio server. It runs programs too if `wasmtime` is on your `PATH`.
+The server speaks MCP 2026-07-28, where every request stands alone. A client that still opens a session with `initialize` gets an error. To run the server on your own machine, clone the [site's repository](https://github.com/dbettin/blood-docs), build the site, then start `server stdio dist` as a stdio server. It runs programs too if `wasmtime` is on your `PATH`.
 
 To check the setup, give your agent a task that needs the server:
 
@@ -185,7 +185,7 @@ The first file depends on the page:
 
 Those files come from the [source browser in Vials](https://vials.blooddocs.dev/src/std/), which has Blood's standard library next to every package.
 
-`view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/docsmcp/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/docsmcp/sdk.blood.txt](source/apps/docsmcp/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
+`view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/server/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/server/sdk.blood.txt](source/apps/server/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
 
 ## Vials
 
@@ -208,6 +208,15 @@ claude mcp add --transport http blood-packages https://vials.blooddocs.dev/mcp
 ```
 
 Agents set up with the old address, `https://mcp.blooddocs.dev/packages/mcp`, keep working.
+
+## Docs sites made with hemopedia
+
+Each docs site [hemopedia](hemopedia.md) makes here has its own server at `/docs/mcp`, with tools that search that project's guides and API and read its pages and items. Each site's MCP page says how to add it:
+
+| Site | Server |
+|---|---|
+| [Bloody MCP](https://mcp.blooddocs.dev/mcp.html) | `https://mcp.blooddocs.dev/docs/mcp` |
+| [hemopedia](https://hemopedia.blooddocs.dev/mcp.html) | `https://hemopedia.blooddocs.dev/docs/mcp` |
 
 ## Build your own server
 

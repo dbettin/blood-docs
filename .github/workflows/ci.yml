@@ -87,8 +87,8 @@ jobs:
 
       - name: Serve it and ask for a page, a playground build, an MCP search and an MCP run
         run: |
-          blood build docsmcp.main -o "$RUNNER_TEMP/docsmcp"
-          sh deploy/smoke.sh "$RUNNER_TEMP/docsmcp"
+          blood build server.main -o "$RUNNER_TEMP/server"
+          sh deploy/smoke.sh "$RUNNER_TEMP/server"
 
       - name: Keep the new pin for the blood-web job
         if: inputs.blood-web != ''

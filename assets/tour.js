@@ -1,5 +1,5 @@
 // The tour: one lesson at a time, from data/tour-lessons.json (embedded by the build). It runs at
-// /tour/ on the docs, and as the home page of the host names in docsmcp's $TOUR_HOSTS.
+// /tour/ on the docs, and as the home page of the host names in server's $TOUR_HOSTS.
 (() => {
   const R = window.BloodRunner, S = window.BloodStage
   const L = JSON.parse(document.getElementById('tour-data').textContent)

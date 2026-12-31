@@ -26,9 +26,9 @@ for d in $L/site/gen/api/*/*/; do
   rm -rf "$L/site.next/gen/api/$r"; mkdir -p "$L/site.next/gen/api/${r%/*}"; cp -a "${d%/}" "$L/site.next/gen/api/$r"
   echo "api pages kept from the server: $r"
 done
-install -m755 "$T/pkgsbuild" /tmp/pkgsbuild
-rm -rf $L/dist.next; (cd $L && runuser -u bloodpkgs -- env HOME=$L /tmp/pkgsbuild $L/site.next $L/dist.next)
-rm -f /tmp/pkgsbuild; echo "pages: $(find $L/dist.next -name '*.html' | wc -l)"
+install -m755 "$T/catalog" /tmp/catalog
+rm -rf $L/dist.next; (cd $L && runuser -u bloodpkgs -- env HOME=$L /tmp/catalog $L/site.next $L/dist.next)
+rm -f /tmp/catalog; echo "pages: $(find $L/dist.next -name '*.html' | wc -l)"
 [ "$(find $L/dist.next -name '*.html' | wc -l)" -gt 8900 ]
 # The hourly job would copy std for View source, but it skips every run until it has a GitHub token.
 copy_std() {
@@ -45,12 +45,14 @@ back() {
 }
 trap back ERR
 systemctl stop blood-packages
-install -m755 "$T/pkgsserve" "$T/pkgsjob" $O/
+install -m755 "$T/vials" "$T/refresh" $O/
 install -m644 "$T"/blood-packages*.* $U/
 for f in dist site; do mv $L/$f $P/$f; mv $L/$f.next $L/$f; done
 systemctl daemon-reload; systemctl start blood-packages
 ok=; for i in $(seq 40); do curl -sf -o /dev/null http://localhost:8100/p/csv.html && { ok=1; break; }; sleep 0.25; done
 [ -n "$ok" ]
 trap - ERR; rm -rf $P/dist $P/site
+# The programs' names before they were vials and refresh.
+rm -f $O/pkgsserve $O/pkgsjob
 echo "ratings: $(stat -c %s $L/ratings.json 2>/dev/null || echo none)"
 echo DEPLOY-DONE

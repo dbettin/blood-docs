@@ -1,10 +1,15 @@
 // The popup about a new Blood release, on every docs page. Once per release it shows the summary
 // in whats-new.json, which the build writes from the releases page and data/releases.json.
-// Closing it marks the release as seen. "Don't show new releases" turns it off for good, until the
-// switch on the changelog turns it back on. Both are kept in localStorage. While it's open the
-// page behind is inert, Tab stays inside, Escape closes it and focus goes back where it was. With
-// reduced motion it fades in instead of dropping. The styles are at the end.
+// Showing it marks the release as seen, however the reader leaves it, so it shows once in each
+// browser. "Don't show new releases" turns it off for good, until the switch on the changelog
+// turns it back on. Both are kept in localStorage, which each host name keeps apart, so on
+// blooddocs.dev it shows only on blooddocs.dev itself and not on www, the Lab or the tour, which
+// serve the same pages. While it's open the page behind is inert, Tab stays inside, Escape closes
+// it and focus goes back where it was. With reduced motion it fades in instead of dropping. On the
+// changelog Hemo-chan stands by the heading in the newest release's sweater instead. The styles are
+// at the end.
 (() => {
+  const home = !location.hostname.endsWith('.blooddocs.dev')
   const SEEN = 'news-seen', OFF = 'news-off'
   const get = (k) => { try { return localStorage.getItem(k) } catch { return null } }
   const set = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch {} }
@@ -13,46 +18,67 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const body = document.body
   const docs = new URL('.', new URL($('a.brand')?.getAttribute('href') || '/', location.href))
+  const older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return (x[i] || 0) < (y[i] || 0); return false }
 
   style()
 
-  // The changelog's switch.
-  const pref = $('#news-pref')
-  if (pref) {
-    const note = $('.news-pref-note')
-    pref.closest('.news-pref').hidden = false
-    pref.checked = get(OFF) !== '1'
-    pref.addEventListener('change', () => {
-      set(OFF, pref.checked ? null : '1')
-      note.textContent = pref.checked ? 'The next release will show when you open the docs.' : "New releases won't show."
+  // The newest release, unless this build's release list is behind its pages and would name a
+  // release older than the docs.
+  const latest = fetch(new URL('whats-new.json', docs), { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((n) => (n?.version && !(n.docs && older(n.version, n.docs)) ? n : null), () => null)
+
+  // The changelog: Hemo-chan stands by the heading in the newest release's sweater, and on the
+  // popup's host the switch turns the popup on and off. The changelog shows the newest release
+  // already, so the popup doesn't.
+  if ($('.changes-page')) {
+    const pref = home && $('#news-pref')
+    if (pref) {
+      const note = $('.news-pref-note')
+      pref.closest('.news-pref').hidden = false
+      pref.checked = get(OFF) !== '1'
+      pref.addEventListener('change', () => {
+        set(OFF, pref.checked ? null : '1')
+        note.textContent = pref.checked ? 'The next release will show when you open the docs.' : "New releases won't show."
+      })
+    }
+    // window.BloodHemo comes from a module script, which has run by DOMContentLoaded.
+    const loaded = new Promise((ok) => (document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ok) : ok()))
+    Promise.all([latest, loaded]).then(([n]) => {
+      const h1 = $('.changes-page h1')
+      if (!n || !h1) return
+      const mark = $('.brand-hemo img')?.getAttribute('src')
+      const slot = document.createElement('div')
+      slot.className = 'news-hemo changes-hemo'; slot.title = 'Hemo-chan'; slot.setAttribute('aria-hidden', 'true')
+      if (mark) slot.innerHTML = `<img src="${esc(mark)}" alt="" width="96" height="96">`
+      h1.before(slot)
+      window.BloodHemo?.(slot).then((h) => h.wear?.(sweater(() => n.version)), () => {})
     })
+    return
   }
 
-  // The changelog already shows the newest release, and a busy reader isn't interrupted.
-  if (get(OFF) === '1' || pref) return
+  // A busy reader isn't interrupted.
+  if (!home || get(OFF) === '1') return
   const busy = () => document.activeElement?.closest?.('input, textarea, select, [contenteditable]') ||
     [...document.querySelectorAll('[aria-modal="true"]')].some((d) => !root?.contains(d) && d.getClientRects().length)
 
   let root, panel, hemo, back, news, asleep = []
-  fetch(new URL('whats-new.json', docs), { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((n) => {
-      if (!n?.version || n.version === get(SEEN)) return
-      news = n
-      // After the page has settled, so the drop lands on a still page.
-      setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!busy()) open() }), 600)
-    }, () => {})
+  latest.then((n) => {
+    if (!n || n.version === get(SEEN)) return
+    news = n
+    // After the page has settled, so the drop lands on a still page. Another tab may have shown it meanwhile.
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!busy() && news.version !== get(SEEN)) open() }), 600)
+  })
 
   function build() {
     const mark = $('.brand-hemo img')?.getAttribute('src')
-    const older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return (x[i] || 0) < (y[i] || 0); return false }
     const behind = news.docs && older(news.docs, news.version) ? `<p class="news-docs">These docs still match Blood ${esc(news.docs)}.</p>` : ''
     root = document.createElement('div')
     root.className = 'news'; root.hidden = true
     root.innerHTML = `<div class="news-panel" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="news-title" aria-describedby="news-sub">
       <span class="news-splash" aria-hidden="true"></span>
       <div class="news-head">
-        <div class="news-hemo" aria-hidden="true" title="Hemo-chan">${mark ? `<img src="${esc(mark)}" alt="" width="64" height="64">` : ''}<svg class="news-outfit" viewBox="0 0 64 64"></svg><span class="news-puff">${'<i></i>'.repeat(7)}</span></div>
+        <div class="news-hemo" aria-hidden="true" title="Hemo-chan">${mark ? `<img src="${esc(mark)}" alt="" width="84" height="84">` : ''}<span class="news-puff">${'<i></i>'.repeat(7)}</span></div>
         <div class="news-titles">
           <p class="news-eyebrow">New release · ${esc(news.date)} · <a class="news-gh" href="https://github.com/anomalyco/blood/releases/tag/v${esc(news.version)}" target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
           <h2 id="news-title">Blood ${esc(news.version)} is out</h2>
@@ -75,7 +101,6 @@
     if (!news.title) panel.setAttribute('aria-describedby', 'news-title')
     $('.news-close', root).addEventListener('click', () => close())
     $('.news-off', root).addEventListener('click', () => { set(OFF, '1'); close() })
-    $('.news-go', root).addEventListener('click', () => set(SEEN, news.version))
     root.addEventListener('click', (e) => { if (e.target === root) close() })
     // Each item's first sentence is its headline, and the rest goes under it in smaller type.
     for (const li of root.querySelectorAll('.news-body li')) {
@@ -91,35 +116,45 @@
         break
       }
     }
-    dress(outfitFor(get(SEEN), news.version))
-    window.BloodHemo?.($('.news-hemo', root)).then((h) => { hemo = h }, () => {})
+    wearing = still.matches ? news.version : get(SEEN) || ''
+    window.BloodHemo?.($('.news-hemo', root)).then((h) => { hemo = h; h.wear?.(sweater(() => wearing)) }, () => {})
   }
 
-  // Hemo-chan wears an outfit for each release. She arrives in the one from the release you saw
-  // last, if any, and changes in a puff of smoke when the card lands.
-  const OUTFITS = [
-    // A party hat on her tip.
-    '<g transform="rotate(14 37 20)"><path d="M30 22 L37 5 L44 22 Z" fill="#ffd34d" stroke="#1a1012" stroke-width="1.4" stroke-linejoin="round"/><path d="M33.2 14.5 L40.8 14.5 M31.6 18.5 L42.4 18.5" stroke="#4f8cff" stroke-width="2"/><circle cx="37" cy="5" r="2.6" fill="#fff" stroke="#1a1012" stroke-width="1.2"/></g>',
-    // A crown.
-    '<g transform="rotate(12 36 20)"><path d="M29 23 L29.5 14 L33 18 L36 11 L39 18 L42.5 14 L43 23 Z" fill="#ffcf3f" stroke="#1a1012" stroke-width="1.4" stroke-linejoin="round"/><circle cx="36" cy="20" r="1.6" fill="#4f8cff"/></g>',
-    // A bow on her head.
-    '<g transform="rotate(-25 28 25)"><path d="M28 25 L21 20.5 Q19.5 25 21 29.5 Z M28 25 L35 20.5 Q36.5 25 35 29.5 Z" fill="#ff7bc0" stroke="#1a1012" stroke-width="1.3" stroke-linejoin="round"/><circle cx="28" cy="25" r="2.3" fill="#ff4fa8" stroke="#1a1012" stroke-width="1.1"/></g>',
-    // A bow tie under her chin.
-    '<path d="M32 47 L25.5 43.5 L25.5 50.5 Z M32 47 L38.5 43.5 L38.5 50.5 Z" fill="#1d1d26" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/><rect x="30.3" y="45.3" width="3.4" height="3.4" rx="1" fill="#2c2c3a" stroke="#fff" stroke-width=".7"/>',
-  ]
-  const hash = (v) => [...v].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
-  // The outfit for each release, never the same as the one before.
-  function outfitFor(before, now) {
-    const next = OUTFITS[hash(now) % OUTFITS.length]
-    if (!before) return { from: '', to: next }
-    let from = OUTFITS[hash(before) % OUTFITS.length]
-    if (from === next) from = OUTFITS[(hash(before) + 1) % OUTFITS.length]
-    return { from, to: next }
-  }
-  let outfit
-  function dress(o) { outfit = o; $('.news-outfit', root).innerHTML = still.matches ? o.to : o.from }
+  // Hemo-chan wears a sweater with the release's number on it. She arrives in the one from the
+  // release the reader saw last, if any, and changes into the new one in a puff of smoke when the
+  // card lands. hemo.js paints it on her arms and body, inside her outline and under her face.
+  let wearing = ''
+  // A dark red knit sweater: a ribbed collar and cuffs, a faint stitch pattern, and the number in
+  // cream with a dark edge.
+  // sweater(now) returns what hemo.js's wear() takes, with the number now() returns, or nothing while
+  // it returns ''.
+  function sweater(now) { return (c, part) => {
+    const v = now()
+    if (!v) return
+    const deep = '#5e0f1b'
+    const ribs = (x0, x1, y0, y1, step, w) => {
+      c.strokeStyle = '#7a1626'; c.lineWidth = w; c.beginPath()
+      for (let x = x0; x <= x1; x += step) { c.moveTo(x, y0); c.lineTo(x, y1) }
+      c.stroke()
+    }
+    if (part < 2) { c.fillStyle = '#8a1a2a'; c.fillRect(-12, -6, 24, 15); c.fillStyle = deep; c.fillRect(-12, 5, 24, 4.5); ribs(-11, 11, 5, 9.5, 1.6, .55); return }
+    const neck = () => { c.beginPath(); c.moveTo(0, 63); c.quadraticCurveTo(50, 75, 100, 63) }
+    const shade = c.createLinearGradient(0, 62, 0, 88)
+    shade.addColorStop(0, '#a02334'); shade.addColorStop(1, '#741424')
+    neck(); c.lineTo(100, 100); c.lineTo(0, 100); c.fillStyle = shade; c.fill()
+    // Rows of small V stitches.
+    c.strokeStyle = 'rgba(255, 190, 190, .1)'; c.lineWidth = .7; c.beginPath()
+    for (let y = 70, row = 0; y < 92; y += 3.2, row++) for (let x = (row % 2) * 1.6; x < 100; x += 3.2) { c.moveTo(x, y); c.lineTo(x + .8, y + 1.2); c.lineTo(x + 1.6, y) }
+    c.stroke()
+    c.save(); neck(); c.lineTo(100, 68); c.quadraticCurveTo(50, 80, 0, 68); c.closePath(); c.fillStyle = deep; c.fill(); c.clip(); ribs(0, 100, 60, 82, 2.2, .7); c.restore()
+    c.font = '800 12.5px ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'
+    // A long number is squeezed to fit across her front.
+    c.translate(50, 79); c.scale(Math.min(1, 40 / c.measureText(v).width), 1)
+    c.lineWidth = 2; c.strokeStyle = deep; c.lineJoin = 'round'; c.strokeText(v, 0, 0)
+    c.fillStyle = '#fff3e6'; c.fillText(v, 0, 0)
+  } }
   function change(at) {
-    const svg = $('.news-outfit', root), puffs = [...root.querySelectorAll('.news-puff i')]
+    const puffs = [...root.querySelectorAll('.news-puff i')]
     puffs.forEach((p, i) => {
       const a = (i / puffs.length) * Math.PI * 2, r = 15 + (i % 2) * 6
       p.animate([
@@ -128,16 +163,12 @@
         { opacity: 0, transform: `translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r - 6}px)) scale(1.25)` },
       ], { duration: 820, delay: at + i * 18, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'backwards' })
     })
-    setTimeout(() => {
-      svg.innerHTML = outfit.to
-      svg.animate([{ opacity: 0, transform: 'translateY(-6px) scale(.6)' }, { opacity: 1, transform: 'none', offset: .6 }, { transform: 'scale(1.08)', offset: .8 }, { transform: 'none' }],
-        { duration: 520, easing: 'cubic-bezier(.3, 1.4, .5, 1)' })
-      hemo?.tap()
-    }, at + 260)
+    setTimeout(() => { wearing = news.version; hemo?.tap() }, at + 260)
   }
 
   function open() {
     build()
+    set(SEEN, news.version)
     back = document.activeElement
     root.hidden = false
     document.documentElement.classList.add('news-on')
@@ -186,7 +217,6 @@
 
   function close() {
     if (!root || root.hidden) return
-    set(SEEN, news.version)
     root.hidden = true
     document.documentElement.classList.remove('news-on')
     for (const el of asleep) el.inert = false
@@ -217,10 +247,9 @@
 .news-splash { position: absolute; left: 50%; top: 0; width: 260%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--red) 34%, transparent), color-mix(in srgb, var(--red) 10%, transparent) 60%, transparent); pointer-events: none; opacity: 0; }
 .news-drop { position: fixed; top: 0; left: 50%; width: 16px; height: 22px; background: var(--red); border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .4); opacity: 0; pointer-events: none; z-index: 1; }
 .news-head { position: relative; display: flex; align-items: center; gap: 12px; padding: 20px 18px 12px 18px; }
-.news-hemo { position: relative; flex: none; width: 64px; height: 64px; margin: -6px -2px -6px -6px; }
-.news-hemo :is(img, canvas, .news-outfit) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.news-outfit { z-index: 1; overflow: visible; pointer-events: none; transform-origin: 50% 40%; }
-.news-puff { position: absolute; z-index: 2; left: 50%; top: 50%; }
+.news-hemo { position: relative; flex: none; width: 84px; height: 84px; margin: -12px -4px -12px -10px; }
+.news-hemo :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.news-puff { position: absolute; z-index: 2; left: 50%; top: 72%; }
 .news-puff i { position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 78%, var(--panel)); opacity: 0; }
 .news-puff i:nth-child(even) { width: 13px; height: 13px; }
 .news-hemo:has(canvas) img { visibility: hidden; }
@@ -253,7 +282,7 @@
 @media (max-width: 760px) {
   .news { align-items: flex-end; padding: 0; }
   .news-panel { width: 100%; max-height: 88dvh; border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
-  .news-hemo { width: 48px; height: 48px; margin: -4px -2px -4px -4px; }
+  .news-hemo { width: 64px; height: 64px; margin: -8px -4px -8px -6px; }
   .news-foot { padding-top: 12px; }
   .news-foot :is(a, button) { flex: 1 1 auto; justify-content: center; min-height: 44px; }
   .news-body { padding: 4px 14px 6px; }
@@ -261,7 +290,9 @@
   .news-body li::before { left: 10px; top: 9px; }
   .news-foot .news-off { flex-basis: 100%; margin: 0; }
   .news-fine { text-align: center; }
+  .changes-hemo { width: 72px; height: 72px; margin: -4px -6px 0 8px; }
 }
+.changes-hemo { float: right; width: 96px; height: 96px; margin: -6px -8px 0 12px; }
 .news-pref { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -4px 0 18px; font-size: 14px; color: var(--ink-2); }
 .news-pref[hidden] { display: none; }
 .news-pref label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }

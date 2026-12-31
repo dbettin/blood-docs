@@ -13,7 +13,7 @@ Environment=MCP_HOSTS=vials.blooddocs.dev,blooddocs.dev,www.blooddocs.dev,mcp.bl
 Environment=MCP_ORIGINS=https://vials.blooddocs.dev,https://blooddocs.dev,https://www.blooddocs.dev,https://mcp.blooddocs.dev,https://tour.blooddocs.dev,https://lab.blooddocs.dev,https://play.blooddocs.dev,https://hemopedia.blooddocs.dev,https://blood-docs.exe.xyz
 # The site sits at the root: the docs server on :8000 forwards vials.blooddocs.dev here, and
 # /packages/mcp on the other names as /mcp.
-ExecStart=/opt/blood-packages/pkgsserve 8100 /var/lib/blood-packages/dist /var/lib/blood-packages/ratings.json /var/lib/blood-packages/src
+ExecStart=/opt/blood-packages/vials 8100 /var/lib/blood-packages/dist /var/lib/blood-packages/ratings.json /var/lib/blood-packages/src
 Restart=always
 RestartSec=2
 MemoryMax=1G
