@@ -527,6 +527,10 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
         let lab = host_for(LAB_PAGE, homes)
         if lab != "" && for_host(host, "", homes) != LAB_PAGE { return http.Response.text(301, "").with_header("location", "https://$lab/$tail") }
     }
+    // The Bloodroot page was called hemopedia.
+    if raw == "/hemopedia" || raw == "/hemopedia.html" || raw == "/hemopedia.md" {
+        return http.Response.text(301, "").with_header("location", "/bloodroot${raw[10..raw.len()]}$tail")
+    }
     let accept = req.header("accept") ?? ""
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
     path = home_for(path, host, homes)

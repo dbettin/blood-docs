@@ -65,7 +65,7 @@ Wants=network-online.target
 [Service]
 User=blooddocs
 WorkingDirectory=/var/lib/blood-docs/state
-Environment=DOCS_HOSTS=blooddocs.dev,www.blooddocs.dev,mcp.blooddocs.dev,tour.blooddocs.dev,lab.blooddocs.dev,play.blooddocs.dev,hemopedia.blooddocs.dev,blood-docs.exe.xyz TOUR_HOSTS=tour.blooddocs.dev PLAY_HOSTS=lab.blooddocs.dev MOVED_HOSTS=play.blooddocs.dev=lab.blooddocs.dev SITES=mcp.blooddocs.dev=/opt/bloody-mcp-docs,hemopedia.blooddocs.dev=/opt/hemopedia-docs PACKAGES_PORT=8100 VIALS_HOSTS=vials.blooddocs.dev HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime PLAY_PACKAGES=/var/lib/blood-docs/state/play-packages.json
+Environment=DOCS_HOSTS=blooddocs.dev,www.blooddocs.dev,mcp.blooddocs.dev,tour.blooddocs.dev,lab.blooddocs.dev,play.blooddocs.dev,bloodroot.blooddocs.dev,hemopedia.blooddocs.dev,blood-docs.exe.xyz TOUR_HOSTS=tour.blooddocs.dev PLAY_HOSTS=lab.blooddocs.dev MOVED_HOSTS=play.blooddocs.dev=lab.blooddocs.dev,hemopedia.blooddocs.dev=bloodroot.blooddocs.dev SITES=mcp.blooddocs.dev=/opt/bloody-mcp-docs,bloodroot.blooddocs.dev=/opt/bloodroot-docs,hemopedia.blooddocs.dev=/opt/bloodroot-docs PACKAGES_PORT=8100 VIALS_HOSTS=vials.blooddocs.dev HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime PLAY_PACKAGES=/var/lib/blood-docs/state/play-packages.json
 ExecStart=/opt/blood-docs/bin/server site 8000 dist
 Restart=always
 RestartSec=2
@@ -215,7 +215,7 @@ mkdir -p $R; rm -rf $R/bin; mv $R.new/bin $R/bin; rm -rf $R.new
 systemctl daemon-reload
 systemctl start blood-docs-release.service || { journalctl -u blood-docs-release -n 20 --no-pager; exit 1; }
 journalctl -u blood-docs-release -n 3 --no-pager
-# The hemopedia sites in SITES, from /tmp/sites.tar.xz, which deploy/pack-sites.sh makes. Each
+# The Bloodroot sites in SITES, from /tmp/sites.tar.xz, which deploy/pack-sites.sh makes. Each
 # folder is swapped in whole; without the file they stay as they are.
 if [ -f /tmp/sites.tar.xz ]; then
   rm -rf /tmp/sites.new; mkdir /tmp/sites.new; tar -C /tmp/sites.new --no-same-owner -xJf /tmp/sites.tar.xz; chmod -R a+rX /tmp/sites.new

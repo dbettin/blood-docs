@@ -193,7 +193,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         if from == page.slug { sources.push(SourcePage { page: page.slug.clone(), title: page.title.clone(), url: manual.page_href(page.slug), files: srcs.clone() }) }
         let shell = chrome.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "$from.md", url: public_url(from), version: version.clone(), sources: srcs }
         // hemopedia.blooddocs.dev serves this page, so its issues go to hemopedia's repository.
-        if page.slug == "hemopedia" { shell.issues = "https://github.com/dbettin/hemopedia/issues/new" }
+        if page.slug == "bloodroot" { shell.issues = "https://github.com/dbettin/bloodroot/issues/new" }
         if page.slug == "tour" || page.slug == "playground" {
             let is_tour = page.slug == "tour"
             let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "keys.js", "source.js"] } else { ["runner.js", "stage.js", "play.js", "keys.js", "source.js"] }

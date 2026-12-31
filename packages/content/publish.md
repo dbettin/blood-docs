@@ -38,12 +38,12 @@ Your package's page can carry an API reference like the one Blood's own packages
 
 The index makes these pages only for repositories listed in [`packages/data/api-docs.txt`](https://github.com/dbettin/blood-docs/blob/main/packages/data/api-docs.txt), because it runs `blood map` on your code to read it. Open a pull request that adds your `owner/repo` to that file. From then on, the hourly run rebuilds the reference at the commit it scanned.
 
-You can see the same pages before that, on your own machine, with the [`hemopedia`](https://hemopedia.blooddocs.dev) command:
+You can see the same pages before that, on your own machine, with the [`bloodroot`](https://bloodroot.blooddocs.dev) command:
 
 ```sh
-git clone https://github.com/dbettin/hemopedia && cd hemopedia
-blood pkg fetch && blood build hemopedia.cli.main -o hemopedia
-./hemopedia ../mylib     # writes ../mylib/docs/api/; open index.html in it
+git clone https://github.com/dbettin/bloodroot && cd bloodroot
+blood pkg fetch && blood build bloodroot.cli.main -o bloodroot
+./bloodroot ../mylib     # writes ../mylib/docs/api/; open index.html in it
 ```
 
 An example for an item is a function in a file under `examples/api/` whose doc comment is the item's full name:

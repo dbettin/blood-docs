@@ -93,7 +93,7 @@ blood run refresh.build.main -- packages                           # the site in
 
 `gen/pkg/` holds the API reference of the packages that ship with Blood 0.0.28. `extract packages` writes it from a checkout of Blood at that tag. It runs `blood map` on one folder of `pkg/` at a time, because mapping all of it at once needs more than 7 GB of memory.
 
-The hourly job doesn't regenerate `gen/pkg/`. Its items are laid out by `pkg/hemopedia`, the layout the std reference uses, with the examples in `../examples/pkg/`.
+The hourly job doesn't regenerate `gen/pkg/`. Its items are laid out by `pkg/bloodroot`, the layout the std reference uses, with the examples in `../examples/pkg/`.
 
 `gen/api/OWNER/REPO/` holds the API reference of community packages whose repositories are listed in `data/api-docs.txt`. The hourly job rewrites it with `pkg/reference`, which clones each repository at the commit the scan read and reads it with `blood map`. Run it by hand with `blood run extract.main -- api packages WORK`.
 
