@@ -2,7 +2,7 @@ namespace docsgen
 
 // std's source at a release, so the reference can link each definition to its line.
 
-const BLOOD_REPO: str = "https://github.com/anomalyco/blood"
+priv const BLOOD_REPO: str = "https://github.com/anomalyco/blood"
 
 /// Downloads std's source at `tag` into the empty folder `dir`, reads it and removes the folder.
 pub fn fetch_source(tag: str, dir: str) -> hemopedia.gen.Source needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, hemopedia.gen.Failed } {

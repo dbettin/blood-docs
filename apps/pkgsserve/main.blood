@@ -13,15 +13,15 @@
 /// other paths are not found. The site must be built with the same BASE.
 namespace pkgsserve
 
-const DEFAULT_PORT: u16 = 4322
-const MAX_BODY: u64 = 16384
-const MCP_PATH: str = "/mcp"
+priv const DEFAULT_PORT: u16 = 4322
+priv const MAX_BODY: u64 = 16384
+priv const MCP_PATH: str = "/mcp"
 /// The MCP endpoint registers routes 0 and 1.
-const ROUTE_RATE: u32 = 10
-const DEFAULT_LIMIT: u64 = 30
-const DEFAULT_WINDOW: u64 = 3600
+priv const ROUTE_RATE: u32 = 10
+priv const DEFAULT_LIMIT: u64 = 30
+priv const DEFAULT_WINDOW: u64 = 3600
 /// Past this many tracked clients, those whose window has ended are forgotten.
-const MAX_TRACKED: u64 = 10000
+priv const MAX_TRACKED: u64 = 10000
 
 /// One person's rating of one package.
 @derive(std.Json)
@@ -152,7 +152,7 @@ pub fn load_ids(dist: str) -> Set<str> needs { std.sys.Fs } fails { std.sys.IoEr
     ids
 }
 
-fn not_found(base: str) -> http.Response {
+priv fn not_found(base: str) -> http.Response {
     http.Response.bytes(404, std.bytes.of_str("<p>Not found. <a href=\"$base/\">Back to the packages</a></p>")).with_content_type("text/html; charset=utf-8")
 }
 
@@ -165,13 +165,13 @@ pub fn under_base(path: str, base: str) -> Option<str> {
     .Some(path[base.len()..path.len()].clone())
 }
 
-fn json_reply(status: u16, body: str) -> http.Response {
+priv fn json_reply(status: u16, body: str) -> http.Response {
     http.Response.bytes(status, std.bytes.of_str(body)).with_content_type("application/json").with_header("cache-control", "no-store")
 }
 
 /// The file from `dist` for `target`, the request path below the base, gzipped when the builder
 /// left a compressed copy and the client takes one, or the not-found page.
-fn static_response(dist: str, base: str, target: str, req: http.Request) -> http.Response needs { std.sys.Fs } {
+priv fn static_response(dist: str, base: str, target: str, req: http.Request) -> http.Response needs { std.sys.Fs } {
     let accept = req.header("accept") ?? ""
     let path = site_path(target, accept) catch { std.Malformed { .. } => return not_found(base) }
     if path.contains("\u{0}") { return not_found(base) }
@@ -224,9 +224,9 @@ pub layer Site(move base: str, move dist: str, move src: str, move view: srcview
             if wait > 0 {
                 return .Reply(json_reply(429, "{\"error\":\"too many ratings, try again later\",\"retry_after\":$wait}").with_header("retry-after", "$wait"))
             }
-            let body = req.body_bytes()
+            let posted = req.body_bytes()
             let (status, text, saved) = std.sync.Shared.with_mutex(book, { mut b =>
-                let (s, t) = rate(body, ids, mut b)
+                let (s, t) = rate(posted, ids, mut b)
                 (s, t, if s == 200 { book_json(b) } else { "" })
             })
             if saved != "" {
@@ -241,7 +241,7 @@ pub layer Site(move base: str, move dist: str, move src: str, move view: srcview
 }
 
 /// The comma-separated entries of the environment variable `name`.
-fn env_list(name: str) -> Vec<str> needs { std.sys.Env } {
+priv fn env_list(name: str) -> Vec<str> needs { std.sys.Env } {
     let out: Vec<str> = []
     for x in (std.sys.Env.var(name) ?? "").split(",") {
         if x.trim() != "" { out.push(x.trim()) }

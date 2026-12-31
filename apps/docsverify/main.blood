@@ -4,8 +4,8 @@ namespace docsverify
 // Checked blocks share one package; each refused block gets its own package and must fail
 // `blood check` with the diagnostic code its fence names. Writes verified.json for the build.
 
-const TIMEOUT_NS: u64 = 900_000_000_000
-const DEFAULT_WORK: str = "/home/user/workspace/scratch/docs-verify"
+priv const TIMEOUT_NS: u64 = 900_000_000_000
+priv const DEFAULT_WORK: str = "/home/user/workspace/scratch/docs-verify"
 
 /// A block to verify and the page it is on.
 pub struct Block {
@@ -21,13 +21,13 @@ pub struct Ran {
 }
 
 /// verified.json's results so far, in insertion order, each value as JSON text.
-struct Results {
+priv struct Results {
     ids: Vec<str>
     values: Vec<str>
 }
 
 /// Sets `id` to `value`, keeping its place when it is already there, as a JS object does.
-fn put(mut r: Results, id: str, value: str) {
+priv fn put(mut r: Results, id: str, value: str) {
     for i in 0..r.ids.len() {
         if r.ids[i] == id {
             r.values[i] = value.clone()
@@ -38,12 +38,12 @@ fn put(mut r: Results, id: str, value: str) {
     r.values.push(value.clone())
 }
 
-fn is_word(c: u8) -> bool { (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' }
+priv fn is_word(c: u8) -> bool { (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' }
 
-fn is_space(c: u8) -> bool { c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 0x0b || c == 0x0c }
+priv fn is_space(c: u8) -> bool { c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 0x0b || c == 0x0c }
 
 /// The last part of a snippet id after its last `-`.
-fn hash_of(id: str) -> str {
+priv fn hash_of(id: str) -> str {
     let parts = id.split("-")
     parts[parts.len() - 1].clone()
 }
@@ -78,7 +78,7 @@ pub fn is_warning(text: str) -> bool {
 }
 
 /// The end of the run of `[\w.]` characters starting at `at`.
-fn name_end(text: str, at: u64) -> u64 {
+priv fn name_end(text: str, at: u64) -> u64 {
     let e = at
     while e < text.len() && (is_word(text.byte(e)) || text.byte(e) == '.') { e += 1 }
     e
@@ -113,7 +113,7 @@ pub fn diagnostic_file(text: str) -> str {
 }
 
 /// The first line of `text`.
-fn first_line(text: str) -> str {
+priv fn first_line(text: str) -> str {
     let i = text.find("\n") catch { NotFound => return text.clone() }
     text[0..i].clone()
 }
@@ -167,14 +167,14 @@ pub fn summary_line(out: str) -> Option<str> {
 }
 
 /// The last `n` bytes of `s`, from a character boundary.
-fn tail(s: str, n: u64) -> str {
+priv fn tail(s: str, n: u64) -> str {
     let start: u64 = if s.len() > n { s.len() - n } else { 0 }
     while !s.is_char_boundary(start) { start += 1 }
     s[start..s.len()].clone()
 }
 
 /// The first `n` bytes of `s`, to a character boundary.
-fn head(s: str, n: u64) -> str {
+priv fn head(s: str, n: u64) -> str {
     let end = s.floor_char_boundary(if s.len() > n { n } else { s.len() })
     s[0..end].clone()
 }
@@ -200,23 +200,23 @@ pub fn run_blood(blood: str, args: [str], cwd: str) -> Ran needs { std.sys.Proce
         Ran { ok: true, out: out.stdout.clone() }
     } catch {
         std.sys.Nonzero { output } => Ran { ok: false, out: "${output.stdout}${output.stderr}" },
-        std.sys.IoError { .. } => Ran { ok: false, out: "" },
+        std.sys.IoError { kind, .. } => Ran { ok: false, out: "docsverify: can't run $blood: ${std.text.show(kind)}" },
     }
 }
 
-fn say(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+priv fn say(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out("$text\n")?
 }
 
 /// A JSON string literal.
-fn quoted(s: str) -> str {
+priv fn quoted(s: str) -> str {
     let out = std.bytes.Bytes.new()
     std.json.push_str(mut out, s)
     std.text.from_utf8_lossy(out.view_of())
 }
 
 /// The site root: the nearest of `.`, `..`, `../..` holding verify-package.blood.
-fn find_root() -> str needs { std.sys.Fs } {
+priv fn find_root() -> str needs { std.sys.Fs } {
     for dir in [".", "..", "../..", "../../.."] {
         let there = std.sys.Fs.exists(std.path.join(dir, "verify-package.blood")) ?? false
         if there { return dir.clone() }
@@ -225,7 +225,7 @@ fn find_root() -> str needs { std.sys.Fs } {
 }
 
 /// The pages' blocks, `only` that page when it is not empty.
-fn load_blocks(root: str, only: str) -> Vec<Block> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+priv fn load_blocks(root: str, only: str) -> Vec<Block> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let content = std.path.join(root, "content")
     let names: Vec<str> = []
     for e in std.sys.Fs.list(content)? {
@@ -243,7 +243,7 @@ fn load_blocks(root: str, only: str) -> Vec<Block> needs { std.sys.Fs } fails { 
 }
 
 /// The results of the previous verified.json, or none when it can't be read.
-fn previous_results(file: str) -> Results needs { std.sys.Fs } {
+priv fn previous_results(file: str) -> Results needs { std.sys.Fs } {
     let r = Results { ids: [], values: [] }
     let text = std.sys.Fs.read_text(file) catch {
         std.sys.IoError { .. } => return r,
@@ -266,7 +266,7 @@ fn previous_results(file: str) -> Results needs { std.sys.Fs } {
 
 /// The checked blocks: one package, `blood --json check` per file and `blood test`. Returns the
 /// failures, or `.None` when the run itself failed (exit 2).
-fn verify_checked(blocks: [Block], work: str, root: str, blood: str, mut results: Results) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+priv fn verify_checked(blocks: [Block], work: str, root: str, blood: str, mut results: Results) -> Option<u64> needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let manifest = std.sys.Fs.read_text(std.path.join(root, "verify-package.blood"))?
     let pkg = std.path.join(work, "checked")
     std.sys.Fs.make_dir_all(pkg)?
@@ -345,7 +345,7 @@ fn verify_checked(blocks: [Block], work: str, root: str, blood: str, mut results
 }
 
 /// The refused blocks: each in its own package, refused with every code its fence names.
-fn verify_refused(blocks: [Block], work: str, blood: str, mut results: Results) -> u64 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+priv fn verify_refused(blocks: [Block], work: str, blood: str, mut results: Results) -> u64 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
     let failures: u64 = 0
     for b in blocks {
         let s = b.snippet
@@ -381,7 +381,7 @@ pub fn verified_json(version: str, at: str, ids: [str], values: [str]) -> str fa
     "${std.json.format_pretty(compact)?}\n"
 }
 
-fn verify(only: str) -> u8 needs { std.sys.Host } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+priv fn verify(only: str) -> u8 needs { std.sys.Host } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let root = find_root()
     let work = std.sys.Env.var_non_empty("DOCS_VERIFY_DIR") ?? DEFAULT_WORK
     let home = std.sys.Env.var("HOME") ?? "undefined"

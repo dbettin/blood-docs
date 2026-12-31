@@ -3,7 +3,7 @@ namespace docsgen
 // Writes the generated parts of the docs into a site folder. A port of gen-std.mjs,
 // gen-guide.mjs and gen-runnable.mjs, one subcommand each.
 
-const USAGE: str = "usage: docsgen std [ROOT [PROJECT]] | packages [ROOT [BLOOD_CHECKOUT]] | api [PACKAGE_SITE [WORK]] | guide [ROOT] | runnable [ROOT [PLAY_DIR]]\n"
+priv const USAGE: str = "usage: docsgen std [ROOT [PROJECT]] | packages [ROOT [BLOOD_CHECKOUT]] | api [PACKAGE_SITE [WORK]] | guide [ROOT] | runnable [ROOT [PLAY_DIR]]\n"
 
 priv fn arg_or(args: [str], i: u64, fallback: str) -> str {
     if args.len() > i { args[i].clone() } else { fallback.clone() }

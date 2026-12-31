@@ -37,7 +37,7 @@ priv struct ReadArgs {
     section: str = ""
 }
 
-@derive(std.Json, bloody_mcp.Args)
+@derive(Copy, std.Json, bloody_mcp.Args)
 priv struct NoArgs {}
 
 @derive(std.Json, bloody_mcp.Args)

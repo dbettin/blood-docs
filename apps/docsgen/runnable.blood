@@ -7,9 +7,9 @@ namespace docsgen
 // own, so no server needs to be running: the endpoint is only a wrapper around
 // `blood build --target wasm32-wasip1`.
 
-const MAX_PROGRAM: u64 = 32768
-const MAX_LOG: u64 = 1048576
-const COMPILE_TIMEOUT_NS: u64 = 60_000_000_000
+priv const MAX_PROGRAM: u64 = 32768
+priv const MAX_LOG: u64 = 1048576
+priv const COMPILE_TIMEOUT_NS: u64 = 60_000_000_000
 
 priv fn is_name(c: u8) -> bool { hemopedia.text.is_word(c) || c == '.' }
 

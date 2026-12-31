@@ -160,7 +160,7 @@ priv fn prose_page(mut ws: web.build.Site, f: Files, root: str, dist: str, base:
     1
 }
 
-priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sys.Env, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let today = pkglib.day_number(std.time.format_rfc3339(std.sys.Clock.wall())) ?? 0
     let own = listings(std.path.join(root, "data/blood.json"))?.packages
     let found = listings(std.path.join(root, "data/community.json"))?

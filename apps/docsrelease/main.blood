@@ -15,10 +15,10 @@ namespace docsrelease
 // It uses git and plain downloads, because GitHub's API refuses busy addresses. The other docs
 // tools (docsbuild, docsgen, docsverify) are run from this binary's own folder.
 
-const REPO: str = "https://github.com/anomalyco/blood"
+priv const REPO: str = "https://github.com/anomalyco/blood"
 /// How many unreleased commits the changelog lists.
-const MAX_COMMITS: u64 = 300
-const MINUTE: u64 = 60_000_000_000
+priv const MAX_COMMITS: u64 = 300
+priv const MINUTE: u64 = 60_000_000_000
 
 /// Something the run can't go on without. `why` is for the log.
 pub struct Stopped { pub why: str }

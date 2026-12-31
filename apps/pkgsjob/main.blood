@@ -8,7 +8,7 @@ namespace pkgsjob
 // data/api-docs.txt come from clones in CACHE-api, read with `$BLOOD` (default `blood`).
 // pkgsserve reads DIST when it starts, so restart it afterwards.
 
-const USAGE: str = "usage: pkgsjob SITE CHECKOUT CACHE SRC DIST\n"
+priv const USAGE: str = "usage: pkgsjob SITE CHECKOUT CACHE SRC DIST\n"
 
 /// Whether a scan found so many fewer packages than the last one that GitHub probably failed
 /// part way, more than a tenth fewer.

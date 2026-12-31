@@ -3,6 +3,7 @@ namespace pkgsgen
 // Counts what the score uses by reading a package's .blood files as text.
 
 /// What a scan of one package folder found.
+@derive(Copy)
 pub struct Scan {
     pub files: u64
     pub lines: u64

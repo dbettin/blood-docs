@@ -462,7 +462,7 @@ priv struct Found {
 
 /// Writes data/community.json and data/readme/ under `root`; returns the summary line. With
 /// `only`, gathers that one repository and keeps the others, and the date of the last full scan.
-pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, Failed } {
+pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let names: Vec<str> = []
     if only != "" {
         names.push(only.clone())

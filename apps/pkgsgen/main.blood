@@ -5,7 +5,7 @@ namespace pkgsgen
 // into CACHE and scans them. ROOT is the site folder; both write into ROOT/data. `source ROOT OUT
 // CHECKOUT CACHE` copies every listed package's files into OUT for the source browser.
 
-const USAGE: str = "usage: pkgsgen blood ROOT CHECKOUT | community ROOT CACHE [--only owner/repo] | source ROOT OUT CHECKOUT CACHE\n"
+priv const USAGE: str = "usage: pkgsgen blood ROOT CHECKOUT | community ROOT CACHE [--only owner/repo] | source ROOT OUT CHECKOUT CACHE\n"
 
 /// A command failed or printed something the generator can't read.
 @derive(std.Show)

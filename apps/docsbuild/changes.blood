@@ -3,7 +3,7 @@ namespace docsbuild
 // The changelog page: one panel per release and one for the development branch, from
 // data/releases.json. assets/changes.js shows one panel at a time; without it they stack.
 
-const REPO: str = "https://github.com/anomalyco/blood"
+priv const REPO: str = "https://github.com/anomalyco/blood"
 
 /// Release notes are plain Markdown, so `<` outside code is text there, as in Vec<u8>.
 pub fn escape_tags(notes: str) -> str {
@@ -214,7 +214,7 @@ pub fn module_abouts(list: str) -> Map<str, str> {
 }
 
 /// How many names a list shows before the rest go behind a "more" button.
-const SHOWN: u64 = 6
+priv const SHOWN: u64 = 6
 
 /// Std's changes with one entry per module, such as `std/json`, in name order. `cli` and `bind`
 /// ship inside std, so they come from the libraries.

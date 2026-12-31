@@ -109,20 +109,8 @@ priv fn field_at(s: [u8], key: str) -> u64 {
 }
 
 pub fn find_bytes(s: [u8], from: u64, pat: [u8]) -> u64 {
-    if pat.len() == 0 || s.len() < pat.len() { return s.len() }
-    let i = from
-    while i + pat.len() <= s.len() {
-        let ok = true
-        for j in 0..pat.len() {
-            if s[i + j] != pat[j] {
-                ok = false
-                break
-            }
-        }
-        if ok { return i }
-        i += 1
-    }
-    s.len()
+    if pat.len() == 0 || from > s.len() { return s.len() }
+    std.bytes.find(s, from, s.len(), pat)
 }
 
 /// The string value of `key: "..."` in `s`, or "".

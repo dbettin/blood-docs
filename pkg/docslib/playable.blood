@@ -15,7 +15,7 @@ pub fn refusal(code: str) -> str {
     ""
 }
 
-const NOTHING_TO_RUN: str = "It compiles. There is no main or test here, so nothing ran."
+priv const NOTHING_TO_RUN: str = "It compiles. There is no main or test here, so nothing ran."
 
 /// Whether `code` matches `/\bfn main\(/`.
 pub fn has_main(code: str) -> bool {

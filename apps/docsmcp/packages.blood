@@ -1,9 +1,9 @@
 /// Puts the package site, which `pkgsserve` runs on another local port, at /packages/ on this one.
 namespace docsmcp.packages
 
-const ROUTE_POST: u32 = 2
+priv const ROUTE_POST: u32 = 2
 /// Headers that belong to one connection, plus the ones the HTTP client writes itself.
-const NOT_FORWARDED: [str; 11] = ["host", "content-length", "transfer-encoding", "connection", "keep-alive", "te", "trailer", "upgrade", "expect", "proxy-authorization", "proxy-connection"]
+priv const NOT_FORWARDED: [str; 11] = ["host", "content-length", "transfer-encoding", "connection", "keep-alive", "te", "trailer", "upgrade", "expect", "proxy-authorization", "proxy-connection"]
 
 /// How `http.PipeLane.Live` reaches the package site: plain HTTP to this machine.
 pub fn pipe_config() -> http.PipeConfig {
