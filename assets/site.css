@@ -790,6 +790,7 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .foot-in h2 { font: 500 14px/1.2 var(--sans); color: var(--ink); margin: 4px 0 6px; }
 .foot-in a { color: var(--ink-2); }
 .foot-in a:hover { color: var(--red-ink); text-decoration: none; }
+.foot-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .foot-in a.foot-src { display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); }
 .foot-about p.foot-credit { margin: 14px 0 0; font-size: 13px; color: var(--ink-3); }
 .foot-about p a { white-space: nowrap; }

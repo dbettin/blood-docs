@@ -37,9 +37,9 @@ pub fn extname(path: str) -> str {
     path[dot..n].clone()
 }
 
-fn is_dot(seg: str) -> bool { seg == "." || seg == "%2e" || seg == "%2E" }
+priv fn is_dot(seg: str) -> bool { seg == "." || seg == "%2e" || seg == "%2E" }
 
-fn is_dot_dot(seg: str) -> bool {
+priv fn is_dot_dot(seg: str) -> bool {
     if seg.len() != 2 && seg.len() != 4 && seg.len() != 6 { return false }
     let low = seg.replace("%2E", "%2e")
     low == ".." || low == ".%2e" || low == "%2e." || low == "%2e%2e"

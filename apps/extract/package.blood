@@ -1,0 +1,17 @@
+/// `extract`: writes the generated parts of the docs, as gen-std.mjs, gen-guide.mjs and
+/// gen-runnable.mjs do. `blood run extract.main -- std [ROOT [PROJECT]]`, `guide [ROOT]` or
+/// `runnable [ROOT [PLAY_DIR]]`; ROOT is the site folder to write into and defaults to `.`.
+/// `api [PACKAGE_SITE [WORK]]` writes Vials' API pages for the community packages
+/// in data/api-docs.txt.
+Package {
+    name: "extract"
+    src: "."
+    entry: "extract.main"
+    deps: [
+        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia/text" }, caps: [] }
+        Dep { name: "manual" }
+        Dep { name: "hemopedia", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia" }, caps: [] }
+        Dep { name: "hemopedia.gen", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "reference", caps: [.Env, .Fs, .Process, .Stdio] }
+    ]
+}

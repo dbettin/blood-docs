@@ -76,8 +76,8 @@ pub fn drop_install(body: str) -> str {
     b[end + 4..b.len()].trim()
 }
 
-priv fn listings(path: str) -> pkglib.Listings needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
-    if !(std.sys.Fs.exists(path)?) { return pkglib.Listings { packages: [] } }
+priv fn listings(path: str) -> listing.Listings needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    if !(std.sys.Fs.exists(path)?) { return listing.Listings { packages: [] } }
     std.json.decode(read_text(path)?)?
 }
 
@@ -86,8 +86,8 @@ priv fn listings(path: str) -> pkglib.Listings needs { std.sys.Fs } fails { std.
 pub struct Published {
     pub url: str
     pub markdown: str
-    pub score: pkglib.Score
-    pub package: pkglib.Listing
+    pub score: listing.Score
+    pub package: listing.Listing
 }
 
 @derive(std.Json)
@@ -106,11 +106,11 @@ priv fn main_html(mut v: web.View<()>, article: str, toc: [hemopedia.text.TocEnt
     let shown: Vec<hemopedia.text.TocEntry> = []
     for t in toc { if t.depth == 2 { shown.push(t.clone()) } }
     if shown.len() > 60 { shown.clear() }
-    pagelib.toc(mut v, shown)
+    chrome.toc(mut v, shown)
 }
 
 /// A package's Markdown twin: what the page says, for agents.
-priv fn package_markdown(l: pkglib.Listing, s: pkglib.Score, body: str) -> str {
+priv fn package_markdown(l: listing.Listing, s: listing.Score, body: str) -> str {
     let out = std.bytes.Bytes.new()
     out.push_str("# ${l.name}\n\n")
     if l.about != "" { out.push_str("> ${l.about}\n\n") }
@@ -130,7 +130,7 @@ priv fn package_markdown(l: pkglib.Listing, s: pkglib.Score, body: str) -> str {
     if l.kind == "community" { out.push_str("- GitHub stars: ${l.stars}\n") }
     out.push_str("\n## Score: ${s.total} of 100\n\n")
     for p in s.parts { out.push_str("- ${p.label}: ${p.got}/${p.max}. ${p.detail}\n") }
-    out.push_str("\nSource: /src/${pkglib.page_path(l)}/ (add ?raw for plain text)\n\nHow scores work: /scoring.md\n\n---\n\n")
+    out.push_str("\nSource: /src/${listing.page_path(l)}/ (add ?raw for plain text)\n\nHow scores work: /scoring.md\n\n---\n\n")
     out.push_str(body.trim())
     out.push_byte('\n')
     hemopedia.text.to_text(out)
@@ -154,23 +154,23 @@ priv fn push_entry(mut out: std.bytes.Bytes, first: bool, t: str, s: str, u: str
 const FIRST_CARDS: u64 = 60
 
 /// Renders a prose page from content/NAME.md.
-priv fn prose_page(mut ws: web.build.Site, f: Files, root: str, dist: str, base: str, updated: str, name: str, site: hemopedia.text.Site, logo: str, nav: [docslib.Section], extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+priv fn prose_page(mut ws: web.build.Site, f: Files, root: str, dist: str, base: str, updated: str, name: str, site: hemopedia.text.Site, logo: str, nav: [manual.Section], extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let (title, description, body) = front(read_text(std.path.join(root, "content/$name.md"))?)
     let r = hemopedia.text.render(site, hemopedia.text.Doc { slug: name.clone() }, body)
     let article = "<div class=\"page-head\"><div class=\"eyebrow\">Blood Vials</div></div><h1>${hemopedia.text.esc(title)}</h1><p class=\"lede\">${hemopedia.text.esc(description)}</p>\n${r.html.replace("<p>{{SCORE_PARTS}}</p>", extra)}"
-    ws.add_html("/$name.html", shell(Shell { path: "/$name.html", title: "$title · Blood Vials", description: description.clone(), md: "$base/$name.md", current: "${docslib.PACKAGES_URL}$name.html", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources(name) }, f, logo, nav) { v => main_html(mut v, article, r.toc) })
+    ws.add_html("/$name.html", shell(Shell { path: "/$name.html", title: "$title · Blood Vials", description: description.clone(), md: "$base/$name.md", current: "${manual.PACKAGES_URL}$name.html", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources(name) }, f, logo, nav) { v => main_html(mut v, article, r.toc) })
     write(std.path.join(dist, "$name.md"), "# $title\n\n> $description\n\n_${UNOFFICIAL}_\n\n${body.trim()}\n")?
     1
 }
 
-priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
-    let today = pkglib.day_number(std.time.format_rfc3339(std.sys.Clock.wall())) ?? 0
+priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sys.Env, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let today = listing.day_number(std.time.format_rfc3339(std.sys.Clock.wall())) ?? 0
     let own = listings(std.path.join(root, "data/blood.json"))?.packages
     let found = listings(std.path.join(root, "data/community.json"))?
     let scanned = found.made.clone()
     let updated = updated_html(scanned)
     let community = found.packages
-    let all: Vec<pkglib.Listing> = []
+    let all: Vec<listing.Listing> = []
     for l in own { all.push(l.clone()) }
     for l in community { all.push(l.clone()) }
 
@@ -208,7 +208,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     links.insert("std", "$docs/std.html")
     let own_topics: Vec<(str, str)> = []
     for l in own { own_topics.push((l.name.clone(), l.category.clone())) }
-    let nav = docslib.nav_with(slugs, own_topics)
+    let nav = manual.nav_with(slugs, own_topics)
     for name in ["scoring", "publish"] { links.insert(name.clone(), "$base/$name.html") }
     // The API items of Blood's own packages, for links and for the search.
     let api: Vec<(str, str, str)> = []
@@ -228,7 +228,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     }
     add_community_api(root, base, community, mut links, mut items, mut api)?
     let site = hemopedia.text.Site {
-        version: pkglib.BLOOD_VERSION,
+        version: listing.BLOOD_VERSION,
         pages: links,
         verified: Map.new(),
         runnable: Set.new(),
@@ -281,14 +281,14 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     let categories: Vec<str> = []
     let first = true
     for l in all {
-        let s = pkglib.score(l, today)
+        let s = listing.score(l, today)
         let href = href_of(base, l)
-        let md = "$base/${pkglib.page_path(l)}.md"
+        let md = "$base/${listing.page_path(l)}.md"
         let body = ""
         // A community package's generated API reference: the site wrote it, so unlike the README
         // it keeps its HTML.
         let api_md = community_api(root, l)?
-        let doc = hemopedia.text.Doc { slug: pkglib.page_path(l), package: if l.kind == "blood" { l.name.clone() } else { "" } }
+        let doc = hemopedia.text.Doc { slug: listing.page_path(l), package: if l.kind == "blood" { l.name.clone() } else { "" } }
         if l.kind == "blood" {
             let (_, _, b) = front(read_text(std.path.join(root, "gen/pkg/${l.page}.md"))?)
             body = drop_install(b)
@@ -330,16 +330,16 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         for t in r.toc { toc.push(t.clone()) }
         toc.push(hemopedia.text.TocEntry { depth: 2, id: "score", html: "Score" })
         // View source starts with the package's own files, in the source browser.
-        let srcs: Vec<pagelib.SourceFile> = [pagelib.SourceFile { label: "Package source", path: "${l.name}/", url: "$base/src/${pkglib.page_path(l)}/", github: package_repo_url(l) }]
-        srcs.append_move(pagelib.package_sources("package"))
-        batch.add_html("/${pkglib.page_path(l)}.html", shell(Shell { path: "/${pkglib.page_path(l)}.html", title: "${l.name} · Blood Vials", description: l.about.clone(), md: md.clone(), current: if l.kind == "blood" { docslib.package_href(l.name) } else { docslib.PACKAGES_URL }, body_class: if has_api { "ref-page" } else { "" }, base: base.clone(), updated: updated.clone(), sources: srcs }, files, logo, nav) { v => main_html(mut v, article, toc) })
+        let srcs: Vec<chrome.SourceFile> = [chrome.SourceFile { label: "Package source", path: "${l.name}/", url: "$base/src/${listing.page_path(l)}/", github: package_repo_url(l) }]
+        srcs.append_move(chrome.package_sources("package"))
+        batch.add_html("/${listing.page_path(l)}.html", shell(Shell { path: "/${listing.page_path(l)}.html", title: "${l.name} · Blood Vials", description: l.about.clone(), md: md.clone(), current: if l.kind == "blood" { manual.package_href(l.name) } else { manual.PACKAGES_URL }, body_class: if has_api { "ref-page" } else { "" }, base: base.clone(), updated: updated.clone(), sources: srcs }, files, logo, nav) { v => main_html(mut v, article, toc) })
         held += 1
         if held == BATCH {
             flush(dist, mut batch)?
             batch = pages_into(dist, base)
             held = 0
         }
-        write(std.path.join(dist, "${pkglib.page_path(l)}.md"), package_markdown(l, s, body))?
+        write(std.path.join(dist, "${listing.page_path(l)}.md"), package_markdown(l, s, body))?
         cards.push((s.total, l.id.clone(), card(base, l, s), card_row(base, l, s)))
         index.push((l.name.clone(), l.id.clone(), href.clone()))
         push_entry(mut search, first, l.name, if l.kind == "blood" { "First-party" } else { "Community · ${l.repo}" }, href, l.about)
@@ -362,7 +362,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     write_packed(std.path.join(dist, "assets/search-items.json"), hemopedia.text.to_text(api_search))?
 
     let made = std.time.format_rfc3339(std.sys.Clock.wall())
-    let catalog = Catalog { note: UNOFFICIAL, blood: pkglib.BLOOD_VERSION, made: made.clone(), scanned: scanned.clone(), packages: published }
+    let catalog = Catalog { note: UNOFFICIAL, blood: listing.BLOOD_VERSION, made: made.clone(), scanned: scanned.clone(), packages: published }
     write_packed(std.path.join(dist, "packages.json"), std.json.encode(catalog))?
 
     // Browse page. It holds the first FIRST_CARDS cards in the default order, best score first,
@@ -382,9 +382,9 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     let home = read_text(std.path.join(root, "home.html"))?
     let cats = std.bytes.Bytes.new()
     for c in categories { cats.push_str("<option>${hemopedia.text.esc(c)}</option>") }
-    let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", pkglib.BLOOD_VERSION).replace("{{UPDATED}}", if updated == "" { "" } else { "<p class=\"hero-note scanned\">Last scanned from GitHub $updated.</p>" }).replace("{{CATEGORIES}}", hemopedia.text.to_text(cats)).replace("{{CARDS}}", hemopedia.text.to_text(first_cards))
+    let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", listing.BLOOD_VERSION).replace("{{UPDATED}}", if updated == "" { "" } else { "<p class=\"hero-note scanned\">Last scanned from GitHub $updated.</p>" }).replace("{{CATEGORIES}}", hemopedia.text.to_text(cats)).replace("{{CARDS}}", hemopedia.text.to_text(first_cards))
     let description = "Search and compare packages for the Blood language: Blood's own and community ones from GitHub, each with a score worked out from its source."
-    ws.add_html("/", shell(Shell { path: "/", title: "Blood Vials: the Blood package browser (unofficial)", description, body_class: "home", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources("home") }, files, logo, nav) { v => raw(mut v, body) })
+    ws.add_html("/", shell(Shell { path: "/", title: "Blood Vials: the Blood package browser (unofficial)", description, body_class: "home", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources("home") }, files, logo, nav) { v => raw(mut v, body) })
 
     // Every package as a plain link, A to Z, for visitors without JavaScript, whom the browse
     // page shows only its first cards. The sitemap lists the same pages for search engines.
@@ -399,30 +399,30 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     }
     az.push_str("</ul>")
     map.push_str("</urlset>\n")
-    ws.add_html("/all.html", shell(Shell { path: "/all.html", title: "Every package, A to Z · Blood Vials", description: "Every Blood package in Vials, by name.", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources("home") }, files, logo, nav) { v => main_html(mut v, hemopedia.text.to_text(az), []) })
+    ws.add_html("/all.html", shell(Shell { path: "/all.html", title: "Every package, A to Z · Blood Vials", description: "Every Blood package in Vials, by name.", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources("home") }, files, logo, nav) { v => main_html(mut v, hemopedia.text.to_text(az), []) })
     write_packed(std.path.join(dist, "sitemap.xml"), hemopedia.text.to_text(map))?
     write(std.path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: $PUBLIC/sitemap.xml\n")?
 
     // The server fills this in for source pages.
-    ws.add_html("/_shell.html", shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body_class: "wide", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources("src") }, files, logo, nav) { v => raw(mut v, "{{BODY}}") })
+    ws.add_html("/_shell.html", shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body_class: "wide", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources("src") }, files, logo, nav) { v => raw(mut v, "{{BODY}}") })
     let n = all.len() + 1
     n += prose_page(mut ws, files, root, dist, base, updated, "scoring", site, logo, nav, score_parts())?
     n += prose_page(mut ws, files, root, dist, base, updated, "publish", site, logo, nav, "")?
 
     let llms = std.bytes.Bytes.new()
     llms.push_str("# Blood Vials\n\n> The Blood package browser: an unofficial community index of packages for the Blood programming language. Not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. The official site is https://blood-lang.org.\n\n")
-    llms.push_str("Blood has no central registry. Blood's own packages ship in https://github.com/anomalyco/blood/tree/v${pkglib.BLOOD_VERSION}/pkg and are added by name (`blood pkg add csv`). Other packages are Git repositories, added with `blood pkg add github:owner/repo@TAG` (`--path DIR` for a folder, `--rev SHA` without a tag). Every package's files can be read at $base/src/<page>/ (for example $base/src/p/csv/), and `?raw` returns plain text: a file list for a folder, the file for a file. Every page below gives the exact command, what the package may use, and a score from 0 to 100 worked out from its source: see [How scores work]($base/scoring.md). Community packages were read as text and never compiled or run here, so check them before use. Blood's cryptography and TLS packages are unaudited.\n\n")
+    llms.push_str("Blood has no central registry. Blood's own packages ship in https://github.com/anomalyco/blood/tree/v${listing.BLOOD_VERSION}/pkg and are added by name (`blood pkg add csv`). Other packages are Git repositories, added with `blood pkg add github:owner/repo@TAG` (`--path DIR` for a folder, `--rev SHA` without a tag). Every package's files can be read at $base/src/<page>/ (for example $base/src/p/csv/), and `?raw` returns plain text: a file list for a folder, the file for a file. Every page below gives the exact command, what the package may use, and a score from 0 to 100 worked out from its source: see [How scores work]($base/scoring.md). Community packages were read as text and never compiled or run here, so check them before use. Blood's cryptography and TLS packages are unaudited.\n\n")
     if scanned != "" { llms.push_str("Community packages were last scanned from GitHub at $scanned.\n\n") }
     llms.push_str("Data: [$base/packages.json]($base/packages.json) has every package, its facts and its score.\n\n")
     llms.push_str("MCP: an MCP server (protocol 2026-07-28, Streamable HTTP) answers at $base/mcp on this site, with the tools search_packages, get_package, list_source and read_source.\n\n")
-    llms.push_str("## Blood's own packages (v${pkglib.BLOOD_VERSION})\n\n${std.text.join(llms_own, "\n")}\n\n## Community packages\n\n${std.text.join(llms_community, "\n")}\n\n## Optional\n\n- [How scores work]($base/scoring.md)\n- [Publish a package]($base/publish.md)\n")
+    llms.push_str("## Blood's own packages (v${listing.BLOOD_VERSION})\n\n${std.text.join(llms_own, "\n")}\n\n## Community packages\n\n${std.text.join(llms_community, "\n")}\n\n## Optional\n\n- [How scores work]($base/scoring.md)\n- [Publish a package]($base/publish.md)\n")
     write(std.path.join(dist, "llms.txt"), hemopedia.text.to_text(llms))?
     flush(dist, mut ws)?
     n
 }
 
 /// Relative links in a community README point into its repository at the scanned commit.
-pub fn fix_relative(html: str, l: pkglib.Listing) -> str {
+pub fn fix_relative(html: str, l: listing.Listing) -> str {
     if l.kind != "community" { return html.clone() }
     let base = "https://github.com/${l.repo}/blob/${l.rev}/${if l.path == "" || l.readme_from_root { "" } else { "${l.path}/" }}"
     let out = std.bytes.Bytes.with_capacity(html.len())
@@ -457,7 +457,7 @@ priv fn shared(root: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } 
 pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } {
     let root = if args.len() > 0 { args[0].clone() } else { "." }
     let dist = if args.len() > 1 { args[1].clone() } else { std.path.join(root, "dist") }
-    let .Some(base) = pkglib.base_path(std.sys.Env.var("BASE") ?? "") else {
+    let .Some(base) = listing.base_path(std.sys.Env.var("BASE") ?? "") else {
         std.sys.Stdio.eprintln("pkgsbuild: BASE must be a path such as /packages")
         return 2
     }

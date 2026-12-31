@@ -180,7 +180,7 @@ pub fn unescape(s: str) -> str {
 }
 
 /// Words a question has that say nothing about what it's after, such as "how do I".
-const STOP_WORDS: [str; 32] = ["a", "an", "and", "are", "can", "do", "does", "for", "from", "get", "how", "i", "in", "into", "is", "it", "my", "of", "on", "or", "the", "to", "what", "when", "where", "which", "why", "with", "you", "your", "blood", "use"]
+priv const STOP_WORDS: [str; 32] = ["a", "an", "and", "are", "can", "do", "does", "for", "from", "get", "how", "i", "in", "into", "is", "it", "my", "of", "on", "or", "the", "to", "what", "when", "where", "which", "why", "with", "you", "your", "blood", "use"]
 
 /// Whether `term` is in `text`, also as its singular: `files` matches "file".
 priv fn has(text: str, term: str) -> bool {

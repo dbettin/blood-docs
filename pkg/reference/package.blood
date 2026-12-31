@@ -1,0 +1,12 @@
+/// `reference`: Vials' API pages for the community repositories data/api-docs.txt
+/// lists, written by hemopedia.gen from a clone of each. `extract api` and Vials'
+/// hourly job both run it.
+Package {
+    name: "reference"
+    src: "."
+    deps: [
+        Dep { name: "hemopedia", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia" }, caps: [] }
+        Dep { name: "hemopedia.gen", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "listing" }
+    ]
+}

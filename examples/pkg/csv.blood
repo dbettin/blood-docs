@@ -730,14 +730,14 @@ namespace examples.csv
 /// csv.for_each_record
 fn ex_for_each_record() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
     let n: u64 = 0
-    csv.for_each_record("a,b\nc,d\n", csv.Options.rfc4180()) { row, rec => n = n + rec.len() }?
+    csv.for_each_record("a,b\nc,d\n", csv.Options.rfc4180()) { _, rec => n = n + rec.len() }?
     std.sys.Stdio.write_out("$n fields\n")?
 }
 
 /// csv.for_each_row
 fn ex_for_each_row() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
     let n: u64 = 0
-    csv.for_each_row("a,b\nc,d,e\n", csv.Options.rfc4180()) { row, spans => n = n + spans.len() }?
+    csv.for_each_row("a,b\nc,d,e\n", csv.Options.rfc4180()) { _, spans => n = n + spans.len() }?
     std.sys.Stdio.write_out("$n fields\n")?
 }
 

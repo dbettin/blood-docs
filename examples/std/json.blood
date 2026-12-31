@@ -811,7 +811,7 @@ fn ex_put_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, s
 fn ex_Value_get() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
     let v = std.json.Value.parse("{\"city\":\"Oslo\",\"zip\":null}")?
     std.sys.Stdio.write_out("city: ${v.get("city")?}, zip: ${v.get("zip")?}\n")?
-    let msg = try { "${v.get("country")?}" } catch { _ => "country: not found" }
+    let msg = try { "${v.get("country")?}" } catch { NotFound { .. } => "country: not found" }
     std.sys.Stdio.write_out("$msg\n")?
 }
 
@@ -1084,7 +1084,7 @@ fn ex_Value_at_view() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.
 fn ex_Value_at() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
     let v = std.json.Value.parse("[\"a\", \"b\"]")?
     std.sys.Stdio.write_out("${v.at(1)?}\n")?
-    let msg = try { "${v.at(2)?}" } catch { _ => "index 2: not found" }
+    let msg = try { "${v.at(2)?}" } catch { NotFound { .. } => "index 2: not found" }
     std.sys.Stdio.write_out("$msg\n")?
 }
 

@@ -10,7 +10,7 @@ pub const OLD_BASE: str = "/packages"
 /// doesn't follow a browser's redirect.
 pub const MCP_PATH: str = "/mcp"
 /// Headers that belong to one connection, plus the ones the HTTP client writes itself.
-const NOT_FORWARDED: [str; 11] = ["host", "content-length", "transfer-encoding", "connection", "keep-alive", "te", "trailer", "upgrade", "expect", "proxy-authorization", "proxy-connection"]
+priv const NOT_FORWARDED: [str; 11] = ["host", "content-length", "transfer-encoding", "connection", "keep-alive", "te", "trailer", "upgrade", "expect", "proxy-authorization", "proxy-connection"]
 
 /// How `http.PipeLane.Live` reaches Vials: plain HTTP to this machine.
 pub fn pipe_config() -> http.PipeConfig {

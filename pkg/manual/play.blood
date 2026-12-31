@@ -1,0 +1,140 @@
+namespace manual
+
+// The Lab's package: what POST /api/build and `extract runnable` write before they build.
+// A program can add some of Blood's own packages with the header `X-Blood-Deps: csv, toml`, which
+// is how the package pages' examples run. It can also add a community package from the
+// server's list of them, such as `bloody_mcp`. Only names from those lists get into the manifest.
+
+/// Blood's own packages a Lab program may add: the ones in `pkg/` of Blood 0.0.26 whose
+/// `package.blood`, and their deps', ask for no capabilities and no C code (`ffi`). The server
+/// fetches them when it's deployed, since it builds offline.
+pub const PLAY_DEPS: [str; 59] = [
+    "abi", "ansi", "arrow", "audio", "binfmt", "bitmap", "blas", "brotli", "cache", "cbor", "color",
+    "crypto", "csv", "decimal", "ffv1", "flac", "fuzzy", "gguf", "gpu", "graph", "html", "image",
+    "jsonrpc", "jwt", "lua", "lz4", "materials", "math", "mcp", "md", "merkle", "mermaid",
+    "metrics", "motion", "msgpack", "noise", "parquet", "pdf", "pool", "proto", "ratelimit", "rational",
+    "regex", "semver", "shader", "sketch", "snappy", "svg", "syntax", "tar", "timeline", "toml",
+    "trie", "uint", "verify", "xml", "xz", "yaml", "zip",
+]
+
+/// Whether `name` is in `PLAY_DEPS`.
+pub fn is_play_dep(name: str) -> bool {
+    for d in PLAY_DEPS { if d == name { return true } }
+    false
+}
+
+/// The most packages one program may add.
+pub const MAX_PLAY_DEPS: u64 = 4
+
+/// A community package a Lab program may add, at the commit Vials read. The
+/// Vials lists the ones it can offer: listed for an API reference, no C code, and no
+/// dependencies beyond PLAY_DEPS.
+@derive(std.Json, Eq, Show)
+pub struct PlayPackage {
+    pub name: str
+    /// The repository to clone, such as `https://github.com/dbettin/bloody-mcp.git`.
+    pub url: str
+    pub rev: str
+    /// The package's folder in the repository, or "".
+    pub path: str = ""
+    /// The packages of Blood's own it depends on, all from PLAY_DEPS. A program that adds it gets
+    /// them too, since its examples name their types.
+    pub deps: Vec<str> = []
+    /// The community packages on the same list it depends on, by name, such as `bloody_mcp` for
+    /// `bloody_mcp.stdio`. Blood fetches them with it, and the play package grants them
+    /// PLAY_PACKAGE_CAPS, which Blood asks the root to approve for a dependency's dependency.
+    pub uses: Vec<str> = []
+}
+
+/// The file of them Vials writes, `api/play.json`.
+@derive(std.Json)
+pub struct PlayPackages {
+    pub packages: Vec<PlayPackage>
+}
+
+/// The capabilities a community package gets in the Lab. A WebAssembly program there can
+/// only write to stdout, so these let a package such as an MCP SDK compile without reaching
+/// anything.
+pub const PLAY_PACKAGE_CAPS: str = "[.Clock, .Random, .Scheduler]"
+
+/// The packages an `X-Blood-Deps` header names, comma-separated, each once: `.None` when one is
+/// neither in `PLAY_DEPS` nor one of `community`, or there are more than `MAX_PLAY_DEPS`.
+pub fn play_deps(header: str, community: [PlayPackage]) -> Option<Vec<str>> {
+    let out: Vec<str> = []
+    for part in header.split(",") {
+        let name = part.trim()
+        if name.is_empty() || out.contains(name) { continue }
+        if !is_play_dep(name) && !community.any({ p => p.name == name }) { return .None }
+        out.push(name)
+    }
+    if out.len() > MAX_PLAY_DEPS { return .None }
+    .Some(out)
+}
+
+/// The `Grant` lines that let the community packages `p` uses, and the ones they use in turn,
+/// have PLAY_PACKAGE_CAPS. `via` is the chain of names from the direct dependency down to each
+/// one, and `granted` keeps one `Grant` per package, as Blood asks.
+priv fn push_grants(mut lines: Vec<str>, mut granted: Vec<str>, via: Vec<str>, p: PlayPackage, community: [PlayPackage]) {
+    for u in p.uses {
+        if granted.contains(u) || via.contains(u) { continue }
+        for q in community {
+            if q.name != u { continue }
+            let chain = via.clone()
+            chain.push(q.name.clone())
+            let names: Vec<str> = []
+            for n in chain { names.push("\"$n\"") }
+            let at = if q.path == "" { "" } else { ", path: \"${q.path}\"" }
+            lines.push("        Grant { via: [${std.text.join(names, ", ")}], source: .Git { url: \"${q.url}\"$at }, caps: $PLAY_PACKAGE_CAPS }\n")
+            granted.push(q.name.clone())
+            push_grants(mut lines, mut granted, chain, q, community)
+        }
+    }
+}
+
+/// The play package's `package.blood`: Stdio only, and each of `deps` (names from `play_deps`),
+/// Blood's own with no capabilities of their own, and community ones from `community` at their
+/// commit with PLAY_PACKAGE_CAPS, which the play package then has too, as do the community
+/// packages they use.
+pub fn play_manifest(deps: [str], community: [PlayPackage]) -> str {
+    let lines: Vec<str> = []
+    let own: Vec<str> = []
+    let grants: Vec<str> = []
+    let granted: Vec<str> = []
+    for d in deps {
+        if is_play_dep(d) {
+            if !own.contains(d) { own.push(d.clone()) }
+        } else {
+            for p in community {
+                if p.name != d { continue }
+                let at = if p.path == "" { "" } else { ", path: \"${p.path}\"" }
+                lines.push("        Dep { name: \"${p.name}\", source: .Git { url: \"${p.url}\", rev: \"${p.rev}\"$at }, caps: $PLAY_PACKAGE_CAPS }\n")
+                for x in p.deps { if is_play_dep(x) && !own.contains(x) { own.push(x.clone()) } }
+                push_grants(mut grants, mut granted, [p.name.clone()], p, community)
+            }
+        }
+    }
+    for d in own { lines.push("        Dep { name: \"$d\", source: .Blood }\n") }
+    let shared = deps.any({ d => !is_play_dep(d) })
+    let caps = if shared { "[.Stdio, ${PLAY_PACKAGE_CAPS[1..PLAY_PACKAGE_CAPS.len()]}" } else { "[.Stdio]" }
+    let out = "Package {\n    name: \"play\"\n    entry: \"play.main\"\n    caps: $caps\n    ffi: Ffi { common: Link { ld_flags: [\"--allow-undefined\"] } }\n"
+    if !lines.is_empty() {
+        out.push("    deps: [\n")
+        for l in lines { out.push(l) }
+        out.push("    ]\n")
+    }
+    if !grants.is_empty() {
+        out.push("    grants: [\n")
+        for g in grants { out.push(g) }
+        out.push("    ]\n")
+    }
+    out.push("}\n")
+    out
+}
+
+/// What the Lab runs for a program with `deps`, as arguments to `blood`, in order: the
+/// lock file first when it adds packages.
+pub fn play_steps(deps: [str]) -> Vec<str> {
+    let steps: Vec<str> = if deps.is_empty() { [] } else { ["pkg lock"] }
+    for s in PLAY_STEPS { steps.push(s.clone()) }
+    steps
+}

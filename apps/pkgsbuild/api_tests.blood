@@ -1,8 +1,8 @@
 namespace pkgsbuild
 
-priv fn listing(id: str, name: str, deps: Vec<str>) -> pkglib.Listing {
+priv fn listing(id: str, name: str, deps: Vec<str>) -> listing.Listing {
     let parts = id.split("/")
-    pkglib.Listing { id: id.clone(), kind: "community", name: name.clone(), repo: "${parts[0]}/${parts[1]}", rev: "r1", deps: deps.clone() }
+    listing.Listing { id: id.clone(), kind: "community", name: name.clone(), repo: "${parts[0]}/${parts[1]}", rev: "r1", deps: deps.clone() }
 }
 
 test "the playground takes packages whose community deps it also takes" {

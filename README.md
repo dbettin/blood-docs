@@ -44,32 +44,32 @@ The tools that build, check and serve the site are written in Blood, as one work
 
 ```sh
 blood test                               # the tools' own tests
-blood lint apps pkg                      # lint the tools, as CI does
-blood run docsverify.main                # compile and test every example, writes verified.json
-blood run docsbuild.main                 # write the site to dist/
+blood lint                               # lint the tools and examples, as CI does
+blood run doctest.main                   # compile and test every example, writes verified.json
+blood run render.main                    # write the site to dist/
 blood run docsmcp.main -- site 4321 dist # serve the site, the Lab and MCP
 ```
 
 | Package | What it does |
 |---|---|
-| `pkg/docslib` | Sidebar order, the changelog's data and the Lab's package, shared by the others |
-| `pkg/pagelib` | The frame around every page, shared with Vials |
-| `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt`, `sitemap.xml` and the View source copies in `source/` |
-| `apps/docsverify` | Compiles every example and runs its tests |
-| `apps/docsgen` | `std`, `packages`, `api`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
+| `pkg/manual` | Sidebar order, the changelog's data and the Lab's package, shared by the others |
+| `pkg/chrome` | The frame around every page, shared with Vials |
+| `apps/render` | The pages, search index, per-page Markdown, `llms.txt`, `sitemap.xml` and the View source copies in `source/` |
+| `apps/doctest` | Compiles every example and runs its tests |
+| `apps/extract` | `std`, `packages`, `api`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
 | `examples` | The API reference's examples, one file per page, as Blood that builds and runs: `blood run examples.std_time.main` |
 | `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
 | `apps/docsmcp` | The web server, the Lab's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
 
 The API reference pages, the Markdown renderer and the code highlighting come from [hemopedia](https://hemopedia.blooddocs.dev), which has [its own repository](https://github.com/dbettin/hemopedia).
 
-Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `pagelib.frame` draws the top bar, sidebar and footer with its views, and its `web.build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `pagelib.render` and `hemopedia`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
+Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `chrome.frame` draws the top bar, sidebar and footer with its views, and its `web.build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `chrome.render` and `hemopedia`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
 
 `gen/` holds pages generated from the installed compiler. Rebuild them with:
 
 ```sh
-blood run docsgen.main -- std    # the std reference
-blood run docsgen.main -- guide  # the blood guide cards
+blood run extract.main -- std    # the std reference
+blood run extract.main -- guide  # the blood guide cards
 ```
 
 ## Deploy
@@ -94,7 +94,7 @@ The tour is at `/tour/` on the docs. To serve it as the home page of its own nam
 
 `docsrelease SITE STATE` is meant to run every hour. It asks GitHub for Blood's newest release. When there's a new one, it installs it in `STATE`, regenerates `gen/` and runs every example on a copy of the site. If they all pass, it rebuilds the site and points `STATE/dist` at the new build. If any fail, the pages stay on the release before, with a notice on the changelog, until you install fixed sources and delete `STATE/held`. Each run also refreshes the changelog's list of commits that aren't released yet.
 
-Put the four binaries (`docsrelease`, `docsbuild`, `docsgen`, `docsverify`) in one folder, because `docsrelease` runs the others from its own. `docsbuild` reads `data/releases.json`, which `docsrelease` writes.
+Put the four binaries (`docsrelease`, `render`, `extract`, `doctest`) in one folder, because `docsrelease` runs the others from its own. `render` reads `data/releases.json`, which `docsrelease` writes.
 
 blood-web has no releases, so a [daily job](.github/workflows/blood-web.yml) follows its default branch instead. It runs CI with blood-web pinned to its newest commit. When CI passes, it opens a pull request from `follow-blood-web` with the new pin and blood-web's commits since the last one, or updates the open one. When CI fails, it opens an issue. Pull requests the job opens don't start CI again, because the job's run already tested that pin. Turn on "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings, or the job can't open them. To move the pin by hand, run `sh deploy/web-bump.sh [REV]`.
 

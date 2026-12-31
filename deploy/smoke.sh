@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: deploy/smoke.sh DOCSMCP   Run from the site folder, after docsbuild.
+# usage: deploy/smoke.sh DOCSMCP   Run from the site folder, after `blood run render.main`.
 # Starts the server and checks a page, its source, the tour, a playground build, an MCP search, an
 # MCP view_source and an MCP run, which needs wasmtime on the PATH or in $WASMTIME.
 set -eu

@@ -1,0 +1,277 @@
+namespace manual
+
+// data/releases.json: docsrelease writes it from the project's releases, render makes the
+// changelog page from it.
+
+/// An item whose signature changed.
+@derive(std.Json)
+pub struct Change { pub before: str, pub after: str }
+
+/// What a release did to the public API of one of the packages that come with Blood. The lists are
+/// item names; methods of a type that was added or removed whole aren't repeated.
+@derive(std.Json)
+pub struct Library {
+    pub name: str
+    pub is_new: bool = false
+    /// Its line in Blood's list of packages, for a new one.
+    pub about: str = ""
+    /// Blood's mark for its least tested packages, for a new one.
+    pub early: bool = false
+    pub added: Vec<str> = []
+    pub changed: Vec<str> = []
+    pub removed: Vec<str> = []
+}
+
+/// One release: its official notes as Markdown and what its api-diff.txt lists. The signatures are
+/// std's; the other packages have names only. The first release has no diff.
+@derive(std.Json)
+pub struct Release {
+    pub version: str
+    pub date: str
+    pub notes: str
+    pub has_diff: bool
+    pub added: Vec<str>
+    pub changed: Vec<Change>
+    pub removed: Vec<str>
+    /// Std modules the release before didn't have, such as `slot_map`.
+    pub new_std: Vec<str>
+    pub libraries: Vec<Library>
+    /// Packages whose code changed while their public API stayed the same.
+    pub inside: Vec<str>
+}
+
+@derive(std.Json)
+pub struct Commit { pub sha: str, pub date: str, pub title: str }
+
+/// What the development branch has that the newest release doesn't. `commits` holds the newest
+/// of the `total`.
+@derive(std.Json)
+pub struct Unreleased { pub branch: str, pub sha: str, pub date: str, pub total: u64, pub commits: Vec<Commit> }
+
+/// Newest release first. `held` says why the docs stay on an older release than the newest, or "".
+@derive(std.Json)
+pub struct History { pub releases: Vec<Release>, pub unreleased: Unreleased, pub held: str }
+
+/// Reads an api-diff.txt into `r`. Leaves out what only the diff's own formatting changed, such as
+/// a `pub` it stopped printing.
+pub fn read_diff(mut r: Release, diff: str) {
+    let part = ""
+    let before = ""
+    let added: Vec<str> = []
+    let removed: Vec<str> = []
+    let changed: Vec<Change> = []
+    for line in diff.lines() {
+        if line.starts_with("# initial release") { return }
+        if line.starts_with("# api-diff") { r.has_diff = true }
+        if line.starts_with("## ") {
+            part = line[3..line.len()].clone()
+            continue
+        }
+        if line.len() < 3 { continue }
+        let sign = line.byte(0)
+        if (sign != '-' && sign != '+') || line.byte(1) != ' ' { continue }
+        let sig = line[2..line.len()].clone()
+        if part.starts_with("Removed") {
+            removed.push(sig)
+        } else if part.starts_with("Added") {
+            added.push(sig)
+        } else if part.starts_with("Changed") {
+            if sign == '-' { before = sig } else { changed.push(Change { before: std.mem.take(mut before), after: sig }) }
+        }
+    }
+    // An impl has no name to match by, and 0.0.21 printed each of them in a new form.
+    let old_impls = impl_shapes(removed)
+    let new_impls = impl_shapes(added)
+    // A name in both lists changed its kind, such as a struct that became an enum.
+    let was: Map<str, str> = Map.new()
+    for sig in removed { if name_of(sig) is .Some(n) { was.insert(n, sig.clone()) } }
+    let still: Set<str> = Set.new()
+    for sig in added {
+        if name_of(sig) is .Some(n) {
+            if was.lookup(n) is .Some(old) {
+                changed.push(Change { before: old.clone(), after: sig.clone() })
+                let _ = still.insert(n)
+                continue
+            }
+        } else if old_impls.contains(shape(sig)) { continue }
+        note(mut r, .Added, sig)
+    }
+    for sig in removed {
+        if name_of(sig) is .Some(n) {
+            if still.contains(n) { continue }
+        } else if new_impls.contains(shape(sig)) { continue }
+        note(mut r, .Removed, sig)
+    }
+    for c in changed {
+        if shape(c.before) == shape(c.after) { continue }
+        if package_of(c.after) == "std" { r.changed.push(c.clone()) } else { note(mut r, .Changed, c.after) }
+    }
+    for l in mut r.libraries {
+        l.added = tops(l.added)
+        l.removed = tops(l.removed)
+    }
+    r.libraries.sort_by { a, b => a.name.cmp(b.name) }
+}
+
+/// Marks the packages in `now` that `before` lacks as new, and lists those whose folder changed
+/// without any change to their API. Both are package names with their folder's hash. `readme` is
+/// Blood's list of packages.
+pub fn read_packages(mut r: Release, before: Map<str, str>, now: Map<str, str>, readme: str) {
+    for (name, hash) in now.entries() {
+        let at = r.libraries.len()
+        for i in 0..r.libraries.len() { if r.libraries[i].name == name { at = i } }
+        if before.lookup(name) is .Some(old) {
+            if old != hash && at == r.libraries.len() && !is_internal(name) { r.inside.push(name.clone()) }
+            continue
+        }
+        if at == r.libraries.len() { r.libraries.push(Library { name: name.clone() }) }
+        r.libraries[at].is_new = true
+        for line in readme.lines() {
+            if !line.starts_with("- `$name`") { continue }
+            let colon = line.find(": ") catch { NotFound => continue }
+            r.libraries[at].early = line[0..colon].ends_with("(early)")
+            r.libraries[at].about = line[colon + 2..line.len()].clone()
+        }
+    }
+    r.inside.sort()
+    r.libraries.sort_by { a, b => a.name.cmp(b.name) }
+}
+
+@derive(Copy)
+priv enum Kind { Added, Changed, Removed }
+
+priv fn note(mut r: Release, kind: Kind, sig: str) {
+    let package = package_of(sig)
+    if package == "std" {
+        match kind { .Added => r.added.push(sig.clone()), .Removed => r.removed.push(sig.clone()), .Changed => {} }
+        return
+    }
+    let .Some(name) = name_of(sig) else { return }
+    if is_internal(package) || name.contains(".internal.") || name.contains(".tests.") { return }
+    let at = r.libraries.len()
+    for i in 0..r.libraries.len() { if r.libraries[i].name == package { at = i } }
+    if at == r.libraries.len() { r.libraries.push(Library { name: package }) }
+    match kind {
+        .Added => r.libraries[at].added.push(name),
+        .Changed => r.libraries[at].changed.push(name),
+        .Removed => r.libraries[at].removed.push(name),
+    }
+}
+
+/// The compiler's own packages, which programs don't use. `core` is the folder of `blood_core`.
+priv fn is_internal(package: str) -> bool { package == "blood_core" || package == "core" || package == "ws" }
+
+/// The names without those inside another one, such as the methods of a type that's listed too.
+/// Constants go last, because a page shows only the first few names.
+pub fn tops(names: [str]) -> Vec<str> {
+    let all: Set<str> = Set.new()
+    for n in names { let _ = all.insert(n.clone()) }
+    let out: Vec<str> = []
+    let constants: Vec<str> = []
+    for n in names {
+        let dot = n.len()
+        while dot > 0 && n.byte(dot - 1) != '.' { dot -= 1 }
+        if dot > 0 && all.contains(n[0..dot - 1]) { continue }
+        let last = n[dot..n.len()].clone()
+        if std.text.upper(last) == last { constants.push(n.clone()) } else { out.push(n.clone()) }
+    }
+    for n in constants { out.push(n.clone()) }
+    out
+}
+
+/// The name a signature declares, such as `bsqlite.ShmMap` in `linear struct bsqlite.ShmMap { ... }`;
+/// `.None` for an impl, and for a layer's version of a service operation (`fn http.PipeLane default ...`).
+pub fn name_of(sig: str) -> Option<str> {
+    if sig.starts_with("impl") || (sig.starts_with("fn ") && sig.contains(" default ")) { return .None }
+    for word in sig.replace("r#", "").split(" ") {
+        if !word.contains(".") { continue }
+        let s: [u8] = word
+        let end: u64 = 0
+        while end < s.len() && (hemopedia.text.is_word(s[end]) || s[end] == '.') { end += 1 }
+        return .Some(word[0..end].clone())
+    }
+    .None
+}
+
+/// The package a signature belongs to, or "" when it doesn't say. An impl of a std trait for a
+/// package's type belongs to the package.
+pub fn package_of(sig: str) -> str {
+    if name_of(sig) is .Some(n) { return n.split(".")[0].clone() }
+    let s: [u8] = sig
+    let found = ""
+    let i: u64 = 0
+    while i < s.len() {
+        let from = i
+        while i < s.len() && hemopedia.text.is_word(s[i]) { i += 1 }
+        if i > from && i < s.len() && s[i] == '.' && !is_digit(s[from]) {
+            let word = sig[from..i]
+            if word != "std" { return word.clone() }
+            found = "std"
+            while i < s.len() && (hemopedia.text.is_word(s[i]) || s[i] == '.') { i += 1 }
+        }
+        i += 1
+    }
+    found
+}
+
+priv fn impl_shapes(sigs: [str]) -> Set<str> {
+    let out: Set<str> = Set.new()
+    for sig in sigs { if name_of(sig) is .None { let _ = out.insert(shape(sig)) } }
+    out
+}
+
+/// What's left of a signature without the parts that api-diff.txt prints differently from one
+/// release to the next: `pub`, private fields, commas, the path before a name, and the brackets
+/// around a function type's parameters. Equal shapes mean nothing changed for a caller.
+pub fn shape(sig: str) -> str {
+    let clean = sig.replace("r#", "").replace("from {}", "")
+    let s: [u8] = clean
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let i: u64 = 0
+    while i < s.len() {
+        let c = s[i]
+        if !hemopedia.text.is_word(c) {
+            let point = c == '.' && i > 0 && is_digit(s[i - 1]) && i + 1 < s.len() && is_digit(s[i + 1])
+            if point || (c != ' ' && c != ',' && c != '|' && c != '(' && c != ')' && c != '.') { out.push_byte(c) }
+            i += 1
+            continue
+        }
+        let from = i
+        while i < s.len() && hemopedia.text.is_word(s[i]) { i += 1 }
+        let is_path = i + 1 < s.len() && s[i] == '.' && hemopedia.text.is_word(s[i + 1]) && !is_digit(c)
+        let word = clean[from..i]
+        if is_path || word == "pub" { continue }
+        if word == "priv" {
+            i = after_field(s, i)
+            continue
+        }
+        out.push_str(word)
+        out.push_byte(' ')
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn is_digit(b: u8) -> bool { b >= '0' && b <= '9' }
+
+/// Where the field starting at `i` ends: after its comma, or where the next field or the end of
+/// the struct is, because some releases print fields without commas.
+priv fn after_field(s: [u8], i: u64) -> u64 {
+    let at = std.bytes.find_byte(s, i, s.len(), ':') + 2
+    let depth: u64 = 0
+    while at < s.len() {
+        let c = s[at]
+        if depth == 0 && (c == ',' || c == '}') { return if c == ',' { at + 1 } else { at } }
+        if depth == 0 && c == ' ' && starts_field(s, at + 1) { return at }
+        if c == '(' || c == '[' || c == '{' || c == '<' { depth += 1 }
+        if (c == ')' || c == ']' || c == '}' || (c == '>' && s[at - 1] != '-')) && depth > 0 { depth -= 1 }
+        at += 1
+    }
+    s.len()
+}
+
+priv fn starts_field(s: [u8], from: u64) -> bool {
+    let at = from
+    while at < s.len() && hemopedia.text.is_word(s[at]) { at += 1 }
+    let word = s[from..at]
+    at > from && ((at < s.len() && s[at] == ':') || word == b"pub" || word == b"priv")
+}

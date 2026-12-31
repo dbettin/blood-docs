@@ -2,23 +2,23 @@
 /// build endpoint, on the same port as MCP. `SiteFiles` hands /mcp to the MCP endpoint.
 namespace docsmcp.site
 
-const MAX_PROGRAM: u64 = 32768
+priv const MAX_PROGRAM: u64 = 32768
 /// The largest request body the server reads; longer programs get 413 from MAX_PROGRAM.
 pub const MAX_BODY: u64 = 1048576
-const COMPILE_TIMEOUT_NS: u64 = 25_000_000_000
+priv const COMPILE_TIMEOUT_NS: u64 = 25_000_000_000
 /// Compiling evaluates `const` initializers, so a program can loop or allocate inside the
 /// compiler. `prlimit` caps it at 20 s of CPU and 3 GB of memory.
-const LIMITS: [str; 3] = ["--cpu=20", "--as=3221225472", "--"]
+priv const LIMITS: [str; 3] = ["--cpu=20", "--as=3221225472", "--"]
 /// Builds and MCP requests running or waiting at once; the server answers 503 past this.
 pub const MAX_BUILDS: u64 = 8
 /// Builds running or waiting for their turn; past this a build is refused as busy.
-const MAX_QUEUE: u64 = 4
+priv const MAX_QUEUE: u64 = 4
 /// The threads that run builds and MCP requests. A waiting build holds its thread, so there are
 /// two more than MAX_QUEUE to answer MCP searches while programs compile.
 pub const WORKERS: u64 = MAX_QUEUE + 2
-const TOO_SLOW: str = "compile stopped: it took too much time or memory"
-const MAX_LOG: u64 = 1048576
-const NOT_FOUND: str = "<p>Not found. <a href=\"/\">Back to the docs</a></p>"
+priv const TOO_SLOW: str = "compile stopped: it took too much time or memory"
+priv const MAX_LOG: u64 = 1048576
+priv const NOT_FOUND: str = "<p>Not found. <a href=\"/\">Back to the docs</a></p>"
 
 /// The content type for a file name, by extension.
 pub fn content_type(path: str) -> str {
@@ -83,7 +83,7 @@ pub fn byte_range(header: str, size: u64) -> Option<(u64, u64)> {
     .Some((start, std.num.min(last + 1, size)))
 }
 
-fn whole_number(digits: str) -> Option<u64> {
+priv fn whole_number(digits: str) -> Option<u64> {
     if digits.is_empty() { return .None }
     for i in 0..digits.len() { if !is_digit(digits.byte(i)) { return .None } }
     let n = std.num.parse_u64(digits) catch {
@@ -93,9 +93,9 @@ fn whole_number(digits: str) -> Option<u64> {
     .Some(n)
 }
 
-fn is_dot(seg: str) -> bool { seg == "." || seg == "%2e" || seg == "%2E" }
+priv fn is_dot(seg: str) -> bool { seg == "." || seg == "%2e" || seg == "%2E" }
 
-fn is_dot_dot(seg: str) -> bool {
+priv fn is_dot_dot(seg: str) -> bool {
     if seg.len() != 2 && seg.len() != 4 && seg.len() != 6 { return false }
     let low = seg.replace("%2E", "%2e")
     low == ".." || low == ".%2e" || low == "%2e." || low == "%2e%2e"
@@ -185,14 +185,14 @@ pub fn strip_namespace(code: str) -> str {
     code.clone()
 }
 
-fn is_space(c: u8) -> bool { c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 0x0b || c == 0x0c }
+priv fn is_space(c: u8) -> bool { c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 0x0b || c == 0x0c }
 
-fn is_digit(c: u8) -> bool { c >= '0' && c <= '9' }
+priv fn is_digit(c: u8) -> bool { c >= '0' && c <= '9' }
 
-fn is_word(c: u8) -> bool { is_digit(c) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '.' }
+priv fn is_word(c: u8) -> bool { is_digit(c) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '.' }
 
 /// `n - 2`, at least 1, for a run of digits; the digits unchanged if they don't fit a u64.
-fn shift_line(digits: str) -> str {
+priv fn shift_line(digits: str) -> str {
     let n = std.num.parse_u64(digits) catch {
         std.Malformed { .. } => return digits.clone(),
         std.Overflow { .. } => return digits.clone(),
@@ -249,7 +249,7 @@ pub fn clean_log(raw: str) -> str {
 }
 
 /// The number of UTF-16 units in `s`, which is what the JS limit counts.
-fn utf16_len(s: str) -> u64 {
+priv fn utf16_len(s: str) -> u64 {
     let n: u64 = 0
     for c in s.chars() { n += if c >= 0x10000 { 2 } else { 1 } }
     n
@@ -258,14 +258,14 @@ fn utf16_len(s: str) -> u64 {
 /// Where and with what playground programs are built: `env` is the compiler's environment, and
 /// `wasmtime` the runtime that runs them for MCP clients.
 /// `packages` is the file listing the community packages a program may add
-/// (`docslib.PlayPackages` as JSON), which docsrelease writes once it has fetched them, or "".
+/// (`manual.PlayPackages` as JSON), which docsrelease writes once it has fetched them, or "".
 pub struct Play { pub dir: str, pub blood: str, pub env: Vec<str>, pub wasmtime: str = "wasmtime", pub packages: str = "" }
 
 /// The community packages `play` offers: its list, or none when it has no list or can't read it.
-pub fn play_packages(play: Play) -> Vec<docslib.PlayPackage> needs { std.sys.Fs } {
+pub fn play_packages(play: Play) -> Vec<manual.PlayPackage> needs { std.sys.Fs } {
     if play.packages == "" { return [] }
     let text = std.sys.Fs.read_text(play.packages) catch { std.sys.IoError { .. } => return [], std.Malformed { .. } => return [] }
-    let list: docslib.PlayPackages = std.json.decode(text) catch { std.json.Bad { .. } => return [] }
+    let list: manual.PlayPackages = std.json.decode(text) catch { std.json.Bad { .. } => return [] }
     list.packages
 }
 
@@ -276,11 +276,11 @@ pub enum Built { Wasm(Vec<u8>), Refused(str), Busy }
 pub const MAX_OUTPUT: u64 = 65536
 /// A run gets 5 seconds, as in the browser, and 128 MB of memory. `--fsize` stops it once a
 /// stream's file passes MAX_OUTPUT. The outer timeout also covers wasmtime compiling the module.
-const RUN_LIMITS: [str; 3] = ["--cpu=10", "--fsize=65536", "--"]
-const RUN_FLAGS: [str; 9] = ["run", "-C", "cache=n", "-W", "max-memory-size=134217728", "-W", "timeout=5s", "-W", "unknown-imports-trap=y"]
-const RUN_TIMEOUT_NS: u64 = 15_000_000_000
-const SIGXCPU: u8 = 24
-const SIGXFSZ: u8 = 25
+priv const RUN_LIMITS: [str; 3] = ["--cpu=10", "--fsize=65536", "--"]
+priv const RUN_FLAGS: [str; 9] = ["run", "-C", "cache=n", "-W", "max-memory-size=134217728", "-W", "timeout=5s", "-W", "unknown-imports-trap=y"]
+priv const RUN_TIMEOUT_NS: u64 = 15_000_000_000
+priv const SIGXCPU: u8 = 24
+priv const SIGXFSZ: u8 = 25
 
 /// How a program run for an MCP client ended. `status` is `ok`, `exit` (a code other than 0),
 /// `timeout`, `output_limit`, `trap` or `unavailable` (this server has no wasmtime).
@@ -308,7 +308,7 @@ pub shareable service Builder {
     /// Builds `code` and runs it under wasmtime.
     fn run(code: str, deps: [str]) -> Ran fails { std.sys.IoError }
     /// The community packages a program may add.
-    fn packages() -> Vec<docslib.PlayPackage>
+    fn packages() -> Vec<manual.PlayPackage>
 }
 
 /// The builder for `play`, with one lock around each build and run, and at most MAX_QUEUE of them
@@ -339,11 +339,11 @@ pub layer Builds(move play: Play): Builder needs { std.sys.Fs, std.sys.Process }
         }
     }
 
-    fn packages() -> Vec<docslib.PlayPackage> { play_packages(play) }
+    fn packages() -> Vec<manual.PlayPackage> { play_packages(play) }
 }
 
 /// The text a file holds, cut to MAX_OUTPUT bytes, or "" when there is none.
-fn output_of(path: str) -> str needs { std.sys.Fs } {
+priv fn output_of(path: str) -> str needs { std.sys.Fs } {
     let bytes = std.sys.Fs.read(path) catch { std.sys.IoError { .. } => return "" }
     let n = std.num.min(bytes.len(), MAX_OUTPUT)
     std.text.from_utf8_lossy(bytes.view_of()[0..n])
@@ -391,7 +391,7 @@ pub fn run_of(exit: std.sys.Exit, timed_out: bool, stdout: str, stderr: str, ms:
 
 /// Runs the `play.wasm` that `compile` just wrote, with no files, network or environment, its
 /// stdout and stderr each capped at MAX_OUTPUT.
-fn run_wasm(play: Play) -> Run needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+priv fn run_wasm(play: Play) -> Run needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
     let out_file = std.path.join(play.dir, "run.out")
     let err_file = std.path.join(play.dir, "run.err")
     for f in [out_file.clone(), err_file.clone()] { if std.sys.Fs.exists(f)? { std.sys.Fs.remove(f)? } }
@@ -416,16 +416,16 @@ fn run_wasm(play: Play) -> Run needs { std.sys.Fs, std.sys.Process } fails { std
 }
 
 /// Writes the program, or its tests as one, into the sandboxed `play` package and builds it to
-/// wasm32-wasip1. `deps` are the packages it adds, already checked by `docslib.play_deps`.
+/// wasm32-wasip1. `deps` are the packages it adds, already checked by `manual.play_deps`.
 pub fn compile(play: Play, code: str, deps: [str]) -> Built needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
     std.sys.Fs.make_dir_all(play.dir)?
     // Every build shares the folder: a lock file from the last one must not carry over.
     let lock = std.path.join(play.dir, "package.lock")
     if std.sys.Fs.exists(lock)? { std.sys.Fs.remove(lock)? }
-    std.sys.write_text(std.path.join(play.dir, "package.blood"), docslib.play_manifest(deps, play_packages(play)))?
-    std.sys.write_text(std.path.join(play.dir, "main.blood"), "namespace play\n\n${docslib.playable(strip_namespace(code))}")?
+    std.sys.write_text(std.path.join(play.dir, "package.blood"), manual.play_manifest(deps, play_packages(play)))?
+    std.sys.write_text(std.path.join(play.dir, "main.blood"), "namespace play\n\n${manual.playable(strip_namespace(code))}")?
     // `build` looks only at what `main` reaches, so `check` goes first to find the other mistakes.
-    for step in docslib.play_steps(deps) {
+    for step in manual.play_steps(deps) {
         let cmd = std.sys.command("prlimit")
         for a in LIMITS { std.sys.arg(mut cmd, a) }
         std.sys.arg(mut cmd, play.blood)
@@ -450,22 +450,22 @@ pub fn compile(play: Play, code: str, deps: [str]) -> Built needs { std.sys.Fs, 
     .Wasm(std.sys.Fs.read(std.path.join(play.dir, "play.wasm"))?)
 }
 
-fn not_found() -> http.Response {
+priv fn not_found() -> http.Response {
     http.Response.bytes(404, std.bytes.of_str(NOT_FOUND)).with_content_type("text/html")
 }
 
 /// Why the playground won't take `code` with the packages `deps_header` names (its
 /// `X-Blood-Deps`, comma-separated) and the community packages in `community`: the HTTP status
 /// and the reason, or the packages.
-pub fn checked(code: str, deps_header: str, community: [docslib.PlayPackage]) -> Result<Vec<str>, (u16, str)> {
-    let .Some(deps) = docslib.play_deps(deps_header, community) else {
+pub fn checked(code: str, deps_header: str, community: [manual.PlayPackage]) -> Result<Vec<str>, (u16, str)> {
+    let .Some(deps) = manual.play_deps(deps_header, community) else {
         let names: Vec<str> = []
         for p in community { names.push(p.name.clone()) }
         let extra = if names.is_empty() { "" } else { ", or these community packages: ${std.text.join(names, ", ")}" }
-        return .Err((422, "X-Blood-Deps takes up to ${docslib.MAX_PLAY_DEPS} of Blood's own packages that need no capabilities: ${std.text.join(docslib.PLAY_DEPS.to_vec(), ", ")}$extra"))
+        return .Err((422, "X-Blood-Deps takes up to ${manual.MAX_PLAY_DEPS} of Blood's own packages that need no capabilities: ${std.text.join(manual.PLAY_DEPS.to_vec(), ", ")}$extra"))
     }
     if utf16_len(code) > MAX_PROGRAM { return .Err((413, "program too long (32 KB max)")) }
-    let why = docslib.refusal(code)
+    let why = manual.refusal(code)
     if why != "" { return .Err((422, why)) }
     .Ok(deps)
 }
@@ -515,7 +515,7 @@ pub fn for_host(host: str, fallback: str, pairs: [(str, str)]) -> str {
 
 /// A file for `req` from its host's folder, falling back to `dist`, or the not-found page. A host
 /// name in `moves` sends every path to the same path on its new name.
-fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)], moves: [(str, str)]) -> http.Response needs { std.sys.Fs } {
+priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)], moves: [(str, str)]) -> http.Response needs { std.sys.Fs } {
     let host = req.header("host") ?? ""
     let raw = std.text.from_utf8_lossy(req.path())
     let query = std.text.from_utf8_lossy(req.query())
@@ -533,11 +533,11 @@ fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [
     // A home page on Vials isn't in `dist`, so the browser goes there instead.
     if path.starts_with("https://") { return http.Response.text(302, "").with_header("location", path) }
     if path.contains("\u{0}") { return not_found() }
-    // docsbuild writes a compressed copy beside large files.
+    // render writes a compressed copy beside large files.
     if !path.ends_with(".gz") && (req.header("accept-encoding") ?? "").contains("gzip") {
         let packed = std.sys.Fs.read("$dist$path.gz") ?? [] // most files have none
         if !packed.is_empty() {
-            return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", docslib.cache_control(path))
+            return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", manual.cache_control(path))
         }
     }
     // A host with its own folder still gets the docs' files it doesn't have, such as /mcp.html.
@@ -551,15 +551,15 @@ fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [
             if start >= size {
                 return http.Response.bytes(416, []).with_header("content-range", "bytes */$size")
             }
-            return http.Response.bytes(206, body.slice(start, end)).with_content_type(content_type(path)).with_header("content-range", "bytes $start-${end - 1}/$size").with_header("accept-ranges", "bytes").with_header("cache-control", docslib.cache_control(path))
+            return http.Response.bytes(206, body.slice(start, end)).with_content_type(content_type(path)).with_header("content-range", "bytes $start-${end - 1}/$size").with_header("accept-ranges", "bytes").with_header("cache-control", manual.cache_control(path))
         },
         .None => {},
     }
-    http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("accept-ranges", "bytes").with_header("cache-control", docslib.cache_control(path))
+    http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("accept-ranges", "bytes").with_header("cache-control", manual.cache_control(path))
 }
 
-const ROUTE_BUILD: u32 = 1
-const ROUTE_MCP: u32 = 3
+priv const ROUTE_BUILD: u32 = 1
+priv const ROUTE_MCP: u32 = 3
 
 /// Runs on the reactor thread: every request except POST /api/build and POST to `mcp_path`,
 /// which go to the workers so a compile never holds up the site. Wraps the MCP endpoint (the

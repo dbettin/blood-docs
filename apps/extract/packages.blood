@@ -1,0 +1,177 @@
+namespace extract
+
+// Vials' reference in packages/gen/pkg/, from a checkout of the Blood repository at
+// a release's tag: one page per folder of pkg/, with the README of each package in it and every
+// public item, each with its example from examples/pkg/ when it has one.
+
+priv const REPO: str = "https://github.com/anomalyco/blood"
+
+/// A package under pkg/: its folder from the repository root and its manifest name.
+pub struct Pkg {
+    pub dir: str
+    pub name: str
+}
+
+/// The packages in `dir` (from the repository root) and the folders below it, parents first.
+/// Example and test packages are left out.
+priv fn find_packages(repo: str, dir: str, mut out: Vec<Pkg>) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let here = std.path.join(repo, dir)
+    let manifest = std.path.join(here, "package.blood")
+    if std.sys.Fs.exists(manifest)? {
+        let name = hemopedia.gen.manifest_name(std.sys.Fs.read_text(manifest)?)
+        out.push(Pkg { dir: dir.clone(), name })
+    }
+    for e in std.sys.Fs.list(here)? {
+        if e.kind is .Dir && !e.name.starts_with(".") && e.name != "examples" && !e.name.ends_with("tests") {
+            find_packages(repo, "$dir/${e.name}", mut out)?
+        }
+    }
+}
+
+/// What pkg/README.md says about each package, from lines like "- `a`, `a.b` (early): About it".
+pub fn package_abouts(readme: str) -> Map<str, str> {
+    let out: Map<str, str> = Map.new()
+    for line in readme.lines() {
+        if !line.starts_with("- `") { continue }
+        let colon = line.find(": ") catch { NotFound => continue }
+        let head = line[2..colon].clone()
+        let about = line[colon + 2..line.len()].trim()
+        let early = if head.contains("(early)") { "Early. " } else { "" }
+        let parts = head.split("`")
+        let i: u64 = 1
+        while i < parts.len() {
+            out.insert(parts[i].clone(), "$early${capital(about)}.")
+            i += 2
+        }
+    }
+    out
+}
+
+priv fn capital(s: str) -> str {
+    if s.is_empty() || !(s.byte(0) >= 'a' && s.byte(0) <= 'z') { return s.clone() }
+    "${std.text.upper(s[0..1])}${s[1..s.len()]}"
+}
+
+/// A README's Markdown for the page: its title goes, headings move `down` a level when set, Blood
+/// blocks are shown without being compiled, and links that are relative to `dir` point at the
+/// package's page here or at the repository.
+pub fn readme_body(text: str, dir: str, down: bool, tag: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len() + 1024)
+    let fence = false
+    let titled = false
+    for line in text.lines() {
+        if line.trim().starts_with("```") {
+            fence = !fence
+            out.push_str(if fence && line.trim() == "```blood" { line.replace("```blood", "```blood show") } else { line.clone() })
+        } else if fence {
+            out.push_str(line)
+        } else if !titled && line.starts_with("# ") {
+            titled = true
+            continue
+        } else if down && line.starts_with("#") {
+            out.push_str("#")
+            out.push_str(relink(line, dir, tag))
+        } else {
+            out.push_str(relink(line, dir, tag))
+        }
+        out.push_byte('\n')
+    }
+    hemopedia.gen.trim(std.text.from_utf8_lossy(out.view_of()))
+}
+
+/// `line` with each `](relative)` link target rewritten.
+priv fn relink(line: str, dir: str, tag: str) -> str {
+    let out = ""
+    let at: u64 = 0
+    loop {
+        let open = line.find_from("](", at) catch { NotFound => break }
+        let close = line.find_from(")", open) catch { NotFound => break }
+        out.push(line[at..open + 2])
+        out.push(link_target(line[open + 2..close].clone(), dir, tag))
+        at = close
+    }
+    out.push(line[at..line.len()])
+    out
+}
+
+/// Where a README link in `dir` leads: `../sql/README.md` in pkg/pg is this site's `pkg-sql`.
+pub fn link_target(target: str, dir: str, tag: str) -> str {
+    if target.starts_with("#") || target.contains("://") || target.starts_with("mailto:") { return target.clone() }
+    let cut = target.find("#") ?? target.len()
+    let hash = target[cut..target.len()].clone()
+    let path = std.path.normalize(std.path.join(dir, target[0..cut].clone()))
+    let parts = path.split("/")
+    if parts[0] == "pkg" && (parts.len() == 2 || (parts.len() == 3 && parts[2] == "README.md")) && parts[1] != "README.md" {
+        return "pkg-${parts[1]}"
+    }
+    let last = parts[parts.len() - 1].clone()
+    let kind = if last.contains(".") && !last.starts_with(".") { "blob" } else { "tree" }
+    "$REPO/$kind/$tag/$path$hash"
+}
+
+/// Writes packages/gen/pkg/ under the repository `root` from the checkout `repo` of Blood's
+/// repository at the tag of the `blood` that runs; returns the summary line.
+pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, hemopedia.gen.Failed } {
+    let version = hemopedia.gen.trim(hemopedia.gen.run_blood(["--version"], repo, true)?).split(" (")[0].replace("blood ", "")
+    let tag = "v$version"
+    // One folder at a time: mapping all of pkg/ at once needs more memory than this machine has.
+    let all: Vec<hemopedia.gen.Item> = []
+    let dirs: Vec<str> = []
+    for e in std.sys.Fs.list(std.path.join(repo, "pkg"))? { if e.kind is .Dir && !e.name.starts_with(".") { dirs.push(e.name.clone()) } }
+    dirs.sort()
+    for d in dirs {
+        let raw = hemopedia.gen.run_blood(["--json", "map", "--sig", "--docs", "pkg/$d", "--limit", "200000"], repo, false)?
+        for it in hemopedia.gen.read_items(raw)? { all.push(it.clone()) }
+        std.sys.Stdio.eprintln("mapped pkg/$d")
+    }
+    let g = hemopedia.gen.group(hemopedia.gen.add_members(all, repo)?, { x => area_page("pkg", x) }, reference.std_links(root)?)
+    let abouts = package_abouts(std.sys.Fs.read_text(std.path.join(repo, "pkg/README.md"))?)
+    let out = std.path.join(root, "packages/gen/pkg")
+    let lines: Map<str, u64> = Map.new()
+    hemopedia.gen.add_tree(mut lines, repo, "pkg")?
+    let src = hemopedia.gen.Source { repo: REPO, rev: tag.clone(), lines }
+    hemopedia.gen.fresh_dir(out)?
+    let rows: Vec<str> = []
+    let slugs: Vec<str> = ["package-reference"]
+    let total: u64 = 0
+    for slug in g.pages {
+        let .Some(xs) = g.items.get_view(slug) else { continue }
+        let a = slug[4..slug.len()].clone()
+        let pkgs: Vec<Pkg> = []
+        find_packages(repo, "pkg/$a", mut pkgs)?
+        if pkgs.is_empty() { continue }
+        let top = pkgs[0].name.clone()
+        let about = abouts.lookup(top) ?? "The $top package."
+        let count = hemopedia.gen.count_real(xs.view_of())
+        let examples = hemopedia.gen.read_examples(std.path.join(root, "examples/pkg/$a.blood"), top)?
+        let md = hemopedia.gen.front_matter(top, "$about $count public items.")
+        md.push("```sh\nblood pkg add $top\n```\n\n")
+        md.push("This page has the README from [pkg/$a]($REPO/tree/$tag/pkg/$a) at $tag, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site")
+        md.push(if examples.is_empty() { ".\n\n" } else { "; the examples under the items were, and you can run them.\n\n" })
+        if pkgs.len() > 1 {
+            md.push("| Package | What it does |\n|---|---|\n")
+            for p in pkgs { md.push("| `${p.name}` | ${abouts.lookup(p.name) ?? ""} |\n") }
+            md.push("\n")
+        }
+        for i in 0..pkgs.len() {
+            let p = pkgs[i].clone()
+            let readme = std.path.join(std.path.join(repo, p.dir), "README.md")
+            if !std.sys.Fs.exists(readme)? { continue }
+            if i > 0 { md.push("## ${p.name}\n\n") }
+            md.push("${readme_body(std.sys.Fs.read_text(readme)?, p.dir, i > 0, tag)}\n\n")
+        }
+        md.push("## API\n\nGenerated with `blood map` and `blood show` from blood $version. Parameters borrow unless the signature says `mut` or `move`.\n\n")
+        md.push(hemopedia.gen.item_sections(xs.clone(), g.home, src, examples, true))
+        hemopedia.gen.write(std.path.join(out, "pkg-$a.md"), md)?
+        rows.push("| [$top](pkg-$a) | $about | $count |")
+        slugs.push("pkg-$a")
+        total += count
+    }
+    let overview = hemopedia.gen.front_matter("Package reference", "Every package that ships with Blood, with its README and all $total public items.")
+    overview.push("Blood's own packages live in its repository and are versioned with the compiler. [First-party packages](batteries) sorts them by what they're for. Add one with `blood pkg add NAME`, and look things up offline with `blood map 'NAME.*' --docs`.\n\n")
+    overview.push("Packages marked early have had the least testing. Blood's cryptography and TLS are **unaudited**, so don't use them in production.\n\n")
+    overview.push("| Package | What it does | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n")
+    hemopedia.gen.write(std.path.join(out, "package-reference.md"), overview)?
+    hemopedia.gen.write_index(out, slugs, g.rows)?
+    "wrote ${rows.len()} package pages and package-reference.md ($total items) to packages/gen/pkg/"
+}

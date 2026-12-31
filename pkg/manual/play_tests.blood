@@ -1,0 +1,46 @@
+namespace manual
+
+test "X-Blood-Deps takes only listed packages, each once, at most four" {
+    assert play_deps("", []) == .Some([])
+    assert play_deps(" csv , toml,csv", []) == .Some(["csv", "toml"])
+    assert play_deps("csv, http", []) == .None
+    assert play_deps("csv\"\n    caps: [.Net]", []) == .None
+    assert play_deps("csv,toml,yaml,xml,zip", []) == .None
+    assert play_deps("csv,toml,yaml,xml", []) is .Some(_)
+}
+
+test "the play manifest adds deps without capabilities, and locks first when it has any" {
+    assert !play_manifest([], []).contains("deps")
+    let m = play_manifest(["csv"], [])
+    assert m.contains("    caps: [.Stdio]\n")
+    assert m.contains("    deps: [\n        Dep { name: \"csv\", source: .Blood }\n    ]\n}\n")
+    assert play_steps([]) == ["check", "build play.main --target wasm32-wasip1 -o play.wasm"]
+    assert play_steps(["csv"])[0] == "pkg lock"
+}
+
+test "a community package comes from its commit, with capabilities the sandbox can't use" {
+    let mcp = PlayPackage { name: "bloody_mcp", url: "https://github.com/dbettin/bloody-mcp.git", rev: "13d7dd8", path: "pkg/bloody_mcp", deps: ["jsonrpc", "csv", "http"] }
+    assert play_deps("bloody_mcp, csv", [mcp.clone()]) == .Some(["bloody_mcp", "csv"])
+    assert play_deps("bloody_mcp.http", [mcp.clone()]) == .None
+    let m = play_manifest(["csv", "bloody_mcp"], [mcp.clone()])
+    assert m.contains("    caps: [.Stdio, .Clock, .Random, .Scheduler]\n")
+    // Its own deps of Blood's come along, once each, and only ones from PLAY_DEPS.
+    assert m.contains("    deps: [\n        Dep { name: \"bloody_mcp\", source: .Git { url: \"https://github.com/dbettin/bloody-mcp.git\", rev: \"13d7dd8\", path: \"pkg/bloody_mcp\" }, caps: [.Clock, .Random, .Scheduler] }\n        Dep { name: \"csv\", source: .Blood }\n        Dep { name: \"jsonrpc\", source: .Blood }\n    ]\n")
+    assert !m.contains("\"http\"")
+    // A name that isn't on the list never reaches the manifest.
+    assert !play_manifest(["evil"], [mcp.clone()]).contains("evil")
+}
+
+test "the community packages a community package uses get a Grant, one each, along the chain" {
+    let base = PlayPackage { name: "mcp", url: "https://github.com/d/mcp.git", rev: "r1", path: "pkg/mcp" }
+    let ext = PlayPackage { name: "mcp.ext", url: "https://github.com/d/mcp.git", rev: "r1", path: "pkg/mcp/ext", uses: ["mcp"] }
+    let docs = PlayPackage { name: "docs", url: "https://github.com/e/docs.git", rev: "r2", uses: ["mcp.ext", "mcp"] }
+    let all = [base, ext, docs]
+    assert !play_manifest(["mcp"], all).contains("grants")
+    let one = play_manifest(["mcp.ext"], all)
+    assert one.contains("    grants: [\n        Grant { via: [\"mcp.ext\", \"mcp\"], source: .Git { url: \"https://github.com/d/mcp.git\", path: \"pkg/mcp\" }, caps: [.Clock, .Random, .Scheduler] }\n    ]\n}\n")
+    // Two levels down, the chain names each step, and `mcp` gets one Grant though two paths reach it.
+    let two = play_manifest(["docs"], all)
+    assert two.contains("        Grant { via: [\"docs\", \"mcp.ext\"], source: .Git { url: \"https://github.com/d/mcp.git\", path: \"pkg/mcp/ext\" }, caps: [.Clock, .Random, .Scheduler] }\n        Grant { via: [\"docs\", \"mcp.ext\", \"mcp\"], source: .Git { url: \"https://github.com/d/mcp.git\", path: \"pkg/mcp\" }, caps: [.Clock, .Random, .Scheduler] }\n    ]\n")
+    assert two.split("Grant {").len() == 3
+}

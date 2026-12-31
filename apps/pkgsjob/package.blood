@@ -1,15 +1,15 @@
 /// `pkgsjob`: refreshes Vials in place, for an hourly timer on the host.
-/// `blood run -- SITE CHECKOUT CACHE SRC DIST`. It runs `git` and `gh` through pkgsgen, and never
-/// compiles or runs the packages it reads, except that apidocs runs `blood map` on the
+/// `blood run -- SITE CHECKOUT CACHE SRC DIST`. It runs `git` and `gh` through scout, and never
+/// compiles or runs the packages it reads, except that reference runs `blood map` on the
 /// repositories in data/api-docs.txt for their API pages.
 Package {
     name: "pkgsjob"
     src: "."
     entry: "pkgsjob.main"
     deps: [
-        Dep { name: "pkglib" }
-        Dep { name: "pkgsgen" }
-        Dep { name: "apidocs", caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "listing" }
+        Dep { name: "scout" }
+        Dep { name: "reference", caps: [.Env, .Fs, .Process, .Stdio] }
         Dep { name: "pkgsbuild", caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }
