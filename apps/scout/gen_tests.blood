@@ -110,6 +110,33 @@ test "a package whose path can't be a page is left out" {
     assert !page_safe("a/Aux/b") && !page_safe("a/con.txt") && !page_safe("a/COM1") && page_safe("a/com0")
 }
 
+test "a clone marked under an earlier name keeps its marker" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.new()?
+        defer tmp.close_quiet()
+        let old = tmp.join("old")?
+        std.sys.Fs.make_dir_all(std.path.join(old, "src"))?
+        std.sys.write_text(std.path.join(old, "README.md"), "# r\n")?
+        std.sys.write_text(std.path.join(old, "lib.blood"), "fn a() {}\n")?
+        std.sys.write_text(std.path.join(old, ".pkgsgen-commit"), "abc\n2026-12-31\n")?
+        adopt_mark(old)?
+        assert std.sys.Fs.read_text(std.path.join(old, CLONE_MARK))? == "abc\n2026-12-31\n"
+        assert !std.sys.Fs.exists(std.path.join(old, ".pkgsgen-commit"))?
+        assert std.sys.Fs.exists(std.path.join(old, "README.md"))? && std.sys.Fs.exists(std.path.join(old, "src"))?
+
+        // Source files alone are no marker, and a current marker stays as it is.
+        let bare = tmp.join("bare")?
+        std.sys.Fs.make_dir_all(bare)?
+        std.sys.write_text(std.path.join(bare, "Notes.MD"), "n\n")?
+        adopt_mark(bare)?
+        assert !std.sys.Fs.exists(std.path.join(bare, CLONE_MARK))?
+        std.sys.write_text(std.path.join(bare, CLONE_MARK), "new\n")?
+        std.sys.write_text(std.path.join(bare, ".pkgsgen-commit"), "old\n")?
+        adopt_mark(bare)?
+        assert std.sys.Fs.read_text(std.path.join(bare, CLONE_MARK))? == "new\n"
+    }
+}
+
 priv fn named(name: str, program: bool) -> Manifest {
     Manifest { name: name.clone(), doc: "", program, caps: [], caps_open: false, deps: [], native: false }
 }

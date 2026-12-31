@@ -301,10 +301,26 @@ priv fn repo_facts(names: [str]) -> Vec<RepoFacts> needs { std.sys.Process, std.
 /// The file in a cached clone that records its commit and that commit's date, one per line.
 pub const CLONE_MARK: str = ".scout-commit"
 
+/// Gives a clone's marker its current name when it has one under an earlier name, such as
+/// `.pkgsgen-commit`. A clone keeps only folders and `.blood` and `.md` files, so any other file
+/// at its root is a marker this scan wrote. Without this, renaming CLONE_MARK made the next scan
+/// clone every repository again, about 5 GB more on disk.
+pub fn adopt_mark(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let mark = std.path.join(dir, CLONE_MARK)
+    if !std.sys.Fs.exists(dir)? || std.sys.Fs.exists(mark)? { return }
+    for e in std.sys.Fs.list(dir)? {
+        if e.kind is .File && !is_source_file(e.name) {
+            std.sys.Fs.rename(std.path.join(dir, e.name), mark)?
+            return
+        }
+    }
+}
+
 /// Clones `full` at its default branch into `dir`, unless that commit is already there, and
 /// returns the commit's date. The clone keeps only what the scan and the source browser read,
 /// `.blood` and `.md` files and the folders, so the cache stays near the size of the snapshot.
 priv fn fetch_repo(full: str, oid: str, dir: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Failed } {
+    adopt_mark(dir)?
     let mark = std.path.join(dir, CLONE_MARK)
     if std.sys.Fs.exists(mark)? {
         // A marker that isn't text just means the clone is made again.
@@ -365,6 +381,7 @@ priv const LEFT_OUT_RULES: str = "left out: no packages, over 100, a copy of Blo
 /// Empties the clone of a repository the site leaves out, keeping its marker so an unchanged
 /// repository isn't cloned again while the rules stay the same.
 priv fn empty_clone(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    adopt_mark(dir)?
     for e in std.sys.Fs.list(dir)? {
         if e.name == CLONE_MARK { continue }
         let path = std.path.join(dir, e.name)
