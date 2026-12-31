@@ -19,7 +19,9 @@ mkdir "$dir/site"
 printf '{"pages":["index"],"items":[["demo.greet","index.html#demo-greet","pub fn demo.greet() // Says hello."]]}' > "$dir/site/index.json"
 printf -- '---\ntitle: demo\ndescription: A demo.\n---\n\n## demo.greet\n\nSays hello.\n' > "$dir/site/index.md"
 printf '<!doctype html><title>demo site</title>\n' > "$dir/site/index.html"
-DOCS_HOSTS=localhost,sdk.localhost,oldsdk.localhost SITES=sdk.localhost=$dir/site,oldsdk.localhost=$dir/site TOUR_HOSTS=tour.localhost PLAY_HOSTS=play.localhost MOVED_HOSTS=old.localhost=new.localhost,oldsdk.localhost=sdk.localhost "$1" site "$port" dist & server=$!
+# The live server serves dist through a symlink to the current build, so this one does too.
+ln -s "$PWD/dist" "$dir/dist"
+DOCS_HOSTS=localhost,sdk.localhost,oldsdk.localhost SITES=sdk.localhost=$dir/site,oldsdk.localhost=$dir/site TOUR_HOSTS=tour.localhost PLAY_HOSTS=play.localhost MOVED_HOSTS=old.localhost=new.localhost,oldsdk.localhost=sdk.localhost "$1" site "$port" "$dir/dist" & server=$!
 trap 'kill $server; rm -rf "$dir"' EXIT
 for i in $(seq 50); do curl -sf -o /dev/null "$u/" && break; sleep 0.2; done
 
