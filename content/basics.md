@@ -314,6 +314,21 @@ test "tagged strings escape their holes" {
 }
 ```
 
+To read or build a query string, use `std.url.QueryParams`, new in 0.0.29. It keeps keys in order, allows repeats, and decodes and encodes for you:
+
+```blood
+test "a query string" {
+    let q = std.url.QueryParams.parse("tag=a&tag=b&q=x%20y")?
+    assert q.get("q") == .Some("x y")
+    assert q.get_all("tag") == ["a", "b"]
+    q.remove("tag")
+    q.set("page", "2")
+    assert q.to_str() == "q=x+y&page=2"
+}
+```
+
+`set` replaces every value a key has, and `append` adds one more. `std.enc.percent_encode(bytes, .Component)` encodes one part by hand.
+
 A tag that can fail reports the error when the string is complete, so `?`, `??`, `try` and `catch` apply to the whole tagged string. Since 0.0.26, a postfix `catch` adds the `?` for you:
 
 ```blood
@@ -346,6 +361,24 @@ priv fn helper() {}      // only this package sees it
 An item with neither keyword is public today. That will change, so mark new items `pub` or `priv`.
 
 Other packages can't construct a struct that has a `priv` field or update it, and they can't read or write that field. (Reading has been refused since 0.0.22.) Files in the same package and namespace can call each other's `priv` functions by their short name.
+
+Since 0.0.29, `@sealed` closes a type without hiding it. Other packages can read a sealed struct's `pub` fields, but they can't build one, update it with `..` or take it apart in a pattern, so every value comes from your own functions. Nobody outside can implement a sealed trait or provide a layer for a sealed service:
+
+```blood show
+@sealed
+pub struct Token {
+    pub id: u64          // other packages can read this
+}
+
+pub fn issue(id: u64) -> Token { Token { id } }
+
+@sealed
+pub trait Marker {}      // only this package and namespace can implement it
+```
+
+In another package, `lib.Token { id: 4 }` fails with `privacy_violation`, and so does `impl lib.Marker for Mine`.
+
+An `impl` has no `pub` or `priv` of its own: other packages see it when they can see everything it names. If its trait, type or bounds name a `priv` item, it stays in your package.
 
 ## Names
 

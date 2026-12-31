@@ -29,6 +29,8 @@ test "dates and times" {
 }
 ```
 
+To print a `Duration` as seconds with a fraction, `std.time.Duration.to_seconds_f64(d)` turns 1,500 ms into `1.5`. It's new in 0.0.29.
+
 `add_months` clamps to the end of a shorter month, so January 31 plus a month is February 28. `std.time.date` fails with `std.Malformed` for a day the month doesn't have. `format_civil` accepts `%Y %y %m %d %e %H %M %S %N %a %A %b %B %F %T` and `%%`.
 
 The current time comes from the `std.sys.Clock` service. Like any [service](effects), a function lists it in `needs` and its caller provides it. That's how a test can swap in a fake clock.

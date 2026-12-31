@@ -3,7 +3,7 @@ title: The blood command
 description: Every Blood tool is a verb of one program called blood.
 ---
 
-Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.28. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
+Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.29. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
 
 ## All commands
 
@@ -144,7 +144,7 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 | `--asan`, `--tsan`, `--ubsan` | One sanitizer. `--ubsan` covers C sources; Blood checks its own arithmetic and bounds |
 | `--symbols` | Keep symbols. ELF and Mach-O builds include source lines, arguments, locals and struct fields where available, and ELF builds get a build ID. On a Mac, programs and dynamic libraries for Apple systems also get `OUT.dSYM` if `dsymutil` works |
 | `--emit-header PATH` | Write a C header for the library's `@export` functions |
-| `--rt-prefix NAME` | Rename the runtime's own exported symbols, so two Blood libraries can share a process |
+| `--rt-prefix NAME` | Rename the runtime's own exported symbols, so two Blood libraries can share a process. Since 0.0.29 a WebAssembly build refuses any name but `blood` |
 | `--state-type TYPE` | For `--emit dylib`: the type of the state a hot-reloaded image keeps. It writes `OUT.state-abi.json` beside the image |
 | `--target TRIPLE` | Build for another platform. See [Cross-compiling](targets) |
 | `--wasm-stack-size BYTES` | For `wasm32` targets, the stack size: a nonzero multiple of 16, 1 MiB by default. New in 0.0.27 |
@@ -187,7 +187,7 @@ Each finding is either a `warning` or an `advice`. `blood lint` exits 1 if it fo
 
 ### Every lint
 
-These are all the rules in 0.0.28, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
+These are all the rules in 0.0.29, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
 
 | Rule | Level | Flags |
 |---|---|---|
@@ -229,10 +229,11 @@ These are all the rules in 0.0.28, from `compiler/lint/types.blood`. `--fix` rew
 | `dead_provide_arena` | advice, fix | `provide { std.mem.Arena }` around code that never uses the arena |
 | `unused_needs` | advice | A `needs` entry nothing in the function uses |
 | `unused_fails` | advice | A `fails` entry nothing in the function raises |
-| `bool_param_flag` | advice | A public function with several `bool` parameters |
+| `bool_param_flag` | advice | A function or service operation with several `bool` parameters. Since 0.0.29 it checks private ones too |
 | `swappable_str_params` | advice | A function with consecutive `str` parameters that are easy to swap |
 | `redundant_is_before_match` | advice | `if x is …` followed at once by `match x` |
 | `manual_for_else` | advice | A search loop that sets a variable and breaks. Use `for ... else` |
+| `omitted_default_field` | advice | A struct pattern that leaves out a field with a default and has no `..`. New in 0.0.29 |
 
 `"cache_keys": true` in `blood-lint.json` turns on eight more rules, which only check Blood's own compiler. Since 0.0.24, `blood lint` exits 2 if that file has a key it doesn't know.
 
@@ -244,7 +245,9 @@ Since 0.0.27 the naming rules run only with `lexicon: true`, on public items out
 main.blood:4:1: advice lint[banned_knob_name] (lx.RenderCtx): private struct `lx.RenderCtx` ends with `Ctx`; spell out `Context` | fix: rename `lx.RenderCtx` to end with `Context` instead of `Ctx`
 ```
 
-Four rules only fire on paths in Blood's own repository: `ambient_libc` (`pkg/http/`, `pkg/ui/`), `feature_other` and `wildcard_enum_match` (`compiler/`), and `multi_letter_generic` (`std/`).
+Since 0.0.29, `lexicon: true` also turns on seven rules against API bloat, all advice: `forwarding_twin`, `str_to_bytes_forwarder`, `trivial_alias`, `trivial_is_predicate`, `default_boilerplate`, `into_param_order` and `lex_try_parse`. `shared_core_fan_in` flags a private helper that three or more public functions only wrap.
+
+Some rules only check Blood's own repository, and run only with `"blood_repo": true` in `blood-lint.json`: `ambient_libc` (`pkg/http/`, `pkg/ui/`), `feature_other` and `wildcard_enum_match` (`compiler/`), `multi_letter_generic` (`std/`), and since 0.0.29 `multi_namespace_file` and `mixed_namespace_dir`. Since 0.0.29 `blood lint` also downloads locked packages you don't have yet, unless you pass `--offline`.
 
 ## map
 
@@ -257,7 +260,6 @@ blood map '*parse*'              # find a name
 blood map main.blood --outline   # one file's items
 blood map --deps                 # which modules depend on which
 blood map --hotspots             # the most-used definitions
-blood map --smells               # size, depth and fan-out per folder
 ```
 
 | Flag | Effect |
@@ -268,7 +270,6 @@ blood map --smells               # size, depth and fan-out per folder
 | `--sig`, `--docs` | Show signatures, doc comments |
 | `--deps` | Module dependencies |
 | `--hotspots` | Definitions with the most callers |
-| `--smells` | Per-folder size, nesting depth, wrappers, test-only code and fan-in/fan-out |
 | `--outline` | Items in file order |
 | `--kind fn\|type\|trait\|impl\|test` | Only one kind of item |
 | `--names` | Names only |
@@ -276,6 +277,8 @@ blood map --smells               # size, depth and fan-out per folder
 | `--limit N` | At most N results |
 
 `map` and `show` cover `std`, every workspace member and the packages you've added.
+
+`--smells` is gone since 0.0.29, and so is the `smells` field in `--json`. For code nothing uses, run `blood lint --dead`.
 
 `--deps` prints the 25 module-to-module edges with the most uses, then any dependency cycles. Pass `--limit N` to see more. A path that doesn't exist makes `map` exit 1 with `error: no file or directory named '...'` (`not_found` with `--json`).
 
@@ -349,8 +352,9 @@ blood new . --name tools     # in the current folder, with a package name
 `blood rewrite` brings older code up to date. It prints a diff and writes nothing until you add `--apply`:
 
 ```sh
-blood rewrite --to 0.0.28 --from 0.0.27           # preview what a release needs
-blood rewrite --to 0.0.28 --from 0.0.27 --apply   # make the changes
+blood rewrite --to 0.0.29 --from 0.0.28           # preview what a release needs
+blood rewrite --to 0.0.29 --from 0.0.28 --apply   # make the changes
+blood rewrite --pass ffi-links --apply            # move Ffi's OS sections to Ffi.links
 blood rewrite --pass explicit-visibility          # preview one kind of change
 ```
 
@@ -358,7 +362,7 @@ blood rewrite --pass explicit-visibility          # preview one kind of change
 |---|---|
 | `--in DIR` | Limits it to one folder. |
 | `--allow-dirty` | Lets it run when Git has uncommitted changes. |
-| `--to` | Runs the rules that ship with a release. Only 0.0.24, 0.0.26, 0.0.27 and 0.0.28 have any so far, and the 0.0.28 rules only print notes. |
+| `--to` | Runs the rules that ship with a release. Only 0.0.24, 0.0.26, 0.0.27, 0.0.28 and 0.0.29 have any so far. The 0.0.28 rules only print notes; the 0.0.29 rules make 103 renames and print 262 notes. |
 
 Run `blood pkg update` before `--to`. [Upgrading to a new release](migrations#upgrading-to-a-new-release) lists what `--to` needs from your checkout.
 
@@ -383,6 +387,9 @@ blood pkg fetch                         # download what's locked
 blood pkg why tls                       # which chains pull it in, and what it may do
 blood pkg info http                     # source, hash, deps and capabilities
 blood pkg search sqlite                 # look through Blood's own packages
+blood pkg search --sig parse            # and their signatures
+blood pkg show bibtex                   # one package's API, before you add it
+blood pkg graph                         # which workspace member needs which
 ```
 
 Each subcommand and flag is explained in [Using packages](packages#blood-pkg).

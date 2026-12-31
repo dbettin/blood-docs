@@ -89,7 +89,38 @@ test "per-target levels" {
 
 ## Checking logs in a test
 
-`log.Ring` collects records in a buffer that you read after the `provide` block ends. You have to close the buffer, and `defer` is the easy place to do it:
+Since 0.0.29, `std.Log.Sim` keeps every event and span in memory, with no package to add. Provide it, then ask `std.sim.Log` what was logged:
+
+```blood
+fn pay(order: u64, cents: u64) needs { std.Log } {
+    std.Log.info("charged", [.Uint("order", order), .Uint("cents", cents)])
+    if cents > 100_000 {
+        std.Log.warn("large charge", [.Uint("order", order)])
+    }
+}
+
+test "a large charge logs a warning" {
+    provide { std.Log.Sim } {
+        pay(7, 250_000)
+        let events = std.sim.Log.events()
+        assert events.len() == 2
+        assert events[1].msg == "large charge" && events[1].level is .Warn
+        assert events[1].fields[0].key == "order"
+    }
+}
+
+test "quiet levels can be dropped" {
+    provide { std.Log.Sim } {
+        std.sim.Log.set_min_level(.Some(.Warn))
+        pay(7, 250_000)
+        assert std.sim.Log.len() == 1
+    }
+}
+```
+
+Each `provide` starts with an empty log. `records` returns everything in order, `events` and `spans` return one kind, `drain` returns everything and empties the log, and `clear` only empties it. Each record is a `std.log.Record`. Before 0.0.29 that type was `log.OwnedRecord` in `pkg/log`.
+
+`log.Ring` from `pkg/log` also collects records in a buffer that you read after the `provide` block ends. You have to close the buffer, and `defer` is the easy place to do it:
 
 ```blood
 fn charge(order: u64, cents: u64) needs { std.Log } {
@@ -206,6 +237,8 @@ Every instrument is [linear](linear-types), so the compiler makes you `close()` 
 | `float_counter`, `float_gauge` and their `_vec` forms | The same with `f64` values |
 
 A name can be registered once. A second `counter` with the same name, or a name that isn't valid in Prometheus, fails with `metrics.Error`.
+
+To register an instrument you built yourself, call `metrics.Registry.register` with a name, help text and the instrument. Since 0.0.29 that one method takes any `metrics.Metric` and replaces the 20 `register_*` methods. `metrics.Registry.with_config` starts a registry from a `metrics.Registry.Config`, which puts a `prefix` and constant labels on every name. `prefix` is an `Option<str>`, and an empty prefix fails.
 
 ## Logging from a library
 

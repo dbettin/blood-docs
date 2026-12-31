@@ -40,8 +40,13 @@ test "shouting" {
 |---|---|
 | `std.test.assert_eq(label, got, want)` | Two values are equal, printing `label` on failure |
 | `std.test.assert_msg(ok, label)` | `ok` is true, printing `label` on failure |
+| `std.test.assert_ne(label, got, unexpected)` | Two values differ. Since 0.0.29 |
+| `std.test.assert_close(label, got, want, tol)` | Two `f64` values are at most `tol` apart. Since 0.0.29 |
+| `std.test.assert_contains(label, text, part)` | `text` contains `part`. Since 0.0.29 |
 | `std.test.fail_msg(label)` | Fails the test with `label` |
 | `std.test.expect(got, content)` | `got` equals the text `content` |
+
+`std.test.wait_until(timeout, poll, cond)` calls `cond` every `poll` until it returns `true` or `timeout` passes, and returns whether it did. It needs `std.sys.Clock`, so give the test `Clock.Test` to keep it from really waiting.
 
 Failures from these report the caller's line. When an `expect` fails, `blood test --update` rewrites its `content` in your source to what the code produced. Review the change with `git diff`.
 

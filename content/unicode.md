@@ -299,7 +299,7 @@ test "UTF-16 round trip" {
 }
 ```
 
-A JavaScript string's `length` is `utf8_to_utf16(s).len()`, so use that when you enforce a limit another system counts in UTF-16. Windows file names can hold a lone surrogate, which no `str` can. `std.utf16.utf16_to_wtf8` and `wtf8_to_utf16` carry such names through as bytes in WTF-8, the extension of UTF-8 that allows them.
+A JavaScript string's `length` is the number of UTF-16 units. Since 0.0.29, `std.text.utf16_count(s)` counts them without building the UTF-16 copy, so `utf16_count("a😀")` is 3. Use it when you enforce a limit another system counts in UTF-16, and pass `.Some(max)` as the second argument to stop counting at `max`. Windows file names can hold a lone surrogate, which no `str` can. `std.utf16.utf16_to_wtf8` and `wtf8_to_utf16` carry such names through as bytes in WTF-8, the extension of UTF-8 that allows them.
 
 ## Compared with Rust, Go and JavaScript
 
@@ -321,7 +321,7 @@ In Go, a slice through the middle of a character gives bytes that aren't valid U
 
 ## What's missing
 
-As of Blood 0.0.28, these aren't in std:
+As of Blood 0.0.29, these aren't in std:
 
 - Normalization to NFC, NFD, NFKC or NFKD. Blood 0.0.27 adds `std.text.decompose`, `compose` and `combining_class` for single scalars, which a whole-string normalizer can be built on, but no function that normalizes a `str`.
 - Full case mapping and full case folding, so `ß` doesn't become `SS` and a final `Σ` lowercases to `σ` instead of `ς`. There are no locale rules either, such as Turkish dotted and dotless `i`.

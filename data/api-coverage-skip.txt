@@ -12,3 +12,105 @@ mcp.oauth.MetadataCandidate  # no page covers mcp.oauth yet; Batteries lists the
 mcp.oauth.protected_resource_metadata_candidates  # no page covers mcp.oauth yet; Batteries lists the package
 mcp.tasks.encode_detailed_task  # no page covers mcp.tasks yet; Batteries lists the package
 otel.HistogramDataPoint.from_cumulative  # no page covers otel metrics yet; Logging covers spans and log export
+
+# 0.0.29
+std.simd.*  # new lanes, bitcasts and compress ops; the std reference lists them, and Performance covers when to reach for SIMD
+std.sys.pal_watch_linux_add_watch  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_add_watch_batch_checked  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_add_watch_checked  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_add_watch_checked_unproc  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_add_watch_fd  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_add_watch_if_id  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_close  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_guard_open  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_guard_owns  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_handoff_watch  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_ifd_has_watch  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_open  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_pin_close  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_pin_if_id  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_pin_is_live  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_read  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_rm_watch  # Linux inotify plumbing under the watch package
+std.sys.pal_watch_linux_wait  # Linux inotify plumbing under the watch package
+std.sys.Net.accept_nonblocking_borrowed  # BorrowedFd variant for writing a Net layer, which no page covers
+std.sys.Net.native_fd_borrowed  # BorrowedFd variant for writing a Net layer, which no page covers
+std.sys.Uring.take_accepted_fd  # io_uring plumbing under http.uring
+std.sys.stdout_stat  # used by std.cli to tell a pipe from a terminal; Command-line apps covers color detection
+std.os.*  # descriptor constants and handles; Command-line apps and Known bugs and upgrading cover from_raw needing std.os.Libc
+std.log.*  # record and field types that log sinks use; Logging covers std.Log.Sim and std.log.Record
+std.BTreeMap.*  # 0.0.29 relaxed V to V: ?Discard on existing methods; Common types covers BTreeMap.into_values
+std.Eq  # BTreeMap's Eq impl relaxed with the rest of BTreeMap
+std.JsonSchema  # a generic bound relaxed; Common types and JSON pages are unchanged by it
+std.Map.MAX_LOAD  # a tuning constant
+std.crypto.ed25519_public_key_valid  # for writing a crypto.Crypto layer; Security covers choosing one
+std.enc.base64_decoded_len  # sizing a buffer for decode_into; the std reference covers it
+std.f32.next_up  # IEEE neighbor functions, listed in the std reference
+std.f32.next_down  # IEEE neighbor functions, listed in the std reference
+std.f64.next_up  # IEEE neighbor functions, listed in the std reference
+std.f64.next_down  # IEEE neighbor functions, listed in the std reference
+std.hash.crc32c_raw_u64  # a raw CRC step for hash code; Dates, random and hashing covers the checksums
+std.json.Cursor.depth  # a cursor accessor; JSON covers reading with Cursor
+std.mem.offset_of  # layout introspection for FFI; the std reference covers it
+std.num.parse_u64_bytes  # a [u8] twin of parse_u64
+std.u32.compress_bits  # bit-twiddling intrinsics, listed in the std reference
+std.u32.expand_bits  # bit-twiddling intrinsics, listed in the std reference
+std.u64.compress_bits  # bit-twiddling intrinsics, listed in the std reference
+std.u64.expand_bits  # bit-twiddling intrinsics, listed in the std reference
+blood_core.CACHE_FORMAT  # compiler internals; Known bugs and upgrading says caches rebuild
+ui.ios.*  # the Swift-side iOS host bridge; Native UI covers apps, not hosts
+ui.ALERT_MAX_BUTTON_BYTES  # host alert limits; no page covers alerts
+ui.ALERT_MAX_TEXT_BYTES  # host alert limits; no page covers alerts
+ui.Alert.*  # host alert plumbing; no page covers alerts
+ui.EditorChange  # what v.editor reports; Native UI covers v.editor and EditorSpec
+ui.HostScroll  # host-driven scrolling for embedders
+ui.Scene.*  # engine state for hosts
+ui.SharedDocument.*  # accessors on the document v.editor edits, which Native UI names
+ui.TitlebarInsets  # macOS titlebar plumbing; no page covers window chrome
+ui.TrafficLightInset  # macOS titlebar plumbing; no page covers window chrome
+ui.MAX_TRAFFIC_LIGHT_INSET_PT  # macOS titlebar plumbing; no page covers window chrome
+ui.Window.*  # macOS titlebar plumbing; no page covers window chrome
+ui.WindowHost.*  # macOS titlebar plumbing; no page covers window chrome
+ui.app.*  # window declarations and shell insets; no page covers ui.app yet
+ui.View.cursor  # pointer cursor per view; the ui reference covers it
+ui.View.margin_x  # signed horizontal margin; the ui reference covers it
+ui.Keyboard  # moved from ui.android; Known bugs and upgrading covers the move
+ui.ReturnKey  # moved from ui.android; Known bugs and upgrading covers the move
+ui.android.Editor  # Android host type; Known bugs and upgrading covers .Number
+ui.UI_SCALE_MAX_MILLI  # a scale cap; Known bugs and upgrading covers the change
+ui.UI_SCALE_PANEL_MAX_MILLI  # a scale cap; Known bugs and upgrading covers the change
+ui.kit.*  # control internals; Native UI names range_slider, number_field, number_scrub and NumberInput
+arrow.*  # twins folded into defaulted parameters; no page covers arrow, Batteries lists it
+audio.*  # filter and score twins folded; no page covers audio
+binfmt.*  # new ar and symbol readers; no page covers binfmt
+bsqlite.*  # moved to std.os.Fd; SQL covers sql.sqlite, not bsqlite's raw API
+crypto.Crypto.*  # Security names the nine new operations through the types that call them
+decimal.*  # parse and arithmetic twins folded; no page covers decimal
+epub.*  # Text formats introduces epub.Book.open and epub.encode; the rest is on its Vials page
+bibtex.*  # Text formats covers bibtex.parse; the error kinds are on its Vials page
+grpc.*  # metadata helpers and reactor limits; gRPC covers services, not these knobs
+html.Escaper  # escaping plumbing behind html"..." strings
+html.Node  # node fields of html.Tree; Text formats covers reading the tree
+html.Node.*  # node fields of html.Tree; Text formats covers reading the tree
+http.*  # descriptor plumbing moved to std.os.Fd and HTTP/2 header caps; HTTP covers clients and servers, not transports
+jwt.*  # no page covers jwt; Known bugs and upgrading covers AudiencePolicy
+log.*  # pkg/log now takes std.log.Record; Logging covers the move
+lz4.*  # twins folded; no page covers lz4
+mcp.*  # small additions to mcp.http and mcp.client; no page covers them
+metrics.Registry.Config  # Logging covers Registry.with_config and the prefix
+msgpack.*  # twins folded; no page covers msgpack
+otel.*  # exporter and propagation additions; Logging covers sending to a collector, not otel's own API
+parquet.*  # statistics types changed to Option; no page covers parquet
+pdf.*  # Text formats names read_info, page_box and read_outlines; the types are on its Vials page
+regex.*  # cost accessors and limits; Text formats covers compiling and matching
+s3.sigv4.*  # Batteries lists s3.sigv4; no page covers AWS signing yet
+tls.Tls.open_client  # for writing a tls.Tls backend, which no page covers
+tls.internal.*  # backend internals
+tree_sitter.*  # twins folded; no page covers tree_sitter
+trie.*  # twins folded; no page covers trie
+tui.*  # twins folded; Command-line apps covers std.cli, not tui
+uint.*  # twins folded; no page covers uint
+watch.*  # LinuxWatch now needs std.os.Libc; Files and processes covers watching, not LinuxWatch
+xz.*  # new LZMA filters and decoders; no page covers xz
+zip.*  # validate_paths defaults to true; Known bugs and upgrading covers it
+yaml.Doc.as_bytes_with  # Text formats notes the Option return

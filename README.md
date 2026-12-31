@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.28" src="https://img.shields.io/badge/Blood-0.0.28-7f1d1d"></a>
+  <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.29" src="https://img.shields.io/badge/Blood-0.0.29-7f1d1d"></a>
   <a href="#build"><img alt="474 examples tested" src="https://img.shields.io/badge/examples-474%20tested-b91c1c"></a>
   <img alt="Unofficial" src="https://img.shields.io/badge/unofficial-not%20affiliated-444">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444"></a>

@@ -40,7 +40,7 @@ Blood's own TLS speaks TLS 1.3 only, with no TLS 1.2, and doesn't check whether 
 
 ## Using AWS-LC instead
 
-The `crypto` package (HMAC, PBKDF2, Argon2, Ed25519 and AES-GCM) and the `tls` package work through services, `crypto.Crypto` and `tls.Tls`. A service is an interface your code calls, and a layer is one implementation of it. Neither has a default layer, so whoever runs the program picks the backend with `provide`, and the code that hashes or encrypts doesn't change:
+The `crypto` package (HMAC, PBKDF2, Argon2, Ed25519, AES-GCM, and since 0.0.29 RSA and ECDSA) and the `tls` package work through services, `crypto.Crypto` and `tls.Tls`. A service is an interface your code calls, and a layer is one implementation of it. Neither has a default layer, so whoever runs the program picks the backend with `provide`, and the code that hashes or encrypts doesn't change:
 
 | Backend | Layers to provide | What it is |
 |---|---|---|
@@ -62,7 +62,7 @@ The packages run C code, so you add them with `--allow-ffi`:
 
 ```sh
 blood pkg add crypto
-blood pkg add crypto.awslc --allow-ffi
+blood pkg add crypto.awslc --allow-ffi --caps Random
 ```
 
 Without `allow_ffi: true` on the dependency, `blood pkg lock` refuses it with "requires allow_ffi: true". That flag gives AWS-LC and the packages' C shims every privilege your program has. Then provide both layers where your program starts:
@@ -97,6 +97,42 @@ The AWS-LC backends have limits of their own:
 - `crypto.awslc` computes Argon2, one lane after another on the calling thread, and gets the same bytes as `crypto.Unaudited`. PBKDF2 with more than 2,147,483,647 iterations fails with `crypto.Error.InvalidParams`.
 - Ed25519 verification follows AWS-LC's rules, which accept some odd public keys that `crypto.Unaudited` rejects. If keys come from people you don't trust, check them first.
 - The Blood bindings to AWS-LC are unaudited too, and they make no FIPS claim.
+
+### Signing with RSA and ECDSA
+
+Since 0.0.29, `crypto.Crypto` also signs and verifies with RSA and ECDSA, and only `crypto.awslc` does the math. `crypto.Unaudited` fails each of these calls with `crypto.Error.Unsupported`, so Blood ships no unaudited RSA or ECDSA code.
+
+| Module | Signs with |
+|---|---|
+| `crypto.p256` | ECDSA on P-256 with SHA-256. Signatures are 64 bytes |
+| `crypto.p384` | ECDSA on P-384 with SHA-384. Signatures are 96 bytes |
+| `crypto.rsa` | RSA with `.Pkcs1v15` or `.Pss` padding and `.Sha256`, `.Sha384` or `.Sha512`. Secret keys come from PKCS#8 DER |
+
+Each module has a secret key, a public key and, for the curves, a signature type:
+
+- `crypto.p256.SecretKey`, `crypto.p256.PublicKey`, `crypto.p256.Signature`
+- `crypto.p384.SecretKey`, `crypto.p384.PublicKey`, `crypto.p384.Signature`
+- `crypto.rsa.SecretKey` and `crypto.rsa.PublicKey`, with `crypto.rsa.Padding` and `crypto.rsa.Digest` to pick the scheme
+
+A secret key is linear: call `wipe` when you're done, and `defer` is the easy place to do it. A public key loads from raw coordinates with `from_xy` or `from_uncompressed`, or for RSA from its modulus and exponent with `from_components`. These types call nine new operations on the service, `Crypto.p256_sign`, `Crypto.p256_verify`, `Crypto.p256_public_key`, the same three for P-384 and `Crypto.rsa_sign`, `Crypto.rsa_verify` and `Crypto.rsa_public_key`. A layer of your own for `crypto.Crypto` has to provide them too.
+
+```blood show
+fn sign_and_check(message: [u8]) -> bool needs { crypto.Crypto } fails { crypto.Error } {
+    let secret = crypto.p256.SecretKey.from_bytes([7; 32])?
+    defer secret.wipe()
+    let public = secret.public_key()?
+    let sig = secret.sign(message)?
+    public.verify(message, sig)? && !public.verify(b"tampered", sig)?
+}
+
+test "P-256 signs and verifies" {
+    provide { crypto.awslc.Sys, crypto.awslc.Live } {
+        assert sign_and_check(b"order 7")?
+    }
+}
+```
+
+AWS-LC draws random numbers for these: ECDSA nonces, the PSS salt and RSA blinding. So since 0.0.29 a `Dep` on `crypto.awslc` needs `caps: [.Random]` next to `allow_ffi: true`. A key AWS-LC won't accept fails with `crypto.Error.InvalidKey`, new in 0.0.29. `crypto.Disabled` is a layer that refuses every call, for a program that should never sign or hash.
 
 Since 0.0.27 the packages that open connections use these services too:
 

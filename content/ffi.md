@@ -99,7 +99,7 @@ Package {
     name: "stats"
     ffi: Ffi {
         symbols: ["stats_*"]
-        common: Link { c_sources: ["stats.c"] }
+        links: [Link { c_sources: ["stats.c"] }]
     }
 }
 ```
@@ -111,7 +111,7 @@ Package {
 - It compiles C sources into your program, with `c_sources`, `include_dirs` and `c_flags`.
 - It links installed libraries, with `libs: ["z"]`, `lib_dirs`, `frameworks` and `ld_flags`.
 
-Put platform-specific settings under `macos`, `linux` or `windows` instead of `common`.
+For settings that only apply on some systems, add another `Link` with a `target`, such as `Link { target: "macos", frameworks: ["Metal"] }`. [Ffi and Link](package-format#ffi-and-link) lists what `target` takes. Before 0.0.29 these went in `common`, `macos`, `linux` and `windows` sections, which still work.
 
 If the linker can't find an installed library on macOS or Linux, set `LIBRARY_PATH` to its folder when you build. A shared library also has to be found when the program runs. `LD_LIBRARY_PATH` is one way to do that, or `DYLD_LIBRARY_PATH` on macOS.
 
@@ -210,7 +210,7 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 blood build mylib --emit staticlib --target ios-arm64 -o libmylib.a
 ```
 
-The header declares every `@export` and the `@repr(C)` types they use. It also declares the runtime functions a C program may call:
+The header declares every `@export` and the `@repr(C)` types they use. Since 0.0.29 it writes a field with extra alignment as `BLOOD_ALIGNAS(N)`, a macro the header defines, instead of C11's `_Alignas(N)`, so older C compilers read it too. Don't name your own macro or `@export` constant `BLOOD_ALIGNAS`. The header also declares the runtime functions a C program may call:
 
 - `blood_thread_enter`
 - `blood_thread_leave`

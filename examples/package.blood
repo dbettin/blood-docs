@@ -3,6 +3,7 @@
 Package {
     name: "examples"
     src: "."
+    ffi: Ffi {}
     deps: [
         Dep { name: "csv", source: .Blood }
         Dep { name: "jsonrpc", source: .Blood }

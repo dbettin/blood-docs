@@ -3,7 +3,7 @@ title: Async and waiting tasks
 description: Blood has no async runtime. A task that waits keeps its OS thread, and about 250 tasks can wait at once.
 ---
 
-You can't write `async fn` in Blood 0.0.28: the compiler rejects it as a syntax error. There's no `await` either, and nothing like Go's goroutines. A task that waits for a timer, a lock or another server blocks. It keeps a whole OS thread until the wait ends.
+You can't write `async fn` in Blood 0.0.29: the compiler rejects it as a syntax error. There's no `await` either, and nothing like Go's goroutines. A task that waits for a timer, a lock or another server blocks. It keeps a whole OS thread until the wait ends.
 
 In return, no function has to be marked `async`. Any function can wait, and you call it the same way from a task or from `main`.
 

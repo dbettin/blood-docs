@@ -1,6 +1,6 @@
 ---
 title: blood guide
-description: Run blood guide and the compiler prints these 16 short cards, which are copied here from blood 0.0.28.
+description: Run blood guide and the compiler prints these 19 short cards, which are copied here from blood 0.0.29.
 ---
 
 The cards ship inside the compiler, so they work offline and always match the version you run. They're terse because agents read them too.
@@ -18,10 +18,13 @@ blood --json guide std   # as JSON
 | [`std`](#std) | Compact typed everyday std signature card |
 | [`language`](#language) | Syntax, types, structs/enums, pattern matching, traits, generics, loops, closures, visibility |
 | [`ownership`](#ownership) | Borrows, mut/move at call sites, linear types, 24-byte buffers, views, clone ladder |
-| [`effects`](#effects) | needs/fails/provide, try/catch, ?/??, defer/errdefer, diagnostic codes |
+| [`effects`](#effects) | needs/fails/provide, callbacks/traits, try/catch, ?/??, defer/errdefer, diagnostic codes |
 | [`bytes`](#bytes) | Bytes, [u8], str vs Vec<u8>, what copies vs borrows, UTF-8, Reader, bind.Pack |
-| [`packages`](#packages) | package.blood, workspace.blood, blood pkg, blood toolchain, and a list of Blood's own packages |
+| [`packages`](#packages) | package.blood, workspace.blood, blood pkg, blood toolchain, and finding Blood's own packages |
 | [`concurrency`](#concurrency) | Tasks, PoolTasks, scoped parallelism, channels, Mutex, atomics, cancellation |
+| [`resilience`](#resilience) | pkg/schedule retries and budgets, pkg/ratelimit, pkg/pool, Semaphore, SingleFlight, timeouts |
+| [`http`](#http) | pkg/http Client, layers, App, Router, @derive(http.Api), SSE, WebSocket, H2/H3, TestServer |
+| [`telemetry`](#telemetry) | std.Log, spans, pkg/log layers, pkg/metrics, pkg/otel, otel.http, otel.grpc |
 | [`testing`](#testing) | test blocks, assert, dbg(), TempDir, MemFs, blood test flags, --seeds, pkg/verify |
 | [`ui`](#ui) | pkg/ui native GUI, pkg/tui terminal UI, pkg/terminal (App, Style, tokens) |
 | [`perf`](#perf) | blood profile, blood bench, @budget, @overflow, SIMD, hidden clones, files and sockets |
@@ -114,7 +117,7 @@ std.Map<K,V> & std.Set<T> (prelude; K/T: Eq+Hash; Map keeps insertion order unti
   Set.new<T>()->Set<T> mut .insert(move x:T)->bool mut .remove(T)->bool .contains(T)->bool .len()->u64 .items_view()->[T]
 std.num: parse_u64(str)->u64/parse_i64(str)->i64 fails { Malformed, std.Overflow } | parse_f64(str)->f64 fails { Malformed }
   min/max(move a:T,move b:T)->T clamp(move x:T,move lo:T,move hi:T)->T | .to_u64/i64/f64/u8()
-Option<T> & Result<T,E> (try { f()? } catch { E{..}=>.. }; try f()->Result<T,E>):
+Option<T> & Result<T,E> (try { f()? } catch { E{..}=>.. }; try f()->Result<T,E> (1 err); let x:Option<T>=try f() (1+ errs)):
   .Some(v)/.None o??fb let .Some(v)=o else{..} .is_some()->bool .is_none()->bool
   move o: .unwrap_or(move fb:T)->T .map((move T)->U fails E)->Option<U> fails E
   Result: ? propagates .is_ok()->bool .is_err()->bool | move r: .ok()->Option<T> .err()->Option<E>
@@ -125,14 +128,19 @@ std.sys.Stdio/Env/Process (in Host) | std.os (Libc NOT in Host):
   Stdio: eprintln(str) | fails { std.sys.IoError }: read_in(mut std.bytes.Bytes)->u64 (0=EOF) write_out([u8])
   Env: var(str)->Option<str> arg(u64)->Option<str>
   Process: run(std.sys.command(str))->std.sys.Output fails { std.sys.IoError, std.sys.Nonzero } | std.sys.spawn_io doesn't wait
-  std.os: args()->Vec<str> needs { std.sys.Env } | print/eprint(str) needs { std.os.Libc } fails { std.os.Errno } | env(str)->str needs { std.sys.Env } fails { NotFound }
+  std.os: args()->Vec<str> needs { std.sys.Env }|print/eprint(str) needs { std.os.Libc } fails { std.os.Errno }|env(str)->str needs { std.sys.Env } fails { NotFound }
 std.json (@derive(std.Json); field @std.Json(omit_empty)): encode<T:std.Json>(T)->str decode<T:std.Json>(str)->T fails { std.json.Bad }
   Cursor.new([u8])->Cursor | fails { std.json.Bad }: .field(str)->Cursor .as_u64()->u64
   format_pretty(str)/format_pretty_with(str,PrettyOptions)->str fails { std.json.Bad } encode_pretty_into<T:std.Json>(T,PrettyOptions,mut std.bytes.Bytes)
-  push_str_with(mut std.bytes.Bytes,str,PutStrOptions)
+  push_str_with(mut std.bytes.Bytes,str,PutStrOptions) | @derive(std.JsonSchema): json_schema()->std.json.Value
 std.path: join(str,str)->str parent(str)->str fails { NotFound } normalize(str)->str relative(base:str,p:str)->str OsPath.from_str(str)->OsPath | cli.RawOperand
-more: std.sort.sort_by_key | std.text.ascii_lower_str/eq_ignore_ascii_case | std.enc.{hex_str,base64_str} | std.time | std.mime | std.rand | std.url | std.compress.{gzip,deflate,zstd} | @derive(cli.Command)
-tests: std.r#test.TempDir.with_prefix(str)->TempDir needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } .close(move t) needs { std.sys.Fs } fails { std.sys.IoError } | provide { std.sys.MemFs } | UI: pkg/ui/app ui.app.run
+std.Log (default Null; needs { std.Log }): trace/debug/info/warn/error(str,fields=[]) log(Level,str,str,fields,ctx) span(str)->Span .end(move s) with_span
+std.Redacted<T>: .new(move T) .expose()->view T .into_inner(move r)->T .eq_bytes/.eq_str->bool | std.SecureMap<K,V>: .new()/.with_key(SipKey) .insert/.remove/.get/.get_cloned/.get_view/.contains
+std.time: seconds/millis(i64)/nanos(u64)->Duration wall_ns()->i64 sleep(Duration) Timer.start()/.elapsed_ns()/.elapsed_ms() add/between utc/local parse_rfc3339(str)->Timestamp fails { Malformed } format_rfc3339(Timestamp)->str
+std.tasks (PoolTasks, Tasks.Deterministic): scope/fork/all/race/with_timeout Task.join/join_ok/cancel scope_token() sleep(Duration) par_map for_n_bounded | std.sync.SingleFlight<K,V,E>: .new/.share/.release/.forget/.run_shared/.run_cloned
+std.sim: SimHost (+ Sim{Tape,Clock,Net,Env}Store, SimDisk) | Env.{seed,replay,advance,partition,heal,disk_crash,set_var}
+more: std.sort.sort_by_key|std.text.ascii_lower_str/eq_ignore_ascii_case|std.enc.{hex,base64}_{str,decode_vec}|std.mime.{from_path,sniff}|std.rand.seeded|std.url|std.compress.{gzip,deflate,zstd}|@derive(cli.Command)/cli.parse
+tests: std.r#test.TempDir.with_prefix(str)->TempDir needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } .close(move t) needs { std.sys.Fs } fails { std.sys.IoError }|provide { std.sys.MemFs }|UI: pkg/ui/app ui.app.run
 ~~~~
 
 ## language
@@ -252,7 +260,7 @@ See also: `blood guide std`, `blood guide language`, `blood map --sig std.text.s
 
 ## effects
 
-needs/fails/provide, try/catch, ?/??, defer/errdefer, diagnostic codes.
+needs/fails/provide, callbacks/traits, try/catch, ?/??, defer/errdefer, diagnostic codes.
 
 ~~~~text title="blood guide effects"
 # Effects, Errors and Diagnostics
@@ -283,6 +291,37 @@ test "clock" {
 - Single-service layers are bare (`S = L` disambiguates); `layer B = { A, C }` groups layers; `provide { std.sys.Host }` is roots-only, lazy.
 - Layers take `view`/`move` state (`mut`: `layer_captures_borrow`), may declare `fails`, bind `let` steps, and register `defer`/`errdefer` calls (one direct non-generic call, no nested args; `errdefer` cannot fail); ops narrow/omit the op's `fails`.
 
+## Callbacks and traits
+
+- Closure types (`T -> R`, `|T| -> R`) have no `needs` clause. Inline callback literals inherit the
+  caller's ambient `needs` and run under the caller's `provide` stack (missing wiring is
+  `service_wiring`). Two exclusions apply: non-`@inline` synchronous callbacks refuse
+  `std.mem.Arena` (`service_wiring`), and parallel callbacks (`par_map`, `par_for`) forward only
+  `shareable` services. A named `fn` with `needs` can also be passed to an inline `T -> R` parameter
+  when the caller holds or provides its services.
+- Closure types forward failures only via `fails E`; literals cannot name their own `fails` set.
+  Unforwarded failures are `unhandled_failure` or `undeclared_failure`.
+- Stored `fn(...)` values carry no ambient services or failures. Passing or storing a named `fn`
+  with `needs` or `fails` as `fn(...)` is `second_class_closure`; calling an ambient service inside
+  a stored `fn(...)` body is `service_wiring`.
+- Traits and `impl` blocks are strictly pure: `needs` on an `impl` header is `syntax_error`, `needs`
+  on a trait or `impl` method is `old_syntax`, and trait or service ops cannot take a `fails E`
+  callback (`type_mismatch` on `impl`). Trait methods may declare concrete `fails { E }`, and each
+  `impl` must match that exact row. For capability-bearing operations, use a `service` and put
+  `needs` on each `layer` (not on a service op: `not_built_yet` on a signature, `unsupported_type`
+  on a default method body).
+
+```blood
+fn run_with<T>(f: || -> T fails E) -> T fails E { f()? }
+
+test "callback inherits needs" {
+    provide { std.sys.Clock.Fixed } {
+        let now = run_with() { std.sys.Clock.now() }
+        assert now == 0
+    }
+}
+```
+
 ## Failures, `?`, `??`, try/catch
 
 ```blood
@@ -306,7 +345,7 @@ pub fn main() -> u8 needs { std.sys.Stdio } {
 - `?` propagates: on `Result<T, E>`, returns `.Err(e)` in a `Result`-returning fn (same `E`), else
   raises `e` (`fails { E }`, `try`, or test; `E` an error type, not `str`). On `Option`, returns
   `.None` (only in an `Option`-returning fn). `??` defaults a failure/`.None` (right-assoc).
-  `try f()` or `try { .. }` without `catch` turns one error type into `Result<T, E>`.
+  `try f()` or `try { .. }` without `catch` turns one error type into `Result<T, E>`, or (with expected `Option<T>`, e.g. `let x: Option<T> = try f()` or `-> Option<T>`) maps 1+ concrete errors to `.None` (infallible and forwarded `fails E` are rejected).
 - `try { .. } catch { .. }`: name an enum error's variant; `|` joins patterns across error types;
   cover all or end `_ => ?` / `_ => v`. Postfix `expr catch { .. }` (same line) wraps the whole
   operand like `try`, so `f(g()?) catch { .. }` also catches `g()?` in arguments; bind args first
@@ -377,8 +416,14 @@ One owner. 64-bit `buf<T>`: 24B `{ptr,len,cap}`; `str` 24B, up to 23B inline. Re
 
 ## Reader, bind.Pack
 `std.bytes.Reader.new(src)` borrows `[u8]` (zero alloc, `Copy`): `u8()`, `u{16,32,64}_{le,be}()`, `take(n) -> Option<[u8]>`, `skip(n) -> Option<()>`, `pos()`, `remaining()`. `take`/`skip` guard overflow, allow `0` at EOF, leave cursor on `.None`; copy bookmarks.
-`Vec.new<u8>()` / `Vec.with_capacity<u8>(cap)`: `push`, `push_u{16,32,64}_{le,be}`, `push_bytes`, `push_hex(x, width, std.enc.Case)`, `view_of() -> [u8]`. No LEB128: use `binfmt` (`read_uleb128`/`read_sleb128` on `std.bytes.Reader`; `push_uleb128`/`push_sleb128` on `Vec<u8>`).
-`bind.Pack`: canonical unsigned varints for `u16`/`u32`/`u64` (rejects `80 00`, `std.Malformed`); ZigZag for `i8`–`i64` (`-1` = `0x01`, not LEB128 `0x7F`). In-place: `bind.varint_len(x)`, `bind.put_u64_varint(mut dst, at, x) -> u64`.
+`Vec.new<u8>()`/`Vec.with_capacity<u8>(cap)`: `push`, `push_u{16,32,64}_{le,be}`, `push_bytes`,
+`push_hex(x, width, std.enc.Case)`, `view_of() -> [u8]`.
+- `bind.Pack`: canonical ULEB128 (`u{16,32,64}`; `80 00` fails `std.Malformed`), ZigZag
+  (`i8`-`i64`: `-1` = `0x01`, vs SLEB128 `0x7F`).
+- `bind.varint_len(x)`, `bind.put_u64_varint(mut dst, at, x) -> u64`.
+- `bind.read_uleb128(bytes, at) -> bind.VarintStatus`: accepts `80 00` (10B max).
+- `pkg/binfmt`: `binfmt.read_{u,s}leb128` (`std.bytes.Reader`),
+  `binfmt.push_{u,s}leb128` (`Vec<u8>`).
 
 ## Framing
 `Vec<u8>`/`Bytes`: `push_u{16,32,64}_{le,be}(x)`, `put_u{16,32,64}_{le,be}(at, x)` (only within `0..len()`, else `bounds_check`). Frame: `let at = out.len()`, `out.push_u32_be(0)`, payload, `out.put_u32_be(at, length)`. `b.consume(count)` drops a prefix and moves the tail to 0 (all of it: O(1)); subtract `count` from offsets and `Span`s you saved.
@@ -388,7 +433,7 @@ See also: `blood guide std`, `blood guide effects`, `blood map --sig std/bytes.b
 
 ## packages
 
-package.blood, workspace.blood, blood pkg, blood toolchain, and a list of Blood's own packages.
+package.blood, workspace.blood, blood pkg, blood toolchain, and finding Blood's own packages.
 
 ~~~~text title="blood guide packages"
 # Packages and First-Party Libraries
@@ -482,150 +527,9 @@ Blood's own packages lock to `refs/tags/vX.Y.Z`, so run `blood pkg update` after
 
 Keep these set for `check`/`test`/`build` too. Private GitHub repos: `gh auth login` and `gh auth setup-git`.
 
-See also: `blood guide std`, `blood guide language`, `blood guide ui`. This list is [`pkg/README.md`](../../pkg/README.md):
+See also: `blood guide std`, `blood guide language`, `blood guide ui`. Browse Blood's own packages offline with `blood pkg search`, or read [`pkg/README.md`](../../pkg/README.md).
 
-# Blood packages
-
-Blood's packages. `blood pkg add csv` fetches the matching release; `blood map 'csv.*' --docs` lists its API. Most have a README. *Early* ones are less tested; expect more bugs and changes.
-
-> **Warning:** Blood's cryptography and TLS are early pre-alpha and unaudited: `std.crypto`, BLAKE3 in `std.hash`, `bls`, `kzg`, `merkle`, `secp256k1`, `tls`, and anything built on them, such as `jwt`. Don't use them in production.
-
-## Data formats
-
-- `arrow` (early): Apache Arrow arrays, record batches, compute kernels and IPC files
-- `cbor` (early): CBOR encoding and decoding
-- `config`: settings from `.env` (dotenv) and TOML, secrets kept out of errors
-- `csv`: CSV and TSV reading and writing
-- `gguf` (early): GGUF model headers, metadata and tensor tables
-- `html` (early): entities and escaping
-- `md`: Markdown and GFM to HTML or terminal text
-- `mermaid`: Mermaid diagrams, laid out and exported as SVG
-- `msgpack` (early): MessagePack encoding and decoding
-- `parquet` (early): reads and writes Parquet
-- `pdf`: reads, splits and merges PDFs, and extracts raw text
-- `proto`, `proto.gen`: Protobuf encoding, decoding and code generation
-- `semver` (early): semantic versions and version requirements
-- `toml`: parses, edits and formats TOML, keeping comments
-- `xml`: scans XML 1.0 a chunk at a time
-- `yaml` (early): parses and writes YAML 1.2.2
-
-## Compression and archives
-
-- `brotli`: Brotli codec
-- `lz4` (early): LZ4 blocks and frames
-- `snappy` (early): Snappy blocks and frames
-- `tar`: tar archives (USTAR, PAX and GNU)
-- `xz` (early): XZ and LZMA2
-- `zip`: ZIP archives
-
-Gzip, Deflate and Zstandard are in `std.compress`.
-
-## Databases
-
-- `bsqlite`, `bsqlite.cabi`: reads and writes SQLite 3 files (plus C/Wasm)
-- `kv`: an embedded key-value store
-- `pg`: a PostgreSQL client
-- `redis` (early): a Redis client
-- `sql`, `sql.sqlite`, `sql.pg`: one interface for SQL databases, on `bsqlite` or `pg`
-
-## Networking
-
-- `grpc`: gRPC clients and servers
-- `http`: HTTP/1.1 and HTTP/2 clients/servers, routing, OpenAPI, SSE and WebSockets
-- `http.h3` (early): HTTP/3 over `quic`
-- `http.tls`: HTTPS for `http` clients (unaudited; not for production)
-- `jsonrpc` (early): JSON-RPC 2.0 messages, clients and servers
-- `jwt` (early): signs and verifies JSON Web Tokens
-- `mcp`, `mcp.client`, `mcp.events`, `mcp.http`, `mcp.oauth`, `mcp.process`, `mcp.skills`, `mcp.stdio`, `mcp.tasks`, `mcp.testing` (early): MCP server, client and extensions
-- `quic` (early): QUIC through ngtcp2 and OpenSSL
-- `tls`, `tls.io`: TLS 1.3 and certificate checks; only `tls.io` uses sockets (unaudited; not for production)
-- `tls.awslc` (early): AWS-LC `tls.Tls`
-
-## Text and search
-
-- `ansi`: finds terminal control sequences in text
-- `diff`: diffs, patches and three-way merges
-- `fuzzy`: scored fuzzy matching for pickers
-- `grammar`: constrains model output to a JSON Schema, regex or EBNF grammar
-- `regex`: regular expressions
-- `syntax`: a fast lexer for highlighting ten languages
-- `text.font` (early): TrueType/OpenType parser
-- `tree_sitter`: runs Tree-sitter grammars, with incremental edits
-
-## Collections and numbers
-
-- `bitmap` (early): Roaring bitmaps
-- `blas`, `blas.cblas` (early): vector and matrix routines, in Blood or on Accelerate and OpenBLAS
-- `cache` (early): bounded LRU/TinyLFU caches with TTL/TTI and single-flight loading
-- `decimal` (early): exact decimal arithmetic for money
-- `graph` (early): graphs, traversals and shortest paths
-- `kmeans`: k-means clustering
-- `math`: 2D and 3D vectors, matrices and quaternions
-- `math.tex`: parses and lays out LaTeX math
-- `pool`: bounded pools for connections and other resources
-- `ratelimit` (early): token-bucket and GCRA rate limits
-- `rational` (early): exact fractions
-- `schedule`: retry/repeat schedules: backoff, jitter and 5-field cron
-- `sketch` (early): Bloom and cuckoo filters, HyperLogLog, Count-Min and KLL
-- `trie` (early): radix tries and IP routing tables
-- `uint` (early): 128, 256 and 512-bit unsigned integers
-
-## Cryptography
-
-- `bls` (early): BLS12-381 signatures, through the native `blst` library
-- `crypto` (early): swappable `Crypto` service
-- `crypto.awslc` (early): AWS-LC and Argon2 `crypto.Crypto`
-- `kzg` (early): KZG polynomial commitments, through `blst`
-- `merkle` (early): Merkle trees and inclusion proofs
-- `secp256k1` (early): ECDSA verification and key recovery, through `libsecp256k1`
-
-## Interfaces
-
-- `ui`: native windows on macOS, Linux and Windows, plus iOS, Android and the web
-- `ui.app`: runs a desktop `ui` app
-- `ui.desktop`: file dialogs, links, dock badges and notifications on macOS; dialogs and links on Windows
-- `ui.terminal`: a terminal pane for `ui`
-- `ui.android`, `ui.web`: the Android and browser hosts
-- `tui`: full-screen and inline terminal apps
-- `terminal`: terminal screens, input decoding and drawing, under `tui`
-- `vt`: a terminal emulator without a window
-- `pty`: starts programs in a pseudo-terminal
-- `ui.authority`, `ui.doc`, `ui.handoff`, `ui.render_plan`, `ui.tokens`: the parts `ui` and `tui` are built from
-
-## Graphics, audio and time
-
-- `audio`, `audio.sfx`: sound synthesis, scores and ready-made effects
-- `color`: color spaces, corrections and `.cube` LUTs
-- `ffv1` (early): reads and writes FFV1 lossless video frames
-- `flac` (early): reads and writes FLAC audio
-- `gpu`: building blocks for GPU hosts, with a simulator for tests
-- `image`, `image.cabi`: decodes, resizes and encodes images, also from C and WebAssembly
-- `materials`: twenty OpenPBR materials and procedural surfaces
-- `motion`: springs, easing curves and sequences
-- `noise`: seeded procedural noise
-- `shader`: WGSL fragment shaders that also run on the CPU
-- `svg`: parses SVG and draws it on the CPU
-- `time`: time zones
-- `timeline`: frame and shutter timing for video
-
-## Systems and testing
-
-- `abi`: C, Metal, WGSL and HLSL headers from Blood structs
-- `binfmt`: ELF, Mach-O, PE, archives and DWARF line tables
-- `blood_core`: shared types for assets, snapshots and caches
-- `git` (early): reads a local Git repository: index, objects, refs, history, diffs and status
-- `git.config` (early): lexes Git config bytes
-- `jni` (early): Java Native Interface bindings
-- `log`: where `std.Log` output goes: stderr, files or memory
-- `lua` (early): sandboxed Lua 5.1 interpreter
-- `metrics` (early): Prometheus counters, gauges and histograms
-- `objc`: Objective-C interop
-- `otel` (early): OpenTelemetry tracing and codecs
-- `otel.grpc` (early): OTLP/gRPC export for traces, metrics and logs
-- `otel.http` (early): OTLP/HTTP export and `std.Log` sink
-- `verify`: property tests, model checking and simulation
-- `walk`: walks directories, following `.gitignore`
-- `watch`, `watch.cabi`: watches a directory tree for changes, also from C
+> **Crypto and TLS:** No default backend. Provide `crypto.awslc` and `tls.awslc` (`allow_ffi: true`, backed by AWS-LC + Argon2) for real apps, `tls.Disabled` for no TLS, or our in-progress pure-Blood `*.Unaudited` for tests (unaudited, along with `std.crypto`, BLAKE3, `bls`, `kzg`, `merkle`, `secp256k1`).
 ~~~~
 
 ## concurrency
@@ -686,6 +590,267 @@ On WebAssembly, tasks run in turn. A `Channel.recv` that needs a later task neve
 See also: `blood guide language`, `blood guide std`, `blood map --sig std.tasks.par_map`
 ~~~~
 
+## resilience
+
+pkg/schedule retries and budgets, pkg/ratelimit, pkg/pool, Semaphore, SingleFlight, timeouts.
+
+~~~~text title="blood guide resilience"
+# Resilience: Retries, Limits, Pools and Timeouts
+
+Blood builds fault handling from small, explicit primitives: `pkg/schedule` for backoff and retry
+budgets, `pkg/ratelimit` for token buckets, `pkg/pool` for bounded resource reuse, and `std.sync` /
+`std.tasks` for concurrency caps, coalescing, and deadlines. There is no standalone circuit-breaker
+or request-hedging package yet; compose `RetryBudget`, `Limiter`, `Semaphore`, and `with_timeout`.
+
+## Schedules and retries (`pkg/schedule`, namespace `schedule`)
+
+- Constructors (`-> Schedule`): `never()`, `once()`, `forever()`, `recurs(n)`, `spaced(delay_ns)`,
+  `fixed(interval_ns)`, `windowed(interval_ns)`, `linear(base_ns)`, `exponential(base_ns)`,
+  `exponential_ratio(base_ns, num, den)` (`fails { Error }`), `fibonacci(one_ns)`.
+- Combinators (`fails { Error }`): `.jittered(kind)`, `.capped(max_ns)`, `.min_delay(min_ns)`,
+  `.max_elapsed(limit_ns)`, `.reset_after(idle_ns)`, `.with_recurs(n)`, `.intersect(b)`,
+  `.union(b)`, `.and_then(b)`.
+- `Jitter`: `.Full`, `.Equal`, `.Decorrelated`, `.Range { min_bps, max_bps }`. Place
+  `.capped(max_ns)` directly around `.jittered(.Decorrelated)` (before `.max_elapsed` or another
+  `.jittered`) so decorrelated draws stay bounded.
+- Runners (need `std.sys.Clock`): `retry(sched, seed, op)`, `retry_if`, `retry_with`,
+  `retry_with_hint`, `retry_with_budget`, `repeat`, `repeat_while`.
+- `RetryBudget`: `RetryBudget.new(capacity, reward)`, `with_initial(capacity, initial, reward)`,
+  and `close(move b)` cap aggregate retry amplification across callers.
+- Pure stepping and cron: `Driver.step(mut d, now_ns, entropy, delay_hint_ns) -> Step`
+  (`.Continue { delay_ns, next_at_ns, step }` or `.Done`) and
+  `CronSchedule.parse(expr) -> CronSchedule fails { CronError }`.
+
+## Rate limiting (`pkg/ratelimit`, namespace `ratelimit`)
+
+All limiters take an explicit `now_ns: u64` for deterministic tests and caller-owned clocks:
+
+- `Limiter.new(config: Config)`: `allow(mut lim, now_ns)`, `allow_n`, `check`, `check_n`
+  (`-> Decision`), `reserve(mut lim, now_ns, max_wait_ns)` / `reserve_n` (`-> ReserveDecision`),
+  `cancel(mut lim, now_ns, reservation)`, `available_tokens`, `reset`, `set_config`/`set_rate`/`set_burst`.
+- `AtomicLimiter.new(config)` / `with_origin(config, origin_ns)` for shared lock-free limiting.
+- `KeyedLimiter.new<K>(config: KeyedConfig)` and `ShardedKeyedLimiter.new<K>(config)` for per-key
+  limits (both `fails { ratelimit.Error }`).
+
+## Resource pools (`pkg/pool`, namespace `pool`)
+
+- `Pool.new<T: ?Discard>(config: Config) -> Pool<T> fails { Error }` and
+  `KeyedPool.new<K, T>(config, max_per_key)`.
+- `Pool.acquire(mut p, now_ns) -> AcquireOutcome<T> fails { Error }` hands out a linear
+  `LeaseTicket` (or `KeyedTicket`). Return it via `Pool.release`, `Pool.release_if_healthy`, or
+  `Pool.discard(mut p, move ticket)`.
+- Lifecycle: `evict_expired(mut p, now_ns)`, `drain_retired(mut p)`, `close(mut p)`,
+  `into_idle(move p)`, `stats(p) -> Stats`.
+
+## Concurrency caps, coalescing and timeouts (`std`)
+
+- `std.sync.Semaphore`: `Semaphore.new(permits)`, `with_permit(s, n, body)` (forwards `fails E` and
+  releases on exit), `acquire_timeout(s, n, timeout: std.time.Duration) -> bool`. Note that task
+  cancellation does not wake `Semaphore.acquire`; use `acquire_timeout` when bounding waits.
+- `std.sync.SingleFlight<K, V, E>` coalesces concurrent calls for the same key into one run:
+  `new()`, `share(sf)`, `release(move sf)`, `in_flight(sf)`, `forget(sf, key)`, `run_shared`, and
+  `run_cloned` (both `fails { std.tasks.Cancelled }`).
+- Deadlines and fan-out caps: `with_timeout(d) { ... }` (fails `std.tasks.Timeout`; `d <= 0` fails
+  immediately; needs a concurrent `Tasks` layer to preempt blocked work),
+  `scope(max_concurrency = N)`, `std.tasks.for_n_bounded`/`for_n_unordered`, and
+  `CancelToken.wait_timeout(tok, timeout_ns)`.
+
+```blood
+test "singleflight coalesces" {
+    let sf = std.sync.SingleFlight.new<str, u64, u64>()
+    defer std.sync.SingleFlight.release(move sf)
+    let res = sf.run_cloned("k") { .Ok(7u64) }?
+    assert res is .Ok(7u64)
+}
+```
+
+## Protocol helpers
+
+- HTTP (`pkg/http`): `http.Client.Retry(move config: RetryConfig)` and
+  `http.execute_with_retry(req, move config)`.
+- SQL (`pkg/sql`): `is_retryable`, `tx_retry`, `tx_retry_with`, `tx_retry_write`.
+- gRPC (`pkg/grpc`): `Deadline`, `CallOptions.with_timeout_ms`, `with_deadline_unix_ns`.
+- Cache (`pkg/cache`): `Loading<K, V, E>` with `Loading.Config.retry_ns` and `run_refresher`.
+
+See also: `blood guide concurrency`, `blood guide http`, `blood guide testing`.
+~~~~
+
+## http
+
+pkg/http Client, layers, App, Router, @derive(http.Api), SSE, WebSocket, H2/H3, TestServer.
+
+~~~~text title="blood guide http"
+# HTTP Client, Server and APIs
+
+`pkg/http` (package/namespace `http`) provides HTTP/1.1, HTTP/2, SSE, and WebSocket support.
+Separate sibling packages need their own `Dep` entry: `pkg/http/h3` (`http.h3`, HTTP/3 over
+`pkg/quic`) and `pkg/http/tls` (`http.tls`, pure-Blood `http.tls.Live` bridge onto `pkg/tls/io` and
+`pkg/tls`, zero FFI).
+
+## Client (`http.Client`)
+
+`http.Client` is a `shareable` service. Callers declare `needs { http.Client }` and handle
+`fails { http.ClientError }`:
+
+- Calls: `Client.get(url, options = RequestOptions {})`, `Client.post(url, move body, options)`,
+  `put`, `patch`, `delete`, `head`, `Client.execute(req: ClientRequest) -> ClientResponse`,
+  `Client.open(req) -> OpenedResponse` (streaming with `read_body`/`close_body`), and
+  `Client.execute_all(reqs, max_in_flight) -> Vec<Result<ClientResponse, ClientError>>` (returns
+  per-request results instead of failing).
+- `ClientRequest`: `.new(method, url)` or `.get/post/put/patch/delete/head(url)`; builders
+  `.with_header`, `.with_added_header`, `.with_bearer`, `.with_options`
+  (`fails { InvalidHeader }`), `.with_json_body`, `.with_text_body`, `.with_bytes_body`,
+  `.with_timeout`, `.with_max_response_bytes`.
+- `ClientResponse`: `.status` (`u16`), `.is_ok()`, `.filter_status_ok(move r)`
+  (`fails { ClientError }`), `.bytes() -> [u8]`, `.text() -> str` and `.json<T: std.Json>() -> T`
+  (both `fails { ClientError }`),
+  `.header(name) -> Option<str>`.
+- `ClientHeaders`: `.new`, `.len`, `.contains`, `.get`, `.get_bytes`, `.get_all`, `.entries`,
+  `.append`, `.set`, `.remove`. URLs use `http.Url`, `http.Scheme`, and `http.BadUrl`.
+- `ClientError`: `.Request { method, url, kind }` or `.Response { method, url, status, headers, body, kind }`,
+  with `.status()` and `.describe()`.
+
+## Client layers and transport
+
+- Base layers: `http.Client.Live` (needs `std.sys.{Net, Clock, Poll, Random, TlsRoots}`,
+  `http.HostLookup`, `std.tasks.Tasks`, `tls.Tls`), `ClientFetch(config: ClientFetchConfig)`
+  (same without `Tasks`; also provides `ClientFetchCtrl`), `Client.Reactor(config)` (same needs as
+  `Live`; also provides `ClientReactorCtrl`), and
+  `http.Client.Stub(move config: ClientStubConfig)` (also provides `ClientStubCtrl`).
+- Wrapping layers (`needs { Client }`, stacked left-to-right in `provide`):
+  `http.Client.BaseUrl(move base)`, `DefaultHeader(move name, move value)`, `Bearer(move token)`,
+  `Decompress(max_bytes)` / `DecompressWith(config)`, `Redirects(config)`, plus `Cookies(jar)`
+  and `Retry(move config)` (both also need `std.sys.Clock`).
+- DNS (`http.HostLookup`): `http.DnsLookup`, `http.LiteralLookup`, `HostLookup.Cached(ttl_ns)`.
+- TLS: provide a `tls.Tls` layer: `tls.awslc.Sys, tls.awslc.Live` (from package `tls.awslc`,
+  `allow_ffi: true`), `tls.Unaudited`, or `tls.Disabled`.
+
+## Server, routing and `@derive(http.Api)`
+
+- `http.App` service: `fn routes(mut b: RouterBuilder) fails { RouteConflict }` and
+  `fn handle(mut req: Request) -> Response`. `compile_app()` builds an immutable `Router`;
+  `dispatch(router, mut req)` runs one request.
+- Entrypoints (need `App, std.sys.Net, std.sys.Poll, std.sys.Clock`;
+  `fails { std.sys.IoError, RouteConflict }`): `serve(port)`, `serve_with(port, options, on_tick)`,
+  `serve_on(listener, options, on_tick)`, and `serve_on_signals(...)` (also needs
+  `std.sys.Signals`). Lower-level `serve_exchange` and
+  `BoundServer.bind(move config) -> (BoundServer, ServerHandle)` run over `Exchange`, `Ticker`,
+  `SseHub`, `WorkerLane`, and `PipeLane` (`.run`, `.run_on_signals`, `.run_unix`, `.run_tls`;
+  `ServerHandle` exposes `addr`, `port`, `reload`, `shutdown`, `wait`).
+- `Request`: `.method`, `.path`, `.query`, `.header`, `.bearer`, `.param`, `.route_id`,
+  `.route_pattern`, `.body_bytes`, `.json<T>` (`fails { Answered }`).
+- `Response`: `.ok(move text)`, `.text(status, move text)`, `.json<T>(status, value)`,
+  `.bytes(status, move bytes)`, `.status(status)`, `.empty(status)`, `.no_content()`,
+  `.wrong_method(allow)`, `.html(...)`, `.status_problem(...)`, and `.with_header`,
+  `.with_added_header`, `.with_content_type`, `.with_headers(move r, move buf)`.
+- `@derive(http.Api)`: annotate with `@http.get/post/put/patch/delete/head/options/mount` and
+  operation-level binding attributes on the `fn` (`@http.query_params`, `query_struct`, `headers`, `cookies`, `body`, `form`,
+  `raw_body`, `request`) to generate `{T}.Http.Client`, `.Routes`, `.Route`, `.Url`,
+  `.contract() -> ApiContract`, and `layer {T}.Http.App: http.App`.
+- Helpers: `CorsConfig`, `ProblemDetails`/`ProblemPolicy`, `serve_file`, `http.Form`, `http.Cookie`.
+
+## Streaming, WebSocket, H2/H3 and testing
+
+- Streaming & SSE: `HttpStream.{open, open_tls, open_fd, next_chunk, next_sse, close}`,
+  `SseParser`/`SseEvent`, `SseHub.Memory`, `Reactor.push_sse`.
+- WebSocket: `WsClient.connect`, `WsConn.connect`, `WsMessage`/`WsEvent`/`WsError`, `WsFrame`.
+- HTTP/2 & HTTP/3: `H2Conn.open`, `H2Socket.{connect, accept}`; `http.h3.Client.{connect, request}`
+  and `http.h3.Server.{bind, send_response}`.
+- Testing without sockets: `http.Client.Stub` for callers, `http.call` for `App`, and
+  `TestServer.{new, call, get, post_json}` with `TestReq`/`TestRes` for `Exchange`.
+
+See also: `blood guide effects`, `blood guide resilience`, `blood guide telemetry`.
+~~~~
+
+## telemetry
+
+std.Log, spans, pkg/log layers, pkg/metrics, pkg/otel, otel.http, otel.grpc.
+
+~~~~text title="blood guide telemetry"
+# Telemetry: Logging, Metrics and Tracing
+
+`std.Log` is Blood's single write-only structured logging and span seam (`shareable`, `default std.Log.Null`).
+Libraries ask for `needs { std.Log }`; roots wire sinks and exporters from `pkg/log`, `pkg/metrics`,
+and `pkg/otel`.
+
+## Structured logging and spans (`std.Log`)
+
+- Levels (`std.log.Level`): `Trace`, `Debug`, `Info`, `Warn`, `Error` (`.as_str()`, `.severity()`).
+- Fields (`std.log.Field`, borrowed, no allocation): `Str(k, v)`, `Int(k, i64)`, `Uint(k, u64)`,
+  `Float(k, f64)`, `Bool(k, bool)`.
+- Events: `std.Log.trace/debug/info/warn/error(msg, fields = [])` and
+  `std.Log.log(level, target, msg, fields = [], ctx = .None)`.
+- Spans: `std.Log.with_span` opens an `Info` span for a block and marks `SpanStatus.Error` if the
+  body fails. `std.Log.span(name)` returns a linear, thread-bound `std.log.Span` (`.context()`,
+  `.is_active()`, `.set_status(mut s, status)`, `.mark_error(mut s)`). Consume it with
+  `Span.end(move s)` or `Span.end_with(move s, status, fields)` under the same `std.Log` provider
+  chain that opened it.
+- Forked tasks do not inherit the active span: capture `Span.context(s)` and pass it explicitly as
+  the parent when opening a child span (see `blood map --sig 'std.Log.*'`).
+- Wrap secrets in `std.Redacted<T>` so `Show`, `dbg`, and `std.Json` emit `"<REDACTED>"`.
+
+```blood
+fn record_job(id: u64) -> u64 needs { std.Log } {
+    std.Log.with_span("job.run") {
+        std.Log.info("started", [.Uint("id", id)])
+        id + 1
+    }
+}
+```
+
+## Log layers (`pkg/log`, namespace `log`)
+
+Every layer wraps `needs { std.Log }`, so stack them left-to-right above a base such as
+`std.Log.Null` in one `provide`:
+
+- `log.Stderr(config: Stderr.Config)` (also provides `Stderr.Control`; needs `Stdio, Clock`).
+- `log.File(move config: File.Config)` (also provides `File.Control`; needs `Fs, Clock`;
+  `fails { std.sys.IoError }`).
+- `log.Ring(buf: Ring.Buffer)` (in-memory ring buffer; needs `Clock`).
+- `log.Filter(min: std.log.Level)` and `log.Filter.By(move spec: Filter.Spec)`.
+- `log.With(move fields)` attaches shared owned fields to downstream events and spans.
+
+## Metrics (`pkg/metrics`, namespace `metrics`)
+
+Pure, service-free instruments (`caps: []`):
+
+- `Counter` (`.new()`, `.inc`, `.add(u64)`, `.get() -> u64`), `FloatCounter`, `Gauge`
+  (`.set/inc/dec/add/sub/get`), `FloatGauge`, `Histogram` (`.new(buckets)`,
+  `.with_default_buckets()`, `.observe(value)`), plus labeled `CounterVec`, `FloatCounterVec`,
+  `GaugeVec`, `FloatGaugeVec`, and `HistogramVec`.
+- `Registry.new()` / `Registry.with_config(move config)` registers instruments
+  (`.counter`, `.float_counter`, `.gauge`, `.float_gauge`, `.histogram`, and `*_vec`, all
+  `fails { metrics.Error }`).
+- Export with `.export_prometheus() -> str`, `.export_openmetrics() -> str`, or
+  `.gather() -> Vec<MetricFamily>`.
+
+## OpenTelemetry (`pkg/otel`, `otel.http`, `otel.grpc`)
+
+- `pkg/otel` (`otel`): `Tracer.new(move config)` (needs `std.sys.Random`, fails `std.os.Errno`)
+  and `Tracer.seeded(move config, seed)`; `start_span`, `start_root`, `start_now` (needs `Clock`);
+  `Span.set_str/set_int/set_float/set_bool/set_attribute/set_status/add_event/record_error/add_link`
+  and `finish`/`finish_now`.
+- Sampling and batching: `Sampler.{always_on, always_off, trace_id_ratio, parent_based}`,
+  `BatchProcessor`, `SharedBatchProcessor`, `MemoryExporter`, plus OTLP protobuf/JSON encoders
+  (`encode_export_trace_request`, `encode_spans_proto`, `encode_export_trace_json`, `encode_export_metrics_request`,
+  `encode_export_logs_request`).
+- `pkg/otel/http` (`otel.http`): `Config.from_env(signal = .Traces)`, `Exporter.new(move config)`,
+  `export_traces/spans/metrics/logs` and `flush_batch/flush_all/flush_shared_batch/flush_shared_all`
+  (need `http.Client, std.sys.Clock`). Bridge `std.Log` with `Queue.new(capacity = 4096)`,
+  `LogSink.Config.from_env()`, `layer otel.http.LogSink` (skips exporting unsampled spans while
+  still exporting correlated logs), and `drain_once` / `run_worker` / `with_worker`. Put
+  `std.Log.Null` and `http.Client` in an outer `provide` and `LogSink` in a nested inner `provide`
+  (or inside `with_worker`) so a logging client does not wire back to `LogSink` and recurse.
+- Header propagation (`otel.http`): `inject_trace_context`, `extract_trace_context`,
+  `inject_baggage`, `extract_baggage` on `http.ClientHeaders`.
+- `pkg/otel/grpc` (`otel.grpc`): `Config.from_env()`, `Exporter.new(move config)`,
+  `export_traces/spans/metrics/logs` (need `Net, Poll, Clock, tls.Tls`).
+- Host snapshots: `std.sys.HostTelemetry` (`default HostTelemetry.Live`, needs `std.os.Libc`) exposes `sample()` for
+  host CPU, cgroup, and PSI readings.
+
+See also: `blood guide effects`, `blood guide http`, `blood guide concurrency`.
+~~~~
+
 ## testing
 
 test blocks, assert, dbg(), TempDir, MemFs, blood test flags, --seeds, pkg/verify.
@@ -717,6 +882,11 @@ test "rt" (seed: u64) { provide { std.sys.MemFs } { assert round_trip()? == "hi"
   `t.path()`, `t.join(rel)`, `close(move t)`, `keep(move t) -> str`.
 - `provide { std.sys.MemFs }`: in-memory `std.sys.Fs`; owned `std.r#test.MemFs.new()` has `write`,
   `read_text`, `list`, `remove_tree`.
+- Crash sweeps: `provide { std.sim.SimDisk, std.sys.SimFs, Target }` (`std.sim.CutSweepTarget`
+  layer: `setup`, `run`, `verify`, `needs { std.sys.Fs }`), call `std.sim.sim_fs_cut_sweep()?`.
+  Replays power loss after `run` and before/after each mutating `Fs` edge (cuts fail with
+  `IoError`). `CutSweep`: `baseline()`, `passed()`, `edges()`, `checks()`, `first_bad()`
+  (`(0, true)` = post-`run`). See `blood show --docs std.sim.sim_fs_cut_sweep`.
 - Fresh per `provide`: `std.sys.Clock.Test`, `Env.Test`, `Stdio.Capture`, via
   `Clock.TestControl`, `Env.TestControl`, `Stdio.CaptureControl`. Stateless: `Clock.Fixed`,
   `Stdio.{Null,BrokenPipe,Full}`, `Random.Fixed`, `Fs.Empty`.
@@ -795,13 +965,13 @@ pkg/ui native GUI, pkg/tui terminal UI, pkg/terminal (App, Style, tokens).
 
 Groups (`defer`-scoped blocks): `v.col`/`row`/`stack`/`scroll(key, ui.Box{..}) { mut v => ... }`, indexed `row_ix`/`col_ix`, auto-keyed `vstack`/`hstack`/`zstack` (`_box`), borrowed-context `*_ctx`, `grid`, `list`, memoized `col_rev`/`row_rev` (skips capture around `v.canvas` or live text fields); keep manual `open_*`/`end(move g)` in primitives with immediate `defer` and direct `body(mut v)`.
 
-Leaves: `v.text`, `button`, `label`, `toggle`, `field`/`text_field`, `editor`, `image`, `canvas`, `rect` (unstyled leaves have `*_styled` except `field`/`text_field`); `v.on_click(move msg)`, `v.key(key, mods, msg)`, `ui.key("a").child("b")`.
+Leaves: `v.text`, `button`, `label`, `toggle`, `field`/`text_field`, `editor`, `image`, `canvas`, `rect` (unstyled leaves have `*_styled` except `field`/`text_field`/`editor`); `v.on_click(move msg)`, `v.key(key, mods, msg)`, `ui.key("a").child("b")`.
 
 `ui.Box` is layout-only (`w`, `h = .Hug`, `gap`, `align`, `justify`, `pad = ui.Insets.unset()`, `style`; `with_pad{,_all,_xy}`; set `Box.pad` overrides `Style.pad`); `h: .Fill` fills vertically. `ui.Style` (`@derive(Eq, Hash, Copy)`) owns `pad`, `bg`, `hover_bg`, `pressed_bg`, `border`, `color`, `font`, `radius`, `corners`, `opacity`, `clip_children`, `transition`, overlays.
 
-`ui.Box` defaults to `w: .Fill, h: .Hug` (contrast `tui.Box` below). `pressed_bg` wins when pressed or keyboard-focus-visible (falling back to `hover_bg`); explicit `bg: .Some(c)` disables auto-tinting, and there is no `hover_color`/`hover_border`. Derive via `with_*` or `ui.Style { ..., ..base }`; inline `style: v.style(...)` for one use, hoist `let st = v.style(...)` outside loops when reused, and never cache a `StyleId` across frames (no post-hoc setters; use `Scene.intern_style` outside `draw`). `ui.Color` stores linear RGBA: blend in encoded sRGB with `Color.over_srgb`/`mix_srgb` (plus `with_alpha`/`scale_alpha`) rather than interpolating linear channels. `ui.tokens.TextOverflow.FadeEnd { width }` sets `RichLine.fade_width` in raw `Pt64` (`1/64` pt) only on overflow.
+`ui.Box` defaults to `w: .Fill, h: .Hug` (contrast `tui.Box` below). `pressed_bg` wins when pressed or keyboard-focus-visible (else `hover_bg`); explicit `bg: .Some(c)` disables auto-tinting; no `hover_color`/`hover_border`. Derive via `with_*` or `ui.Style { ..., ..base }`; inline `style: v.style(...)` for one use, hoist `let st = v.style(...)` outside loops when reused, and never cache a `StyleId` across frames (no post-hoc setters; use `Scene.intern_style` outside `draw`). `ui.Color` stores linear RGBA: blend in encoded sRGB with `Color.over_srgb`/`mix_srgb` (plus `with_alpha`/`scale_alpha`) (not linear). `ui.tokens.TextOverflow.FadeEnd { width }` sets `RichLine.fade_width` in raw `Pt64` (`1/64` pt) only on overflow.
 
-A whole app, to paste below `namespace app`:
+Minimal app (below `namespace app`):
 
 ```blood
 @derive(Copy, Eq) pub enum Msg { Flip }
@@ -813,12 +983,12 @@ fn on(mut s: Prefs, move msg: Msg, mut _cmds: ui.Cmds<Msg>) { match move msg { M
 pub fn main() -> u8 { provide { ui.WindowHost } { ui.app.run("Prefs", 320.0, 200.0, Prefs {}, draw, on) } }
 ```
 
-`ui.Cmds`: `push`, `send`, `after`, `focus`, `animate`, `quit`, `fullscreen`. Motion: `Style.animate`, `transition`, `fade_enter`/`exit`, `snap_children`, `v.spring_size()`, `v.spring(name, target, token)` (a moving number for `draw`), `slide_text`, `shared(tag)`; `w.prefer(.Full|.Reduced|.Instant)`.
+`ui.Cmds`: `push`, `send`, `after`, `focus`, `animate`, `quit`, `fullscreen`. Motion: `Style.animate`, `transition`, `fade_enter`/`exit`, `snap_children`, `v.spring_size()`, `v.spring(name, target, token)` (animated value), `slide_text`, `shared(tag)`; `w.prefer(.Full|.Reduced|.Instant)`.
 
 ## Text fields
 
 - Simple: `v.field(key, label, value, spec, send)` (`ui.FieldSpec`; keyed by `ui.Id`). Full: `ui.TextField`, `v.text_field(key, label, f, spec, send)`, `f.apply_change(change)`.
-- Multiline `v.editor(key, label, s: SharedDocument, owner)`/`v.editor_in`; `Scene.edit_document`, `mark_document`, `reconcile_document`.
+- Multiline: `v.editor(key, label, s, owner, spec, send)` (`SharedDocument`, `EditorSpec`), `s.apply_change`; routes keys/clip/IME & `edit_field`, 2D chrome/Up-Down/hit (no wheel); `Scene.{edit,mark,reconcile}_document`.
 
 ## Window loop and tests
 
@@ -926,17 +1096,17 @@ Declaring C code, extern service, @export, abi.C, library builds, WebAssembly.
 ~~~~text title="blood guide ffi"
 # FFI, C ABI and WebAssembly
 
-`extern service`, `@export`/`@c_fn`, `std.os.Libc` need `ffi: Ffi { symbols: [...] }` (exact/trailing `*`; `Libc` alone: `Ffi {}`). List Obj-C selectors/classes, `"_Block_copy"` (`@objc_block`), `"@indirect"` (not matched by `*`). External FFI deps need `Dep { allow_ffi: true }` or root `Grant { via, source, allow_ffi: true }`; callbacks in `allow_callbacks`. With `allow_ffi`, `main`/tests can `provide` a direct dep's service without `ffi`.
+`extern service`, `@export`/`@c_fn`, `std.os.Libc` need `ffi: Ffi { symbols: [...] }` (exact/trailing `*`; `Libc` alone: `Ffi {}`). List Obj-C selectors/classes, `"_Block_copy"` (`@objc_block`), `"@indirect"` (not matched by `*`). External FFI deps need `Dep { allow_ffi: true }` or root `Grant { via, source, allow_ffi: true }`; callbacks in `allow_callbacks`. With `allow_ffi`, `main`/tests `provide` a direct dep's service without `ffi`.
 
-C build: `Ffi.{common,macos,linux,windows}` `Link`s: `c_sources`, `include_dirs`, `c_flags`, `libs`, `lib_dirs`, `frameworks`, `ld_flags`. Prebuilt archives: `Ffi.archives: [Archive { target, url, sha256 }]` (short target, `https://` `.tar.gz`/`.zip`, 64-hex SHA-256), fetched on demand (or `blood pkg fetch`; blocked by `--offline`/`--frozen`/`BLOOD_OFFLINE=1`) into `v1/pkgs/native/<sha256>/`, verified, no symlinks/`..`, wiring `include/` and `lib/`. Native `ld_flags`: `-pthread`, `-L<dir>` (no space; in-package `vendor/lib` or system), `-Wl,-rpath,<dir>` (system only: `/usr/lib`, `/usr/local/lib`, `/opt/homebrew/lib`); `windows`: `-Wl,/SUBSYSTEM:WINDOWS`, `-Wl,/DELAYLOAD:<name>.dll` (bare ASCII basename, <=64 B; auto-links `delayimp`). macOS: `-Wl,-rpath,@loader_path/lib` loads sibling `lib/`; Linux `$ORIGIN` refused.
+`Ffi.{common,macos,linux,windows}` `Link`s: `c_sources`, `include_dirs`, `c_flags`, `libs`, `lib_dirs`, `frameworks`, `ld_flags`. Prebuilt: `Ffi.archives: [Archive { target, url, sha256 }]` (canonical target: short name or Linux musl triple; `https://` `.tar.gz`/`.zip`, no userinfo/query/frag/`\`/space/ctrl; lowercase 64-hex SHA-256; non-empty fails link if target missing). Fetched lazily (or `blood pkg fetch`: host only, needs `package.lock`; downloads blocked by `--offline`/`--frozen`/`BLOOD_OFFLINE=1`) into `v1/pkgs/native/<sha256>/` (`BLOOD_PKG_CACHE` replaces `v1/pkgs`), verified, no symlinks/`..`, wires `include/`, `lib/`. Native `ld_flags`: `-pthread`, `-L<dir>` (no space; in-pkg `vendor/lib`/system), `-Wl,-rpath,<dir>` (system only: `/usr/lib`, `/usr/local/lib`, `/opt/homebrew/lib`); `windows`: `-Wl,/SUBSYSTEM:WINDOWS`, `-Wl,/DELAYLOAD:<name>.dll` (bare ASCII, <=64 B; links `delayimp`). macOS: `-Wl,-rpath,@loader_path/lib` loads sibling `lib/`; Linux `$ORIGIN` refused.
 
 ## Imports: `extern service`
 
-`extern service S { fn op(p: T) -> R = "c_symbol" }`. Write `shareable extern service` to call from workers (thread-safe C only).
+`extern service S { fn op(p: T) -> R = "c_symbol" }`. `shareable extern service` for workers (thread-safe C only).
 
-- `x: [T]`/`mut x: [T]`: `(ptr, size_t)`. Prefix either or `x: Option<[T]>` with `@ptr`: flat `T *` (`.None` = `NULL`).
+- `x: [T]`/`mut x: [T]`: `(ptr, size_t)`. `@ptr` on either or `Option<[T]>`: flat `T *` (`.None`=`NULL`).
 - Flat `@repr(C)` structs/tagged enums: `s: S` `const S *`, `mut s: S` `S *`, `move s: S` by value (`NSRange`); `@repr(transparent)` by value unless `mut`; returns by value (`@export` too).
-- Scalar out-params: `mut x: T` passes non-null `T *` (no `std.Unsafe`) for ints, floats, `bool`, and non-generic, non-linear, non-overaligned fieldless `@repr(uN|iN)`/`@repr(C, uN|iN)` enums (`@export` too). Imports lend a stack copy, written back on success; `@export` checks `NULL`, disjointness and enum tags on entry. `Option<T>` is refused for scalars/fieldless enums: use `Option<MutPtr<T>>` for nullable `T *`, or `MutPtr<T>` for raw, aliased or C-retained non-null `T *`. Target-width ints like `CSize`: `mut` on imports only; not `MutPtr` pointees.
+- Scalar out-params: `mut x: T` passes non-null `T *` (no `std.Unsafe`) for ints, floats, `bool`, and non-generic, non-linear, non-overaligned fieldless `@repr(uN|iN)`/`@repr(C, uN|iN)` enums (`@export` too). Imports lend a stack copy (written back on success); `@export` checks `NULL`, disjointness, enum tags on entry. `Option<T>` refused for scalars/fieldless enums: `Option<MutPtr<T>>` for nullable, `MutPtr<T>` for raw/aliased/C-retained non-null `T *`. Target-width ints (`CSize`): `mut` on imports only, not `MutPtr` pointees.
 - Buffers free after last use even if C holds ptr; pin: `defer keep(v)` (`fn keep<T>(_v: T) {}`).
 - `std.ffi.CStr`: NUL-terminated `const char *`; `c"..."` static; `from_str`/`from_bytes` need `std.mem.Arena`, fail `std.Malformed` on NUL.
 - `fails { std.os.Errno }`: `< 0` fails with errno.
@@ -951,8 +1121,8 @@ C build: `Ffi.{common,macos,linux,windows}` `Link`s: `c_sources`, `include_dirs`
 
 - `[T]`/`mut [T]`: `(ptr, size_t)`; `(NULL, 0)` empty, `(NULL, n>0)` traps; `mut` disjoint. No slice returns: `Ptr<u8>` + `mut u32`, or pack `u64`.
 - Signal handlers: `@c_fn` with `signal_safe: true`.
-- `NULL` for `CStr`, `Ptr`, `MutPtr` or struct traps on entry (wasm32 too). Nullable: `Option<Ptr<T>>` (`MutPtr`, `CStr` too). Native `staticlib`/`cdylib` (except `signal_safe`) return 0 on trap; check `blood_last_trap_code()` at once on same thread (0 = ok).
-- State across calls: no mutable globals. Pass caller `mut s: S` (flat `@repr(C)`) or `mut [u8]`, or store `std.Storable` in `std.hot` behind opaque `u64` (no `std.Unsafe`): `try_box_new` (thread-pinned) / `try_box_new_shared` (`std.Portable`, cross-thread exclusive) -> `Result<u64, T>`; use `try_with_box`/`try_with_box_mut`, or `try_box_take`/`try_box_put` for services (`try_box_claim` splits `Busy`/`Invalid`); free with `try_box_drop` (`try_box_into_inner` for `linear` `T`).
+- `NULL` `CStr`/`Ptr`/`MutPtr`/struct traps on entry (wasm32 too); nullable: `Option<Ptr<T>>` (`MutPtr`, `CStr`). Entry traps on `bool`>1 or bad enum tags in structs/arrays/slices (padding ignored; scalar `mut bool` normalizes), incl. `mut S`/`mut [S]`/`mut E` even if overwritten (zero-init, or return `S`). Native `staticlib`/`cdylib` (not `signal_safe`) return 0 on trap; check `blood_last_trap_code()` at once, same thread (0=ok).
+- No mutable globals: pass caller `mut s: S` (flat `@repr(C)`)/`mut [u8]`, or store `std.Storable` in `std.hot` behind opaque `u64` (no `std.Unsafe`): `try_box_new` (thread-pinned)/`try_box_new_shared` (`std.Portable`, cross-thread exclusive) -> `Result<u64, T>`; `try_with_box`/`try_with_box_mut`, or `try_box_take`/`try_box_put` for services (`try_box_claim` splits `Busy`/`Invalid`); free: `try_box_drop` (`try_box_into_inner` for `linear` `T`).
 
 ## `abi.C`, `bind.Pack`
 
@@ -973,10 +1143,10 @@ pub struct Quad {
 ## Builds (`blood build`)
 
 - `PKG --emit cdylib --emit-header out.h -o lib.so`: shared lib, hidden rt.
-- `PKG --emit staticlib --target ios-arm64 -o lib.a`: Apple arm64/slice, Linux x86-64/arm64 (glibc/musl, no Android).
+- `PKG --emit staticlib --target ios-arm64 -o lib.a`: Apple arm64/slice, Linux x86-64/arm64, Android (`android-arm64`). Bundles `lib_dirs` `.a`.
 - `app.tick --dev --emit dylib --state-type app.State -o t.dylib`: hot-reload (`--export-rt` host).
 - Apple: `ios`/`tvos`/`visionos`/`watchos` + `-arm64`/`-sim-arm64`, `maccatalyst-arm64`. SDKs: `BLOOD_IOS_SDK`, `BLOOD_XROS_SIMULATOR_SDK`, etc.
-- `--emit-header` roots `@export`s; declares `blood_thread_enter`/`leave`, `blood_last_trap_code`/`msg`, `blood_cdylib_last_trap`. `--rt-prefix NAME` renames; non-`blood` hides `staticlib` internals (unique for 2+).
+- `--emit-header` roots `@export`s; declares `blood_thread_enter`/`leave`, `blood_last_trap_code`/`msg`, `blood_cdylib_last_trap`. Native `--rt-prefix NAME` (unique, non-`blood`) renames, hides `staticlib` internals.
 
 ## WebAssembly
 
@@ -984,9 +1154,9 @@ pub struct Quad {
 
 - Imports: `extern service` + `ffi.symbols`; `common: Link { ld_flags: ["--allow-undefined"] }` (own pkg).
 - Buffers: `[T]`/`mut [T]`, `Option<Ptr<T>>`/`MutPtr` + `CSize`. JS: `u32` `x >>> 0`, `u64` `BigInt`; refresh views on `memory.grow`.
-- Scratch: `e.blood_alloc(n, 16) >>> 0` (0=fail), `e.blood_free(p, n)`; run `__wasm_call_ctors()` once if exported.
-- Host `bool`: `0`/`1` (`@export`/`@c_fn`, by-val unpadded 1-leaf record: bit 0; import/cb/`mut`: low byte != 0); narrow ints/tags cut to width.
-- Traps: after a trap, framed exports, `main`, `blood_alloc`/`blood_free` reject re-entry. Discard the instance on any escaping trap/exception (no Wasm EH: an outer host-import throw stays unlatched).
+- Scratch: `e.blood_alloc(n, 16) >>> 0` (0=fail; unzeroed on reuse), `e.blood_free(p, n)`; run `__wasm_call_ctors()` once if exported.
+- Host `bool`: `0`/`1` (`@export`/`@c_fn`, by-val unpadded 1-leaf record: bit 0; import/cb/scalar `mut bool`: low byte != 0; struct/array/slice in memory: `0`/`1` or trap); narrow ints/tags cut to width.
+- Traps: after a trap, framed exports, `main`, `blood_alloc`/`blood_free` reject re-entry. Discard instance on escaping trap/exception (no Wasm EH: outer host-import throw stays unlatched).
 
 See also: `blood guide std`, `blood map --sig 'abi.*'`.
 ~~~~
@@ -1316,8 +1486,8 @@ blood rewrite RULES.blood [--from A.B.C] [--apply] # Migration file
 ```
 
 - `--to`/`--pass`/`RULES.blood`: POSIX live fs (Windows exits 2); repeatable rel `--in DIR`; `--json` ok. `--list` rejects other flags.
-- `--to` composes all bundled `to-*.blood` in `(from, to]`, stops at a `bridge`, and bumps root-manifest `toolchain:` unless `--in`. It reads only `toolchain:`: pass `--from` if unpinned or pre-bumped (also `RULES.blood` with `from_before`). For trusted pins below `0.0.26`, prefix `BLOOD_TOOLCHAIN=local`.
-- Syntax-only `--pass`/`RULES.blood` commit per file; planned runs (`leading-dot`, `drop-batches`) and `--to` commit as one batch.
+- `--to` composes all bundled `to-*.blood` in `(from, to]`, stops at a `bridge`, and bumps root-manifest `toolchain:` unless `--in`. It reads only `toolchain:`: pass `--from` if unpinned or pre-bumped (also `RULES.blood` with `from_before`). For trusted pins below `0.0.29`, prefix `BLOOD_TOOLCHAIN=local`.
+- Syntax-only `--pass`/`RULES.blood` commit per file; planned runs (`leading-dot`, manifest passes) and `--to` commit as one batch.
 - `--apply` needs a clean Git tree (incl. `package.lock`, untracked; commit it or pass `--allow-dirty`; 1 untracked `RULES.blood` ok).
 
 Idempotent passes:
@@ -1331,8 +1501,9 @@ Idempotent passes:
 | `callable-type` | Pipe closure types to `A -> R`; drops extra 1-param parens |
 | `attribute-syntax` | `=`-keyed attr args to `:`; drops empty `@attr()` parens |
 | `drop-batches` | Drops default-equivalent `batches:` in `package.blood` (else refuses; batch) |
+| `ffi-links` | `Ffi` OS keys to `links` (batch) |
 
-`flip-visibility` is disabled (reserved, non-idempotent; not in `--list`, exits 2).
+`strip-priv` is disabled (reserved, idempotent; not in `--list`, exits 2).
 
 `Migration` (`schema_version: 1`; opt `to`, `bridge`, `.Pass.from_before`, `origin`: `.Std`/`.Blood`/`.Workspace`/`.Git`):
 
@@ -1345,7 +1516,7 @@ Migration { rules: [
 ] }
 ```
 
-- Order: manifest `.Pass` (`drop-batches`), `.Rename`/`.Note`, `.Replace` (typed, exact live `pub` paths; before bumping), `leading-dot`, syntax `.Pass`. `--to` overlays removed externals for `.Rename`/`.Note` only, isolates `.Replace`, holds pin if deferred, skipped, or unbound (`std`, present pkg, bare).
+- Order: manifest `.Pass` (`drop-batches`, `ffi-links`), `.Rename`/`.Note`, `.Replace` (typed, exact live `pub` paths; before bumping), `leading-dot`, syntax `.Pass`. `--to` overlays removed externals for `.Rename`/`.Note` only, isolates `.Replace`, holds pin if deferred, skipped, or unbound (`std`, present pkg, bare).
 - `.Rename` re-stages (blocked: exit 1); skips `x.method()` (blocks unpaired local moves; notes external/merge; paired ok).
 
 ## 5. `blood lint --fix` and verify

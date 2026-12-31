@@ -19,7 +19,7 @@ test "operators at work" {
 }
 ```
 
-The tables cover every operator token in the 0.0.28 lexer, in [`kinds.blood`](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/syntax/parse/token/kinds.blood), and the binding levels in [`grammar.blood`](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/syntax/parse/expr/grammar.blood). Each operator links to the page that covers it. Words that act like operators, such as `is` and `move`, are here too, and [Keywords](keywords) lists the rest of the reserved words.
+The tables cover every operator token in the 0.0.29 lexer, in [`kinds.blood`](https://github.com/anomalyco/blood/blob/v0.0.29/compiler/syntax/parse/token/kinds.blood), and the binding levels in [`grammar.blood`](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/syntax/parse/expr/grammar.blood). Each operator links to the page that covers it. Words that act like operators, such as `is` and `move`, are here too, and [Keywords](keywords) lists the rest of the reserved words.
 
 ## Arithmetic
 

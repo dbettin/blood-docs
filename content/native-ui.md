@@ -74,13 +74,14 @@ v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
 | `v.text`, `v.label` | Text |
 | `v.button`, `v.toggle` | Controls |
 | `v.field`, `v.text_field` | One-line text input |
-| `v.editor` | Multi-line editing over a shared document |
+| `v.editor` | Multi-line editing over a `ui.SharedDocument`. Since 0.0.29 one `ui.View.editor` takes a `ui.EditorSpec` for style and placement, replacing `editor_styled`, `editor_in` and `editor_in_styled` |
 | `v.image`, `v.canvas`, `v.rect` | Images, custom drawing, plain shapes |
 
 `ui.kit` has ready-made controls styled for the dark and light themes:
 
 - `switch`, `segments`, `field`, `button`, `divider_h`, `card_toned` and `rolling_number`
 - accordions, avatars, badges, cards, checkboxes, dialogs, drawers, menus, popovers, progress bars, radio groups, selects, sliders, spinners, tabs, toasts and tooltips
+- since 0.0.29, `ui.kit.range_slider`, a slider with a low and a high thumb, and `ui.kit.number_field` and `ui.kit.number_scrub`, number inputs that keep their state in a `ui.kit.NumberInput`
 
 Every one takes the view and a key as its first two arguments. Most also take a theme (`.Dark` or `.Light`). The other arguments come in different orders from one control to the next, so check the signature first, as in `blood show --sig ui.kit.slider`.
 

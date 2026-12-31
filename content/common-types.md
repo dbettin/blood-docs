@@ -184,6 +184,23 @@ test "keep a copy of what you looked at" {
 }
 ```
 
+Since 0.0.29, `std.slice` has the helpers you'd otherwise write as a loop. Each takes a slice, so a `Vec` works too. `std.slice.first`, `std.slice.last`, `get`, `find`, `std.slice.min_by_key` and `max_by_key` lend the item as an `Option<view T>`, like `get_view`. `Vec.sorted_by_key` sorts a list it takes over, and `Option.view_of` lends what an `Option` holds without moving it:
+
+```blood
+test "slice helpers" {
+    let xs: [u64] = [3, 1, 4, 1, 5]
+    assert std.slice.count(xs, { x => x == 1 }) == 2
+    assert std.slice.find(xs, { x => x > 3 }) == .Some(4)
+    assert std.slice.first(xs) == .Some(3) && std.slice.get(xs, 9) == .None
+    assert std.slice.fold(xs, 0, { total, x => total + x }) == 14
+    assert std.slice.map(xs, { x => x * 2 }) == [6, 2, 8, 2, 10]
+    assert std.slice.max_by_key(xs, { x => x }) == .Some(5)
+
+    let words: Vec<str> = ["pear", "fig", "apple"]
+    assert words.sorted_by_key({ w => w.len() }) == ["fig", "pear", "apple"]
+}
+```
+
 ### A list that is never empty
 
 A `std.NonEmptyVec<T>` always holds at least one item. Take one when an empty list makes no sense, such as the readings of a sensor that has reported at least once. `first` and `last` then return the item itself, not an `Option`.
@@ -262,6 +279,8 @@ test "keys in order" {
     assert days.range_cloned(.Included(2), .Excluded(30)) == [2, 14]
 }
 ```
+
+Since 0.0.29 a `BTreeMap`'s values may be linear, so it can hold file handles or other values that must be closed. `BTreeMap.into_values` takes the map apart and returns its values in key order, for you to consume one by one.
 
 `std.BinaryHeap<T>` is a priority queue. `pop` always returns the largest item. To get the smallest first, store each item in a `std.Reverse`:
 
