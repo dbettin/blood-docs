@@ -5,8 +5,8 @@ Package {
     name: "reference"
     src: "."
     deps: [
-        Dep { name: "bloodroot", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot" }, caps: [] }
-        Dep { name: "bloodroot.gen", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "bloodroot", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "3ff4d9fc186d671dcad5fe8608541c4b179b6c24", path: "pkg/bloodroot" }, caps: [] }
+        Dep { name: "bloodroot.gen", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "3ff4d9fc186d671dcad5fe8608541c4b179b6c24", path: "pkg/bloodroot/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
         Dep { name: "listing" }
     ]
 }

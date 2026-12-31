@@ -5,7 +5,7 @@ Package {
     name: "source"
     src: "."
     deps: [
-        Dep { name: "bloodroot.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/text" }, caps: [] }
+        Dep { name: "bloodroot.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "3ff4d9fc186d671dcad5fe8608541c4b179b6c24", path: "pkg/bloodroot/text" }, caps: [] }
         Dep { name: "manual" }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
