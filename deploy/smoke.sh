@@ -24,6 +24,7 @@ trap 'kill $server; rm -rf "$dir"' EXIT
 for i in $(seq 50); do curl -sf -o /dev/null "$u/" && break; sleep 0.2; done
 
 curl -sf "$u/conventions.html" | grep -q 'Project conventions'; echo "page ok"
+test "$(curl -s -o "$dir/404.html" -w '%{http_code}' "$u/no/such/page")" = 404; grep -q '<h1>Page not found</h1>' "$dir/404.html"; echo "404 page ok"
 curl -sf "$u/source/content/conventions.md.html" | grep -q 'class="src-view"'; curl -sf "$u/source/index.json" | grep -q '"apps/server/sdk.blood"'; echo "view source ok"
 curl -sf "$u/tour/" | grep -q 'id="tour-data"'; curl -sf -H 'Host: tour.localhost' "$u/" | grep -q 'id="tour-data"'; echo "tour ok"
 curl -sf -H 'Host: play.localhost' "$u/" | cmp -s - dist/playground.html; curl -sf -H 'Host: sdk.localhost' "$u/" | grep -q 'demo site'; curl -sf -H 'Host: sdk.localhost' "$u/conventions.html" | grep -q 'Project conventions'; curl -s -o /dev/null -w '%{redirect_url}' -H 'Host: old.localhost' "$u/basics?x=1" | grep -qx 'https://new.localhost/basics?x=1'; curl -s -o /dev/null -w '%{redirect_url}' "$u/playground.html?x=1" | grep -qx 'https://play.localhost/?x=1'; echo "home pages ok"
