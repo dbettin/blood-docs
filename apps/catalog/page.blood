@@ -11,6 +11,10 @@ pub const VIAL: str = "<svg class=\"brand-vial\" viewBox=\"0 0 14 32\" width=\"1
 
 /// Vials' public address, which every copy of a page names as its own.
 pub const PUBLIC: str = "https://vials.blooddocs.dev"
+/// Vials' MCP server, which agents read every package through.
+pub const MCP_URL: str = "https://vials.blooddocs.dev/mcp"
+/// The page that says how to add MCP_URL to an agent.
+pub const MCP_SETUP: str = "https://blooddocs.dev/mcp.html#vials"
 
 /// One page of Vials. `md` is its Markdown twin, `/p/csv.md`, or "".
 pub struct Shell {
@@ -316,6 +320,7 @@ pub fn package_head(base: str, l: listing.Listing, s: listing.Score, md: str, pa
         fact(mut out, "Also here", std.text.join(ms, " "))
     }
     fact(mut out, "Size", "${l.files} files, ${l.lines} lines, ${l.items} public items")
+    fact(mut out, "For agents", "<a href=\"$MCP_SETUP\">Vials' MCP server</a> reads its page with <code>get_package</code> and its source with <code>read_source</code>, given <code>${hemopedia.text.esc(l.id)}</code>.${if has_api && l.kind == "community" { " <code>search_api</code> and <code>lookup_api</code> find its items." } else { "" }}")
     out.push_str("</tbody></table></div>\n")
     hemopedia.text.to_text(out)
 }
