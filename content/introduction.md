@@ -60,4 +60,11 @@ For programs other people wrote, [awesome-blood](https://github.com/hashgraph-on
 
 ## Code on this site
 
-Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood {{VERSION}}. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives. Press **run** on a sample to compile it and run its tests in your browser. Samples marked **run locally** need something the browser doesn't have, such as files or threads.
+The bar above each sample tells you how it was checked and where it runs.
+
+<table class="code-key">
+<tr><td><span class="badge ok">tested</span></td><td>Compiled, with its tests run, on Blood {{VERSION}}.</td></tr>
+<tr><td><span class="badge refused">refused</span></td><td>Wrong on purpose. The badge names the error the compiler gives.</td></tr>
+<tr><td><span class="run">run</span></td><td>Compiles the sample and runs its tests in your browser.</td></tr>
+<tr><td><span class="local">run locally</span></td><td>Needs something the browser doesn't have, such as files or threads.</td></tr>
+</table>

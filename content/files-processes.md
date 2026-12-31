@@ -172,7 +172,14 @@ fn count_files(root: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } {
 
 ## Watching files for changes
 
-The `watch` package reports what changes under a directory tree, using inotify on Linux, FSEvents on macOS and `ReadDirectoryChangesW` on Windows. Your dependency needs `caps: [.Clock, .Env, .Fs]` and `allow_ffi: true`, and `next_batch` also needs `std.os.Libc`. A `Watch` is linear, so close it in a `defer`. `next_batch` waits up to the number of milliseconds you give it and fills a list of `Event` values, each with a `path` and a `kind` of `Create`, `Update` or `Delete`. By default, changes to one path within 50 ms are merged into one event, keeping the last kind. `Config.ignore` takes `.gitignore`-style rules. Its README is `pkg/watch/README.md`.
+The `watch` package reports what changes under a directory tree. It uses inotify on Linux, FSEvents on macOS and `ReadDirectoryChangesW` on Windows. Its README is `pkg/watch/README.md`.
+
+Your dependency needs `caps: [.Clock, .Env, .Fs]` and `allow_ffi: true`. `next_batch` also needs `std.os.Libc`.
+
+- A `Watch` is linear: you have to close it exactly once. Close it in a `defer`.
+- `next_batch` waits up to the number of milliseconds you give it. It fills a list of `Event` values, each with a `path` and a `kind` of `Create`, `Update` or `Delete`.
+- By default, changes to one path within 50 ms merge into one event, which keeps the last kind.
+- `Config.ignore` takes `.gitignore`-style rules.
 
 ```blood show
 fn watch_tree(root: str) needs { std.os.Libc, std.sys.Fs, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError } {

@@ -504,7 +504,16 @@ test "a repository is read from the response" {
 }
 ```
 
-`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool, and a `tls.Tls` layer for HTTPS: `provide { tls.Unaudited, http.Client.Host } { ... }`. Since 0.0.27 the client does its TLS through whichever layer you provide, and without one `blood check` refuses the program with `missing_provider`. Provide it once at `main` or in a test, not around one helper: `tls.Unaudited` keeps its connections per `provide` block, so a wrapped helper compiles and then fails to connect. [Security](security#using-aws-lc-instead) lists the layers. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses; a config setting allows each one. It tries a host's IPv4 addresses first, then its IPv6 ones. The HTTP/2 client and `http.ClientFetch` connect over IPv4 only.
+`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool. For HTTPS it also provides a `tls.Tls` layer: `provide { tls.Unaudited, http.Client.Host } { ... }`. [Security](security#using-aws-lc-instead) lists the TLS layers.
+
+> [!WARNING]
+> Provide the TLS layer once, at `main` or in a test, not around one helper. `tls.Unaudited` keeps its connections per `provide` block, so a wrapped helper compiles and then fails to connect. Since 0.0.27 a program with no TLS layer fails `blood check` with `missing_provider`.
+
+The client speaks HTTP/1.1 and HTTP/2. It follows redirects and retries (`execute_with_redirects`, `execute_with_retry`), and it streams bodies and server-sent events.
+
+- It refuses plain `http://` and private addresses by default. A config setting allows each one.
+- It tries a host's IPv4 addresses first, then its IPv6 ones.
+- The HTTP/2 client and `http.ClientFetch` connect over IPv4 only.
 
 Timeouts and size limits go on the request: `.with_timeout(http.ClientTimeout { total_ms: 5_000 })` and `.with_max_response_bytes(n)`. A response body is capped at 8 MiB unless you change it. `http.Client.execute_all(reqs, max_in_flight)` sends many requests and returns one result per request, in order. To send one request at a time without a task pool, provide `std.sys.Host`, `http.DnsLookup` and `http.ClientFetch(http.ClientFetchConfig.default())` instead of `http.Client.Host`.
 

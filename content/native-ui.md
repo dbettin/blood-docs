@@ -104,11 +104,33 @@ A shortcut fires only when exactly its modifiers are held. It gets the key befor
 
 When `on` needs to do more than change the state, it adds commands to the `ui.Cmds<Msg>` it was passed. It can `push` and `send` a message, send one `after` a delay, `focus` an element, `animate`, go `fullscreen` or `quit`.
 
-You set most animation in the style. `Style.transition` animates changes from one frame to the next. `fade_enter` and `fade_exit` animate an element as it appears and as it disappears. `v.spring_size()` springs a fixed width or height to its new value; the progress bar in the picture uses it. Call it right after a leaf such as `v.rect`, first inside a group, or right after a group closes. If you need an animated number to draw with yourself, use `v.spring(name, target, token)`. Apps follow the system's reduced-motion setting, and `w.prefer(.Reduced)` turns reduced motion on.
+You set most animation in the style:
 
-Since 0.0.28 a mouse wheel that moves in notches scrolls `v.scroll` and `v.list` smoothly, where it used to jump a whole notch at once. Each step eases to its target and stops on a whole device pixel. A trackpad still scrolls exactly as far as the fingers move, and with reduced motion on the wheel jumps as before. The curve is `motion.WheelEase` in the `motion` package, which you can use for scrolling you draw yourself.
+- `Style.transition` animates changes from one frame to the next.
+- `fade_enter` and `fade_exit` animate an element as it appears and as it disappears.
+- `v.spring_size()` springs a fixed width or height to its new value. The progress bar in the picture uses it. Call it right after a leaf such as `v.rect`, first inside a group, or right after a group closes.
+- `v.spring(name, target, token)` gives you an animated number to draw with yourself.
 
-The app learns which kind of wheel it has from `ui.Input.Wheel`, whose `notch` and `page` fields say whether the delta came from a notched wheel and whether it scrolls a whole page. To drive the same easing in scrolling you draw yourself, start a `motion.WheelEase.new(from, to, scale, curve)` with offsets in logical points and `scale` device pixels per point, then call `advance(dt, catch_up)` on each frame and read `value()`. `motion.WheelCurve` picks the curve: `.Chromium` matches Chrome's notched scrolling, `.CubicBezier { x1, y1, x2, y2 }` takes your own timing over the same 100 to 200 ms, `.FastStart` is the spring `motion.WheelCurve.fast_start_spring()` returns, and `.Spring(s)` takes your own. A notch that arrives mid-flight calls `retarget(to, scale)`, which keeps the current velocity. `motion.wheel_duration(delta, scale)` gives how long a Chromium ease takes, from 200 ms for a short step down to 100 ms for a long one. `motion.device_pixel` and `motion.on_grid_or_end` snap an offset to a whole device pixel, and the second lands exactly on the end:
+Apps follow the system's reduced-motion setting. `w.prefer(.Reduced)` turns reduced motion on.
+
+Since 0.0.28 a notched mouse wheel scrolls `v.scroll` and `v.list` smoothly. It used to jump a whole notch at once. Each step eases to its target and stops on a whole device pixel. A trackpad still scrolls exactly as far as the fingers move. With reduced motion on, the wheel jumps as before.
+
+`ui.Input.Wheel` tells the app which kind of wheel it has. Its `notch` field says whether the delta came from a notched wheel, and `page` whether it scrolls a whole page.
+
+To ease scrolling you draw yourself, use `motion.WheelEase` from the `motion` package:
+
+1. Start one with `motion.WheelEase.new(from, to, scale, curve)`. Offsets are in logical points, and `scale` is device pixels per point.
+2. On each frame, call `advance(dt, catch_up)` and read `value()`.
+3. When another notch arrives mid-flight, call `retarget(to, scale)`. It keeps the current velocity.
+
+| `motion.WheelCurve` | Timing |
+|---|---|
+| `.Chromium` | Matches Chrome's notched scrolling. A short step takes 200 ms and a long one 100 ms; `motion.wheel_duration(delta, scale)` gives the exact time. |
+| `.CubicBezier { x1, y1, x2, y2 }` | Your own curve over the same 100 to 200 ms. |
+| `.FastStart` | The spring that `motion.WheelCurve.fast_start_spring()` returns. |
+| `.Spring(s)` | Your own spring. |
+
+`motion.device_pixel` snaps an offset to a whole device pixel. `motion.on_grid_or_end` does the same, but lands exactly on the end:
 
 ```blood
 test "a notch eases to its target and lands on a whole pixel" {
