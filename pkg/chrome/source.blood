@@ -31,14 +31,14 @@ priv fn f(label: str, path: str) -> SourceFile { SourceFile { label: label.clone
 
 /// The files behind a kind of page on the package site: "home", "package", "src" (the source
 /// browser) or a page of packages/content/, such as "scoring". render writes their copies, and
-/// pkgsbuild links them.
+/// catalog links them.
 pub fn package_sources(kind: str) -> Vec<SourceFile> {
     let frame = f("Frame", "pkg/chrome/frame.blood")
-    let build = f("Site build", "apps/pkgsbuild/site.blood")
+    let build = f("Site build", "apps/catalog/site.blood")
     match kind {
         "home" => [f("Home page", "packages/home.html"), build, f("Search and ratings", "packages/assets/pkgs.js"), frame],
-        "package" => [f("Package page", "apps/pkgsbuild/page.blood"), f("Score", "pkg/listing/listing.blood"), build, frame],
-        "src" => [f("Source browser", "pkg/source/source.blood"), f("Which packages", "apps/pkgsserve/source.blood"), f("Server", "apps/pkgsserve/main.blood")],
+        "package" => [f("Package page", "apps/catalog/page.blood"), f("Score", "pkg/listing/listing.blood"), build, frame],
+        "src" => [f("Source browser", "pkg/source/source.blood"), f("Which packages", "apps/vials/source.blood"), f("Server", "apps/vials/main.blood")],
         _ => [f("Page text", "packages/content/$kind.md"), build, frame],
     }
 }

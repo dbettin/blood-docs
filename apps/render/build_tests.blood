@@ -47,7 +47,7 @@ priv fn source_paths(slug: str, file: str) -> Vec<str> {
 test "View source lists the files that make each kind of page" {
     let mcp = source_paths("mcp", "content/mcp.md")
     assert mcp[0] == "content/mcp.md"
-    assert mcp.contains("apps/docsmcp/sdk.blood") && mcp.contains("pkg/chrome/frame.blood")
+    assert mcp.contains("apps/server/sdk.blood") && mcp.contains("pkg/chrome/frame.blood")
     assert source_paths("std-sys-fs", "gen/std/std-sys-fs.md").contains("examples/std/sys_fs.blood")
     assert source_paths("blood-guide", "gen/agents/blood-guide.md").contains("apps/extract/guide.blood")
     assert source_paths("tour", "")[0] == "data/tour-lessons.json"

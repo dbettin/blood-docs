@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: sudo bash setup.sh   Installs or updates the docs site on a Linux machine with systemd,
-# from /tmp/deploy.tar.xz, which deploy/pack.sh makes. `docsrelease` installs the compiler and
+# from /tmp/deploy.tar.xz, which deploy/pack.sh makes. `upgrade` installs the compiler and
 # builds the pages, now and every hour after. Set DOCS_HOSTS below to the site's host name. To serve
 # the tour as the home page of its own name, point that name here and add TOUR_HOSTS=tour.example.com.
 set -eu
@@ -33,7 +33,7 @@ WorkingDirectory=/var/lib/blood-docs
 Environment=HOME=/var/lib/blood-docs
 # The community packages the playground offers, from the package site on this machine.
 Environment=PLAY_PACKAGES=http://localhost:8100/packages/api/play.json
-ExecStart=/opt/blood-docs/bin/docsrelease site state
+ExecStart=/opt/blood-docs/bin/upgrade site state
 TimeoutStartSec=90min
 Nice=10
 MemoryMax=3G
@@ -66,7 +66,7 @@ Wants=network-online.target
 User=blooddocs
 WorkingDirectory=/var/lib/blood-docs/state
 Environment=DOCS_HOSTS=blooddocs.dev,www.blooddocs.dev,mcp.blooddocs.dev,tour.blooddocs.dev,lab.blooddocs.dev,play.blooddocs.dev,hemopedia.blooddocs.dev,blood-docs.exe.xyz TOUR_HOSTS=tour.blooddocs.dev PLAY_HOSTS=lab.blooddocs.dev MOVED_HOSTS=play.blooddocs.dev=lab.blooddocs.dev SITES=mcp.blooddocs.dev=/opt/bloody-mcp-docs,hemopedia.blooddocs.dev=/opt/hemopedia-docs PACKAGES_PORT=8100 HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime PLAY_PACKAGES=/var/lib/blood-docs/state/play-packages.json
-ExecStart=/opt/blood-docs/bin/docsmcp site 8000 dist
+ExecStart=/opt/blood-docs/bin/server site 8000 dist
 Restart=always
 RestartSec=2
 MemoryMax=3G

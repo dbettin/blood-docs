@@ -1,6 +1,6 @@
 namespace manual
 
-// data/releases.json: docsrelease writes it from the project's releases, render makes the
+// data/releases.json: upgrade writes it from the project's releases, render makes the
 // changelog page from it.
 
 /// An item whose signature changed.

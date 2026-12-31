@@ -1,0 +1,10 @@
+/// `upgrade`: keeps the site on the newest Blood release. Run it every hour.
+/// `upgrade SITE STATE`: see main.blood. It runs `git`, `curl` and the other docs tools.
+Package {
+    name: "upgrade"
+    src: "."
+    entry: "upgrade.main"
+    deps: [
+        Dep { name: "manual" }
+    ]
+}

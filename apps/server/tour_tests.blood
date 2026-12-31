@@ -1,0 +1,36 @@
+namespace server
+
+priv const LESSONS: str = r#"[{"id":"hello","part":"Basics","title":"Hello, Blood","doc":"first-project","docTitle":"Your first project","refs":[["blood run","cli#run"],["Outside","https://example.com"]],"text":["Run `main`. See [Effects](effects-overview).","Second."],"code":["pub fn main() {","}"],"expect":"hi\n"},{"id":"deeper","under":"hello","part":"Basics","title":"Going deeper","doc":"functions","docTitle":"Functions","refs":[],"text":["More."],"code":["pub fn main() {}"]},{"id":"next","part":"Next steps","title":"Where to next","doc":"packages","docTitle":"Using packages","refs":[],"text":["Bye."],"code":["fn f() {}"],"challenge":"a field this server doesn't know"}]"#
+
+test "lessons come from the tour's JSON in order, numbered from 1" {
+    let ls = parse_lessons(LESSONS)?
+    assert ls.len() == 3
+    assert ls[0].number == 1 && ls[0].label == "1" && ls[0].under == "" && ls[0].id == "hello" && ls[0].code == "pub fn main() {\n}\n" && ls[0].expect == "hi\n"
+    assert ls[0].refs[0] == ("blood run", "cli#run")
+    // A deep dive takes its main lesson's number and doesn't move the main lessons after it.
+    assert ls[1].number == 1 && ls[1].label == "1.1" && ls[1].under == "hello"
+    // A lesson without `expect` has "", and fields it doesn't know are skipped.
+    assert ls[2].number == 2 && ls[2].label == "2" && ls[2].expect == ""
+    assert main_count(ls) == 2
+}
+
+test "a lesson is found by id or number" {
+    let ls = parse_lessons(LESSONS)?
+    assert find_lesson(ls, "next") == .Some(2)
+    assert find_lesson(ls, " #Hello ") == .Some(0)
+    assert find_lesson(ls, "2") == .Some(2) && find_lesson(ls, "1") == .Some(0)
+    assert find_lesson(ls, "1.1") == .Some(1) && find_lesson(ls, "#hello/deeper") == .Some(1)
+    assert find_lesson(ls, "0").is_none() && find_lesson(ls, "3").is_none() && find_lesson(ls, "1.2").is_none() && find_lesson(ls, "nope").is_none()
+}
+
+test "a lesson's Markdown links to the pages read_page takes" {
+    let ls = parse_lessons(LESSONS)?
+    let md = lesson_markdown(ls[0], 2)
+    assert md.starts_with("# 1. Hello, Blood\n\nLesson 1 of 2 in the tour of Blood, part \"Basics\". Id: `hello`.\n")
+    assert md.contains("See [Effects](effects-overview.md).")
+    assert md.contains("```blood\npub fn main() {\n}\n```\n")
+    assert md.contains("It prints:\n\n```text\nhi\n```\n")
+    assert md.contains("More in [Your first project](first-project.md). See also [blood run](cli.md#run), [Outside](https://example.com).")
+    assert !lesson_markdown(ls[2], 2).contains("It prints")
+    assert lesson_markdown(ls[1], 2).starts_with("# 1.1. Going deeper\n\nDeep dive 1.1, after lesson 1 (`hello`), in the tour of Blood, part \"Basics\".")
+}

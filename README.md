@@ -47,7 +47,7 @@ blood test                               # the tools' own tests
 blood lint                               # lint the tools and examples, as CI does
 blood run doctest.main                   # compile and test every example, writes verified.json
 blood run render.main                    # write the site to dist/
-blood run docsmcp.main -- site 4321 dist # serve the site, the Lab and MCP
+blood run server.main -- site 4321 dist # serve the site, the Lab and MCP
 ```
 
 | Package | What it does |
@@ -58,8 +58,8 @@ blood run docsmcp.main -- site 4321 dist # serve the site, the Lab and MCP
 | `apps/doctest` | Compiles every example and runs its tests |
 | `apps/extract` | `std`, `packages`, `api`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
 | `examples` | The API reference's examples, one file per page, as Blood that builds and runs: `blood run examples.std_time.main` |
-| `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
-| `apps/docsmcp` | The web server, the Lab's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
+| `apps/upgrade` | Looks for a new Blood release and updates the site for it |
+| `apps/server` | The web server, the Lab's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
 
 The API reference pages, the Markdown renderer and the code highlighting come from [hemopedia](https://hemopedia.blooddocs.dev), which has [its own repository](https://github.com/dbettin/hemopedia).
 
@@ -84,7 +84,7 @@ It sets up the server on port 8000 and an [hourly job](#keeping-up-with-blood) t
 
 The package site installs on its own. Run `sh deploy/pack-packages.sh` here, copy `pk-up.tar` and `deploy/install-packages.sh` to `/tmp` on the machine, stop `blood-packages-refresh.timer` and wait for a running scan to end, then run `sudo bash /tmp/install-packages.sh` and start the timer again. It keeps the ratings, the package list and the API pages the server's hourly scan made, and uses the committed API pages in `packages/gen/api` only for a repository the server has none for. Until the new server answers, the old one comes back by itself if anything fails. After that, only the old programs stay in `/opt/blood-packages.prev`, because the old pages take 1.5 GB.
 
-To run the server on its own, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the Lab's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. The MCP server's `run_code` and `run_lesson` tools run the compiled program with [wasmtime](https://wasmtime.dev): `$WASMTIME` or `wasmtime` on the `PATH`. Without it, they compile the program and say they can't run it. `deploy/setup.sh` installs a pinned wasmtime next to the server. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
+To run the server on its own, build a binary once with `blood build server.main -o server`, then run `server site PORT DIST` from the site folder. It serves the site, the Lab's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. The MCP server's `run_code` and `run_lesson` tools run the compiled program with [wasmtime](https://wasmtime.dev): `$WASMTIME` or `wasmtime` on the `PATH`. Without it, they compile the program and say they can't run it. `deploy/setup.sh` installs a pinned wasmtime next to the server. `apps/server` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
 
 Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine. Pages on those hosts can call it from a browser.
 
@@ -92,9 +92,9 @@ The tour is at `/tour/` on the docs. To serve it as the home page of its own nam
 
 ## Keeping up with Blood
 
-`docsrelease SITE STATE` is meant to run every hour. It asks GitHub for Blood's newest release. When there's a new one, it installs it in `STATE`, regenerates `gen/` and runs every example on a copy of the site. If they all pass, it rebuilds the site and points `STATE/dist` at the new build. If any fail, the pages stay on the release before, with a notice on the changelog, until you install fixed sources and delete `STATE/held`. Each run also refreshes the changelog's list of commits that aren't released yet.
+`upgrade SITE STATE` is meant to run every hour. It asks GitHub for Blood's newest release. When there's a new one, it installs it in `STATE`, regenerates `gen/` and runs every example on a copy of the site. If they all pass, it rebuilds the site and points `STATE/dist` at the new build. If any fail, the pages stay on the release before, with a notice on the changelog, until you install fixed sources and delete `STATE/held`. Each run also refreshes the changelog's list of commits that aren't released yet.
 
-Put the four binaries (`docsrelease`, `render`, `extract`, `doctest`) in one folder, because `docsrelease` runs the others from its own. `render` reads `data/releases.json`, which `docsrelease` writes.
+Put the four binaries (`upgrade`, `render`, `extract`, `doctest`) in one folder, because `upgrade` runs the others from its own. `render` reads `data/releases.json`, which `upgrade` writes.
 
 blood-web has no releases, so a [daily job](.github/workflows/blood-web.yml) follows its default branch instead. It runs CI with blood-web pinned to its newest commit. When CI passes, it opens a pull request from `follow-blood-web` with the new pin and blood-web's commits since the last one, or updates the open one. When CI fails, it opens an issue. Pull requests the job opens don't start CI again, because the job's run already tested that pin. Turn on "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings, or the job can't open them. To move the pin by hand, run `sh deploy/web-bump.sh [REV]`.
 

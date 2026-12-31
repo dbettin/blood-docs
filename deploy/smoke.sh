@@ -24,7 +24,7 @@ trap 'kill $server; rm -rf "$dir"' EXIT
 for i in $(seq 50); do curl -sf -o /dev/null "$u/" && break; sleep 0.2; done
 
 curl -sf "$u/conventions.html" | grep -q 'Project conventions'; echo "page ok"
-curl -sf "$u/source/content/conventions.md.html" | grep -q 'class="src-view"'; curl -sf "$u/source/index.json" | grep -q '"apps/docsmcp/sdk.blood"'; echo "view source ok"
+curl -sf "$u/source/content/conventions.md.html" | grep -q 'class="src-view"'; curl -sf "$u/source/index.json" | grep -q '"apps/server/sdk.blood"'; echo "view source ok"
 curl -sf "$u/tour/" | grep -q 'id="tour-data"'; curl -sf -H 'Host: tour.localhost' "$u/" | grep -q 'id="tour-data"'; echo "tour ok"
 curl -sf -H 'Host: play.localhost' "$u/" | cmp -s - dist/playground.html; curl -sf -H 'Host: sdk.localhost' "$u/" | grep -q 'demo site'; curl -sf -H 'Host: sdk.localhost' "$u/conventions.html" | grep -q 'Project conventions'; curl -s -o /dev/null -w '%{redirect_url}' -H 'Host: old.localhost' "$u/basics?x=1" | grep -qx 'https://new.localhost/basics?x=1'; curl -s -o /dev/null -w '%{redirect_url}' "$u/playground.html?x=1" | grep -qx 'https://play.localhost/?x=1'; echo "home pages ok"
 curl -sf --data-binary "@$dir/main.blood" "$u/api/build" | head -c 4 | od -An -c | grep -q 'a   s   m'; echo "playground ok"
@@ -38,7 +38,7 @@ curl -sf "$u/docs/mcp" -H 'Host: sdk.localhost' -H 'Content-Type: application/js
   grep -q 'demo.greet'; test "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$u/docs/mcp")" = 404; echo "site mcp ok"
 curl -sf "$u/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: view_source' \
-  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"view_source","arguments":{"path":"apps/docsmcp/sdk.blood"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"smoke","version":"1"}}}}' |
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"view_source","arguments":{"path":"apps/server/sdk.blood"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"smoke","version":"1"}}}}' |
   grep -q 'layer DocsServer'; echo "mcp source ok"
 curl -sf "$u/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: run_lesson' \

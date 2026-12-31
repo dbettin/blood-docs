@@ -4,7 +4,7 @@
 set -eu
 out=${1:-deploy.tar.xz}; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 mkdir "$dir/bin" "$dir/site"
-for p in render extract docsmcp docsrelease doctest; do
+for p in render extract server upgrade doctest; do
   blood build "$p.main" -o "$dir/bin/$p"; strip "$dir/bin/$p"
 done
 # apps/, pkg/ and the package site's own pages go along because View source shows them, and

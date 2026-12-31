@@ -1,0 +1,15 @@
+/// `refresh`: refreshes the package site in place, for an hourly timer on the host.
+/// `blood run -- SITE CHECKOUT CACHE SRC DIST`. It runs `git` and `gh` through scout, and never
+/// compiles or runs the packages it reads, except that reference runs `blood map` on the
+/// repositories in data/api-docs.txt for their API pages.
+Package {
+    name: "refresh"
+    src: "."
+    entry: "refresh.main"
+    deps: [
+        Dep { name: "listing" }
+        Dep { name: "scout" }
+        Dep { name: "reference", caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "catalog", caps: [.Env, .Fs, .Process, .Stdio] }
+    ]
+}
