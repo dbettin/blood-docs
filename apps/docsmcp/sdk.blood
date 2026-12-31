@@ -453,7 +453,7 @@ pub fn serve_http(move docs: Docs, port: u16, hosts: [str], move play: site.Play
 /// Serves the docs site and its Lab builds (site.blood) with MCP at `/mcp`, all on one
 /// port on every interface, until SIGINT or SIGTERM. /packages/ goes to the package site on local port
 /// `pkgs_port`, unless that is 0. Returns "" or what went wrong.
-pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str, str)>, move folders: Vec<(str, str)>, move moves: Vec<(str, str)>, move dist: str, move play: site.Play, pkgs_port: u16) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
+pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str, str)>, move sites: Vec<Site>, move moves: Vec<(str, str)>, move dist: str, move play: site.Play, pkgs_port: u16) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
     try {
         // Builds wait for each other on `site.Builder`; the other workers keep answering MCP.
         let pool = http.WorkerPool.new(http.WorkerConfig { workers: site.WORKERS, offload: http.OffloadOptions { max_in_flight: site.MAX_BUILDS, retry_after_secs: .Some(10) } }) catch {
@@ -463,9 +463,10 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str
         let signals = std.sys.Signals.open([.Int, .Term])?
         defer signals.close() ?? ()
         let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: site.MAX_BODY } }
+        let folders = folders_of(sites)
         let (srv, handle) = http.BoundServer.bind(config)?
         handle.release()
-        provide { site.Builds(move play), DocsServer(move docs), site.PlayBuilds(dist.clone(), endpoint(hosts)), bloody_mcp.http.Hooks.None, bloody_mcp.http.Tokens.None, bloody_mcp.http.Fanout.None, bloody_mcp.http.Listeners.Local, bloody_mcp.http.Runner.Pool } {
+        provide { site.Builds(move play), DocsServer(move docs), site.PlayBuilds(dist.clone(), endpoint(hosts), move sites), bloody_mcp.http.Hooks.None, bloody_mcp.http.Tokens.None, bloody_mcp.http.Fanout.None, bloody_mcp.http.Listeners.Local, bloody_mcp.http.Runner.Pool } {
             scope {
                 let workers = fork { pool.run() }
                 defer pool.close()

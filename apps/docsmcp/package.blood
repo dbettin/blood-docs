@@ -10,6 +10,7 @@ Package {
         Dep { name: "manual" }
         Dep { name: "chrome" }
         Dep { name: "hemopedia", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia" }, caps: [] }
+        Dep { name: "hemopedia.mcp", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia/mcp" }, caps: [.Clock, .Fs, .Random, .Scheduler] }
         Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "680cad14304242cf0f7d1fac5a85b4777723e123", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
         Dep { name: "bloody_mcp.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "680cad14304242cf0f7d1fac5a85b4777723e123", path: "pkg/bloody_mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "bloody_mcp.stdio", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "680cad14304242cf0f7d1fac5a85b4777723e123", path: "pkg/bloody_mcp/stdio" }, caps: [.Clock, .Process, .Random, .Scheduler, .Stdio] }
