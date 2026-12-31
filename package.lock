@@ -4,6 +4,7 @@ Lock {
       name: "ansi"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
+      ref: "refs/tags/v0.0.28"
       commit: "c3b7430d145ebedb7248e0b92a86780d14c8c211"
       hash: "blake3:6288eb46ff4aa7d3f93197f80cbd12d68df81f75f21918159efac4388dd7db5c"
       path: "pkg/ansi"
@@ -89,6 +90,7 @@ Lock {
       name: "html"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
+      ref: "refs/tags/v0.0.28"
       commit: "c3b7430d145ebedb7248e0b92a86780d14c8c211"
       hash: "blake3:7b44134901587554e30a2448af4589fe8e8bf7d1c7ee732c5e4f19dc48d4404c"
       path: "pkg/html"
@@ -140,6 +142,15 @@ Lock {
       hash: "blake3:f100f2c5ecd7f5d72a682e2fef1eb601c3da48ea545c9463973704b392633b54"
       path: "pkg/schedule"
       caps: [.Clock]
+    }
+    LockedDep {
+      name: "semver"
+      url: "https://github.com/anomalyco/blood.git"
+      version: "0.1.0"
+      ref: "refs/tags/v0.0.28"
+      commit: "c3b7430d145ebedb7248e0b92a86780d14c8c211"
+      hash: "blake3:9376a67fa4ddf15279e2fbe4e1d33119366b8a248887502738dc032f835781f7"
+      path: "pkg/semver"
     }
     LockedDep {
       name: "tls"

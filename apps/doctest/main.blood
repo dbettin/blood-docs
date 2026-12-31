@@ -38,9 +38,8 @@ priv fn put(mut r: Results, id: str, value: str) {
     r.values.push(value.clone())
 }
 
-priv fn is_word(c: u8) -> bool { (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' }
+priv fn is_word(c: u8) -> bool { std.text.is_ascii_alnum(c) || c == '_' }
 
-priv fn is_space(c: u8) -> bool { c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 0x0b || c == 0x0c }
 
 /// The last part of a snippet id after its last `-`.
 priv fn hash_of(id: str) -> str {
@@ -62,7 +61,7 @@ pub fn file_name(id: str) -> str {
 pub fn file_body(slug: str, id: str, code: str) -> str {
     let c = bloodroot.text.compiled(code)
     let j: u64 = 0
-    while j < c.len() && is_space(c.byte(j)) { j += 1 }
+    while j < c.len() && std.bytes.is_space(c.byte(j)) { j += 1 }
     if c[j..c.len()].starts_with("namespace ") { return "$c\n" }
     "namespace ${namespace_for(slug, id)}\n\n$c\n"
 }
@@ -129,7 +128,7 @@ pub fn test_failures(lines: [str], ns: str, file: str) -> Vec<str> {
         if !l.contains(prefix) && !l.contains(file) { continue }
         let next = if i + 1 < lines.len() { lines[i + 1].clone() } else { "" }
         let t = l.trim()
-        let next_fails = next.len() > 0 && is_space(next.byte(0)) && next.trim().starts_with("fail")
+        let next_fails = next.len() > 0 && std.bytes.is_space(next.byte(0)) && next.trim().starts_with("fail")
         if t.starts_with("refused") || t.contains("fail") || next_fails {
             bad.push("$t ${next.trim()}")
         }

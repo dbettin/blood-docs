@@ -102,7 +102,7 @@ pub fn tidy_sheet(notes: str, version: str) -> str {
         let num = head.split(".")[0].clone()
         if num.len() > 0 && unnumbered(head) != head {
             let title = unnumbered(head)
-            refs.push(("Section $num", "[${link_text(title)}](#${bloodroot.text.slugify(bloodroot.text.esc(title))})"))
+            refs.push(("Section $num", "[${link_text(title)}](#${bloodroot.text.slugify(html.escape_text(title))})"))
         }
     }
     for raw in notes.lines() {
@@ -146,7 +146,7 @@ pub fn tidy_sheet(notes: str, version: str) -> str {
             list.push_str("<details class=\"rel-more\"><summary>Show all ${names.len()}</summary><ul class=\"rel-syms\">")
             for n in names {
                 list.push_str("<li><code>")
-                bloodroot.text.push_esc(mut list, n.replace("`", ""))
+                html.escape_text_into(n.replace("`", ""), mut list)
                 list.push_str("</code></li>")
             }
             list.push_str("</ul></details>")
@@ -173,16 +173,16 @@ priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, sheet: bool, s
     out.push_str("<p class=\"rel-jump\">")
     for (head, n) in heads {
         if sheet {
-            out.push_str("<a href=\"#$id-${bloodroot.text.slugify(bloodroot.text.esc(head))}\">")
-            bloodroot.text.push_esc(mut out, link_text(head))
+            out.push_str("<a href=\"#$id-${bloodroot.text.slugify(html.escape_text(head))}\">")
+            html.escape_text_into(link_text(head), mut out)
             out.push_str("</a>")
             continue
         }
         if n == 0 { continue }
         let name = std.text.lower(head)
-        let slug = bloodroot.text.slugify(bloodroot.text.esc(head))
+        let slug = bloodroot.text.slugify(html.escape_text(head))
         out.push_str("<a href=\"#$id-$slug\"><b>$n</b> ")
-        bloodroot.text.push_esc(mut out, name)
+        html.escape_text_into(name, mut out)
         out.push_str("</a>")
     }
     if std_mods > 0 { out.push_str("<a href=\"#$id-std\"><b>$std_mods</b> std ${if std_mods == 1 { "module" } else { "modules" }}</a>") }
@@ -198,7 +198,7 @@ priv fn plural(n: u64, one: str, many: str) -> str {
 
 priv fn signature(mut out: std.bytes.Bytes, kind: str, sign: str, sig: str) {
     out.push_str("<span class=\"$kind\">$sign ")
-    bloodroot.text.push_esc(mut out, sig)
+    html.escape_text_into(sig, mut out)
     out.push_str("</span>")
 }
 
@@ -272,7 +272,7 @@ priv fn item_link(mut out: std.bytes.Bytes, names: bloodroot.text.Names, item: s
     let url = names.items.lookup(item) ?? ""
     if url != "" { out.push_str("<a href=\"$url\">") }
     out.push_str("<code>")
-    bloodroot.text.push_esc(mut out, item)
+    html.escape_text_into(item, mut out)
     out.push_str("</code>")
     if url != "" { out.push_str("</a>") }
 }
@@ -306,7 +306,7 @@ priv fn library_rows(mut out: std.bytes.Bytes, names: bloodroot.text.Names, all:
             let url = url_of(l)
             out.push_str("<li><strong>")
             if url != "" { out.push_str("<a href=\"$url\">") }
-            bloodroot.text.push_esc(mut out, l.name)
+            html.escape_text_into(l.name, mut out)
             if url != "" { out.push_str("</a>") }
             if l.is_new { out.push_str(" <span class=\"rel-new\">new</span>") }
             out.push_str("</strong><ul>")
@@ -328,7 +328,7 @@ priv fn about_text(l: manual.Library) -> str {
 
 priv fn about_html(l: manual.Library) -> str {
     let out = std.bytes.Bytes.new()
-    bloodroot.text.push_esc(mut out, about_text(l))
+    html.escape_text_into(about_text(l), mut out)
     bloodroot.text.to_text(out)
 }
 
@@ -406,7 +406,7 @@ priv fn commits(mut out: std.bytes.Bytes, u: manual.Unreleased) {
             if kind != g.0 { continue }
             n += 1
             rows.push_str("<li><a href=\"$REPO/commit/${c.sha}\" target=\"_blank\" rel=\"noopener\">${c.sha[0..std.num.min(c.sha.len(), 7)]}</a> <span>")
-            bloodroot.text.push_esc(mut rows, shown)
+            html.escape_text_into(shown, mut rows)
             rows.push_str("</span></li>")
         }
         if n == 0 { continue }
@@ -427,7 +427,7 @@ pub fn changes_html(site: bloodroot.text.Site, abouts: Map<str, str>, h: manual.
     out.push_str("  <p class=\"news-pref\" hidden><label><input type=\"checkbox\" role=\"switch\" id=\"news-pref\"> Show what's new when a release comes out</label><span class=\"news-pref-note\" aria-live=\"polite\"></span></p>\n")
     if h.held != "" {
         out.push_str("  <aside class=\"callout note\"><p>")
-        bloodroot.text.push_esc(mut out, h.held)
+        html.escape_text_into(h.held, mut out)
         out.push_str("</p></aside>\n")
     }
     out.push_str("  <div class=\"rel-pick\" role=\"tablist\" aria-label=\"Release\">\n    <a role=\"tab\" class=\"rel-dev\" href=\"#next\"><b>Next</b><span>${plural(u.total, "commit", "commits")}</span></a>\n")

@@ -162,12 +162,12 @@ pub fn tour_markdown(page: Page, lessons: str, known: Set<str>) -> str fails { s
 
 /// `t(x)`: ratios, whole above 10.
 priv fn ratio(x: f64) -> str {
-    if x >= 10.0 { to_fixed(x, 0) } else { to_fixed(x, 2) }
+    if x >= 10.0 { std.text.fmt_f64_fixed(x, 0) } else { std.text.fmt_f64_fixed(x, 2) }
 }
 
 /// `f(v)`: milliseconds, or seconds from 1000 up.
 priv fn ms(v: f64) -> str {
-    if v < 1000.0 { "${to_fixed(v, if v < 10.0 { 2 } else { 1 })} ms" } else { "${to_fixed(v / 1000.0, 2)} s" }
+    if v < 1000.0 { "${std.text.fmt_f64_fixed(v, if v < 10.0 { 2 } else { 1 })} ms" } else { "${std.text.fmt_f64_fixed(v / 1000.0, 2)} s" }
 }
 
 priv fn num(c: std.json.Cursor, key: str) -> f64 fails { std.json.Bad } {

@@ -66,41 +66,6 @@ pub fn js_number(lit: [u8]) -> str {
     bloodroot.text.to_text(out)
 }
 
-/// `x.toFixed(digits)`: the exact value of `x`, rounded half up at `digits` decimals.
-pub fn to_fixed(x: f64, digits: u64) -> str {
-    let bits = x.to_bits()
-    let neg = (bits >> 63) == 1
-    let raw_exp = ((bits >> 52) & 0x7ff).to_i64()
-    let frac = bits & 0xf_ffff_ffff_ffff
-    let m: u64 = if raw_exp == 0 { frac } else { frac | (1 << 52) }
-    let e: i64 = if raw_exp == 0 { -1074 } else { raw_exp - 1075 }
-    let p10: u64 = 1
-    for _ in 0..digits { p10 *= 10 }
-    // n = round(m * 2^e * 10^digits), halves up.
-    let n: u64 = if e >= 0 {
-        (m << e.to_u64()) * p10
-    } else {
-        let k = (0 - e).to_u64()
-        let big = m * p10
-        if k >= 63 { 0 } else {
-            let q = big >> k
-            let r = big - (q << k)
-            if r >= (1 << (k - 1)) { q + 1 } else { q }
-        }
-    }
-    let out = std.bytes.Bytes.new()
-    if neg && x != 0.0 { out.push_byte('-') }
-    out.push_u64(n / p10)
-    if digits > 0 {
-        out.push_byte('.')
-        let f = std.bytes.Bytes.new()
-        f.push_u64(n % p10)
-        for _ in f.len()..digits { out.push_byte('0') }
-        out.push_bytes(f.view_of())
-    }
-    bloodroot.text.to_text(out)
-}
-
 /// `Math.round(x)` for the non-negative values the benchmarks hold.
 pub fn round(x: f64) -> u64 {
     let f = std.f64.floor(x)
@@ -114,7 +79,7 @@ pub fn push_json_value(mut out: std.bytes.Bytes, c: std.json.Cursor) fails { std
         .Null => out.push_str("null"),
         .Bool => out.push_str(if c.as_bool()? { "true" } else { "false" }),
         .Number => out.push_str(js_number(c.raw()?)),
-        .Str => bloodroot.text.push_json_str(mut out, c.as_str()?),
+        .Str => std.json.push_str_bytes(mut out, c.as_str()?),
         .Array => {
             out.push_byte('[')
             let it = c
@@ -133,7 +98,7 @@ pub fn push_json_value(mut out: std.bytes.Bytes, c: std.json.Cursor) fails { std
             while it.next_field()? is .Some(f) {
                 if !first { out.push_byte(',') }
                 first = false
-                bloodroot.text.push_json_str(mut out, f.key_str()?)
+                std.json.push_str_bytes(mut out, f.key_str()?)
                 out.push_byte(':')
                 push_json_value(mut out, f.value)?
             }

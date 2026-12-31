@@ -26,7 +26,7 @@ priv fn safe_name(s: str) -> bool {
     if s == "" || s.starts_with(".") { return false }
     for i in 0..s.len() {
         let c = s.byte(i)
-        if !(bloodroot.gen.is_alnum(c) || c == '-' || c == '_' || c == '.') { return false }
+        if !(std.text.is_ascii_alnum(c) || c == '-' || c == '_' || c == '.') { return false }
     }
     true
 }

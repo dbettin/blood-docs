@@ -12,5 +12,6 @@ Package {
         Dep { name: "chrome" }
         Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "8c56cafee160479ff97fb72e04dc73f2e72e4ba1", path: "pkg/web" }, caps: [] }
         Dep { name: "web.build", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "8c56cafee160479ff97fb72e04dc73f2e72e4ba1", path: "pkg/web/build" }, caps: [.Fs, .Stdio] }
+        Dep { name: "html", source: .Blood }
     ]
 }

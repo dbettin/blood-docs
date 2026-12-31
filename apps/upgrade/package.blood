@@ -6,5 +6,6 @@ Package {
     entry: "upgrade.main"
     deps: [
         Dep { name: "manual" }
+        Dep { name: "semver", source: .Blood }
     ]
 }

@@ -13,5 +13,6 @@ Package {
         Dep { name: "bloodroot", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot" }, caps: [] }
         Dep { name: "bloodroot.gen", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
         Dep { name: "reference", caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "ansi", source: .Blood }
     ]
 }

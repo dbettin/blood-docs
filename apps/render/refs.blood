@@ -126,7 +126,7 @@ pub fn push_crumbs(mut out: std.bytes.Bytes, slug: str, section: str, title: str
     out.push_str("<nav class=\"crumbs\" aria-label=\"Breadcrumb\"><span class=\"sec\">$section</span>")
     if manual.is_module(slug) { out.push_str("<a href=\"std.html#in-$slug\" title=\"All std modules\">std</a>") }
     out.push_str("<span aria-current=\"page\">")
-    bloodroot.text.push_esc(mut out, manual.nav_label(slug, title))
+    html.escape_text_into(manual.nav_label(slug, title), mut out)
     out.push_str("</span></nav>")
     if list_of(slug) is .Some(list) { out.push_str("<a class=\"act ref-back\" href=\"#${list.id}\">${list.label}</a>") }
 }
