@@ -31,7 +31,7 @@
 - **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
 - **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. Agents can search the docs, read the tour, and compile and run Blood with it. [`/mcp.html`](https://blooddocs.dev/mcp.html) has the setup.
 - **View source on every page.** The `</>` button in the top bar lists the files that make the page, from its Markdown to the Blood code that builds and serves it, highlighted and linked to GitHub. Std pages and package pages start with the Blood code they document. The MCP server's `view_source` tool returns the same files.
-- **Vials, the Blood package browser,** in [`packages/`](packages/) and live at [vials.blooddocs.dev](https://vials.blooddocs.dev): search, a page and a score for each of over 16,000 Blood packages, their source, ratings and its own MCP server.
+- **Vials, the Blood package browser,** in [`packages/`](packages/) and live at [vials.blooddocs.dev](https://vials.blooddocs.dev): search, a page and a score for each of about 16,000 Blood packages, their source, ratings and its own MCP server.
 - **Built with Blood.** The tools that build, test, serve and update the site are written in it.
 
 <p align="center">
