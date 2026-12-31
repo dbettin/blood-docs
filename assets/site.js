@@ -65,9 +65,10 @@
   openOlder()
   addEventListener('hashchange', openOlder)
 
-  // A button after each heading copies the address of its section.
+  // A button after each heading copies the address of its section. A release on the changelog
+  // has no id on its heading, so its button copies the address of the release's panel.
   const linkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
-  for (const h of $$('.content :is(h2, h3)[id]')) {
+  for (const h of $$('.content :is(h2, h3)[id], .rel-panel[id] > .rel-head > h2')) {
     const b = document.createElement('button')
     b.type = 'button'; b.className = 'copy-link'; b.innerHTML = linkIcon
     b.setAttribute('aria-label', `Copy link to ${h.textContent.replace(/^#/, '')}`)
