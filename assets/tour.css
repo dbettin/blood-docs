@@ -304,3 +304,9 @@
 @media (prefers-reduced-motion: reduce) {
   .tour *, .tour *::before, .tour *::after { animation: none !important; transition: none !important; }
 }
+
+/* The Lab's key to its output status, in the footer. */
+.lab-key { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 4px; padding: 0; list-style: none; }
+.lab-key :is(.badge, .local) { margin-right: 6px; white-space: nowrap; }
+.lab-key .badge.plain { color: var(--ink-2); background: var(--panel-2); }
+.lab-key .local { color: var(--ink-2); }

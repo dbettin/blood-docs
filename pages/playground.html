@@ -38,7 +38,14 @@
     </section>
   </main>
   <footer class="tour-foot">
-    <p>Compiled with Blood {{VERSION}} on the docs server and run in your browser, for up to 5 seconds. Files, the network, threads and C need <a href="getting-started.html">Blood on your computer</a>.</p>
+    <ul class="lab-key" aria-label="What the output status means">
+      <li><span class="badge ok">done</span> It ran and exited with 0.</li>
+      <li><span class="badge plain">exited with N</span> It returned N. 124 means it ran past 5 seconds.</li>
+      <li><span class="badge refused">refused</span> The compiler's error is in the output.</li>
+      <li><span class="badge plain">failed</span> The server couldn't build it. Try again.</li>
+      <li><span class="local">run locally</span> Files, the network, threads and C need <a href="getting-started.html">Blood on your computer</a>.</li>
+    </ul>
+    <p>Compiled with Blood {{VERSION}} on the docs server and run in your browser, for up to 5 seconds.</p>
     <p><b>Unofficial Blood docs</b>, not affiliated with the Blood language project · <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a></p>
   </footer>
   <div class="tour-menu" id="play-menu" hidden>
