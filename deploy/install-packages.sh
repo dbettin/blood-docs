@@ -3,7 +3,9 @@
 # deploy/pack-packages.sh to /tmp/pk-up.tar. Installs the package site. Ratings, the package list
 # the server's own scan made and the API pages it wrote stay; std is copied from the Blood
 # checkout. The previous version is kept in /opt/blood-packages.prev, and comes back by itself
-# if the new server doesn't answer. It refuses to run while the refresh timer or a scan runs.
+# if the new server doesn't answer. Once it answers, the old pages go, since they take 1.5 GB of a
+# small disk and the next scan replaces them anyway; the old programs and units stay. It refuses
+# to run while the refresh timer or a scan runs.
 set -eu
 ! systemctl is-active -q blood-packages-refresh.timer; case "$(systemctl is-active blood-packages-refresh || true)" in activating|active) echo SCAN-RUNNING; exit 1;; esac
 L=/var/lib/blood-packages; O=/opt/blood-packages; P=/opt/blood-packages.prev; U=/etc/systemd/system
@@ -49,5 +51,6 @@ for f in dist site; do mv $L/$f $P/$f; mv $L/$f.next $L/$f; done
 systemctl daemon-reload; systemctl start blood-packages
 ok=; for i in $(seq 40); do curl -sf -o /dev/null http://localhost:8100/packages/p/csv.html && { ok=1; break; }; sleep 0.25; done
 [ -n "$ok" ]
+trap - ERR; rm -rf $P/dist $P/site
 echo "ratings: $(stat -c %s $L/ratings.json 2>/dev/null || echo none)"
 echo DEPLOY-DONE

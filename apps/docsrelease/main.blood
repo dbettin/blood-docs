@@ -465,6 +465,9 @@ pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.
         let _ = install(state, current)?
         point(std.path.join(state, "toolchain"), "blood/toolchains/v$current")?
     }
+    // An upgrade keeps the compiler it moved from. Once the site's own sources are for the newest
+    // release, nothing uses that one, and each compiler takes about 270 MB.
+    if current == newest { keep_only(std.path.join(state, "blood/toolchains"), ["v$current"])? }
     if newer(newest, current) {
         // A release whose examples failed isn't tried again until `held` is deleted, which
         // installing new site sources does.
