@@ -42,7 +42,7 @@ You can see the same pages before that, on your own machine, with the [`hemopedi
 
 ```sh
 git clone https://github.com/dbettin/hemopedia && cd hemopedia
-blood pkg fetch && blood build hemopedia_cli.main -o hemopedia
+blood pkg fetch && blood build hemopedia.cli.main -o hemopedia
 ./hemopedia ../mylib     # writes ../mylib/docs/api/; open index.html in it
 ```
 

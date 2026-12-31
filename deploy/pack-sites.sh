@@ -9,7 +9,7 @@ out=$(cd "$(dirname "${1:-sites.tar.xz}")" && pwd)/$(basename "${1:-sites.tar.xz
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 git clone -q https://github.com/dbettin/hemopedia "$dir/hemopedia"
 git -C "$dir/hemopedia" checkout -q "${HEMOPEDIA_REF:-main}"
-(cd "$dir/hemopedia" && blood pkg fetch >/dev/null && blood build hemopedia_cli.main -o "$dir/hemopedia-bin" >/dev/null)
+(cd "$dir/hemopedia" && blood pkg fetch >/dev/null && blood build hemopedia.cli.main -o "$dir/hemopedia-bin" >/dev/null)
 git clone -q https://github.com/dbettin/bloody-mcp "$dir/bloody-mcp"
 git -C "$dir/bloody-mcp" checkout -q "${SDK_REF:-main}"
 (cd "$dir/bloody-mcp" && blood pkg fetch >/dev/null)
