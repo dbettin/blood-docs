@@ -89,6 +89,7 @@ test "save writes the file" {
 | `std.sys.Env.Test` | Environment variables and arguments you set |
 | `std.sys.Random.Fixed` | Repeatable random numbers |
 | `std.sim.NetEnv` | In-memory sockets |
+| `std.sim.SimDisk` with `std.sys.SimFs` | A disk that can lose power. `std.sim.sim_fs_cut_sweep` cuts the power at every step of a save; see [Simulation](simulation#crashing-at-every-step) |
 | `std.tasks.Tasks.Deterministic` | Seeded, repeatable concurrency |
 | `http.Call.Loopback` | HTTP calls that go straight to your router |
 | `sql.sqlite.Memory` | An in-memory SQLite database. It needs a `std.sys.Clock` and, since 0.0.27, a `std.sys.Random` in the same `provide`, such as `provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory }`. The random source seeds SQL's `random()` and `randomblob()` |

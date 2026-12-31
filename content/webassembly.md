@@ -44,7 +44,7 @@ blood build words.count_words --target wasm32-unknown-unknown --emit cdylib -o w
 
 With blood 0.0.21, this module is 3,880 bytes, or 1,773 after gzip. It has no imports, so you don't need a JavaScript glue file or a WASI shim to load it. Its exports are `memory`, your function, `blood_alloc` and `blood_free` for passing data in, `__wasm_call_ctors`, and `__blood_last_trap_ptr`.
 
-To build for WebAssembly you need `wasm-ld` and a Clang with the `wasm32` backend. Apple's Clang doesn't have that backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them.
+To build for WebAssembly you need `wasm-ld` and a Clang with the `wasm32` backend. Apple's Clang doesn't have that backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. On Windows, `winget install LLVM.LLVM` or `scoop install llvm` installs both; [Cross-compiling](targets#webassembly) says where Blood looks for `wasm-ld.exe`.
 
 Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18 ([#307](https://github.com/anomalyco/blood/issues/307)). That range includes the Clang 18 that Ubuntu 24.04 ships. The fix is in 0.0.21. The module above was built with Clang 19; [Cross-compiling](targets#webassembly) has the setup.
 

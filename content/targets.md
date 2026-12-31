@@ -161,7 +161,7 @@ A package's `c_sources` are compiled against musl's headers too, instead of your
 
 ### WebAssembly
 
-Both WebAssembly targets need a Clang with the `wasm32` backend and `wasm-ld`. On Debian or Ubuntu, that's the `clang` and `lld` packages. Apple's Command Line Tools Clang has no `wasm32` backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. `--emit ir` needs neither.
+Both WebAssembly targets need a Clang with the `wasm32` backend and `wasm-ld`. On Debian or Ubuntu, that's the `clang` and `lld` packages. Apple's Command Line Tools Clang has no `wasm32` backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. On Windows, `winget install LLVM.LLVM` or `scoop install llvm` installs both. Blood on Windows uses `BLOOD_WASM_LD` if it's set. Otherwise it takes the `wasm-ld.exe` next to the Clang that `BLOOD_CC` names, then `wasm-ld-23` or `wasm-ld` on `PATH`, then the usual LLVM, Visual Studio and Scoop folders. `--emit ir` needs neither.
 
 ```sh
 blood build app.main --target wasm32-wasi -o app.wasm
