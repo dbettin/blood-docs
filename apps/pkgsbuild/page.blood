@@ -5,10 +5,10 @@ namespace pkgsbuild
 
 pub const UNOFFICIAL: str = "Unofficial. This site is a community project. It is not affiliated with, endorsed by or maintained by the Blood language project or Anomaly."
 
-/// The package site's public address, which every copy of a page names as its own.
-pub const PUBLIC: str = "https://blooddocs.dev/packages"
+/// Vials' public address, which every copy of a page names as its own.
+pub const PUBLIC: str = "https://vials.blooddocs.dev"
 
-/// One page of the package site. `md` is its Markdown twin, `/p/csv.md`, or "".
+/// One page of Vials. `md` is its Markdown twin, `/p/csv.md`, or "".
 pub struct Shell {
     pub title: str
     pub description: str
@@ -16,7 +16,7 @@ pub struct Shell {
     /// The sidebar entry to mark, from `docslib.nav`.
     pub current: str = docslib.PACKAGES_URL
     pub body_class: str = ""
-    /// Where the site sits under its host, such as `/packages`, or "" for the root.
+    /// Where the site sits under its host, such as `/vials`, or "" for the root.
     pub base: str = ""
     /// The page's path on the site, such as `/p/csv.html`, for its public address, or "" for none.
     pub path: str = ""
@@ -59,8 +59,11 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         json: "${s.base}/packages.json"
         json_title: "Every package as JSON"
         url: if s.path == "" { "" } else { "$PUBLIC${s.path}" }
-        site_name: "Blood packages"
-        // The docs are the site above `/packages`. A copy served on its own links to the public docs.
+        site_name: "Blood Vials"
+        brand: "Vials"
+        foot_name: "Blood Vials"
+        tagline: "the Blood package browser"
+        // A copy under a path of the docs' host links the docs there; one on its own host, as live, links the public docs.
         docs: if s.base == "" { "https://blooddocs.dev/" } else { "/" }
         packages: "${s.base}/"
         llms: "${s.base}/llms.txt"
@@ -103,7 +106,7 @@ pub fn updated_html(made: str) -> str {
     "<time datetime=\"${hemopedia.text.esc(made)}\" data-ago>${made[0..10]} ${made[11..16]} UTC</time>"
 }
 
-/// A package's page under the site's base, `/p/csv.html` or `/packages/p/csv.html`.
+/// A package's page under the site's base, such as `/p/csv.html`.
 pub fn href_of(base: str, l: pkglib.Listing) -> str {
     "$base/${pkglib.page_path(l)}.html"
 }
@@ -209,7 +212,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
     let out = std.bytes.Bytes.with_capacity(8192)
     if has_api {
         // A page with an API keeps this bar in view, as the docs' reference pages do.
-        out.push_str("<div class=\"page-head\"><nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"$base/\">Packages</a><span aria-current=\"page\">")
+        out.push_str("<div class=\"page-head\"><nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"$base/\">Vials</a><span aria-current=\"page\">")
         hemopedia.text.push_esc(mut out, l.name)
         out.push_str("</span></nav><a class=\"act ref-back\" href=\"#all-items\">All items</a>")
     } else {

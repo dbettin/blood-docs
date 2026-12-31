@@ -9,11 +9,11 @@ Each format has its own package in Blood's repository. Add the one you need:
 blood pkg add csv
 ```
 
-The same goes for `toml`, `regex`, `md`, `yaml` and `xml`. None of them needs a capability: they do no I/O, so you read the file yourself with [std.sys.Fs](files-processes) and pass them the text or bytes. Each package's full API is on its page on the [package site](/packages/).
+The same goes for `toml`, `regex`, `md`, `yaml` and `xml`. None of them needs a capability: they do no I/O, so you read the file yourself with [std.sys.Fs](files-processes) and pass them the text or bytes. Each package's full API is on its page in [Vials](https://vials.blooddocs.dev/).
 
 ## Reading and writing CSV
 
-[`csv`](/packages/p/csv.html) reads bytes, not strings. A `Cursor` walks the input one record at a time and decodes each into an `OwnedRecord`, which you reuse for every row. `rec.field(i)` is a view of the decoded bytes: outer quotes are gone and doubled quotes are collapsed. Treat the first record as the header yourself:
+[`csv`](https://vials.blooddocs.dev/p/csv.html) reads bytes, not strings. A `Cursor` walks the input one record at a time and decodes each into an `OwnedRecord`, which you reuse for every row. `rec.field(i)` is a view of the decoded bytes: outer quotes are gone and doubled quotes are collapsed. Treat the first record as the header yourself:
 
 ```blood
 test "read rows with a header" {
@@ -72,7 +72,7 @@ For large files, `csv.StreamReader` takes the input a chunk at a time, and `Curs
 
 ## Parsing TOML
 
-[`toml`](/packages/p/toml.html) parses TOML 1.1 into a `toml.Value` tree. `toml.parse(text)` returns the top-level table. The `get_str`, `get_int`, `get_bool`, `get_float`, `get_table` and `get_array` methods return `None` when the key is missing or holds a different type, so `??` gives each setting a default:
+[`toml`](https://vials.blooddocs.dev/p/toml.html) parses TOML 1.1 into a `toml.Value` tree. `toml.parse(text)` returns the top-level table. The `get_str`, `get_int`, `get_bool`, `get_float`, `get_table` and `get_array` methods return `None` when the key is missing or holds a different type, so `??` gives each setting a default:
 
 ```blood
 test "read a config" {
@@ -89,7 +89,7 @@ test "read a config" {
 
 Keys are literal: `get("server.port")` looks for one key named `server.port`. Use `get_table` step by step, or `toml.Value.query`, which takes a path with dots and indexes (`[-1]` is the last element) and consumes the document.
 
-The package doesn't decode into a struct. To load settings into a typed struct, with environment overrides and secrets kept out of error messages, use the [`config`](/packages/p/config.html) package, which reads TOML through this one.
+The package doesn't decode into a struct. To load settings into a typed struct, with environment overrides and secrets kept out of error messages, use the [`config`](https://vials.blooddocs.dev/p/config.html) package, which reads TOML through this one.
 
 A bad document fails with `toml.Error`, which has a 1-based `line` and `col`, a byte `offset` and a message:
 
@@ -108,7 +108,7 @@ Duplicate keys, out-of-range integers and invalid dates are all errors. Integers
 
 ## Matching with regex
 
-[`regex`](/packages/p/regex.html) is a regular expression engine written in Blood. Compile a pattern once with `regex.Matcher.compile`, then search with it. Spans are half-open byte offsets:
+[`regex`](https://vials.blooddocs.dev/p/regex.html) is a regular expression engine written in Blood. Compile a pattern once with `regex.Matcher.compile`, then search with it. Spans are half-open byte offsets:
 
 ```blood
 test "match, find and capture" {
@@ -158,7 +158,7 @@ With the default options, a pattern also has to fit compile-time limits: 4,096 b
 
 ## Rendering Markdown
 
-[`md`](/packages/p/md.html) renders Markdown to HTML or to styled terminal text. `md.to_html` gives headings an `id`; pick a dialect with `md.to_html_with` and `md.Options.commonmark()` or `md.Options.gfm()`:
+[`md`](https://vials.blooddocs.dev/p/md.html) renders Markdown to HTML or to styled terminal text. `md.to_html` gives headings an `id`; pick a dialect with `md.to_html_with` and `md.Options.commonmark()` or `md.Options.gfm()`:
 
 ```blood
 test "markdown to html" {
@@ -186,7 +186,7 @@ For trusted input, set `unsafe_html = true` on the options to pass raw HTML thro
 
 ## Reading YAML
 
-[`yaml`](/packages/p/yaml.html) is *early*. It parses YAML 1.2.2 into a `yaml.Doc`, a flat table of nodes that you walk by `NodeId`. `doc.get(map, key)` finds a key in a mapping, `doc.at(seq, i)` an item in a sequence, and `as_str`, `as_i64`, `as_bool` and `as_f64` read a scalar under the YAML 1.2 Core Schema. Each lookup returns an `Option`, so a small function that uses `?` reads best:
+[`yaml`](https://vials.blooddocs.dev/p/yaml.html) is *early*. It parses YAML 1.2.2 into a `yaml.Doc`, a flat table of nodes that you walk by `NodeId`. `doc.get(map, key)` finds a key in a mapping, `doc.at(seq, i)` an item in a sequence, and `as_str`, `as_i64`, `as_bool` and `as_f64` read a scalar under the YAML 1.2 Core Schema. Each lookup returns an `Option`, so a small function that uses `?` reads best:
 
 ```blood
 fn port(doc: yaml.Doc) -> Option<i64> {
@@ -209,7 +209,7 @@ A syntax error fails with `yaml.Error`, which has a `kind`, 1-based `line` and `
 
 ## Scanning XML
 
-[`xml`](/packages/p/xml.html) is a token scanner, not a tree builder. Push the input in, call `finish`, then call `next` until it returns `.NeedMore` or `.Eof`. Each `.Token` is a span into `s.buffer()`:
+[`xml`](https://vials.blooddocs.dev/p/xml.html) is a token scanner, not a tree builder. Push the input in, call `finish`, then call `next` until it returns `.NeedMore` or `.Eof`. Each `.Token` is a span into `s.buffer()`:
 
 ```blood
 test "read an attribute" {

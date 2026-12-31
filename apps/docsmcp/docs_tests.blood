@@ -160,7 +160,7 @@ test "view_source finds a page in the spellings a link uses" {
     docs.sources = [
         SourcePage { page: "home", title: "Home page", url: "", files: [SourceRef { label: "Home page", path: "home.html" }] },
         SourcePage { page: "tour", title: "A tour of Blood", url: "tour/", files: [] },
-        SourcePage { page: "packages/package", title: "Package site: package", url: "packages/", files: [] },
+        SourcePage { page: "packages/package", title: "Vials: package", url: "https://vials.blooddocs.dev/", files: [] },
     ]
     for name in ["", "/", "home", "index.html"] { assert (source_page(docs, name) ?? docs.sources[1]).page == "home" }
     for name in ["tour", "/tour/", "tour.html#3"] { assert (source_page(docs, name) ?? docs.sources[0]).page == "tour" }

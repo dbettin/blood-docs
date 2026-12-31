@@ -1,7 +1,7 @@
 /// `docsgen`: writes the generated parts of the docs, as gen-std.mjs, gen-guide.mjs and
 /// gen-runnable.mjs do. `blood run docsgen.main -- std [ROOT [PROJECT]]`, `guide [ROOT]` or
 /// `runnable [ROOT [PLAY_DIR]]`; ROOT is the site folder to write into and defaults to `.`.
-/// `api [PACKAGE_SITE [WORK]]` writes the package site's API pages for the community packages
+/// `api [PACKAGE_SITE [WORK]]` writes Vials' API pages for the community packages
 /// in data/api-docs.txt.
 Package {
     name: "docsgen"

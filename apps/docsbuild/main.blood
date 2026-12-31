@@ -274,9 +274,9 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     let description = "Documentation for Blood, a fast systems language with typed effects, ownership without lifetimes and built-in verification."
     let home_files = existing(root, sources_for("", "", "", version))
     sources.push(SourcePage { page: "home", title: "Home page", url: "", files: home_files.clone() })
-    // The package site's pages link these copies too.
+    // Vials' pages link these copies too.
     for kind in pagelib.PACKAGE_PAGES {
-        sources.push(SourcePage { page: "packages/$kind", title: "Package site: $kind", url: "packages/", files: existing(root, pagelib.package_sources(kind)) })
+        sources.push(SourcePage { page: "packages/$kind", title: "Vials: $kind", url: docslib.PACKAGES_URL, files: existing(root, pagelib.package_sources(kind)) })
     }
     ws.add_html("/", pagelib.frame(pagelib.Shell { title: "Blood docs", description, current: "", url: "$ORIGIN/", version: version.clone(), body_class: "home", sources: home_files }, files(css, js, ["fast.js", "demos.js"]), logo, nav, titles) { v => raw(mut v, body) })
 

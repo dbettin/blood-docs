@@ -290,9 +290,10 @@
     const es = await fetch('assets/search.json').then((r) => r.json()).catch(() => [])
     index = es.map((e) => ({ ...e, lt: e.t.toLowerCase(), lx: e.x.toLowerCase(), ls: e.u.includes('#') ? '' : e.s.toLowerCase(), item: e.u.startsWith('std-') && e.u.includes('#') }))
     run() // for anything typed while the index loaded
-    // Packages come second: Blood's own rank like a heading, and the community's below the docs.
-    const ps = await fetch('packages/assets/search.json').then((r) => r.json()).catch(() => [])
-    index = index.concat(ps.map((e) => ({ ...e, s: `Package · ${e.s}`, lt: e.t.toLowerCase(), lx: e.x.toLowerCase(), ls: '', less: e.s.startsWith('Community') ? 24 : 1 })))
+    // Packages from Vials come second: Blood's own rank like a heading, and the community's below the docs.
+    const vials = 'https://vials.blooddocs.dev/'
+    const ps = await fetch(`${vials}assets/search.json`).then((r) => r.json()).catch(() => [])
+    index = index.concat(ps.map((e) => ({ ...e, u: new URL(e.u, vials).href, s: `Package · ${e.s}`, lt: e.t.toLowerCase(), lx: e.x.toLowerCase(), ls: '', less: e.s.startsWith('Community') ? 24 : 1 })))
     run()
   }
   // `back` is false when a result was followed, so focus goes where the link leads.

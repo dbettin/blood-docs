@@ -1,4 +1,4 @@
-/// `pkglib`: what the package site's tools share. The `Listing` record each package gets, the
+/// `pkglib`: what Vials' tools share. The `Listing` record each package gets, the
 /// score worked out from it. Code highlighting and code blocks come from docslib. Pure: no
 /// capabilities.
 Package {

@@ -26,8 +26,8 @@ pub fn is_play_dep(name: str) -> bool {
 /// The most packages one program may add.
 pub const MAX_PLAY_DEPS: u64 = 4
 
-/// A community package a Lab program may add, at the commit the package index read. The
-/// package site lists the ones it can offer: listed for an API reference, no C code, and no
+/// A community package a Lab program may add, at the commit Vials read. The
+/// Vials lists the ones it can offer: listed for an API reference, no C code, and no
 /// dependencies beyond PLAY_DEPS.
 @derive(std.Json, Eq, Show)
 pub struct PlayPackage {
@@ -46,7 +46,7 @@ pub struct PlayPackage {
     pub uses: Vec<str> = []
 }
 
-/// The file of them the package site writes, `api/play.json`.
+/// The file of them Vials writes, `api/play.json`.
 @derive(std.Json)
 pub struct PlayPackages {
     pub packages: Vec<PlayPackage>

@@ -44,7 +44,7 @@ pub fn read_text(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError,
     std.sys.Fs.read_text(path)?
 }
 
-/// The first-party packages from the package site's data, as (name, topic), or none without it.
+/// The first-party packages from Vials' data, as (name, topic), or none without it.
 pub fn load_packages(root: str) -> Vec<(str, str)> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let out: Vec<(str, str)> = []
     let path = std.path.join(root, "packages/data/blood.json")
@@ -84,7 +84,7 @@ pub fn reference_lists(root: str, modules: str) -> str needs { std.sys.Fs } fail
             out.push("")
         }
     }
-    out.push("## Community\n\nOther people publish their packages on GitHub. [Search the packages](${docslib.PACKAGES_URL}) to find one.\n")
+    out.push("## Community\n\nOther people publish their packages on GitHub. [Search Vials](${docslib.PACKAGES_URL}), the Blood package browser, to find one.\n")
     std.text.join(out, "\n")
 }
 

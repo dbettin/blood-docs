@@ -530,8 +530,8 @@ fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [
     let accept = req.header("accept") ?? ""
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
     path = home_for(path, host, homes)
-    // A home page on the package site isn't in `dist`, so the browser goes there instead.
-    if path.starts_with("/packages/") { return http.Response.text(302, "").with_header("location", path) }
+    // A home page on Vials isn't in `dist`, so the browser goes there instead.
+    if path.starts_with("https://") { return http.Response.text(302, "").with_header("location", path) }
     if path.contains("\u{0}") { return not_found() }
     // docsbuild writes a compressed copy beside large files.
     if !path.ends_with(".gz") && (req.header("accept-encoding") ?? "").contains("gzip") {
@@ -604,9 +604,14 @@ pub fn mcp_response(req: http.Request, options: bloody_mcp.http.Options) -> http
 }
 
 /// Runs on the workers: playground builds and MCP requests. `Builder` keeps the builds one at a
-/// time, so MCP searches and reads go on while a program compiles.
-pub layer PlayBuilds(move dist: str, move mcp: bloody_mcp.http.Options): http.WorkerHandler needs { std.sys.Fs, Builder, bloody_mcp.Handler } {
+/// time, so MCP searches and reads go on while a program compiles. A POST to /mcp on one of
+/// `vials`' host names is Vials' own MCP endpoint, so it goes to Vials on `pkgs_port`.
+pub layer PlayBuilds(move dist: str, move mcp: bloody_mcp.http.Options, pkgs_port: u16, move vials: Vec<str>): http.WorkerHandler needs { std.sys.Fs, Builder, bloody_mcp.Handler } {
     fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        if req.route_id() == ROUTE_MCP && pkgs_port != 0 && docsmcp.packages.is_vials(req.header("host") ?? "", vials) {
+            let .Some(upstream) = docsmcp.packages.forward(req, pkgs_port, docsmcp.packages.MCP_PATH) else { return .Reply(http.Response.text(400, "bad request")) }
+            return .Pipe { upstream }
+        }
         if req.route_id() == ROUTE_MCP { return .Reply(mcp_response(req, mcp)) }
         // Builds only for the exact URL; with a query it looks for a file.
         if !req.query().is_empty() { return .Reply(static_response(dist, req, [], [], [])) }

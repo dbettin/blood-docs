@@ -1193,7 +1193,7 @@ article:has(.mcp-clients) h3:is(#opencode, #amp, #claude-code, #grok-build, #vs-
 .content .mcp-install a::after { content: "↗"; color: var(--ink-3); }
 .content .mcp-install a:hover { border-color: var(--ink-3); background: var(--panel-2); text-decoration: none; }
 
-/* Source views (View source and the package site's source browser) use the code colours above,
+/* Source views (View source and Vials' source browser) use the code colours above,
    with a gutter of line numbers. */
 .src-view { color: var(--ink); background: var(--code-bg); }
 .src-view .ln { background: var(--code-head); color: var(--code-ln); border-right: 1px solid var(--code-line); }

@@ -1,5 +1,5 @@
-/// `apidocs`: the package site's API pages for the community repositories data/api-docs.txt
-/// lists, written by hemopedia.gen from a clone of each. `docsgen api` and the package site's
+/// `apidocs`: Vials' API pages for the community repositories data/api-docs.txt
+/// lists, written by hemopedia.gen from a clone of each. `docsgen api` and Vials'
 /// hourly job both run it.
 Package {
     name: "apidocs"

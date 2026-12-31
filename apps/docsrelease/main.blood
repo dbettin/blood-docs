@@ -312,7 +312,7 @@ pub fn sandbox_refusal(out: str) -> Option<str> {
     .Some(parts[1].split("`)")[0].clone())
 }
 
-/// Downloads the community packages a playground program may add, from the list the package site
+/// Downloads the community packages a playground program may add, from the list Vials
 /// serves at the URL in `$PLAY_PACKAGES`, and builds an empty program with each, as
 /// `fetch_play_deps` does for Blood's own. The ones that built go into state/play-packages.json,
 /// which the server offers, so it never offers one it can't build offline. Each is fetched once

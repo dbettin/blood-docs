@@ -3,7 +3,7 @@ title: hemopedia
 description: hemopedia writes API docs for any Blood package or workspace, the way cargo doc does for Rust.
 ---
 
-`hemopedia` writes API docs for any Blood package or workspace, the way `cargo doc` does for Rust. Point it at a project and it writes a page per package with every public type and function: its signature, its `///` comment, its example and a link to its line on GitHub. You get the pages as HTML to open in a browser and as Markdown, plus a search index and an `llms.txt`, and `hemopedia mcp` serves them to an agent. The unofficial [Blood docs](https://blooddocs.dev) use it for std, for Blood's own packages and for community packages on the [package site](packages/). It isn't affiliated with the Blood language project.
+`hemopedia` writes API docs for any Blood package or workspace, the way `cargo doc` does for Rust. Point it at a project and it writes a page per package with every public type and function: its signature, its `///` comment, its example and a link to its line on GitHub. You get the pages as HTML to open in a browser and as Markdown, plus a search index and an `llms.txt`, and `hemopedia mcp` serves them to an agent. The unofficial [Blood docs](https://blooddocs.dev) use it for std, for Blood's own packages and for community packages in [Vials](https://vials.blooddocs.dev/), the Blood package browser. It isn't affiliated with the Blood language project.
 
 ![std/time on the docs site](assets/hemopedia.png)
 
@@ -104,7 +104,7 @@ claude mcp add mylib-api -- /path/to/hemopedia mcp /path/to/mylib/docs/api
 | `lookup_api` | A guide section by its name from `search_api`, or items by full name, or by the end of one such as `Client.call`: signature, whole doc comment, fields, methods and example |
 | `read_api` | One package's or guide's whole page. `index` is the overview |
 
-To give a server of your own the same tools, load the pages with `hemopedia.mcp.add_dir`. List `hemopedia.mcp.tools(...)` next to your tools, and pass a call to `hemopedia.mcp.call`, which returns `.None` for a tool that isn't one of its own. The package site's server at `/packages/mcp` does this for every community package that has an API reference.
+To give a server of your own the same tools, load the pages with `hemopedia.mcp.add_dir`. List `hemopedia.mcp.tools(...)` next to your tools, and pass a call to `hemopedia.mcp.call`, which returns `.None` for a tool that isn't one of its own. Vials' server at `https://vials.blooddocs.dev/mcp` does this for every community package that has an API reference.
 
 ## Use the layout on your own pages
 
@@ -149,4 +149,4 @@ fn ex_count_rows() needs { std.sys.Stdio } fails { std.sys.IoError, csv.Error } 
 }
 ```
 
-`hemopedia.examples(source, dep)` reads them by item name; put each on its `Item`. On the page the function becomes the program's `main`, with the same `needs` and `fails`. The `main` button shows the whole program, Copy copies it, and Run POSTs it to `build`. A server that answers with a `wasm32-wasip1` module gets it run in a worker, with stdout and exit only, for at most 5 seconds. The docs site's server is `apps/docsmcp`. An example with a `dep` sends that package's name in an `X-Blood-Deps` header, and the whole program starts with a comment holding the command that adds it: `add` when it's set, or `blood pkg add DEP` for Blood's own packages. The docs site's server compiles Blood's own packages and the community packages the package index lists in its `api/play.json`.
+`hemopedia.examples(source, dep)` reads them by item name; put each on its `Item`. On the page the function becomes the program's `main`, with the same `needs` and `fails`. The `main` button shows the whole program, Copy copies it, and Run POSTs it to `build`. A server that answers with a `wasm32-wasip1` module gets it run in a worker, with stdout and exit only, for at most 5 seconds. The docs site's server is `apps/docsmcp`. An example with a `dep` sends that package's name in an `X-Blood-Deps` header, and the whole program starts with a comment holding the command that adds it: `add` when it's set, or `blood pkg add DEP` for Blood's own packages. The docs site's server compiles Blood's own packages and the community packages Vials lists in its `api/play.json`.

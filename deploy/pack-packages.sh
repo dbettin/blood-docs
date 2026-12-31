@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: deploy/pack-packages.sh [OUT]   Run from the repository root. Builds the package site's
+# usage: deploy/pack-packages.sh [OUT]   Run from the repository root. Builds Vials'
 # programs and pages and packs them into OUT (default pk-up.tar) with what its hourly job needs,
 # pkgsbuild included: the install on the server rebuilds the pages with it.
 set -eu
@@ -7,7 +7,7 @@ out=${1:-pk-up.tar}; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 mkdir "$dir/up"
 for p in pkgsserve pkgsjob; do (cd "apps/$p" && blood build "$p.main" -o "$dir/up/$p"); done
 blood build pkgsjob.build.main -o "$dir/up/pkgsbuild"
-BASE=/packages "$dir/up/pkgsbuild" packages "$dir/dist"
+"$dir/up/pkgsbuild" packages "$dir/dist"
 strip "$dir"/up/pkgs*
 cp deploy/blood-packages*.* "$dir/up/"
 tar -C "$dir/dist" --zstd -cf "$dir/up/dist.tar.zst" .

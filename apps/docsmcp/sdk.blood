@@ -14,10 +14,10 @@ priv const SEARCH_DESC: str = "Searches the Blood docs (guides, language referen
 priv const READ_DESC: str = "Returns one docs page as Markdown, with its code examples, or one section of it. `slug` is a page name from list_pages or the `page` of a search_docs result (\"effects\", \"effects.md\" and \"effects.html#swap-a-service-in-a-test\" all work). `section` is a heading id or std item, such as the `section` of a search result or \"std.sys.Fs.read_text\". A page too long to return whole comes back as an outline of its sections. Links such as (cli.md#run) are other pages: pass them to read_page as they are."
 priv const LIST_DESC: str = "Lists every docs page by section, in reading order, as JSON: each section's name and its pages' slug, title and one-line summary. Call this to see what the docs cover before reading pages."
 priv const STD_DESC: str = "Looks up Blood standard library items by name and returns each one's exact signature and doc comment as Markdown, from the generated std reference. Accepts a full name (\"std.sys.Fs.read_text\"), a partial one (\"Fs.read_text\", \"read_text\", \"Vec.sort_by\") or a fragment; exact names come first, then suffix matches, then names containing the text. Shows up to 5 items in full and lists the rest."
-priv const RUN_DESC: str = "Compiles a Blood program with the docs' Blood release and runs it, as the Lab on the docs site does. Send a whole file: a `pub fn main()`, or `test` blocks, which run in order. The program may print with std.sys.Stdio; it gets no files, network, clock, threads or C code, at most 128 MB of memory and 5 seconds. Returns status (ok, exit, compile_error, timeout, output_limit, trap, unavailable), exit_code, stdout and stderr (64 KB each at most), and the compiler's errors when it doesn't compile, with line numbers in your code. `packages` adds up to 4 of Blood's own packages, such as \"csv\" or \"toml\", or community packages the package index offers to the Lab, such as \"bloody_mcp\"."
+priv const RUN_DESC: str = "Compiles a Blood program with the docs' Blood release and runs it, as the Lab on the docs site does. Send a whole file: a `pub fn main()`, or `test` blocks, which run in order. The program may print with std.sys.Stdio; it gets no files, network, clock, threads or C code, at most 128 MB of memory and 5 seconds. Returns status (ok, exit, compile_error, timeout, output_limit, trap, unavailable), exit_code, stdout and stderr (64 KB each at most), and the compiler's errors when it doesn't compile, with line numbers in your code. `packages` adds up to 4 of Blood's own packages, such as \"csv\" or \"toml\", or community packages Vials, the Blood package browser, offers to the Lab, such as \"bloody_mcp\"."
 priv const LESSONS_DESC: str = "Lists the lessons of the tour of Blood in order, by part: number, id and title. Each lesson is a few paragraphs and a short program. Deep dives, numbered like 10.1, follow the main lesson they go further on."
 priv const LESSON_DESC: str = "Returns one tour lesson as Markdown: its text, its program, what the program prints, and the docs pages to read next. `lesson` is its id (\"ownership\") or number (\"13\"). The text often suggests a change to make; try it with run_lesson."
-priv const SOURCE_DESC: str = "Shows the source behind a page of the docs site: the files of github.com/dbettin/blood-docs that make it, such as its Markdown, the Blood code that builds or serves it and its scripts, with a GitHub link for each. Pass `page` for the list: a slug from list_pages, \"home\", \"tour\", \"playground\", or a package site page (\"packages/home\", \"packages/package\", \"packages/src\"). This MCP server's own code is under \"mcp\". Pass `path`, a file from a list such as \"apps/docsmcp/sdk.blood\", for its text. The site's View source button shows the same files."
+priv const SOURCE_DESC: str = "Shows the source behind a page of the docs site: the files of github.com/dbettin/blood-docs that make it, such as its Markdown, the Blood code that builds or serves it and its scripts, with a GitHub link for each. Pass `page` for the list: a slug from list_pages, \"home\", \"tour\", \"playground\", or a page of Vials, the Blood package browser (\"packages/home\", \"packages/package\", \"packages/src\"). This MCP server's own code is under \"mcp\". Pass `path`, a file from a list such as \"apps/docsmcp/sdk.blood\", for its text. The site's View source button shows the same files."
 priv const RUN_LESSON_DESC: str = "Runs a tour lesson's program, as run_code does, and says whether its output matches what the lesson expects. Pass `code` to run your own version of the lesson's program instead, such as the change its text suggests."
 
 @derive(std.Json, bloody_mcp.Args)
@@ -451,9 +451,10 @@ pub fn serve_http(move docs: Docs, port: u16, hosts: [str], move play: site.Play
 }
 
 /// Serves the docs site and its Lab builds (site.blood) with MCP at `/mcp`, all on one
-/// port on every interface, until SIGINT or SIGTERM. /packages/ goes to the package site on local port
-/// `pkgs_port`, unless that is 0. Returns "" or what went wrong.
-pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str, str)>, move folders: Vec<(str, str)>, move moves: Vec<(str, str)>, move dist: str, move play: site.Play, pkgs_port: u16) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
+/// port on every interface, until SIGINT or SIGTERM. The host names in `vials` get Vials, the
+/// package browser on local port `pkgs_port`, and /packages/ moves there, unless `pkgs_port` is 0.
+/// Returns "" or what went wrong.
+pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str, str)>, move folders: Vec<(str, str)>, move moves: Vec<(str, str)>, move dist: str, move play: site.Play, pkgs_port: u16, move vials: Vec<str>) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
     try {
         // Builds wait for each other on `site.Builder`; the other workers keep answering MCP.
         let pool = http.WorkerPool.new(http.WorkerConfig { workers: site.WORKERS, offload: http.OffloadOptions { max_in_flight: site.MAX_BUILDS, retry_after_secs: .Some(10) } }) catch {
@@ -465,13 +466,13 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str
         let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: site.MAX_BODY } }
         let (srv, handle) = http.BoundServer.bind(config)?
         handle.release()
-        provide { site.Builds(move play), DocsServer(move docs), site.PlayBuilds(dist.clone(), endpoint(hosts)), bloody_mcp.http.Hooks.None, bloody_mcp.http.Tokens.None, bloody_mcp.http.Fanout.None, bloody_mcp.http.Listeners.Local, bloody_mcp.http.Runner.Pool } {
+        provide { site.Builds(move play), DocsServer(move docs), site.PlayBuilds(dist.clone(), endpoint(hosts), pkgs_port, vials.clone()), bloody_mcp.http.Hooks.None, bloody_mcp.http.Tokens.None, bloody_mcp.http.Fanout.None, bloody_mcp.http.Listeners.Local, bloody_mcp.http.Runner.Pool } {
             scope {
                 let workers = fork { pool.run() }
                 defer pool.close()
                 // `SiteFiles` wraps `Endpoint`: a POST to /mcp goes to a worker, other methods to the SDK,
-                // and everything else is the site. `Forward` takes /packages/ before either sees it.
-                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody_mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp", move homes, move folders, move moves), packages.Forward(pkgs_port), http.Ticker.None, packages.Loopback, tls.Disabled, http.PipeLane.Live(packages.pipe_config()) } {
+                // and everything else is the site. `Forward` takes Vials' requests before either sees them.
+                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody_mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp", move homes, move folders, move moves), packages.Forward(pkgs_port, move vials), http.Ticker.None, packages.Loopback, tls.Disabled, http.PipeLane.Live(packages.pipe_config()) } {
                     try {
                         srv.run_on_signals(signals)?
                         ""

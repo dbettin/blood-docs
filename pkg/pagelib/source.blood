@@ -8,7 +8,7 @@ namespace pagelib
 pub const SOURCE_REPO: str = "https://github.com/dbettin/blood-docs/blob/main/"
 
 /// One file the View source dialog shows. A file of this repository needs only `label` and
-/// `path`. Anything else sets `url`, a page of the package site's source browser, and `github`.
+/// `path`. Anything else sets `url`, a page of Vials' source browser, and `github`.
 @derive(std.Json, Eq, Show)
 pub struct SourceFile {
     /// What the file does for the page, such as "Page text".
@@ -29,7 +29,7 @@ pub fn source_script(files: [SourceFile]) -> str {
 
 priv fn f(label: str, path: str) -> SourceFile { SourceFile { label: label.clone(), path: path.clone() } }
 
-/// The files behind a kind of page on the package site: "home", "package", "src" (the source
+/// The files behind a kind of page on Vials: "home", "package", "src" (the source
 /// browser) or a page of packages/content/, such as "scoring". docsbuild writes their copies, and
 /// pkgsbuild links them.
 pub fn package_sources(kind: str) -> Vec<SourceFile> {

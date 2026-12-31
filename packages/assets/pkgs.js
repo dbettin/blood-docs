@@ -2,7 +2,7 @@
   const $ = (s, el = document) => el.querySelector(s)
   const $$ = (s, el = document) => [...el.querySelectorAll(s)]
   const root = document.documentElement
-  // Where the site sits under its host, such as /packages, or '' at the root.
+  // Where the site sits under its host, such as /vials, or '' at the root, as live.
   const BASE = document.body.dataset.base || ''
   const store = {
     get: (k) => { try { return localStorage.getItem(k) } catch { return null } },
@@ -58,7 +58,7 @@
     const llms = new URL(`${BASE}/llms.txt`, location.href).href
     const text = btn.dataset.act === 'copy-md'
       ? await fetch(box.dataset.md).then((r) => r.text()).catch(() => '')
-      : `Read ${url} (the Blood package "${box.dataset.title}" on an unofficial package index) and use it to help me. ` +
+      : `Read ${url} (the Blood package "${box.dataset.title}" on Blood Vials, an unofficial package browser) and use it to help me. ` +
         `Every package is listed at ${llms}. Check what the package may use before adding it, and run \`blood check\` and \`blood test\` after adding it.`
     if (!text) return flash(label, 'failed')
     navigator.clipboard?.writeText(text).then(() => flash(label, 'copied ✓'), () => flash(label, 'blocked'))

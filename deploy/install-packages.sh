@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: sudo bash deploy/install-packages.sh   On the server, after copying the OUT of
-# deploy/pack-packages.sh to /tmp/pk-up.tar. Installs the package site. Ratings, the package list
+# deploy/pack-packages.sh to /tmp/pk-up.tar. Installs Vials. Ratings, the package list
 # the server's own scan made and the API pages it wrote stay; std is copied from the Blood
 # checkout. The previous version is kept in /opt/blood-packages.prev, and comes back by itself
 # if the new server doesn't answer. Once it answers, the old pages go, since they take 1.5 GB of a
@@ -27,7 +27,7 @@ for d in $L/site/gen/api/*/*/; do
   echo "api pages kept from the server: $r"
 done
 install -m755 "$T/pkgsbuild" /tmp/pkgsbuild
-rm -rf $L/dist.next; (cd $L && runuser -u bloodpkgs -- env HOME=$L BASE=/packages /tmp/pkgsbuild $L/site.next $L/dist.next)
+rm -rf $L/dist.next; (cd $L && runuser -u bloodpkgs -- env HOME=$L /tmp/pkgsbuild $L/site.next $L/dist.next)
 rm -f /tmp/pkgsbuild; echo "pages: $(find $L/dist.next -name '*.html' | wc -l)"
 [ "$(find $L/dist.next -name '*.html' | wc -l)" -gt 8900 ]
 # The hourly job would copy std for View source, but it skips every run until it has a GitHub token.
@@ -49,7 +49,7 @@ install -m755 "$T/pkgsserve" "$T/pkgsjob" $O/
 install -m644 "$T"/blood-packages*.* $U/
 for f in dist site; do mv $L/$f $P/$f; mv $L/$f.next $L/$f; done
 systemctl daemon-reload; systemctl start blood-packages
-ok=; for i in $(seq 40); do curl -sf -o /dev/null http://localhost:8100/packages/p/csv.html && { ok=1; break; }; sleep 0.25; done
+ok=; for i in $(seq 40); do curl -sf -o /dev/null http://localhost:8100/p/csv.html && { ok=1; break; }; sleep 0.25; done
 [ -n "$ok" ]
 trap - ERR; rm -rf $P/dist $P/site
 echo "ratings: $(stat -c %s $L/ratings.json 2>/dev/null || echo none)"

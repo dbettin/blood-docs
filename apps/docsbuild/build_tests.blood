@@ -57,12 +57,12 @@ test "View source lists the files that make each kind of page" {
 test "a std page starts with the std files its items come from, most items first" {
     let body = "<a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.28/std/text/case.blood#L3\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.28/std/text.blood#L9\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.28/std/text.blood#L40\">src</a>"
     let got = sources_for("std-text", "gen/std/std-text.md", body, "0.0.28")
-    assert got[0].path == "std/text.blood" && got[0].url == "/packages/src/std/text.blood"
+    assert got[0].path == "std/text.blood" && got[0].url == "https://vials.blooddocs.dev/src/std/text.blood"
     assert got[0].github == "https://github.com/anomalyco/blood/blob/v0.0.28/std/text.blood"
     assert got[1].path == "std/text/case.blood"
     assert got[2].path == "gen/std/std-text.md"
     let http = sources_for("http", "content/http.md", "", "0.0.28")
-    assert http[0].url == "/packages/src/p/http/" && http[1].path == "content/http.md"
+    assert http[0].url == "https://vials.blooddocs.dev/src/p/http/" && http[1].path == "content/http.md"
 }
 
 /// Known bugs and upgrading with `n` upgrade sections, after `fold_upgrades`.

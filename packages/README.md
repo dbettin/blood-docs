@@ -2,10 +2,10 @@
   <img src="docs/assets/hemo.png" width="170" alt="Hemo-chan, the blood drop character from Blood's website, waving">
 </p>
 
-<h1 align="center">Blood Packages</h1>
+<h1 align="center">Blood Vials</h1>
 
 <p align="center">
-  An unofficial index of packages for the <a href="https://github.com/anomalyco/blood">Blood</a> programming language, with search, a page per package and its source.<br>
+  The Blood package browser: an unofficial index of packages for the <a href="https://github.com/anomalyco/blood">Blood</a> programming language, with search, a page per package and its source. It's live at <a href="https://vials.blooddocs.dev">vials.blooddocs.dev</a>.<br>
   Not affiliated with or endorsed by the Blood language project.
 </p>
 
@@ -39,7 +39,7 @@
 - **An MCP server** at `/mcp`, so agents can search packages, read their pages and read their source.
 - **An hourly job** that finds new packages on GitHub and rebuilds the site.
 
-Blood has no central registry, so this site doesn't host packages. It points at Git repositories and at Blood's own `pkg/` folder. Community packages are read as text and never compiled or run.
+Blood has no central registry, so Vials doesn't host packages. It points at Git repositories and at Blood's own `pkg/` folder. Community packages are read as text and never compiled or run.
 
 ## Scores and ratings
 
@@ -81,18 +81,18 @@ blood run pkgsjob.build.main -- packages                           # the site in
 
 Build the binaries with `blood build pkgsserve.main -o pkgsserve` in `apps/pkgsserve` and `blood build pkgsjob.main -o pkgsjob` in `apps/pkgsjob`.
 
-- **Serve** with `pkgsserve PORT DIST RATINGS SRC`. `$PORT` overrides the port. Keep `RATINGS` outside `dist/`. To serve the site under a path such as `/packages/`, set `BASE=/packages` for both the build and the server.
+- **Serve** with `pkgsserve PORT DIST RATINGS SRC`. `$PORT` overrides the port. Keep `RATINGS` outside `dist/`. To serve the site under a path such as `/vials/`, set `BASE=/vials` for both the build and the server. The live site sits at the root of its host and sets no `BASE`.
 - **Ratings are limited** to 30 per client an hour. Set `RATE_LIMIT` (count) and `RATE_WINDOW` (seconds) to change that. The server counts a client by the last address in `X-Forwarded-For`, which exe.dev's proxy appends, so run it behind that proxy or another one that appends the visitor's address.
 - **Refresh** with `pkgsjob SITE CHECKOUT CACHE SRC DIST`, where `SITE` is a writable copy of this folder. It needs `git` and `gh` with a GitHub token. It never commits: the data it writes stays on the host, and `packages/data/` in git changes only when someone commits a snapshot. It builds everything next to the live folders and swaps each one in at once. When a scan finds more than a tenth fewer packages than the last one, it stops and leaves the site as it was. Restart `pkgsserve` afterwards, since it reads `DIST` when it starts.
-- **MCP** answers at `/mcp`. It refuses `Host` names other than loopback ones and those in `MCP_HOSTS`, a comma-separated list such as `blooddocs.dev,www.blooddocs.dev,blood-docs.exe.xyz`, so list the server's public name there. A browser request whose `Origin` isn't loopback or in `MCP_ORIGINS`, such as `https://blooddocs.dev`, gets 403, so list the site's own origin there for its pages to call MCP.
-- **Names link to the docs**: std items and signatures in API pages go to the docs site above `/packages`, or to the one in `DOCS_URL`.
+- **MCP** answers at `/mcp`. It refuses `Host` names other than loopback ones and those in `MCP_HOSTS`, a comma-separated list such as `vials.blooddocs.dev,blooddocs.dev`, so list the server's public name there. A browser request whose `Origin` isn't loopback or in `MCP_ORIGINS`, such as `https://vials.blooddocs.dev`, gets 403, so list the site's own origin there for its pages to call MCP.
+- **Names link to the docs**: std items and signatures in API pages go to the docs at blooddocs.dev, or to the site in `DOCS_URL`. A copy built under a `BASE` links the docs on its own host instead.
 - **Shared files**: the look and the reference layout come from the docs site: `assets/site.css`, `assets/reference.js`, the fonts and the logo, plus `gen/std/index.json` for links. The build takes them from the repository around this folder, or from `SITE/shared` on a server. [`deploy/pack-packages.sh`](../deploy/pack-packages.sh) packs everything a server needs.
 
-[`deploy/`](../deploy/) has the systemd units for an exe.dev VM: the server on port 8100, under `/packages/` (`BASE=/packages`, which the build and the server must share) so the docs site can forward that path to it, and a timer that runs the job every hour and then restarts the server. A run takes about ten minutes once the cache is full; the first one, which clones every repository, takes about half an hour, and the timer skips an hour while a run is still going. The job reads its token from `/etc/blood-packages/github.env`.
+[`deploy/`](../deploy/) has the systemd units for an exe.dev VM: the server on port 8100 at the root, which the docs server forwards vials.blooddocs.dev to, and a timer that runs the job every hour and then restarts the server. A run takes about ten minutes once the cache is full; the first one, which clones every repository, takes about half an hour, and the timer skips an hour while a run is still going. The job reads its token from `/etc/blood-packages/github.env`.
 
 ## For agents
 
-The server speaks [MCP](https://modelcontextprotocol.io) 2026-07-28 over Streamable HTTP at `/mcp`, built on [bloody-mcp](https://github.com/dbettin/bloody-mcp). Its tools are `search_packages`, `get_package`, `list_source` and `read_source`.
+The server speaks [MCP](https://modelcontextprotocol.io) 2026-07-28 over Streamable HTTP at `/mcp`, which is `https://vials.blooddocs.dev/mcp` live, built on [bloody-mcp](https://github.com/dbettin/bloody-mcp). Its tools are `search_packages`, `get_package`, `list_source` and `read_source`.
 
 `/llms.txt` lists every package with its score. Each page has a Markdown twin (`/p/csv.md`), which the server also sends to requests that accept `text/markdown`. `/packages.json` has every package's facts and score lines. `/src/p/csv/?raw` lists a package's files as plain text, and `/src/p/csv/csv.blood?raw` returns one.
 

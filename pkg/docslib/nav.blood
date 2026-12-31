@@ -8,7 +8,7 @@ namespace docslib
 pub struct Section {
     pub title: str
     pub pages: Vec<str>
-    /// Links after the first page, as (URL, label), to pages of the package site.
+    /// Links after the first page, as (URL, label), to pages of Vials.
     pub links: Vec<(str, str)> = []
     /// Small headings inside the section, as (slug, heading): each goes above the page it names.
     pub groups: Vec<(str, str)> = []
@@ -258,14 +258,14 @@ pub fn page_href(slug: str) -> str { if slug == "tour" { "tour/" } else if slug 
 /// Whether `slug` is a generated std module page, such as `std-json`.
 pub fn is_module(slug: str) -> bool { slug.starts_with("std-") }
 
-/// The package site, which the docs server serves next to the pages.
-pub const PACKAGES_URL: str = "packages/"
+/// Vials, the Blood package browser, on its own host name. /packages/ on the docs redirects there.
+pub const PACKAGES_URL: str = "https://vials.blooddocs.dev/"
 
 /// The Lab, the `playground` page on its own host name. `/playground.html` on the docs redirects there.
 pub const LAB_URL: str = "https://lab.blooddocs.dev/"
 
 /// The sidebar's label for a page: short enough for one line, read under its section's title.
-/// Every page of `nav` is listed, since the package site has no titles to fall back on.
+/// Every page of `nav` is listed, since Vials has no titles to fall back on.
 /// Std modules drop `std/` from their title.
 pub fn nav_label(slug: str, title: str) -> str {
     match slug {

@@ -1,4 +1,4 @@
-/// `pkgsbuild`: builds the package site into an output folder.
+/// `pkgsbuild`: builds Vials, the Blood package browser, into an output folder.
 /// `blood run -- [SITE_ROOT [OUT_DIR]]`; the output defaults to SITE_ROOT/dist. Set `DOCS_URL`
 /// to link std items to a docs site.
 Package {

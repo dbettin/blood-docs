@@ -30,7 +30,7 @@ The **Copy for agent** menu on each page copies the page as Markdown, copies a s
 
 ## Connect over MCP
 
-Agents can also search these docs, read the tour and run Blood programs through the [MCP](https://modelcontextprotocol.io) server at `/mcp`. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), a community project that's also unaffiliated with the Blood team. [MCP server](mcp) has the setup for Amp, Claude Code, Cursor, VS Code and Codex, and every tool the server has. The [package index](packages/) has a server of its own at `/packages/mcp`.
+Agents can also search these docs, read the tour and run Blood programs through the [MCP](https://modelcontextprotocol.io) server at `/mcp`. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), a community project that's also unaffiliated with the Blood team. [MCP server](mcp) has the setup for Amp, Claude Code, Cursor, VS Code and Codex, and every tool the server has. [Vials](https://vials.blooddocs.dev/), the Blood package browser, has a server of its own at `https://vials.blooddocs.dev/mcp`.
 
 ## Edit, test, check
 

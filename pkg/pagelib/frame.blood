@@ -1,16 +1,16 @@
 namespace pagelib
 
-// The frame around every page of the docs and the package site, built with blood-web's views:
+// The frame around every page of the docs and Vials, the package browser, built with blood-web's views:
 // head, top bar, sidebar, footer and search dialog. web.build hashes the files in `Assets`; the
 // rest of assets/ keeps its plain names because the page scripts load runner.js and search.json
 // by those names.
 
-/// What the frame needs to know about a page. The docs and the package site use the same one, so
+/// What the frame needs to know about a page. The docs and Vials use the same one, so
 /// a reader stays on one site. The defaults are the docs' own addresses, relative to the page.
 pub struct Shell {
     pub title: str
     pub description: str
-    /// The sidebar entry this page belongs to: a docs slug, or a sidebar link such as `packages/`.
+    /// The sidebar entry this page belongs to: a docs slug, or a sidebar link such as `docslib.PACKAGES_URL`.
     pub current: str
     pub version: str
     pub body_class: str = ""
@@ -23,7 +23,11 @@ pub struct Shell {
     pub url: str = ""
     /// The site's name in link previews.
     pub site_name: str = "Blood docs"
-    /// What the address of a docs page starts with: "" on the docs, "/" on the package site.
+    /// The word after the logo in the top bar, and the site's name and tagline in the footer.
+    pub brand: str = "docs"
+    pub foot_name: str = "Unofficial Blood docs"
+    pub tagline: str = ""
+    /// What the address of a docs page starts with: "" on the docs, the docs' address on Vials.
     pub docs: str = ""
     /// What the address of a package page starts with.
     pub packages: str = docslib.PACKAGES_URL
@@ -39,10 +43,10 @@ pub struct Shell {
 /// The picture a link to any page shows in a preview, such as on X, Slack or Discord.
 pub const SOCIAL_IMAGE: str = "https://blooddocs.dev/assets/social.png"
 
-/// The address of `to`, a docs page or a part of the package site, on the page `s`.
+/// The address of `to`, a docs page or a part of Vials, on the page `s`.
 priv fn at(s: Shell, to: str) -> str {
-    if to.starts_with("https://") { return to.clone() }
-    if to.starts_with(docslib.PACKAGES_URL) { "${s.packages}${to[docslib.PACKAGES_URL.len()..to.len()]}" } else { "${s.docs}$to" }
+    if to.starts_with(docslib.PACKAGES_URL) { return "${s.packages}${to[docslib.PACKAGES_URL.len()..to.len()]}" }
+    if to.starts_with("https://") { to.clone() } else { "${s.docs}$to" }
 }
 
 /// The page's files, as web.build returned them.
@@ -51,7 +55,7 @@ pub struct Assets {
     pub dir: str
     pub css: Vec<str>
     pub scripts: Vec<str>
-    /// Where the package site sits, such as `/packages`, for pkgs.js; "" on the docs.
+    /// Where Vials sits under its host, for pkgs.js; "" on the docs and at the root of Vials' own host.
     pub base: str = ""
     /// Hemo-chan's still, her script and her rig, by their hashed names.
     pub hemo_mark: str
@@ -105,7 +109,7 @@ priv fn new_tab_mark(mut v: web.View<()>) {
 
 /// The links of the top bar, also shown at the top of the sidebar on phones.
 priv fn top_links(mut v: web.View<()>, s: Shell) {
-    let links: [(str, str)] = [("reference.html", "Reference"), (docslib.PACKAGES_URL, "Packages"), (docslib.LAB_URL, "Lab"), ("mcp.html", "MCP")]
+    let links: [(str, str)] = [("reference.html", "Reference"), (docslib.PACKAGES_URL, "Vials"), (docslib.LAB_URL, "Lab"), ("mcp.html", "MCP")]
     for (to, label) in links {
         v.link(at(s, to)) { v =>
             // The MCP link stays in the top bar on small screens, where the others move to the sidebar.
@@ -270,7 +274,7 @@ priv fn top_bar(mut v: web.View<()>, s: Shell, hemo_mark: str, logo: str) {
                 }
                 raw(mut v, logo)
             }
-            v.span { v => v.class("brand-docs"); v.text("docs") }
+            v.span { v => v.class("brand-docs"); v.text(s.brand) }
         }
         v.span { v => v.class("unofficial"); v.attr("title", "Not affiliated with the Blood language project"); v.text("unofficial") }
         v.el("button") { v =>
@@ -314,8 +318,8 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
             v.div { v =>
                 v.class("foot-about")
                 v.p { v =>
-                    v.el("b") { v => v.text("Unofficial Blood docs") }
-                    v.text(" made by ")
+                    v.el("b") { v => v.text(s.foot_name) }
+                    v.text(if s.tagline == "" { " made by " } else { ", ${s.tagline}, made by " })
                     v.link("https://x.com/dbettin") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.attr("title", "Dave Bettin on X"); v.text("@dbettin") }
                     v.text(". Not affiliated with or endorsed by the Blood language project or Anomaly. ")
                     v.link("${d}about.html") { v => v.text("About this site") }
@@ -332,7 +336,7 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                 }
                 v.link("https://hemopedia.blooddocs.dev") { v => v.class("foot-made"); raw(mut v, hemopedia.BADGE) }
             }
-            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), (docslib.LAB_URL, "Lab"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search")])
+            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), (docslib.LAB_URL, "Lab"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Vials")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
             foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub"), ("${d}about.html#community", "Community")])
         }

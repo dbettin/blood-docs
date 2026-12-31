@@ -162,35 +162,37 @@ Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs:/
 | Output | 64 KB each of stdout and stderr |
 | Program | 32 KB of source |
 | What it can use | `std.sys.Stdio` only: no files, network, clock, threads or C code |
-| Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex`, or community packages the [package index](packages/publish.html#get-an-api-reference) offers for running, such as `bloody_mcp` |
+| Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex`, or community packages [Vials](https://vials.blooddocs.dev/publish.html#get-an-api-reference) offers for running, such as `bloody_mcp` |
 
 A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the Lab. Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` says the compiler is busy, and the agent has to try again.
 
 ## View source
 
-Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the Lab and the tour, the first file is the program in the editor. On a package page, the first is the package's own source. A std module page starts with the std files its items come from, and the HTTP, SQL and gRPC guides start with their package. Those files come from the [package index's source browser](packages/src/std/), which has Blood's standard library next to every package.
+Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the Lab and the tour, the first file is the program in the editor. On a package page, the first is the package's own source. A std module page starts with the std files its items come from, and the HTTP, SQL and gRPC guides start with their package. Those files come from the [source browser in Vials](https://vials.blooddocs.dev/src/std/), which has Blood's standard library next to every package.
 
 `view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/docsmcp/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/docsmcp/sdk.blood.txt](source/apps/docsmcp/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
 
-## The package index
+## Vials
 
-The [package index](packages/) has its own server at `https://mcp.blooddocs.dev/packages/mcp`, set up the same way. Use it to find a package and read its code before you add it:
+[Vials](https://vials.blooddocs.dev/), the Blood package browser, has its own server at `https://vials.blooddocs.dev/mcp`, set up the same way. Use it to find a package and read its code before you add it:
 
 | Tool | What it does |
 |---|---|
 | `search_packages` | Finds packages by name or description, with each one's score and the command that adds it |
 | `get_package` | Returns a package's page: how to add it, the capabilities it asks for, its score and its README |
-| `list_source` | Lists the files of a package's source at the commit the index read |
+| `list_source` | Lists the files of a package's source at the commit Vials read |
 | `read_source` | Returns one file of a package's source |
 | `search_api` | Finds types, functions and other items in the API reference of the community packages that have one |
 | `lookup_api` | Returns items by full name, or by the end of one such as `Client.call`: signature, doc comment, fields, methods and example |
 | `read_api` | Returns one package's whole API reference |
 
-The API tools cover community packages whose repositories are listed for an API reference. [Publish a package](packages/publish.html#get-an-api-reference) says how to get a repository listed.
+The API tools cover community packages whose repositories are listed for an API reference. [Publish a package](https://vials.blooddocs.dev/publish.html#get-an-api-reference) says how to get a repository listed.
 
 ```sh
-claude mcp add --transport http blood-packages https://mcp.blooddocs.dev/packages/mcp
+claude mcp add --transport http blood-packages https://vials.blooddocs.dev/mcp
 ```
+
+Agents set up with the old address, `https://mcp.blooddocs.dev/packages/mcp`, keep working.
 
 ## Build your own server
 

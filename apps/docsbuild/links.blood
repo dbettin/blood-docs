@@ -16,7 +16,7 @@ pub fn load_names(root: str, std_ref: Option<StdRef>) -> hemopedia.text.Names ne
         if line.starts_with("## ") { listed = line == "## Diagnostic codes" }
         if listed && line.starts_with("| `") { let _ = names.codes.insert(line.split("`")[1].clone()) }
     }
-    // Items of Blood's own packages, whose pages are on the package site.
+    // Items of Blood's own packages, whose pages are on Vials.
     let api = std.path.join(root, "packages/gen/pkg/index.json")
     if std.sys.Fs.exists(api)? {
         // A page is named after its folder and its address after its package: `text.font` is in `pkg/text`.
@@ -32,7 +32,7 @@ pub fn load_names(root: str, std_ref: Option<StdRef>) -> hemopedia.text.Names ne
             let name = x.index(0)?.as_str()?
             let at = x.index(1)?.as_str()?
             let page = at.split(".html")[0].clone()
-            let url = "packages/p/${named.lookup(page) ?? page.replace("pkg-", "")}${at[page.len()..at.len()]}"
+            let url = "${docslib.PACKAGES_URL}p/${named.lookup(page) ?? page.replace("pkg-", "")}${at[page.len()..at.len()]}"
             // A namespace such as `ui.kit` has no entry, so it links to the top of the page.
             let parts = name.split(".")
             let space = parts[0].clone()

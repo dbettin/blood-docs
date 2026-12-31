@@ -1,7 +1,7 @@
 namespace apidocs
 
 // API reference pages for the community packages whose repositories data/api-docs.txt lists, in
-// gen/api/OWNER/REPO/ under the package site's folder. Each comes from a clone of the repository
+// gen/api/OWNER/REPO/ under Vials' folder. Each comes from a clone of the repository
 // at the commit the last scan read, mapped with `blood map` and `blood show` by hemopedia.gen.
 // That runs the compiler's front end on the package, which the scan itself never does, so a
 // repository is only read once someone has added it to the list.
@@ -62,7 +62,7 @@ priv fn site_examples(ours: str, dir: str) -> str needs { std.sys.Fs } fails { s
     ".hemopedia-examples"
 }
 
-/// Writes gen/api/ under the package site's folder `site` for the repositories its
+/// Writes gen/api/ under Vials' folder `site` for the repositories its
 /// data/api-docs.txt lists, cloning them into `work`; returns the summary line. A repository that
 /// fails keeps the pages it had, and the others go on.
 pub fn gen_api(site: str, work: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {

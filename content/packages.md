@@ -122,7 +122,7 @@ tls 0.1.0
 
 The hashes are shortened here, but Blood prints them in full.
 
-`blood pkg search WORD` looks through the names and descriptions of Blood's own packages. It doesn't cover other people's; for those, use the [package site](/packages/).
+`blood pkg search WORD` looks through the names and descriptions of Blood's own packages. It doesn't cover other people's; for those, search [Vials](https://vials.blooddocs.dev/), the Blood package browser.
 
 `info` shows one package's source, hash, dependencies, capabilities and where it's cached:
 

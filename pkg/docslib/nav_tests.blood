@@ -16,9 +16,9 @@ test "a std module no topic lists still shows up" {
 test "packages go under their topics in the First-party packages page order, each topic A to Z" {
     let got = package_groups([("zip", "Compression and archives"), ("csv", "Data formats"), ("brand_new", "Brand new"), ("brotli", "Compression and archives")])
     assert got.len() == 3
-    assert got[0].0 == "Data formats" && got[0].1[0] == "packages/p/csv.html"
+    assert got[0].0 == "Data formats" && got[0].1[0] == "https://vials.blooddocs.dev/p/csv.html"
     assert got[1].0 == "Compression" && got[1].1.len() == 2
-    assert got[1].1[0] == "packages/p/brotli.html" && got[1].1[1] == "packages/p/zip.html"
+    assert got[1].1[0] == "https://vials.blooddocs.dev/p/brotli.html" && got[1].1[1] == "https://vials.blooddocs.dev/p/zip.html"
     assert got[2].0 == "Brand new"
 }
 
@@ -33,7 +33,7 @@ test "nav_with shelves std and first-party pages A to Z, and builds every module
     for slug in mods { std.test.assert_msg(pages.contains(slug), slug) }
     assert shelves.len() == 2
     assert shelves[0].0 == "Standard library" && shelves[0].1[0] == "std-brand_new" && shelves[0].1[2] == "std-vec"
-    assert shelves[1].0 == "First-party packages" && shelves[1].1[0] == "packages/p/csv.html" && shelves[1].1[1] == "packages/p/http.html"
+    assert shelves[1].0 == "First-party packages" && shelves[1].1[0] == "https://vials.blooddocs.dev/p/csv.html" && shelves[1].1[1] == "https://vials.blooddocs.dev/p/http.html"
 }
 
 test "a copied page is listed in another section than the page it copies" {

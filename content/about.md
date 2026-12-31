@@ -18,14 +18,14 @@ These are unofficial docs for the [Blood programming language](https://blood-lan
 
 Start with the [introduction](introduction), or take the [tour](tour) if you'd rather run code than read about it. The [one-minute video](./#video) on the home page shows the site at work. The [standard library](std) pages list every public item in `std` and link each one to its source on GitHub.
 
-The [package search](packages/) covers Blood's own packages and the ones people have put on GitHub. You can read a package's source there and rate it. The [benchmarks](benchmarks) come from the numbers the Blood project publishes.
+[Vials](https://vials.blooddocs.dev/), the Blood package browser, covers Blood's own packages and the ones people have put on GitHub. You can read a package's source there and rate it. The [benchmarks](benchmarks) come from the numbers the Blood project publishes.
 
 ## The Blood sites
 
 - [blooddocs.dev](https://blooddocs.dev) has the docs for the language and the standard library. Every example is tested against the current Blood release.
 - [lab.blooddocs.dev](https://lab.blooddocs.dev) is the Lab, where you write and run Blood in the browser.
 - [tour.blooddocs.dev](https://tour.blooddocs.dev) is the tour: 26 short lessons and 28 deep dives, each with a program you can run.
-- [blooddocs.dev/packages](https://blooddocs.dev/packages/) searches Blood packages and shows each one's API docs and source.
+- [vials.blooddocs.dev](https://vials.blooddocs.dev) is Vials, the Blood package browser. It searches Blood packages and shows each one's API docs and source.
 - [mcp.blooddocs.dev](https://mcp.blooddocs.dev) has the docs for Bloody MCP, an SDK for MCP servers and clients in Blood. Its `/mcp` is the docs MCP server.
 - [hemopedia.blooddocs.dev](https://hemopedia.blooddocs.dev) is hemopedia, which builds API docs for any Blood project.
 
@@ -56,16 +56,16 @@ People talk about Blood on the [official Discord](https://discord.gg/blood-lang)
 | [Blood by Example](https://bloodbyexample.com) | Annotated programs, from Hello World through ownership, effects, concurrency and HTTP |
 | [Blood Guide](https://mlgent.dev/blood-guide/) | The `blood guide` cards as a searchable website, rebuilt every day |
 
-None of these sites is part of this one. Their code isn't tested here. The [package search](packages/) reads awesome-blood too, so most packages it links are listed there.
+None of these sites is part of this one. Their code isn't tested here. [Vials](https://vials.blooddocs.dev/) reads awesome-blood too, so most packages it links are listed there.
 
 ## MCP servers
 
-Agents can look things up in the docs and the package index through these two servers:
+Agents can look things up in the docs and in Vials through these two servers:
 
 | Address | What an agent can do |
 |---|---|
 | `https://mcp.blooddocs.dev/mcp` | Search and read these docs and the tour, look up any std item, and compile and run a program |
-| `https://mcp.blooddocs.dev/packages/mcp` | Search the package index and read a package's source |
+| `https://vials.blooddocs.dev/mcp` | Search Vials and read a package's source |
 
 Neither changes anything on the server. The docs server runs programs in a WebAssembly sandbox with no files or network, for 5 seconds at most. Both speak the 2026-07-28 version of the [MCP specification](https://modelcontextprotocol.io) over Streamable HTTP, so a client that uses an older version can't connect yet. [MCP server](mcp) has the setup.
 

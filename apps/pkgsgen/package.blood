@@ -1,4 +1,4 @@
-/// `pkgsgen`: gathers the package site's data into data/. `blood run -- blood ROOT CHECKOUT` or
+/// `pkgsgen`: gathers Vials' data into data/. `blood run -- blood ROOT CHECKOUT` or
 /// `blood run -- community ROOT CACHE`. It runs `git` and `gh`, and never compiles or runs the
 /// packages it reads.
 Package {

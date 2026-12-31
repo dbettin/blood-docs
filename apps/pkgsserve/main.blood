@@ -1,4 +1,4 @@
-/// Serves the built package site, its source browser and its ratings:
+/// Serves Vials, the Blood package browser, with its source browser and its ratings:
 /// `pkgsserve [PORT [DIST [RATINGS [SRC]]]]`. See source.blood for /src/.
 ///
 /// GET /api/ratings answers `{"csv":{"n":3,"sum":12},...}` for every rated package. POST /api/rate
@@ -153,7 +153,7 @@ pub fn load_ids(dist: str) -> Set<str> needs { std.sys.Fs } fails { std.sys.IoEr
 }
 
 fn not_found(base: str) -> http.Response {
-    http.Response.bytes(404, std.bytes.of_str("<p>Not found. <a href=\"$base/\">Back to the packages</a></p>")).with_content_type("text/html; charset=utf-8")
+    http.Response.bytes(404, std.bytes.of_str("<p>Not found. <a href=\"$base/\">Back to Vials</a></p>")).with_content_type("text/html; charset=utf-8")
 }
 
 /// The request path with `base` taken off, `.None` when it isn't under it. "" when the path is
@@ -210,7 +210,8 @@ pub layer Site(move base: str, move dist: str, move src: str, move view: srcview
         let .Some(path) = under_base(full, base) else { return .Reply(not_found(base)) }
         if path == "" { return .Reply(http.Response.bytes(308, std.bytes.of_str("")).with_header("location", "$base/")) }
         if path == MCP_PATH { return http.Exchange.handle(meta, mut req, body) }
-        if path.starts_with("/src/") { return .Reply(srcview.respond(src, view, pkgs, req)) }
+        // The docs' search and View source read these files from another host name.
+        if path.starts_with("/src/") { return .Reply(srcview.respond(src, view, pkgs, req).with_header("access-control-allow-origin", "*")) }
         // The builder's page template isn't a page.
         if path.starts_with("/_") { return .Reply(not_found(base)) }
         if path == "/api/ratings" {
@@ -236,7 +237,7 @@ pub layer Site(move base: str, move dist: str, move src: str, move view: srcview
             }
             return .Reply(json_reply(status, text))
         }
-        .Reply(static_response(dist, base, path, req))
+        .Reply(static_response(dist, base, path, req).with_header("access-control-allow-origin", "*"))
     }
 }
 
@@ -314,7 +315,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
             bloody_mcp.http.Listeners.Local,
             bloody_mcp.http.Runner.Pool,
             bloody_mcp.http.Endpoint(mcp_options),
-            Site(base.clone(), move dist, move src, srcview.Options { prefix: "$base/src/", shell: move shell, title_suffix: " · Blood packages" }, move pkgs, move store, move ids, std.sync.Shared.new_mutex(move book), std.sync.Shared.new_mutex(move hits), limit, window) } {
+            Site(base.clone(), move dist, move src, srcview.Options { prefix: "$base/src/", shell: move shell, title_suffix: " · Blood Vials" }, move pkgs, move store, move ids, std.sync.Shared.new_mutex(move book), std.sync.Shared.new_mutex(move hits), limit, window) } {
             try {
                 let (srv, handle) = http.BoundServer.bind(config)?
                 handle.release()

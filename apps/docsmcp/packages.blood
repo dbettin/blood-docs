@@ -1,11 +1,18 @@
-/// Puts the package site, which `pkgsserve` runs on another local port, at /packages/ on this one.
+/// Serves Vials, the package browser `pkgsserve` runs on another local port, on its own host name
+/// through this one, and moves its old address, /packages/, there.
 namespace docsmcp.packages
 
 const ROUTE_POST: u32 = 2
+const ROUTE_RATE: u32 = 4
+/// Vials' old address on the docs' host names.
+pub const OLD_BASE: str = "/packages"
+/// The package MCP endpoint. Agents set up at `/packages/mcp` keep it, because an MCP client
+/// doesn't follow a browser's redirect.
+pub const MCP_PATH: str = "/mcp"
 /// Headers that belong to one connection, plus the ones the HTTP client writes itself.
 const NOT_FORWARDED: [str; 11] = ["host", "content-length", "transfer-encoding", "connection", "keep-alive", "te", "trailer", "upgrade", "expect", "proxy-authorization", "proxy-connection"]
 
-/// How `http.PipeLane.Live` reaches the package site: plain HTTP to this machine.
+/// How `http.PipeLane.Live` reaches Vials: plain HTTP to this machine.
 pub fn pipe_config() -> http.PipeConfig {
     http.PipeConfig { client: http.ClientReactorConfig { allow_http: true, allow_private_ips: true } }
 }
@@ -30,13 +37,13 @@ pub fn host_name(host: str) -> Option<str> {
     .Some(name)
 }
 
-/// `req` as a request to the package site on `port`: same method, path, query, host name, body and
+/// `req` as a request for `path` to Vials on `port`: same method, query, host name, body and
 /// headers, without those of the visitor's connection. X-Forwarded-For goes through as it came,
-/// because the package site limits ratings by its last address. `.None` for a bad `Host` or header.
-pub fn forward(req: http.Request, port: u16) -> Option<http.ClientRequest> {
+/// because Vials limits ratings by its last address. `.None` for a bad `Host` or header.
+pub fn forward(req: http.Request, port: u16, path: str) -> Option<http.ClientRequest> {
     let .Some(name) = host_name(req.header("host") ?? "") else { return .None }
     let query = std.text.from_utf8_lossy(req.query())
-    let target = std.text.from_utf8_lossy(req.path())
+    let target = path.clone()
     if query != "" { target.push("?$query") }
     let skip: Vec<str> = NOT_FORWARDED.to_vec()
     for named in (req.header("connection") ?? "").split(",") { skip.push(std.text.ascii_lower_str(named.trim())) }
@@ -55,23 +62,54 @@ pub fn forward(req: http.Request, port: u16) -> Option<http.ClientRequest> {
     .Some(out.with_timeout(http.ClientTimeout.streaming()))
 }
 
-/// Sends /packages/ and everything under it to the package site on `port`, and the rest to the
-/// `http.Exchange` beneath. With `port` 0 there is no package site and everything goes beneath.
-pub layer Forward(port: u16): http.Exchange needs { http.Exchange } {
+/// Whether a request on `host` is for Vials: its name is one of `vials`.
+pub fn is_vials(host: str, vials: [str]) -> bool {
+    let .Some(name) = host_name(host) else { return false }
+    vials.to_vec().contains(name)
+}
+
+/// Where a request for `path` goes on a host name of the docs: `.Some(target)` for Vials' path
+/// when `path` is under its old address /packages, else `.None`.
+pub fn old_target(path: str) -> Option<str> {
+    if path == OLD_BASE { return .Some("/") }
+    if !path.starts_with("$OLD_BASE/") { return .None }
+    .Some(path[OLD_BASE.len()..path.len()].clone())
+}
+
+/// What the docs keep on Vials' host names: the View source copies its pages load, and the Lab
+/// builds that run the examples on its API pages.
+pub fn docs_path(path: str) -> bool { path.starts_with("/source/") || path == "/api/build" }
+
+/// Sends every request on a host name in `vials` to Vials on `port`, except the docs' own paths
+/// (`docs_path`), and the rest to the `http.Exchange` beneath. On the docs' names, /packages/ and
+/// everything under it moves to the same path on `vials[0]`. The MCP endpoint and POSTs there still
+/// go to Vials, for agents and pages from before the move. With `port` 0 there is no Vials and
+/// everything goes beneath.
+pub layer Forward(port: u16, move vials: Vec<str>): http.Exchange needs { http.Exchange } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         http.Exchange.routes(mut b)?
         // Without a route the server refuses a POST's body.
-        if port != 0 { b.add(.Post, "/packages/*rest", ROUTE_POST)? }
+        if port != 0 {
+            b.add(.Post, "$OLD_BASE/*rest", ROUTE_POST)?
+            b.add(.Post, "/api/rate", ROUTE_RATE)?
+        }
     }
 
     fn handle(meta: http.RequestMeta, mut req: http.Request, body: http.CompletedBody) -> http.Outcome {
-        let path = std.text.from_utf8_lossy(req.path())
         if port == 0 { return http.Exchange.handle(meta, mut req, body) }
-        // The package site's own URLs are relative to the trailing slash.
-        if path == "/packages" { return .Reply(http.Response.text(308, "").with_header("location", "/packages/")) }
-        if !path.starts_with("/packages/") { return http.Exchange.handle(meta, mut req, body) }
-        let .Some(upstream) = forward(req, port) else { return .Reply(http.Response.text(400, "bad request")) }
-        .Pipe { upstream }
+        let path = std.text.from_utf8_lossy(req.path())
+        if is_vials(req.header("host") ?? "", vials) {
+            if docs_path(path) { return http.Exchange.handle(meta, mut req, body) }
+            let .Some(upstream) = forward(req, port, path) else { return .Reply(http.Response.text(400, "bad request")) }
+            return .Pipe { upstream }
+        }
+        let .Some(target) = old_target(path) else { return http.Exchange.handle(meta, mut req, body) }
+        if target == MCP_PATH || req.method() is .Post || vials.is_empty() {
+            let .Some(upstream) = forward(req, port, target) else { return .Reply(http.Response.text(400, "bad request")) }
+            return .Pipe { upstream }
+        }
+        let query = std.text.from_utf8_lossy(req.query())
+        .Reply(http.Response.text(301, "").with_header("location", "https://${vials[0]}$target${if query == "" { "" } else { "?$query" }}"))
     }
 
     ..

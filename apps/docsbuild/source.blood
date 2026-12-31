@@ -1,7 +1,7 @@
 namespace docsbuild
 
 // View source: which files make each page: this repository's, and for a std module or a package
-// guide, the Blood code it documents, from the package site's source browser. The frame's View source button
+// guide, the Blood code it documents, from Vials' source browser. The frame's View source button
 // lists them, and `write_sources` puts each one in dist/source/ once, as PATH.html (highlighted,
 // for the dialog) and PATH.txt (its text, for agents and the MCP server's view_source tool).
 
@@ -20,7 +20,7 @@ priv fn f(label: str, path: str) -> pagelib.SourceFile { pagelib.SourceFile { la
 priv const PACKAGE_GUIDES: [str; 3] = ["grpc", "http", "sql"]
 
 /// The std files a std module page documents, from the source links on its items, most items
-/// first. Each opens from the package site's source browser at /packages/src/std/.
+/// first. Each opens from Vials' source browser at src/std/.
 pub fn std_sources(body: str, version: str) -> Vec<pagelib.SourceFile> {
     let counts: Map<str, u64> = Map.new()
     let order: Vec<str> = []
@@ -41,7 +41,7 @@ pub fn std_sources(body: str, version: str) -> Vec<pagelib.SourceFile> {
     order.sort_by({ a, b => (counts.lookup(b) ?? 0).cmp(counts.lookup(a) ?? 0) })
     let out: Vec<pagelib.SourceFile> = []
     for path in order[0..std.num.min(6u64, order.len())] {
-        out.push(pagelib.SourceFile { label: "Std source", path: path.clone(), url: "/packages/src/$path", github: "https://github.com/anomalyco/blood/blob/v$version/$path" })
+        out.push(pagelib.SourceFile { label: "Std source", path: path.clone(), url: "${docslib.PACKAGES_URL}src/$path", github: "https://github.com/anomalyco/blood/blob/v$version/$path" })
     }
     out
 }
@@ -63,7 +63,7 @@ pub fn sources_for(slug: str, file: str, body: str, version: str) -> Vec<pagelib
     // A std module and a package guide start with the code they document.
     if docslib.is_module(slug) { out.append_move(std_sources(body, version)) }
     if PACKAGE_GUIDES.to_vec().contains(slug) {
-        out.push(pagelib.SourceFile { label: "Package source", path: "pkg/$slug/", url: "/packages/src/p/$slug/", github: "https://github.com/anomalyco/blood/tree/v$version/pkg/$slug" })
+        out.push(pagelib.SourceFile { label: "Package source", path: "pkg/$slug/", url: "${docslib.PACKAGES_URL}src/p/$slug/", github: "https://github.com/anomalyco/blood/tree/v$version/pkg/$slug" })
     }
     out.push(f("Page text", file))
     if slug == "mcp" {

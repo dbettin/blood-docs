@@ -1,4 +1,4 @@
-/// `pagelib`: what the docs builder and the package site's builder share: the frame around every
+/// `pagelib`: what the docs builder and Vials' builder share: the frame around every
 /// page as a blood-web view, and the files behind each page. Pure: no capabilities.
 Package {
     name: "pagelib"

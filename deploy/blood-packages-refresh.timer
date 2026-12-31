@@ -1,5 +1,5 @@
 [Unit]
-Description=Refresh the unofficial Blood packages site every hour
+Description=Refresh Blood Vials, the unofficial Blood package browser, every hour
 
 [Timer]
 OnCalendar=hourly

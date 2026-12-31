@@ -1,6 +1,6 @@
 namespace docsgen
 
-// The package site's reference in packages/gen/pkg/, from a checkout of the Blood repository at
+// Vials' reference in packages/gen/pkg/, from a checkout of the Blood repository at
 // a release's tag: one page per folder of pkg/, with the README of each package in it and every
 // public item, each with its example from examples/pkg/ when it has one.
 

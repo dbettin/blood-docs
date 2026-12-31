@@ -17,7 +17,7 @@ HTTP, SQL, native UI and regex are [first-party packages](batteries). The Blood 
 
 ## Community
 
-Other people publish their packages on GitHub. Look for one in [package search](packages/), where each has its source and a score, then add it with `blood pkg add github:owner/repo@v1.0.0`.
+Other people publish their packages on GitHub. Look for one in [Vials](https://vials.blooddocs.dev/), the Blood package browser, where each has its source and a score, then add it with `blood pkg add github:owner/repo@v1.0.0`.
 
 A package you add, first-party or not, can't open files or use the network until you [grant it](capabilities).
 
@@ -40,7 +40,7 @@ A package you add, first-party or not, can't open files or use the network until
 | A window, or an app in the terminal | [`ui`, `tui`](native-ui) | First-party |
 | CSV, TOML, regex, Markdown, YAML, XML | [CSV, TOML, regex and Markdown](text-formats) | First-party |
 | Images, compression and other formats | [First-party packages](batteries) | First-party |
-| Anything else | [Search the packages](packages/) | Both |
+| Anything else | [Search Vials](https://vials.blooddocs.dev/) | Both |
 
 ## Pages in this section
 
