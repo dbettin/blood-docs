@@ -30,6 +30,8 @@ pub struct Shell {
     pub llms: str = "llms.txt"
     /// More HTML for the footer's first column.
     pub foot: str = ""
+    /// Where the footer's Report an issue link opens a new issue.
+    pub issues: str = "https://github.com/dbettin/blood-docs/issues/new"
     pub search_label: str = "Search"
     pub search_hint: str = "Search: effects, race, csv, @derive…"
     /// The files behind the page, for the View source dialog; none hides its button.
@@ -66,6 +68,8 @@ priv const SUN_ICON: str = r##"<svg viewBox="0 0 24 24" width="17" height="17" a
 priv const CLOSE_ICON: str = r##"<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>"##
 /// The View source button's angle brackets.
 priv const CODE_ICON: str = r##"<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M7 5.5 2.5 10 7 14.5M13 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
+/// The Report an issue button's open-issue circle.
+priv const ISSUE_ICON: str = r##"<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path fill="currentColor" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/></svg>"##
 priv const GITHUB_ICON: str = r##"<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>"##
 
 // Sets the theme before the page paints, and keeps the sidebar's scroll and open folds
@@ -75,6 +79,10 @@ priv const THEME_JS: str = "<script>{const r=document.documentElement;r.classLis
 // and the home page's hero and the tour call it too, so hemo.js and hemo.wasm load once and by
 // their hashed names.
 priv const HEMO_JS: str = "<script type=\"module\">let m;window.BloodHemo=(slot)=>(m||=import('{{JS}}')).then((h)=>h.mount(slot,'{{WASM}}'));(window.requestIdleCallback||setTimeout)(()=>window.BloodHemo(document.querySelector('.brand-hemo')).catch(()=>{}))</script>"
+// A Report an issue link (`a[data-issue]`) opens a new issue with the page's address in it, taken
+// when the reader presses the link, so the Lab's program comes along. An address too long for
+// GitHub's form loses its `#` part.
+priv const ISSUE_JS: str = r##"<script>{const at=(a)=>{const u=location.href.length>2000?location.origin+location.pathname:location.href;a.href=a.dataset.issue+'?body='+encodeURIComponent('Page: '+u+'\n\n')};for(const t of['pointerdown','focusin'])addEventListener(t,(e)=>{const a=e.target.closest&&e.target.closest('a[data-issue]');if(a)at(a)},true)}</script>"##
 priv const SIDEBAR_JS: str = r##"<script>(()=>{const s=document.querySelector('.sidebar'),cs=[...s.querySelectorAll('.nav-group [aria-current]')],fs=[...s.querySelectorAll('.nav-fold details')],nm=f=>f.firstElementChild.textContent;let y=null;try{y=sessionStorage.getItem('nav-y');const o=JSON.parse(sessionStorage.getItem('nav-open')||'[]');fs.forEach(f=>{if(o.includes(nm(f)))f.open=true})}catch{}
 if(y!==null)s.scrollTop=+y
 const b=s.getBoundingClientRect(),seen=c=>{const r=c.getBoundingClientRect();return r.top>=b.top&&r.bottom<=b.bottom}
@@ -321,10 +329,18 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                     v.link("${d}about.html") { v => v.text("About this site") }
                 }
                 raw(mut v, s.foot)
-                v.link("https://github.com/dbettin/blood-docs") { v =>
-                    v.class("foot-src"); v.attr("target", "_blank"); v.attr("rel", "noopener")
-                    raw(mut v, GITHUB_ICON)
-                    v.text("Site source")
+                v.div { v =>
+                    v.class("foot-btns")
+                    v.link("https://github.com/dbettin/blood-docs") { v =>
+                        v.class("foot-src"); v.attr("target", "_blank"); v.attr("rel", "noopener")
+                        raw(mut v, GITHUB_ICON)
+                        v.text("Site source")
+                    }
+                    v.link(s.issues) { v =>
+                        v.class("foot-src"); v.attr("data-issue", s.issues); v.attr("target", "_blank"); v.attr("rel", "noopener")
+                        raw(mut v, ISSUE_ICON)
+                        v.text("Report an issue")
+                    }
                 }
                 v.p { v =>
                     v.class("foot-credit"); v.text("Rendered with ")
@@ -403,6 +419,7 @@ priv fn page(s: Shell, a: Assets, body: (mut web.View<()>) -> ()) -> str {
 pub fn bare(s: Shell, a: Assets, body: (mut web.View<()>) -> ()) -> str {
     page(s, a) { v =>
         raw(mut v, THEME_JS)
+        raw(mut v, ISSUE_JS)
         raw(mut v, HEMO_JS.replace("{{JS}}", a.hemo_js).replace("{{WASM}}", a.hemo_wasm))
         body(mut v)
         raw(mut v, source_script(s.sources))
@@ -416,6 +433,7 @@ pub fn frame(s: Shell, a: Assets, logo: str, nav: [docslib.Section], titles: Map
 
 priv fn framed(mut v: web.View<()>, s: Shell, a: Assets, logo: str, nav: [docslib.Section], titles: Map<str, str>, body: (mut web.View<()>) -> ()) {
     raw(mut v, THEME_JS)
+    raw(mut v, ISSUE_JS)
     // blood-web writes a bare <body>, so a script sets its data-base.
     if a.base != "" { raw(mut v, "<script>document.body.dataset.base='${a.base}'</script>") }
     v.link("#main") { v => v.class("skip"); v.text("Skip to content") }

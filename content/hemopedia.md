@@ -48,6 +48,7 @@ It needs your project's dependencies fetched (`blood pkg fetch` in it) and write
 | `--examples DIR` | A folder of examples in the project. The default is `examples/api` |
 | `--build URL` | Where an example's Run button sends it to compile, such as a docs site's `/api/build`. Without it there's no Run button |
 | `--no-badge` | Leave the Made with hemopedia badge out of the footer |
+| `--no-issues` | Leave the footer's Report an issue link out. With `--repo` or a GitHub `origin`, every page has one that opens a new issue on that repository, with the page's address filled in |
 | `--markdown` | Write the Markdown, `index.json` and `llms.txt`, but no HTML |
 
 Each package's page starts with what the doc comment above `Package {` in its `package.blood` says, and the command that adds it. The overview has a table of the packages and the README. Folders named `examples`, `tests` or `bench` aren't searched for packages.
