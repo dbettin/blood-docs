@@ -450,8 +450,10 @@ pub fn compile(play: Play, code: str, deps: [str]) -> Built needs { std.sys.Fs, 
     .Wasm(std.sys.Fs.read(std.path.join(play.dir, "play.wasm"))?)
 }
 
-priv fn not_found() -> http.Response {
-    http.Response.bytes(404, std.bytes.of_str(NOT_FOUND)).with_content_type("text/html")
+/// The docs' 404.html with status 404, or a line of text when the build has none.
+priv fn not_found(dist: str) -> http.Response needs { std.sys.Fs } {
+    let page = std.sys.Fs.read("$dist/404.html") ?? std.bytes.of_str(NOT_FOUND)
+    http.Response.bytes(404, move page).with_content_type("text/html; charset=utf-8").with_header("cache-control", "no-cache")
 }
 
 /// Why the playground won't take `code` with the packages `deps_header` names (its
@@ -532,11 +534,11 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
         return http.Response.text(301, "").with_header("location", "/bloodroot${raw[10..raw.len()]}$tail")
     }
     let accept = req.header("accept") ?? ""
-    let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
+    let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found(dist) }
     path = home_for(path, host, homes)
     // A home page on Vials isn't in `dist`, so the browser goes there instead.
     if path.starts_with("https://") { return http.Response.text(302, "").with_header("location", path) }
-    if path.contains("\u{0}") { return not_found() }
+    if path.contains("\u{0}") { return not_found(dist) }
     // render writes a compressed copy beside large files.
     if !path.ends_with(".gz") && (req.header("accept-encoding") ?? "").contains("gzip") {
         let packed = std.sys.Fs.read("$dist$path.gz") ?? [] // most files have none
@@ -547,7 +549,7 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
     // A host with its own folder still gets the docs' files it doesn't have, such as /mcp.html.
     let folder = for_host(host, dist, folders)
     let body = std.sys.Fs.read("$folder$path") catch { std.sys.IoError { .. } => {
-        std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found() }
+        std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found(dist) }
     } }
     let size = body.len()
     match byte_range(req.header("range") ?? "", size) {
@@ -590,7 +592,7 @@ pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, st
         // A hemopedia site's MCP server takes only POSTs, which go to a worker; in a browser it's the
         // site's MCP page.
         if std.text.from_utf8_lossy(req.path()) == server.SITE_MCP_PATH {
-            if for_host(req.header("host") ?? "", "", folders) == "" { return .Reply(not_found()) }
+            if for_host(req.header("host") ?? "", "", folders) == "" { return .Reply(not_found(dist)) }
             if req.method() == .Get && (req.header("accept") ?? "").contains("text/html") {
                 return .Reply(http.Response.text(302, "").with_header("location", "/mcp.html"))
             }

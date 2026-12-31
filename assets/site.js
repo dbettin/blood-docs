@@ -270,6 +270,9 @@
   // Search: a dialog over the page, with a combobox. Tab stays in it, Escape closes it, focus goes
   // back to what opened it, and the page behind is inert. A screen reader hears how many matched.
   const search = $('.search')
+  // The docs' root, from the logo's link: the page's own folder, except on 404.html, which any
+  // address can show.
+  const docs = new URL('.', new URL($('a.brand')?.getAttribute('href') || '', location.href))
   const input = $('.search input')
   const list = $('.search-results')
   const note = $('.search-note')
@@ -287,7 +290,7 @@
     show([], '')
     input.focus()
     if (index) return
-    const es = await fetch('assets/search.json').then((r) => r.json()).catch(() => [])
+    const es = await fetch(new URL('assets/search.json', docs)).then((r) => r.json()).catch(() => [])
     index = es.map((e) => ({ ...e, lt: e.t.toLowerCase(), lx: e.x.toLowerCase(), ls: e.u.includes('#') ? '' : e.s.toLowerCase(), item: e.u.startsWith('std-') && e.u.includes('#') }))
     run() // for anything typed while the index loaded
     // Packages from Vials come second: Blood's own rank like a heading, and the community's below the docs.
@@ -316,7 +319,7 @@
     list.innerHTML = scored.slice(0, SHOWN).map(([, e], i) => {
       const at = e.lx.indexOf(words[0])
       const snip = at > 40 ? '…' + e.x.slice(at - 30, at + 110) : e.x.slice(0, 140)
-      return `<li role="none"><a role="option" id="sr-${i}" tabindex="-1" aria-selected="${i === 0}" href="${e.u}"><span class="where">${escHtml(e.s)}</span><br>${mark(e.t, words)}<span class="snip">${mark(snip, words)}</span></a></li>`
+      return `<li role="none"><a role="option" id="sr-${i}" tabindex="-1" aria-selected="${i === 0}" href="${new URL(e.u, docs).href}"><span class="where">${escHtml(e.s)}</span><br>${mark(e.t, words)}<span class="snip">${mark(snip, words)}</span></a></li>`
     }).join('')
     note.hidden = !q || (scored.length > 0 && scored.length <= SHOWN)
     note.innerHTML = scored.length ? `${scored.length - SHOWN} more. Add a word to narrow it down.` : 'No results. Try a keyword such as <b>needs</b>, <b>linear</b> or <b>fork</b>.'

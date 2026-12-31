@@ -6,6 +6,9 @@ namespace render
 /// Where the public copy of the site lives, for sitemap.xml and robots.txt.
 priv const ORIGIN: str = "https://blooddocs.dev"
 
+/// The body of 404.html, the page the docs server sends for an address it has no file for.
+priv const NOT_FOUND_BODY: str = "<main id=\"main\" class=\"content\"><article><div class=\"page-head\"><div class=\"eyebrow\">404</div></div><h1>Page not found</h1><p class=\"lede\">There's no page at this address. It may have moved, or the link may have a typo.</p><p>Start from <a href=\"/\">the home page</a>, <a href=\"/introduction.html\">the introduction</a> or <a href=\"/reference.html\">the reference</a>, or press <kbd>/</kbd> to search the docs.</p></article></main>"
+
 /// The one public address of the page `slug`: its blooddocs.dev address, or the Lab's own host.
 priv fn public_url(slug: str) -> str {
     let href = manual.page_href(slug)
@@ -281,6 +284,8 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         sources.push(SourcePage { page: "packages/$kind", title: "Vials: $kind", url: manual.PACKAGES_URL, files: existing(root, chrome.package_sources(kind)) })
     }
     ws.add_html("/", chrome.frame(chrome.Shell { title: "Blood docs", description, current: "", url: "$ORIGIN/", version: version.clone(), body_class: "home", sources: home_files }, files(css, js, ["fast.js", "demos.js"]), logo, nav, titles) { v => raw(mut v, body) })
+    // The server sends this for any address it has no file for, at any depth, so its links start at /.
+    ws.add_html("/404.html", chrome.frame(chrome.Shell { title: "Page not found · Blood docs", description: "", current: "", version: version.clone(), docs: "/", packages: if manual.PACKAGES_URL.contains("://") { manual.PACKAGES_URL } else { "/${manual.PACKAGES_URL}" }, llms: "/llms.txt" }, files(css, js, []), logo, nav, titles) { v => raw(mut v, NOT_FOUND_BODY) }, web.build.PageOptions { in_sitemap: false })
 
     let rep = ws.build()?
     let large = write_sources(root, dist, sources)?
