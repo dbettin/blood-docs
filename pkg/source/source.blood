@@ -192,7 +192,7 @@ pub fn respond(root: str, o: Options, trees: Map<str, Tree>, req: http.Request) 
     if raw { return reply(200, "text/plain; charset=utf-8", text) }
     let body = std.bytes.Bytes.with_capacity(text.len() * 3 + 4096)
     body.push_str(head(top, t, inner, false))
-    body.push_str("<p class=\"from\">${hemopedia.text.line_count(text)} lines</p>")
-    hemopedia.text.source_view_into(mut body, text, hemopedia.text.lang_of(inner), true)
+    body.push_str("<p class=\"from\">${bloodroot.text.line_count(text)} lines</p>")
+    bloodroot.text.source_view_into(mut body, text, bloodroot.text.lang_of(inner), true)
     page(o, 200, title, std.text.from_utf8_lossy(body.view_of()))
 }

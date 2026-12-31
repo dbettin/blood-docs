@@ -293,7 +293,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
     // The MCP endpoint refuses Host names and browser origins other than loopback and these,
     // against DNS rebinding and other sites' pages. MCP_ORIGINS such as https://blooddocs.dev
     // lets this site's own pages call it.
-    let mcp_options = bloody_mcp.http.Options { path: "$base$MCP_PATH", workers: 0, allowed_hosts: env_list("MCP_HOSTS"), allowed_origins: env_list("MCP_ORIGINS") }
+    let mcp_options = bloody.http.Options { path: "$base$MCP_PATH", workers: 0, allowed_hosts: env_list("MCP_HOSTS"), allowed_origins: env_list("MCP_ORIGINS") }
     let hits: std.SecureMap<str, (u64, u64)> = std.SecureMap.new() catch {
         std.sys.IoError { kind, path } => {
             std.sys.Stdio.eprintln("vials: no random seed for the rate limit ($kind $path)")
@@ -311,12 +311,12 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
             http.Ticker.None,
             http.PipeLane.None,
             Index(move entries, dist.clone(), src.clone(), move api),
-            bloody_mcp.http.Hooks.None,
-            bloody_mcp.http.Tokens.None,
-            bloody_mcp.http.Fanout.None,
-            bloody_mcp.http.Listeners.Local,
-            bloody_mcp.http.Runner.Pool,
-            bloody_mcp.http.Endpoint(mcp_options),
+            bloody.http.Hooks.None,
+            bloody.http.Tokens.None,
+            bloody.http.Fanout.None,
+            bloody.http.Listeners.Local,
+            bloody.http.Runner.Pool,
+            bloody.http.Endpoint(mcp_options),
             Site(base.clone(), move dist, move src, source.Options { prefix: "$base/src/", shell: move shell, title_suffix: " · Blood Vials" }, move pkgs, move store, move ids, std.sync.Shared.new_mutex(move book), std.sync.Shared.new_mutex(move hits), limit, window) } {
             try {
                 let (srv, handle) = http.BoundServer.bind(config)?

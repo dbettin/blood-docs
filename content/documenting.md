@@ -101,10 +101,10 @@ The link holds the whole program, compressed, after `#z=`. `&n=` is the name the
 A program can also add up to four packages with `&deps=`, separated by commas. It can name:
 
 - Blood's own packages that need no capabilities, such as `csv` or `toml`
-- community packages from [Vials](https://vials.blooddocs.dev/) that the Lab builds, such as `bloody_mcp`
+- community packages from [Vials](https://vials.blooddocs.dev/) that the Lab builds, such as `bloody`
 
-Add `&deps=bloody_mcp` before `&run` yourself. Share keeps it on a program you opened from such a link.
+Add `&deps=bloody` before `&run` yourself. Share keeps it on a program you opened from such a link.
 
 Lab programs can only write to stdout, and they stop after 5 seconds. A server that reads stdin or the network would wait until then and print nothing.
 
-Give the badge a `main` that calls your code and prints what it returns. [Bloody MCP's README](https://github.com/dbettin/bloody-mcp#quick-start) does this with its weather server: `main` passes two tool calls to `bloody_mcp.handle` and prints the JSON-RPC results.
+Give the badge a `main` that calls your code and prints what it returns. [Bloody MCP's README](https://github.com/dbettin/bloody-mcp#quick-start) does this with its weather server: `main` passes two tool calls to `bloody.handle` and prints the JSON-RPC results.

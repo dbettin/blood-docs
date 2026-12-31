@@ -101,9 +101,9 @@ pub struct Catalog {
 }
 
 /// The `<main>` of a page with an article, and its level 2 headings as the contents.
-priv fn main_html(mut v: web.View<()>, article: str, toc: [hemopedia.text.TocEntry]) {
+priv fn main_html(mut v: web.View<()>, article: str, toc: [bloodroot.text.TocEntry]) {
     v.el("main") { v => v.attr("id", "main"); v.class("content"); v.el("article") { v => raw(mut v, article) } }
-    let shown: Vec<hemopedia.text.TocEntry> = []
+    let shown: Vec<bloodroot.text.TocEntry> = []
     for t in toc { if t.depth == 2 { shown.push(t.clone()) } }
     if shown.len() > 60 { shown.clear() }
     chrome.toc(mut v, shown)
@@ -118,7 +118,7 @@ priv fn package_markdown(l: listing.Listing, s: listing.Score, body: str) -> str
     if needs_grants(l) { out.push_str("$GRANTS_NOTE\n\n") }
     if l.unaudited { out.push_str("**Careful:** this package is, or builds on, Blood's unaudited cryptography or TLS. Don't use it in production.\n\n") }
     if l.early { out.push_str("**Early:** Blood marks it early, in its package list or the package's own README: the least tested and used.\n\n") }
-    if l.kind == "community" { out.push_str(if body.contains(hemopedia.START) { "Community package from GitHub. This site never ran it, and read its API with the compiler's `blood map` for the reference below.\n\n" } else { "Community package from GitHub. This site read its source as text and never compiled or ran it.\n\n" }) }
+    if l.kind == "community" { out.push_str(if body.contains(bloodroot.START) { "Community package from GitHub. This site never ran it, and read its API with the compiler's `blood map` for the reference below.\n\n" } else { "Community package from GitHub. This site read its source as text and never compiled or ran it.\n\n" }) }
     out.push_str("- Source: https://github.com/${l.repo}${if l.path == "" { "" } else { "/tree/${l.rev}/${l.path}" }}\n")
     out.push_str("- Version: ${if l.tag != "" { l.tag.clone() } else if l.older_tag != "" { "commit ${l.rev} (newer than tag ${l.older_tag})" } else { "no tag, commit ${l.rev}" }}\n")
     out.push_str("- License: ${if l.license != "" { l.license.clone() } else { "none detected" }}\n")
@@ -127,27 +127,27 @@ priv fn package_markdown(l: listing.Listing, s: listing.Score, body: str) -> str
     out.push_str("- Can use: $caps\n")
     out.push_str("- Depends on: ${if l.deps.is_empty() { "nothing" } else { std.text.join(l.deps, ", ") }}\n")
     if l.native { out.push_str("- Links C code: add with --allow-ffi\n") }
-    out.push_str("- For agents: the MCP server at $MCP_URL reads this page with get_package and the source with read_source, given \"${l.id}\".${if body.contains(hemopedia.START) && l.kind == "community" { " search_api and lookup_api find its items." } else { "" }} Setup: $MCP_SETUP\n")
+    out.push_str("- For agents: the MCP server at $MCP_URL reads this page with get_package and the source with read_source, given \"${l.id}\".${if body.contains(bloodroot.START) && l.kind == "community" { " search_api and lookup_api find its items." } else { "" }} Setup: $MCP_SETUP\n")
     if l.kind == "community" { out.push_str("- GitHub stars: ${l.stars}\n") }
     out.push_str("\n## Score: ${s.total} of 100\n\n")
     for p in s.parts { out.push_str("- ${p.label}: ${p.got}/${p.max}. ${p.detail}\n") }
     out.push_str("\nSource: /src/${listing.page_path(l)}/ (add ?raw for plain text)\n\nHow scores work: /scoring.md\n\n---\n\n")
     out.push_str(body.trim())
     out.push_byte('\n')
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }
 
 /// A search entry: title, section, URL and text.
 priv fn push_entry(mut out: std.bytes.Bytes, first: bool, t: str, s: str, u: str, x: str) {
     if !first { out.push_byte(',') }
     out.push_str("{\"t\":")
-    hemopedia.text.push_json_str(mut out, t)
+    bloodroot.text.push_json_str(mut out, t)
     out.push_str(",\"s\":")
-    hemopedia.text.push_json_str(mut out, s)
+    bloodroot.text.push_json_str(mut out, s)
     out.push_str(",\"u\":")
-    hemopedia.text.push_json_str(mut out, u)
+    bloodroot.text.push_json_str(mut out, u)
     out.push_str(",\"x\":")
-    hemopedia.text.push_json_str(mut out, x)
+    bloodroot.text.push_json_str(mut out, x)
     out.push_byte('}')
 }
 
@@ -155,10 +155,10 @@ priv fn push_entry(mut out: std.bytes.Bytes, first: bool, t: str, s: str, u: str
 const FIRST_CARDS: u64 = 60
 
 /// Renders a prose page from content/NAME.md.
-priv fn prose_page(mut ws: web.build.Site, f: Files, root: str, dist: str, base: str, updated: str, name: str, site: hemopedia.text.Site, logo: str, nav: [manual.Section], extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+priv fn prose_page(mut ws: web.build.Site, f: Files, root: str, dist: str, base: str, updated: str, name: str, site: bloodroot.text.Site, logo: str, nav: [manual.Section], extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let (title, description, body) = front(read_text(std.path.join(root, "content/$name.md"))?)
-    let r = hemopedia.text.render(site, hemopedia.text.Doc { slug: name.clone() }, body)
-    let article = "<div class=\"page-head\"><div class=\"eyebrow\">Blood Vials</div></div><h1>${hemopedia.text.esc(title)}</h1><p class=\"lede\">${hemopedia.text.esc(description)}</p>\n${r.html.replace("<p>{{SCORE_PARTS}}</p>", extra)}"
+    let r = bloodroot.text.render(site, bloodroot.text.Doc { slug: name.clone() }, body)
+    let article = "<div class=\"page-head\"><div class=\"eyebrow\">Blood Vials</div></div><h1>${bloodroot.text.esc(title)}</h1><p class=\"lede\">${bloodroot.text.esc(description)}</p>\n${r.html.replace("<p>{{SCORE_PARTS}}</p>", extra)}"
     ws.add_html("/$name.html", shell(Shell { path: "/$name.html", title: "$title · Blood Vials", description: description.clone(), md: "$base/$name.md", current: "${manual.PACKAGES_URL}$name.html", body_class: "prose page-$name", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources(name) }, f, logo, nav) { v => main_html(mut v, article, r.toc) })
     write(std.path.join(dist, "$name.md"), "# $title\n\n> $description\n\n_${UNOFFICIAL}_\n\n${body.trim()}\n")?
     1
@@ -228,12 +228,12 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         }
     }
     add_community_api(root, base, community, mut links, mut items, mut api)?
-    let site = hemopedia.text.Site {
+    let site = bloodroot.text.Site {
         version: listing.BLOOD_VERSION,
         pages: links,
         verified: Map.new(),
         runnable: Set.new(),
-        names: hemopedia.text.Names { docs: "$docs/", items, modules, commands: Set.new(), codes: Set.new() },
+        names: bloodroot.text.Names { docs: "$docs/", items, modules, commands: Set.new(), codes: Set.new() },
     }
 
     let logo = read_text(std.path.join(from, "assets/blood.svg"))?
@@ -243,7 +243,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     if std.sys.Fs.exists(dist)? { std.sys.Fs.remove_tree(dist)? }
     std.sys.Fs.make_dir_all(dist)?
     copy_tree(std.path.join(root, "assets"), std.path.join(dist, "assets"))?
-    // The community API pages as hemopedia.gen wrote them, which the MCP server reads.
+    // The community API pages as bloodroot.gen wrote them, which the MCP server reads.
     if std.sys.Fs.exists(std.path.join(root, "gen/api"))? { copy_tree(std.path.join(root, "gen/api"), std.path.join(dist, "api"))? }
     // Which of them the docs' playground may add; its server reads this file.
     write(std.path.join(dist, "api/play.json"), std.json.encode(play_packages(root, community)?))?
@@ -251,13 +251,15 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     for name in ["site.css", "reference.js", "favicon.svg"] {
         let _ = std.sys.Fs.copy_file(std.path.join(from, "assets/$name"), std.path.join(dist, "assets/$name"))?
     }
-    write(std.path.join(dist, "assets/hemopedia.css"), hemopedia.CSS)?
-    write(std.path.join(dist, "assets/hemopedia.js"), hemopedia.JS)?
-    // hemopedia was called blooddoc; a page cached from then still loads these.
-    write(std.path.join(dist, "assets/blooddoc.css"), hemopedia.CSS)?
-    write(std.path.join(dist, "assets/blooddoc.js"), hemopedia.JS)?
+    write(std.path.join(dist, "assets/bloodroot.css"), bloodroot.CSS)?
+    write(std.path.join(dist, "assets/bloodroot.js"), bloodroot.JS)?
+    // Bloodroot was called hemopedia and before that blooddoc; a page cached from then still loads these.
+    for old in ["hemopedia", "blooddoc"] {
+        write(std.path.join(dist, "assets/$old.css"), bloodroot.CSS)?
+        write(std.path.join(dist, "assets/$old.js"), bloodroot.JS)?
+    }
     // web.build adds hashed copies of the stylesheets and the script, which pages link. The plain
-    // copies stay for hemopedia and for the server's source pages.
+    // copies stay for Bloodroot and for the server's source pages.
     let ws = pages_into(dist, base)
     let files = Files {
         css: [ws.add_asset("site.css", std.path.join(from, "assets/site.css"))?, ws.add_asset("pkgs.css", std.path.join(root, "assets/pkgs.css"))?],
@@ -289,7 +291,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         // A community package's generated API reference: the site wrote it, so unlike the README
         // it keeps its HTML.
         let api_md = community_api(root, l)?
-        let doc = hemopedia.text.Doc { slug: listing.page_path(l), package: if l.kind == "blood" { l.name.clone() } else { "" } }
+        let doc = bloodroot.text.Doc { slug: listing.page_path(l), package: if l.kind == "blood" { l.name.clone() } else { "" } }
         if l.kind == "blood" {
             let (_, _, b) = front(read_text(std.path.join(root, "gen/pkg/${l.page}.md"))?)
             body = drop_install(b)
@@ -301,23 +303,23 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
             // Nobody here reviewed this README, so its raw HTML is dropped.
             doc.trusted = false
         }
-        let r = hemopedia.text.render(site, doc, body)
+        let r = bloodroot.text.render(site, doc, body)
         if api_md != "" {
-            let a = hemopedia.text.render(site, hemopedia.text.Doc { slug: doc.slug.clone(), package: l.name.clone() }, api_md)
+            let a = bloodroot.text.render(site, bloodroot.text.Doc { slug: doc.slug.clone(), package: l.name.clone() }, api_md)
             r.html.push("\n${a.html}")
             for t in a.toc { r.toc.push(t.clone()) }
             body.push("\n\n$api_md\n")
         }
-        let has_api = r.html.contains(hemopedia.START)
+        let has_api = r.html.contains(bloodroot.START)
         if has_api {
             // The contents list the items in place of the last "API" heading, which comes right
             // before them. A README can have an "API" of its own before it.
             let api_at: u64 = 0
             for i in 0..r.toc.len() { if r.toc[i].html == "API" { api_at = i } }
-            let toc: Vec<hemopedia.text.TocEntry> = []
+            let toc: Vec<bloodroot.text.TocEntry> = []
             for i in 0..r.toc.len() {
                 let t = r.toc[i].clone()
-                if i == api_at { t = hemopedia.text.TocEntry { depth: 2, id: "all-items", html: "All items" } }
+                if i == api_at { t = bloodroot.text.TocEntry { depth: 2, id: "all-items", html: "All items" } }
                 // Some READMEs describe their files under the same heading.
                 if i > api_at && t.html == "Files" { t.html = "Source files" }
                 toc.push(t)
@@ -325,11 +327,11 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
             r.toc = toc
         }
         let whose = if l.readme_from_root { "The README of the whole repository, " } else { "From " }
-        let readme_note = if l.kind == "community" { "<h2 id=\"readme\"><a class=\"anchor\" href=\"#readme\" aria-hidden=\"true\" tabindex=\"-1\">#</a>README</h2>\n<p class=\"from\">$whose<a href=\"https://github.com/${hemopedia.text.esc(l.repo)}\" target=\"_blank\" rel=\"noopener\">${hemopedia.text.esc(l.repo)}</a> at its default branch. Images and HTML in it are left out.</p>\n" } else { "" }
-        let article = "${package_head(base, l, s, md, pages, has_api)}$readme_note${fix_relative(hemopedia.page(r.html, hemopedia.Options { prefixes: ["${l.name}."], build: "/api/build", assets: "$base/assets/" }), l)}\n${score_table(base, s)}"
-        let toc: Vec<hemopedia.text.TocEntry> = []
+        let readme_note = if l.kind == "community" { "<h2 id=\"readme\"><a class=\"anchor\" href=\"#readme\" aria-hidden=\"true\" tabindex=\"-1\">#</a>README</h2>\n<p class=\"from\">$whose<a href=\"https://github.com/${bloodroot.text.esc(l.repo)}\" target=\"_blank\" rel=\"noopener\">${bloodroot.text.esc(l.repo)}</a> at its default branch. Images and HTML in it are left out.</p>\n" } else { "" }
+        let article = "${package_head(base, l, s, md, pages, has_api)}$readme_note${fix_relative(bloodroot.page(r.html, bloodroot.Options { prefixes: ["${l.name}."], build: "/api/build", assets: "$base/assets/" }), l)}\n${score_table(base, s)}"
+        let toc: Vec<bloodroot.text.TocEntry> = []
         for t in r.toc { toc.push(t.clone()) }
-        toc.push(hemopedia.text.TocEntry { depth: 2, id: "score", html: "Score" })
+        toc.push(bloodroot.text.TocEntry { depth: 2, id: "score", html: "Score" })
         // View source starts with the package's own files, in the source browser.
         let srcs: Vec<chrome.SourceFile> = [chrome.SourceFile { label: "Package source", path: "${l.name}/", url: "$base/src/${listing.page_path(l)}/", github: package_repo_url(l) }]
         srcs.append_move(chrome.package_sources("package"))
@@ -351,7 +353,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     }
     flush(dist, mut batch)?
     search.push_byte(']')
-    write_packed(std.path.join(dist, "assets/search.json"), hemopedia.text.to_text(search))?
+    write_packed(std.path.join(dist, "assets/search.json"), bloodroot.text.to_text(search))?
 
     let api_search = std.bytes.Bytes.new()
     api_search.push_byte('[')
@@ -360,7 +362,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         push_entry(mut api_search, i == 0, name, "${name[0..name.find(".") ?? name.len()]} API", url, text)
     }
     api_search.push_byte(']')
-    write_packed(std.path.join(dist, "assets/search-items.json"), hemopedia.text.to_text(api_search))?
+    write_packed(std.path.join(dist, "assets/search-items.json"), bloodroot.text.to_text(api_search))?
 
     let made = std.time.format_rfc3339(std.sys.Clock.wall())
     let catalog = Catalog { note: UNOFFICIAL, blood: listing.BLOOD_VERSION, made: made.clone(), scanned: scanned.clone(), packages: published }
@@ -379,11 +381,11 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         rows.push_str(cards[i].3)
     }
     rows.push_byte(']')
-    write_packed(std.path.join(dist, "assets/cards.json"), hemopedia.text.to_text(rows))?
+    write_packed(std.path.join(dist, "assets/cards.json"), bloodroot.text.to_text(rows))?
     let home = read_text(std.path.join(root, "home.html"))?
     let cats = std.bytes.Bytes.new()
-    for c in categories { cats.push_str("<option>${hemopedia.text.esc(c)}</option>") }
-    let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", listing.BLOOD_VERSION).replace("{{UPDATED}}", if updated == "" { "" } else { "<p class=\"hero-note scanned\">Last scanned from GitHub $updated.</p>" }).replace("{{CATEGORIES}}", hemopedia.text.to_text(cats)).replace("{{CARDS}}", hemopedia.text.to_text(first_cards))
+    for c in categories { cats.push_str("<option>${bloodroot.text.esc(c)}</option>") }
+    let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", listing.BLOOD_VERSION).replace("{{UPDATED}}", if updated == "" { "" } else { "<p class=\"hero-note scanned\">Last scanned from GitHub $updated.</p>" }).replace("{{CATEGORIES}}", bloodroot.text.to_text(cats)).replace("{{CARDS}}", bloodroot.text.to_text(first_cards))
     let description = "Search and compare packages for the Blood language: Blood's own and community ones from GitHub, each with a score worked out from its source."
     ws.add_html("/", shell(Shell { path: "/", title: "Blood Vials: the Blood package browser (unofficial)", description, body_class: "home", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources("home") }, files, logo, nav) { v => raw(mut v, body) })
 
@@ -395,13 +397,13 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     az.push_str("<div class=\"page-head\"><div class=\"eyebrow\">Blood Vials</div></div><h1>Every package, A to Z</h1><p class=\"lede\">All ${index.len()} packages by name. <a href=\"$base/\">The browse page</a> has search, filters and scores.</p>\n<ul class=\"az\">")
     map.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>$PUBLIC/</loc></url>\n<url><loc>$PUBLIC/all.html</loc></url>\n<url><loc>$PUBLIC/scoring.html</loc></url>\n<url><loc>$PUBLIC/publish.html</loc></url>\n<url><loc>$PUBLIC/mcp.html</loc></url>\n")
     for (name, id, href) in index {
-        az.push_str("<li><a href=\"${hemopedia.text.esc(href)}\">${hemopedia.text.esc(name)}</a>${if name == id { "" } else { " <span>${hemopedia.text.esc(id)}</span>" }}</li>")
-        map.push_str("<url><loc>$PUBLIC${hemopedia.text.esc(href[base.len()..href.len()])}</loc></url>\n")
+        az.push_str("<li><a href=\"${bloodroot.text.esc(href)}\">${bloodroot.text.esc(name)}</a>${if name == id { "" } else { " <span>${bloodroot.text.esc(id)}</span>" }}</li>")
+        map.push_str("<url><loc>$PUBLIC${bloodroot.text.esc(href[base.len()..href.len()])}</loc></url>\n")
     }
     az.push_str("</ul>")
     map.push_str("</urlset>\n")
-    ws.add_html("/all.html", shell(Shell { path: "/all.html", title: "Every package, A to Z · Blood Vials", description: "Every Blood package in Vials, by name.", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources("home") }, files, logo, nav) { v => main_html(mut v, hemopedia.text.to_text(az), []) })
-    write_packed(std.path.join(dist, "sitemap.xml"), hemopedia.text.to_text(map))?
+    ws.add_html("/all.html", shell(Shell { path: "/all.html", title: "Every package, A to Z · Blood Vials", description: "Every Blood package in Vials, by name.", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources("home") }, files, logo, nav) { v => main_html(mut v, bloodroot.text.to_text(az), []) })
+    write_packed(std.path.join(dist, "sitemap.xml"), bloodroot.text.to_text(map))?
     write(std.path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: $PUBLIC/sitemap.xml\n")?
 
     // The server fills this in for source pages.
@@ -421,7 +423,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     llms.push_str("Data: [$base/packages.json]($base/packages.json) has every package, its facts and its score.\n\n")
     llms.push_str("MCP: an MCP server (protocol 2026-07-28, Streamable HTTP) answers at $base/mcp on this site, with the tools search_packages, get_package, list_source and read_source.\n\n")
     llms.push_str("## Blood's own packages (v${listing.BLOOD_VERSION})\n\n${std.text.join(llms_own, "\n")}\n\n## Community packages\n\n${std.text.join(llms_community, "\n")}\n\n## Optional\n\n- [How scores work]($base/scoring.md)\n- [Publish a package]($base/publish.md)\n- [MCP server]($base/mcp.md): how to connect an agent to Vials\n")
-    write(std.path.join(dist, "llms.txt"), hemopedia.text.to_text(llms))?
+    write(std.path.join(dist, "llms.txt"), bloodroot.text.to_text(llms))?
     flush(dist, mut ws)?
     n
 }
@@ -442,7 +444,7 @@ pub fn fix_relative(html: str, l: listing.Listing) -> str {
         at = v
     }
     out.push_str(html[at..html.len()])
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }
 
 /// Where the docs are: `$DOCS_URL`, or the site above `BASE`, or the public docs.

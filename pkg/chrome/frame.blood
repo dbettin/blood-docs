@@ -355,7 +355,7 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                     v.class("foot-credit"); v.text("Rendered with ")
                     v.link("https://github.com/anomalyco/blood-web") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("blood-web") }
                 }
-                v.link("https://hemopedia.blooddocs.dev") { v => v.class("foot-made"); raw(mut v, hemopedia.BADGE) }
+                v.link("https://bloodroot.blooddocs.dev") { v => v.class("foot-made"); raw(mut v, bloodroot.BADGE) }
             }
             foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), (manual.TOUR_URL, "Tour"), (manual.LAB_URL, "Lab"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Vials")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
@@ -419,7 +419,7 @@ priv fn page(s: Shell, a: Assets, body: (mut web.View<()>) -> ()) -> str {
     if s.body_class == "" { return html }
     let at = html.find("</head><body>") catch { NotFound => return html }
     let cut = at + 12
-    "${html[0..cut]} class=\"${hemopedia.text.esc(s.body_class)}\"${html[cut..html.len()]}"
+    "${html[0..cut]} class=\"${bloodroot.text.esc(s.body_class)}\"${html[cut..html.len()]}"
 }
 
 /// A page with no top bar, sidebar or footer, for a page that draws its own, such as the tour.
@@ -463,14 +463,14 @@ priv fn framed(mut v: web.View<()>, s: Shell, a: Assets, logo: str, nav: [manual
 }
 
 /// The table of contents beside an article, or an empty one with fewer than two entries.
-pub fn toc(mut v: web.View<()>, entries: [hemopedia.text.TocEntry]) {
+pub fn toc(mut v: web.View<()>, entries: [bloodroot.text.TocEntry]) {
     v.nav { v =>
         v.class("toc")
         if entries.len() > 1 {
             v.attr("aria-label", "On this page")
             v.div { v => v.class("toc-title"); v.text("On this page") }
             v.ul { v =>
-                for t in entries { v.li { v => v.class("d${t.depth}"); v.link("#${t.id}") { v => raw(mut v, hemopedia.text.strip_links(t.html)) } } }
+                for t in entries { v.li { v => v.class("d${t.depth}"); v.link("#${t.id}") { v => raw(mut v, bloodroot.text.strip_links(t.html)) } } }
             }
         }
     }

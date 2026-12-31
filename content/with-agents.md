@@ -93,4 +93,4 @@ These commands work offline and always match the installed compiler. The [blood 
 
 ## Build agent tools in Blood
 
-[`bloody-mcp`](https://github.com/dbettin/bloody-mcp) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. You write a server by implementing the `bloody_mcp.Handler` service in a layer, the piece of code that `provide` installs. Its tools then declare `needs` like any other Blood function, which lets a test provide fakes.
+[`bloody-mcp`](https://github.com/dbettin/bloody-mcp) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. You write a server by implementing the `bloody.Handler` service in a layer, the piece of code that `provide` installs. Its tools then declare `needs` like any other Blood function, which lets a test provide fakes.

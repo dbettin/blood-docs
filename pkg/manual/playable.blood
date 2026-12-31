@@ -22,9 +22,9 @@ pub fn has_main(code: str) -> bool {
     let b: [u8] = code
     let at: u64 = 0
     loop {
-        let hit = hemopedia.text.find_from(b, at, b"fn main(")
+        let hit = bloodroot.text.find_from(b, at, b"fn main(")
         if hit >= b.len() { return false }
-        if hit == 0 || !hemopedia.text.is_word(b[hit - 1]) { return true }
+        if hit == 0 || !bloodroot.text.is_word(b[hit - 1]) { return true }
         at = hit + 1
     }
 }
@@ -37,7 +37,7 @@ priv fn string_end(s: [u8], at: u64) -> u64 {
             i += 2
         } else if s[i] == '"' {
             return i + 1
-        } else if hemopedia.text.starts_at(s, i, b"$" ) && i + 1 < s.len() && s[i + 1] == '{' {
+        } else if bloodroot.text.starts_at(s, i, b"$" ) && i + 1 < s.len() && s[i + 1] == '{' {
             i = block_end(s, i + 1)
         } else {
             i += 1
@@ -57,12 +57,12 @@ priv fn block_end(s: [u8], at: u64) -> u64 {
             i = string_end(s, i)
             continue
         }
-        if c == 'r' && (i == 0 || !hemopedia.text.is_word(s[i - 1])) {
+        if c == 'r' && (i == 0 || !bloodroot.text.is_word(s[i - 1])) {
             let q = i + 1
             while q < s.len() && s[q] == '#' { q += 1 }
             if q < s.len() && s[q] == '"' {
                 let close = "\"${"#".repeat(q - i - 1)}"
-                i = std.num.min(hemopedia.text.find_from(s, q + 1, close) + close.len(), s.len())
+                i = std.num.min(bloodroot.text.find_from(s, q + 1, close) + close.len(), s.len())
                 continue
             }
         }
@@ -76,7 +76,7 @@ priv fn block_end(s: [u8], at: u64) -> u64 {
                 continue
             }
         }
-        if hemopedia.text.starts_at(s, i, b"//") {
+        if bloodroot.text.starts_at(s, i, b"//") {
             i = std.bytes.find_byte(s, i, s.len(), '\n')
             continue
         }
@@ -146,8 +146,8 @@ pub fn playable(code: str) -> str {
     let line: u64 = 0
     while line < s.len() {
         let next = std.num.min(std.bytes.find_byte(s, line, s.len(), '\n') + 1, s.len())
-        let prop = hemopedia.text.starts_at(s, line, b"prop \"")
-        if !prop && !hemopedia.text.starts_at(s, line, b"test \"") {
+        let prop = bloodroot.text.starts_at(s, line, b"prop \"")
+        if !prop && !bloodroot.text.starts_at(s, line, b"test \"") {
             line = next
             continue
         }
@@ -163,7 +163,7 @@ pub fn playable(code: str) -> str {
             while open < s.len() && s[open] == ' ' { open += 1 }
         }
         let cond = ""
-        if hemopedia.text.starts_at(s, open, b"where ") {
+        if bloodroot.text.starts_at(s, open, b"where ") {
             let brace = std.bytes.find_byte(s, open, next, '{')
             cond = std.text.from_utf8_lossy(s[open + 6..brace]).trim()
             open = brace
@@ -180,7 +180,7 @@ pub fn playable(code: str) -> str {
         if line >= 2 {
             let prev = line - 1
             while prev > 0 && s[prev - 1] != '\n' { prev -= 1 }
-            if prev >= done && hemopedia.text.starts_at(s, prev, b"@trials(") {
+            if prev >= done && bloodroot.text.starts_at(s, prev, b"@trials(") {
                 let close = std.bytes.find_byte(s, prev, line, ')')
                 trials = std.num.parse_u64(std.text.from_utf8_lossy(s[prev + 8..close]).trim()) ?? 100
                 out.push_bytes(s[done..prev])

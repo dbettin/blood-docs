@@ -21,13 +21,13 @@ priv fn plain_fences(body: str) -> std.bytes.Bytes {
     let s: [u8] = body
     let out = std.bytes.Bytes.with_capacity(s.len())
     let at: u64 = 0
-    for f in hemopedia.text.fences(body) {
+    for f in bloodroot.text.fences(body) {
         out.push_bytes(s[at..f.start])
-        let i = hemopedia.text.parse_info(f.info)
+        let i = bloodroot.text.parse_info(f.info)
         if i.title != "" { out.push_str("${i.title}:\n\n") }
         if i.mode is .Refused { out.push_str("The checker refuses this program with `${i.refused}`:\n\n") }
         out.push_str("```${i.lang}\n")
-        out.push_str(hemopedia.text.visible(f.code))
+        out.push_str(bloodroot.text.visible(f.code))
         out.push_str("```")
         at = f.end
     }
@@ -41,7 +41,7 @@ priv fn md_links(s: [u8], known: Set<str>) -> std.bytes.Bytes {
     let at: u64 = 0
     let seg: u64 = 0
     while at < s.len() {
-        let hit = hemopedia.text.find_from(s, at, b"](")
+        let hit = bloodroot.text.find_from(s, at, b"](")
         if hit >= s.len() { break }
         let e = hit + 2
         while e < s.len() && ((s[e] >= 'a' && s[e] <= 'z') || (s[e] >= '0' && s[e] <= '9') || s[e] == '_' || s[e] == '-') { e += 1 }
@@ -76,13 +76,13 @@ priv fn md_callouts(s: [u8]) -> std.bytes.Bytes {
     let at: u64 = 0
     let seg: u64 = 0
     while at < s.len() {
-        let hit = hemopedia.text.find_from(s, at, b"> [!")
+        let hit = bloodroot.text.find_from(s, at, b"> [!")
         if hit >= s.len() { break }
         at = hit + 1
         if hit > 0 && s[hit - 1] != '\n' { continue }
         let e = hit + 4
-        while e < s.len() && hemopedia.text.is_word(s[e]) { e += 1 }
-        if e == hit + 4 || !hemopedia.text.starts_at(s, e, b"]\n") { continue }
+        while e < s.len() && bloodroot.text.is_word(s[e]) { e += 1 }
+        if e == hit + 4 || !bloodroot.text.starts_at(s, e, b"]\n") { continue }
         out.push_bytes(s[seg..hit])
         out.push_str("> **${callout_label(s[hit + 4..e])}:**\n")
         seg = e + 2
@@ -97,7 +97,7 @@ priv fn replace_bytes(s: [u8], from: str, to: str) -> std.bytes.Bytes {
     let out = std.bytes.Bytes.with_capacity(s.len())
     let at: u64 = 0
     loop {
-        let hit = hemopedia.text.find_from(s, at, f)
+        let hit = bloodroot.text.find_from(s, at, f)
         out.push_bytes(s[at..hit])
         if hit >= s.len() { break }
         out.push_str(to)
@@ -115,9 +115,9 @@ pub fn to_markdown(page: Page, known: Set<str>) -> str {
     let e = md_callouts(d.view_of())
     let out = std.bytes.Bytes.with_capacity(e.len() + 512)
     out.push_str("# ${page.title}\n\n> ${page.description}\n\n$UNOFFICIAL\n\n")
-    out.push_bytes(hemopedia.text.trim(e.view_of()))
+    out.push_bytes(bloodroot.text.trim(e.view_of()))
     out.push_byte('\n')
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }
 
 /// The Lab page as Markdown: it has no content of its own.
@@ -157,7 +157,7 @@ pub fn tour_markdown(page: Page, lessons: str, known: Set<str>) -> str fails { s
         while rs.next_elem()? is .Some(r) { see.push("[${r.index(0)?.as_str()?}](${r.index(1)?.as_str()?})") }
         out.push_str(if see.is_empty() { ".\n" } else { ". See also ${std.text.join(see, ", ")}.\n" })
     }
-    hemopedia.text.to_text(md_links(out.view_of(), known))
+    bloodroot.text.to_text(md_links(out.view_of(), known))
 }
 
 /// `t(x)`: ratios, whole above 10.
@@ -221,7 +221,7 @@ pub fn bench_markdown(page: Page, bench: str) -> str fails { std.json.Bad } {
         out.push_str("| ${text(r, "suite")?} | $workload | ${text(r, "blood")?} | ${text(r, "rival")?} | ${js_number(r.field("rel")?.raw()?)}× | ${text(r, "verdict")?} |\n")
     }
     out.push_str("\nMethod: both programs must produce the same output before anything is timed. Both are built for x86-64-v3, without AVX-512. `bbench` alternates them in ABBA order, at least 10 runs each, holding a lock and requiring a load of 0.5 or lower, and records wall time, instructions, cycles, peak memory and binary size. The 0.0.17 results ran on a shared 8-vCPU VM and the project labels them exploratory. Compile times are provisional: one to three runs, without bbench. The full rules are in https://github.com/anomalyco/blood-benchmarks/blob/main/METHODOLOGY.md.\n")
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }
 
 /// llms.txt: what Blood is, the rules that trip newcomers up and every page with its summary.

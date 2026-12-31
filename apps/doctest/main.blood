@@ -10,7 +10,7 @@ priv const DEFAULT_WORK: str = "/home/user/workspace/scratch/docs-verify"
 /// A block to verify and the page it is on.
 pub struct Block {
     pub slug: str
-    pub snippet: hemopedia.text.Snippet
+    pub snippet: bloodroot.text.Snippet
 }
 
 /// What one `blood` run said: whether it exited 0 and its stdout, plus stderr when it did not
@@ -60,7 +60,7 @@ pub fn file_name(id: str) -> str {
 
 /// The compiled code with its own namespace, or under `namespace_for` when it has none.
 pub fn file_body(slug: str, id: str, code: str) -> str {
-    let c = hemopedia.text.compiled(code)
+    let c = bloodroot.text.compiled(code)
     let j: u64 = 0
     while j < c.len() && is_space(c.byte(j)) { j += 1 }
     if c[j..c.len()].starts_with("namespace ") { return "$c\n" }
@@ -237,7 +237,7 @@ priv fn load_blocks(root: str, only: str) -> Vec<Block> needs { std.sys.Fs } fai
         let slug = f[0..f.len() - 3].clone()
         if only != "" && slug != only { continue }
         let md = std.sys.Fs.read_text(std.path.join(content, f))?
-        for s in hemopedia.text.extract(slug, md) { blocks.push(Block { slug: slug.clone(), snippet: s.clone() }) }
+        for s in bloodroot.text.extract(slug, md) { blocks.push(Block { slug: slug.clone(), snippet: s.clone() }) }
     }
     blocks
 }
@@ -329,7 +329,7 @@ priv fn verify_checked(blocks: [Block], work: str, root: str, blood: str, mut re
         }
         for l in test_failures(lines, namespace_for(b.slug, s.id), file) { problems.push(l.clone()) }
         let ok = problems.is_empty()
-        let tests = test_count(hemopedia.text.compiled(s.code))
+        let tests = test_count(bloodroot.text.compiled(s.code))
         put(mut results, s.id, "{\"ok\":$ok,\"kind\":\"check\",\"tests\":$tests}")
         if !ok {
             failures += 1

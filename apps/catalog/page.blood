@@ -95,24 +95,24 @@ pub fn score_parts() -> str {
     out.push_str("<figure class=\"parts\" aria-label=\"The score: $total points across ${s.parts.len()} checks\"><div class=\"parts-bar\">")
     let i: u64 = 0
     for p in s.parts {
-        out.push_str("<span class=\"part p$i\" style=\"flex:${p.max};--i:$i\" title=\"${hemopedia.text.esc(p.label)}: up to ${p.max} points\"><b>${p.max}</b></span>")
+        out.push_str("<span class=\"part p$i\" style=\"flex:${p.max};--i:$i\" title=\"${bloodroot.text.esc(p.label)}: up to ${p.max} points\"><b>${p.max}</b></span>")
         i += 1
     }
     out.push_str("</div><ol class=\"parts-key\">")
     i = 0
     for p in s.parts {
-        out.push_str("<li><i class=\"p$i\"></i>${hemopedia.text.esc(p.label)} <small>${p.max}</small></li>")
+        out.push_str("<li><i class=\"p$i\"></i>${bloodroot.text.esc(p.label)} <small>${p.max}</small></li>")
         i += 1
     }
     out.push_str("</ol><figcaption>$total points in all. Each part is as wide as the points it can earn.</figcaption></figure>")
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }
 
 /// A scan time such as `2026-12-24T20:50:47.12Z` as a `<time>` reading `2026-12-24 20:50 UTC`,
 /// which the browser script turns into "3 hours ago". "" when it isn't such a time.
 pub fn updated_html(made: str) -> str {
     if made.len() < 17 || made.byte(10) != 'T' || listing.day_number(made) is .None { return "" }
-    "<time datetime=\"${hemopedia.text.esc(made)}\" data-ago>${made[0..10]} ${made[11..16]} UTC</time>"
+    "<time datetime=\"${bloodroot.text.esc(made)}\" data-ago>${made[0..10]} ${made[11..16]} UTC</time>"
 }
 
 /// A package's page under the site's base, such as `/p/csv.html`.
@@ -136,7 +136,7 @@ pub fn flags(l: listing.Listing) -> str {
     if l.unaudited { out.push_str("<span class=\"tag warn\" title=\"Is or builds on Blood's unaudited cryptography or TLS\">unaudited crypto</span>") }
     if l.native { out.push_str("<span class=\"tag\" title=\"Links C code\">C code</span>") }
     if l.program { out.push_str("<span class=\"tag\" title=\"Has an entry point, so it builds a program\">app</span>") }
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }
 
 /// A card's facts as one row of assets/cards.json, from which pkgs.js draws the cards the page
@@ -145,21 +145,21 @@ pub fn flags(l: listing.Listing) -> str {
 pub fn card_row(base: str, l: listing.Listing, s: listing.Score) -> str {
     let out = std.bytes.Bytes.new()
     out.push_byte('[')
-    hemopedia.text.push_json_str(mut out, l.id)
+    bloodroot.text.push_json_str(mut out, l.id)
     out.push_byte(',')
-    hemopedia.text.push_json_str(mut out, l.name)
+    bloodroot.text.push_json_str(mut out, l.name)
     out.push_str(",\"${l.kind}\",${s.total},${l.stars},")
-    hemopedia.text.push_json_str(mut out, l.updated)
+    bloodroot.text.push_json_str(mut out, l.updated)
     out.push_byte(',')
-    hemopedia.text.push_json_str(mut out, l.category)
+    bloodroot.text.push_json_str(mut out, l.category)
     out.push_byte(',')
-    hemopedia.text.push_json_str(mut out, card_flags(l))
+    bloodroot.text.push_json_str(mut out, card_flags(l))
     out.push_byte(',')
-    hemopedia.text.push_json_str(mut out, l.about.replace("`", ""))
+    bloodroot.text.push_json_str(mut out, l.about.replace("`", ""))
     out.push_byte(',')
-    hemopedia.text.push_json_str(mut out, href_of(base, l))
+    bloodroot.text.push_json_str(mut out, href_of(base, l))
     out.push_byte(']')
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }
 
 /// What a card's `data-flags` lists, such as " early caps".
@@ -177,34 +177,34 @@ priv fn card_flags(l: listing.Listing) -> str {
 pub fn card(base: str, l: listing.Listing, s: listing.Score) -> str {
     let out = std.bytes.Bytes.new()
     out.push_str("<li class=\"card\" data-id=\"")
-    hemopedia.text.push_esc(mut out, l.id)
+    bloodroot.text.push_esc(mut out, l.id)
     out.push_str("\" data-kind=\"${l.kind}\" data-score=\"${s.total}\" data-stars=\"${l.stars}\" data-updated=\"")
-    hemopedia.text.push_esc(mut out, l.updated)
+    bloodroot.text.push_esc(mut out, l.updated)
     out.push_str("\" data-cat=\"")
-    hemopedia.text.push_esc(mut out, l.category)
+    bloodroot.text.push_esc(mut out, l.category)
     out.push_str("\" data-flags=\"${card_flags(l)}\" data-text=\"")
-    hemopedia.text.push_esc(mut out, std.text.lower("${l.name} ${l.id} ${l.about} ${l.category}"))
+    bloodroot.text.push_esc(mut out, std.text.lower("${l.name} ${l.id} ${l.about} ${l.category}"))
     out.push_str("\"><a href=\"${href_of(base, l)}\">")
     out.push_str(ring(s.total, false))
     out.push_str("<span class=\"card-main\"><span class=\"card-name\">")
-    hemopedia.text.push_esc(mut out, l.name)
+    bloodroot.text.push_esc(mut out, l.name)
     out.push_str("</span>")
     if l.kind == "community" {
         out.push_str("<span class=\"card-repo\">")
-        hemopedia.text.push_esc(mut out, l.id)
+        bloodroot.text.push_esc(mut out, l.id)
         out.push_str("</span>")
     }
     out.push_str("<span class=\"card-about\">")
-    hemopedia.text.push_esc(mut out, if l.about == "" { "No description." } else { l.about.replace("`", "") })
+    bloodroot.text.push_esc(mut out, if l.about == "" { "No description." } else { l.about.replace("`", "") })
     out.push_str("</span><span class=\"card-tags\">${flags(l)}")
     if l.category != "" {
         out.push_str("<span class=\"tag cat\">")
-        hemopedia.text.push_esc(mut out, l.category)
+        bloodroot.text.push_esc(mut out, l.category)
         out.push_str("</span>")
     }
     if l.kind == "community" && l.stars > 0 { out.push_str("<span class=\"tag star\" title=\"GitHub stars\">★ ${l.stars}</span>") }
     out.push_str("<span class=\"tag rated\" data-rating hidden></span></span></span></a></li>\n")
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }
 
 priv fn fact(mut out: std.bytes.Bytes, label: str, html: str) {
@@ -217,10 +217,10 @@ priv fn dep_links(l: listing.Listing, pages: Map<str, str>) -> str {
     let parts: Vec<str> = []
     for d in l.deps {
         let shown = if d.starts_with("blood:") { d[6..d.len()].clone() } else if d.starts_with("git:") { d[4..d.len()].clone() } else { d.clone() }
-        let link = if pages.lookup(d) is .Some(h) { "<a href=\"$h\">${hemopedia.text.esc(shown)}</a>" } else if d.starts_with("git:") {
+        let link = if pages.lookup(d) is .Some(h) { "<a href=\"$h\">${bloodroot.text.esc(shown)}</a>" } else if d.starts_with("git:") {
             let bits = shown.split("/")
-            if bits.len() >= 2 { "<a href=\"https://github.com/${hemopedia.text.esc(bits[0])}/${hemopedia.text.esc(bits[1])}\" target=\"_blank\" rel=\"noopener\">${hemopedia.text.esc(shown)}</a>" } else { hemopedia.text.esc(shown) }
-        } else { "<code>${hemopedia.text.esc(shown)}</code>" }
+            if bits.len() >= 2 { "<a href=\"https://github.com/${bloodroot.text.esc(bits[0])}/${bloodroot.text.esc(bits[1])}\" target=\"_blank\" rel=\"noopener\">${bloodroot.text.esc(shown)}</a>" } else { bloodroot.text.esc(shown) }
+        } else { "<code>${bloodroot.text.esc(shown)}</code>" }
         parts.push(link)
     }
     std.text.join(parts, ", ")
@@ -231,7 +231,7 @@ pub fn caps_text(l: listing.Listing) -> str {
     if l.caps_open { return "Not limited: the manifest sets no <code>caps</code>, so it may use whatever its code asks for. Blood still gives an added package only what your <code>Dep</code> grants." }
     if l.caps.is_empty() { return "Nothing: <code>caps: []</code>, so it can't touch files, the network or other processes." }
     let shown: Vec<str> = []
-    for c in l.caps { shown.push("<code>.${hemopedia.text.esc(c)}</code>") }
+    for c in l.caps { shown.push("<code>.${bloodroot.text.esc(c)}</code>") }
     std.text.join(shown, " ")
 }
 
@@ -250,23 +250,23 @@ pub fn package_head(base: str, l: listing.Listing, s: listing.Score, md: str, pa
     if has_api {
         // A page with an API keeps this bar in view, as the docs' reference pages do.
         out.push_str("<div class=\"page-head\"><nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"$base/\">Vials</a><span aria-current=\"page\">")
-        hemopedia.text.push_esc(mut out, l.name)
+        bloodroot.text.push_esc(mut out, l.name)
         out.push_str("</span></nav><a class=\"act ref-back\" href=\"#all-items\">All items</a>")
     } else {
-        out.push_str("<div class=\"page-head\"><div class=\"eyebrow\">${if l.kind == "blood" { "First-party" } else { "Community · ${hemopedia.text.esc(l.repo)}" }}</div>")
+        out.push_str("<div class=\"page-head\"><div class=\"eyebrow\">${if l.kind == "blood" { "First-party" } else { "Community · ${bloodroot.text.esc(l.repo)}" }}</div>")
     }
     out.push_str("<details class=\"agent-menu\" data-md=\"$md\" data-title=\"")
-    hemopedia.text.push_esc(mut out, l.name)
+    bloodroot.text.push_esc(mut out, l.name)
     out.push_str(r##""><summary class="act"><span class="am-label">Copy for agent</span></summary><div class="am-items"><button type="button" data-act="copy-md">Copy page<small>The whole page as Markdown</small></button><button type="button" data-act="copy-prompt">Copy prompt<small>Points an agent at this package</small></button><a href=""##)
     out.push_str("$md\">View Markdown<small>Opens the .md twin</small></a></div></details></div>\n<h1>")
-    hemopedia.text.push_esc(mut out, l.name)
+    bloodroot.text.push_esc(mut out, l.name)
     out.push_str("</h1>\n")
     if l.about != "" {
         out.push_str("<p class=\"lede\">")
-        hemopedia.text.push_esc(mut out, l.about.replace("`", ""))
+        bloodroot.text.push_esc(mut out, l.about.replace("`", ""))
         out.push_str("</p>\n")
     }
-    out.push_str("<div class=\"pk-tags\">${flags(l)}${if l.category == "" { "" } else { "<span class=\"tag cat\">${hemopedia.text.esc(l.category)}</span>" }}</div>\n")
+    out.push_str("<div class=\"pk-tags\">${flags(l)}${if l.category == "" { "" } else { "<span class=\"tag cat\">${bloodroot.text.esc(l.category)}</span>" }}</div>\n")
     if l.unaudited {
         out.push_str("<aside class=\"callout warning\"><div class=\"callout-label\">Careful</div><p>This package is, or builds on, Blood's cryptography or TLS, which Blood itself calls early pre-alpha and unaudited. Don't use it in production.</p></aside>\n")
     }
@@ -277,14 +277,14 @@ pub fn package_head(base: str, l: listing.Listing, s: listing.Score, md: str, pa
         out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Not reviewed</div><p>This is someone else's code from GitHub. ${if has_api { "This site never ran it, and read its API with the compiler's <code>blood map</code> for the reference below." } else { "This site read it as text and never compiled or ran it." }} Read what it asks for before you add it.</p></aside>\n")
     }
     out.push_str("<figure class=\"code install\"><figcaption><span class=\"lang\">add it</span><button class=\"copy\" type=\"button\" aria-label=\"Copy command\">copy</button></figcaption><pre><code>")
-    hemopedia.text.highlight_into(mut out, l.install, "sh")
+    bloodroot.text.highlight_into(mut out, l.install, "sh")
     out.push_str("</code></pre></figure>\n")
     if needs_grants(l) {
         let parts = GRANTS_NOTE.split("`")
         out.push_str("<p class=\"install-note\">")
         for i in 0..parts.len() {
             if i % 2 == 1 { out.push_str("<code>") }
-            hemopedia.text.push_esc(mut out, parts[i])
+            bloodroot.text.push_esc(mut out, parts[i])
             if i % 2 == 1 { out.push_str("</code>") }
         }
         out.push_str("</p>\n")
@@ -295,7 +295,7 @@ pub fn package_head(base: str, l: listing.Listing, s: listing.Score, md: str, pa
     out.push_str(ring(s.total, true))
     out.push_str("<p class=\"grade-note\">Worked out from the source. <a href=\"#score\">See each line</a> or <a href=\"$base/scoring.html\">how it works</a>.</p></div>")
     out.push_str("<div class=\"grade rating\" data-rate=\"")
-    hemopedia.text.push_esc(mut out, l.id)
+    bloodroot.text.push_esc(mut out, l.id)
     out.push_str(r##""><div class="grade-title">Your rating</div><div class="stars" role="group" aria-label="Rate this package">"##)
     for n in 1..6 {
         out.push_str("<button type=\"button\" aria-pressed=\"false\" data-n=\"$n\" aria-label=\"$n of 5 stars\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.3 6.37L12 17.02 6.28 20.2l1.3-6.37L2.8 9.45l6.45-.75z\"/></svg></button>")
@@ -306,9 +306,9 @@ pub fn package_head(base: str, l: listing.Listing, s: listing.Score, md: str, pa
     // Facts.
     out.push_str("<div class=\"table-wrap facts\"><table><tbody>")
     let repo_url = package_repo_url(l)
-    fact(mut out, "Source", "<a href=\"$base/src/${listing.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${hemopedia.text.esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${hemopedia.text.esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
-    fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${hemopedia.text.esc(l.tag)}</code>" } else if l.older_tag != "" { "Commit <code>${hemopedia.text.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code> on the default branch. The newest tag, <code>${hemopedia.text.esc(l.older_tag)}</code>, is older than this code." } else { "No release tag. The command above pins commit <code>${hemopedia.text.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
-    fact(mut out, "License", if l.license != "" { hemopedia.text.esc(l.license) } else { "None that GitHub recognises" })
+    fact(mut out, "Source", "<a href=\"$base/src/${listing.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${bloodroot.text.esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${bloodroot.text.esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
+    fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${bloodroot.text.esc(l.tag)}</code>" } else if l.older_tag != "" { "Commit <code>${bloodroot.text.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code> on the default branch. The newest tag, <code>${bloodroot.text.esc(l.older_tag)}</code>, is older than this code." } else { "No release tag. The command above pins commit <code>${bloodroot.text.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
+    fact(mut out, "License", if l.license != "" { bloodroot.text.esc(l.license) } else { "None that GitHub recognises" })
     fact(mut out, "Last change", if l.updated.len() >= 10 { l.updated[0..10].clone() } else { "Unknown" })
     if l.kind == "community" { fact(mut out, "GitHub stars", "${l.stars}") }
     fact(mut out, "Can use", caps_text(l))
@@ -316,13 +316,13 @@ pub fn package_head(base: str, l: listing.Listing, s: listing.Score, md: str, pa
     fact(mut out, "Depends on", dep_links(l, pages))
     if !l.members.is_empty() {
         let ms: Vec<str> = []
-        for m in l.members { ms.push("<code>${hemopedia.text.esc(m)}</code>") }
+        for m in l.members { ms.push("<code>${bloodroot.text.esc(m)}</code>") }
         fact(mut out, "Also here", std.text.join(ms, " "))
     }
     fact(mut out, "Size", "${l.files} files, ${l.lines} lines, ${l.items} public items")
-    fact(mut out, "For agents", "<a href=\"$MCP_SETUP\">Vials' MCP server</a> reads its page with <code>get_package</code> and its source with <code>read_source</code>, given <code>${hemopedia.text.esc(l.id)}</code>.${if has_api && l.kind == "community" { " <code>search_api</code> and <code>lookup_api</code> find its items." } else { "" }}")
+    fact(mut out, "For agents", "<a href=\"$MCP_SETUP\">Vials' MCP server</a> reads its page with <code>get_package</code> and its source with <code>read_source</code>, given <code>${bloodroot.text.esc(l.id)}</code>.${if has_api && l.kind == "community" { " <code>search_api</code> and <code>lookup_api</code> find its items." } else { "" }}")
     out.push_str("</tbody></table></div>\n")
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }
 
 /// The score's lines as a table, for the end of a package page.
@@ -330,8 +330,8 @@ pub fn score_table(base: str, s: listing.Score) -> str {
     let out = std.bytes.Bytes.new()
     out.push_str("<h2 id=\"score\"><a class=\"anchor\" href=\"#score\" aria-hidden=\"true\" tabindex=\"-1\">#</a>Score: ${s.total} of 100</h2>\n<p>Every package gets the same checks, read from its source at the commit above. <a href=\"$base/scoring.html\">How scores work</a>.</p>\n<div class=\"table-wrap\"><table class=\"score-lines\"><thead><tr><th>Check</th><th>Points</th><th>What was found</th></tr></thead><tbody>")
     for p in s.parts {
-        out.push_str("<tr><td>${hemopedia.text.esc(p.label)}</td><td class=\"pts\"><span class=\"bar\" style=\"--w:${p.got * 100 / p.max}\"></span>${p.got}/${p.max}</td><td>${hemopedia.text.esc(p.detail)}</td></tr>")
+        out.push_str("<tr><td>${bloodroot.text.esc(p.label)}</td><td class=\"pts\"><span class=\"bar\" style=\"--w:${p.got * 100 / p.max}\"></span>${p.got}/${p.max}</td><td>${bloodroot.text.esc(p.detail)}</td></tr>")
     }
     out.push_str("</tbody></table></div>\n")
-    hemopedia.text.to_text(out)
+    bloodroot.text.to_text(out)
 }

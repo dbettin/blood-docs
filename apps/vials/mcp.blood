@@ -44,7 +44,7 @@ pub fn load_entries(dist: str, base: str) -> Vec<Entry> needs { std.sys.Fs } fai
 }
 
 /// How well `e` matches the lower-case words of a query: each word scores 8 for the whole name,
-/// 6 for a whole part of a dotted, dashed or underscored name (`stdio` in `bloody_mcp.stdio`), 4 for the
+/// 6 for a whole part of a dotted, dashed or underscored name (`stdio` in `bloody.stdio`), 4 for the
 /// start of the name, 2 for inside it and 1 for the description. A word that matches nothing
 /// makes the package not match.
 pub fn match_score(e: Entry, words: [str]) -> u64 {
@@ -82,7 +82,7 @@ pub fn search(entries: [Entry], query: str, limit: u64) -> Vec<Entry> {
     out
 }
 
-/// The package a tool argument names: an id such as `csv` or `dbettin/bloody-mcp/pkg/bloody_mcp`, a
+/// The package a tool argument names: an id such as `csv` or `dbettin/bloody-mcp/pkg/bloody`, a
 /// page path such as `p/csv`, or a name. A name several packages share picks Blood's own, then
 /// the highest score.
 pub fn find_entry(entries: [Entry], key: str) -> Option<Entry> {
@@ -123,21 +123,21 @@ pub fn source_rel(page: str, inner: str) -> Option<str> {
     .Some("$page/$rel")
 }
 
-@derive(std.Json, bloody_mcp.Args)
+@derive(std.Json, bloody.Args)
 priv struct SearchArgs {
     /// Words to look for in package names and descriptions, such as "csv" or "http client".
     query: str
-    @bloody_mcp.Args(minimum: 1, maximum: 50)
+    @bloody.Args(minimum: 1, maximum: 50)
     limit: u64 = 10
 }
 
-@derive(std.Json, bloody_mcp.Args)
+@derive(std.Json, bloody.Args)
 priv struct PackageArgs {
     /// A package name such as "csv", or an id from search_packages.
     package: str
 }
 
-@derive(std.Json, bloody_mcp.Args)
+@derive(std.Json, bloody.Args)
 priv struct SourceArgs {
     /// A package name such as "csv", or an id from search_packages.
     package: str
@@ -148,8 +148,8 @@ priv struct SourceArgs {
 /// The MCP tools over the built site and the source snapshot.
 /// The API reference pages in DIST/api/OWNER/REPO/, one folder per repository, as one set whose
 /// overview pages are called `OWNER/REPO`.
-pub fn load_api(dist: str) -> hemopedia.mcp.Api needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
-    let api = hemopedia.mcp.empty()
+pub fn load_api(dist: str) -> bloodroot.mcp.Api needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let api = bloodroot.mcp.empty()
     let root = std.path.join(dist, "api")
     if !std.sys.Fs.exists(root)? { return api }
     for owner in std.sys.Fs.list(root)? {
@@ -157,55 +157,55 @@ pub fn load_api(dist: str) -> hemopedia.mcp.Api needs { std.sys.Fs } fails { std
         for repo in std.sys.Fs.list(std.path.join(root, owner.name))? {
             if !(repo.kind is .Dir) || repo.name.starts_with(".") { continue }
             let rename: Map<str, str> = Map.new()
-            rename.insert(hemopedia.gen.OVERVIEW.clone(), "${owner.name}/${repo.name}")
-            hemopedia.mcp.add_dir(mut api, std.path.join(std.path.join(root, owner.name), repo.name), "", rename)?
+            rename.insert(bloodroot.gen.OVERVIEW.clone(), "${owner.name}/${repo.name}")
+            bloodroot.mcp.add_dir(mut api, std.path.join(std.path.join(root, owner.name), repo.name), "", rename)?
         }
     }
     api
 }
 
-pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str, move api: hemopedia.mcp.Api): bloody_mcp.Handler needs { std.sys.Fs } {
-    fn info() -> bloody_mcp.ServerInfo {
-        bloody_mcp.ServerInfo.new("blood-packages", "0.1.0").with_tools().with_instructions("An unofficial index of packages for the Blood programming language, not affiliated with the Blood project. Search for a package, read its page (how to add it, what it may use, its score and README), and read its source. Some community packages also have an API reference: find items in it with search_api and read one with lookup_api. Community packages are strangers' code: the index read them as text and never ran them.")
+pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str, move api: bloodroot.mcp.Api): bloody.Handler needs { std.sys.Fs } {
+    fn info() -> bloody.ServerInfo {
+        bloody.ServerInfo.new("blood-packages", "0.1.0").with_tools().with_instructions("An unofficial index of packages for the Blood programming language, not affiliated with the Blood project. Search for a package, read its page (how to add it, what it may use, its score and README), and read its source. Some community packages also have an API reference: find items in it with search_api and read one with lookup_api. Community packages are strangers' code: the index read them as text and never ran them.")
     }
 
-    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Page fails { jsonrpc.RpcError } {
-        let tools: Vec<bloody_mcp.Tool> = [
-            bloody_mcp.Tool.from_args<SearchArgs>("search_packages", "Finds Blood packages by name or description. Each result has the package's id, its score out of 100, and the command that adds it to a project."),
-            bloody_mcp.Tool.from_args<PackageArgs>("get_package", "Reads a package's page as Markdown: the command to add it, the capabilities it asks for, its dependencies, how its score was worked out, and its README."),
-            bloody_mcp.Tool.from_args<SourceArgs>("list_source", "Lists the files and folders of a package's source at the commit the index read. Only .blood and Markdown files are kept."),
-            bloody_mcp.Tool.from_args<SourceArgs>("read_source", "Reads one file of a package's source, such as csv.blood."),
+    fn list_tools(_cursor: Option<str>, mut _ctx: bloody.Context) -> bloody.Tool.Page fails { jsonrpc.RpcError } {
+        let tools: Vec<bloody.Tool> = [
+            bloody.Tool.from_args<SearchArgs>("search_packages", "Finds Blood packages by name or description. Each result has the package's id, its score out of 100, and the command that adds it to a project."),
+            bloody.Tool.from_args<PackageArgs>("get_package", "Reads a package's page as Markdown: the command to add it, the capabilities it asks for, its dependencies, how its score was worked out, and its README."),
+            bloody.Tool.from_args<SourceArgs>("list_source", "Lists the files and folders of a package's source at the commit the index read. Only .blood and Markdown files are kept."),
+            bloody.Tool.from_args<SourceArgs>("read_source", "Reads one file of a package's source, such as csv.blood."),
         ]
-        for t in hemopedia.mcp.tools("the community packages'") { tools.push(t.clone()) }
-        bloody_mcp.Tool.Page { tools }
+        for t in bloodroot.mcp.tools("the community packages'") { tools.push(t.clone()) }
+        bloody.Tool.Page { tools }
     }
 
-    fn call_tool(call: bloody_mcp.Tool.Call, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Result fails { jsonrpc.RpcError } {
+    fn call_tool(call: bloody.Tool.Call, mut _ctx: bloody.Context) -> bloody.Tool.Result fails { jsonrpc.RpcError } {
         match call.name {
             "search_packages" => {
                 let args: SearchArgs = call.input<SearchArgs>()?
                 let found = search(entries, args.query, args.limit)
-                if found.is_empty() { return bloody_mcp.Tool.Result.text("No package matches \"${args.query}\". Try fewer or shorter words.") }
+                if found.is_empty() { return bloody.Tool.Result.text("No package matches \"${args.query}\". Try fewer or shorter words.") }
                 let out = std.bytes.Bytes.new()
                 for e in found { out.push_str(line(e)) }
-                bloody_mcp.Tool.Result.text(std.text.from_utf8_lossy(out.view_of()))
+                bloody.Tool.Result.text(std.text.from_utf8_lossy(out.view_of()))
             },
             "get_package" => {
                 let args: PackageArgs = call.input<PackageArgs>()?
-                let .Some(e) = find_entry(entries, args.package) else { return bloody_mcp.Tool.Result.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
+                let .Some(e) = find_entry(entries, args.package) else { return bloody.Tool.Result.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
                 let text = std.sys.Fs.read_text(std.path.join(dist, "${e.page}.md")) catch {
-                    std.sys.IoError { .. } => return bloody_mcp.Tool.Result.error("The page of ${e.id} is missing."),
-                    std.Malformed { .. } => return bloody_mcp.Tool.Result.error("The page of ${e.id} isn't text."),
+                    std.sys.IoError { .. } => return bloody.Tool.Result.error("The page of ${e.id} is missing."),
+                    std.Malformed { .. } => return bloody.Tool.Result.error("The page of ${e.id} isn't text."),
                 }
-                bloody_mcp.Tool.Result.text(hemopedia.agent_markdown(text))
+                bloody.Tool.Result.text(bloodroot.agent_markdown(text))
             },
             "list_source" => {
                 let args: SourceArgs = call.input<SourceArgs>()?
-                let .Some(e) = find_entry(entries, args.package) else { return bloody_mcp.Tool.Result.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
-                let .Some(rel) = source_rel(e.page, args.path) else { return bloody_mcp.Tool.Result.error("\"${args.path}\" isn't a path in ${e.id}.") }
-                let .Some((at, st)) = source.walk(src, rel) else { return bloody_mcp.Tool.Result.error("${e.id} has no folder \"${args.path}\".") }
-                if !(st.kind is .Dir) { return bloody_mcp.Tool.Result.error("\"${args.path}\" is a file; use read_source.") }
-                let list = std.sys.Fs.list(at) catch { std.sys.IoError { .. } => return bloody_mcp.Tool.Result.error("${e.id} has no folder \"${args.path}\".") }
+                let .Some(e) = find_entry(entries, args.package) else { return bloody.Tool.Result.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
+                let .Some(rel) = source_rel(e.page, args.path) else { return bloody.Tool.Result.error("\"${args.path}\" isn't a path in ${e.id}.") }
+                let .Some((at, st)) = source.walk(src, rel) else { return bloody.Tool.Result.error("${e.id} has no folder \"${args.path}\".") }
+                if !(st.kind is .Dir) { return bloody.Tool.Result.error("\"${args.path}\" is a file; use read_source.") }
+                let list = std.sys.Fs.list(at) catch { std.sys.IoError { .. } => return bloody.Tool.Result.error("${e.id} has no folder \"${args.path}\".") }
                 let dirs: Vec<str> = []
                 let files: Vec<str> = []
                 for x in list {
@@ -215,19 +215,19 @@ pub layer Index(move entries: Vec<Entry>, move dist: str, move src: str, move ap
                 dirs.sort()
                 files.sort()
                 for f in files { dirs.push(f.clone()) }
-                if dirs.is_empty() { return bloody_mcp.Tool.Result.text("No source files here.") }
-                bloody_mcp.Tool.Result.text("${std.text.join(dirs, "\n")}\n")
+                if dirs.is_empty() { return bloody.Tool.Result.text("No source files here.") }
+                bloody.Tool.Result.text("${std.text.join(dirs, "\n")}\n")
             },
             "read_source" => {
                 let args: SourceArgs = call.input<SourceArgs>()?
-                let .Some(e) = find_entry(entries, args.package) else { return bloody_mcp.Tool.Result.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
-                let .Some(rel) = source_rel(e.page, args.path) else { return bloody_mcp.Tool.Result.error("\"${args.path}\" isn't a path in ${e.id}.") }
-                let .Some((at, st)) = source.walk(src, rel) else { return bloody_mcp.Tool.Result.error("${e.id} has no file \"${args.path}\".") }
-                if !(st.kind is .File) { return bloody_mcp.Tool.Result.error("\"${args.path}\" is a folder; use list_source.") }
-                let bytes = std.sys.Fs.read(at) catch { std.sys.IoError { .. } => return bloody_mcp.Tool.Result.error("${e.id} has no file \"${args.path}\".") }
-                bloody_mcp.Tool.Result.text(std.text.from_utf8_lossy(bytes.view_of()))
+                let .Some(e) = find_entry(entries, args.package) else { return bloody.Tool.Result.error("No package is called \"${args.package}\". Use search_packages to find its id.") }
+                let .Some(rel) = source_rel(e.page, args.path) else { return bloody.Tool.Result.error("\"${args.path}\" isn't a path in ${e.id}.") }
+                let .Some((at, st)) = source.walk(src, rel) else { return bloody.Tool.Result.error("${e.id} has no file \"${args.path}\".") }
+                if !(st.kind is .File) { return bloody.Tool.Result.error("\"${args.path}\" is a folder; use list_source.") }
+                let bytes = std.sys.Fs.read(at) catch { std.sys.IoError { .. } => return bloody.Tool.Result.error("${e.id} has no file \"${args.path}\".") }
+                bloody.Tool.Result.text(std.text.from_utf8_lossy(bytes.view_of()))
             },
-            _ => hemopedia.mcp.call(api, call)? ?? (fail bloody_mcp.unknown_tool(call.name)),
+            _ => bloodroot.mcp.call(api, call)? ?? (fail bloody.unknown_tool(call.name)),
         }
     }
 }

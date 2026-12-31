@@ -3,7 +3,7 @@ namespace manual
 // The Lab's package: what POST /api/build and `extract runnable` write before they build.
 // A program can add some of Blood's own packages with the header `X-Blood-Deps: csv, toml`, which
 // is how the package pages' examples run. It can also add a community package from the
-// server's list of them, such as `bloody_mcp`. Only names from those lists get into the manifest.
+// server's list of them, such as `bloody`. Only names from those lists get into the manifest.
 
 /// Blood's own packages a Lab program may add: the ones in `pkg/` of Blood 0.0.26 whose
 /// `package.blood`, and their deps', ask for no capabilities and no C code (`ffi`). The server
@@ -40,8 +40,8 @@ pub struct PlayPackage {
     /// The packages of Blood's own it depends on, all from PLAY_DEPS. A program that adds it gets
     /// them too, since its examples name their types.
     pub deps: Vec<str> = []
-    /// The community packages on the same list it depends on, by name, such as `bloody_mcp` for
-    /// `bloody_mcp.stdio`. Blood fetches them with it, and the play package grants them
+    /// The community packages on the same list it depends on, by name, such as `bloody` for
+    /// `bloody.stdio`. Blood fetches them with it, and the play package grants them
     /// PLAY_PACKAGE_CAPS, which Blood asks the root to approve for a dependency's dependency.
     pub uses: Vec<str> = []
 }

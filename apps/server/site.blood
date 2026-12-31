@@ -574,7 +574,7 @@ priv const ROUTE_MCP: u32 = 3
 priv const ROUTE_SITE_MCP: u32 = 4
 
 /// Runs on the reactor thread: every request except POST /api/build and POST to `mcp_path` or
-/// to a hemopedia site's `server.SITE_MCP_PATH`, which go to the workers so a compile never holds up the site. Wraps the MCP endpoint (the
+/// to a Bloodroot site's `server.SITE_MCP_PATH`, which go to the workers so a compile never holds up the site. Wraps the MCP endpoint (the
 /// `http.Exchange` beneath it), which answers the other methods on `mcp_path`. (The package
 /// answers 400 before this for targets it refuses, such as a `%2F` or a malformed `%` escape in
 /// the path.)
@@ -594,7 +594,7 @@ pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, st
             }
             return http.Exchange.handle(meta, mut req, body)
         }
-        // A hemopedia site's MCP server takes only POSTs, which go to a worker; in a browser it's the
+        // A Bloodroot site's MCP server takes only POSTs, which go to a worker; in a browser it's the
         // site's MCP page.
         if std.text.from_utf8_lossy(req.path()) == server.SITE_MCP_PATH {
             if for_host(req.header("host") ?? "", "", folders) == "" { return .Reply(not_found(dist)) }
@@ -609,12 +609,12 @@ pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, st
     ..
 }
 
-/// What a POST to the MCP endpoint gets, answered by `bloody_mcp.Handler` on this thread.
-pub fn mcp_response(req: http.Request, options: bloody_mcp.http.Options) -> http.Response needs { bloody_mcp.Handler } {
+/// What a POST to the MCP endpoint gets, answered by `bloody.Handler` on this thread.
+pub fn mcp_response(req: http.Request, options: bloody.http.Options) -> http.Response needs { bloody.Handler } {
     // A page can send a form or plain text across origins without asking first, but not JSON.
     let ct = std.text.ascii_lower_str(req.header("content-type") ?? "")
     if ct.split(";")[0].trim() != "application/json" { return http.Response.empty(415) }
-    let headers = bloody_mcp.http.Headers {
+    let headers = bloody.http.Headers {
         host: req.header("host"),
         origin: req.header("origin"),
         protocol_version: req.header("mcp-protocol-version"),
@@ -622,14 +622,14 @@ pub fn mcp_response(req: http.Request, options: bloody_mcp.http.Options) -> http
         name: req.header("mcp-name"),
         accept: req.header("accept"),
     }
-    bloody_mcp.http.answer(req.body_bytes(), headers, options).response()
+    bloody.http.answer(req.body_bytes(), headers, options).response()
 }
 
-/// Runs on the workers: playground builds and MCP requests, the docs' and each hemopedia site's in
+/// Runs on the workers: playground builds and MCP requests, the docs' and each Bloodroot site's in
 /// `sites`. `Builder` keeps the builds one at a time, so MCP searches and reads go on while a
 /// program compiles. A POST to /mcp on one of `vials`' host names is Vials' own MCP endpoint, so it
 /// goes to Vials on `pkgs_port`.
-pub layer PlayBuilds(move dist: str, move mcp: bloody_mcp.http.Options, move sites: Vec<server.Site>, pkgs_port: u16, move vials: Vec<str>): http.WorkerHandler needs { std.sys.Fs, Builder, bloody_mcp.Handler } {
+pub layer PlayBuilds(move dist: str, move mcp: bloody.http.Options, move sites: Vec<server.Site>, pkgs_port: u16, move vials: Vec<str>): http.WorkerHandler needs { std.sys.Fs, Builder, bloody.Handler } {
     fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
         if req.route_id() == ROUTE_MCP && pkgs_port != 0 && server.packages.is_vials(req.header("host") ?? "", vials) {
             let .Some(upstream) = server.packages.forward(req, pkgs_port, server.packages.MCP_PATH) else { return .Reply(http.Response.text(400, "bad request")) }

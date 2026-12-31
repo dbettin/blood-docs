@@ -11,11 +11,11 @@ Package {
         Dep { name: "manual" }
         Dep { name: "source", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "680cad14304242cf0f7d1fac5a85b4777723e123", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "ae66ca89e521eee839b274a2cc8d16a5178e56eb", path: "pkg/bloody" }, caps: [.Clock, .Random, .Scheduler] }
         Dep { name: "jsonrpc", source: .Blood }
-        Dep { name: "hemopedia.mcp", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia/mcp" }, caps: [.Clock, .Fs, .Random, .Scheduler] }
-        Dep { name: "hemopedia.gen", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
-        Dep { name: "hemopedia", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "a7bdef1359843f23f83bf8635b5426fb955c60dc", path: "pkg/hemopedia" }, caps: [] }
-        Dep { name: "bloody_mcp.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "680cad14304242cf0f7d1fac5a85b4777723e123", path: "pkg/bloody_mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "bloodroot.mcp", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/mcp" }, caps: [.Clock, .Fs, .Random, .Scheduler] }
+        Dep { name: "bloodroot.gen", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "bloodroot", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot" }, caps: [] }
+        Dep { name: "bloody.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "ae66ca89e521eee839b274a2cc8d16a5178e56eb", path: "pkg/bloody/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
 }

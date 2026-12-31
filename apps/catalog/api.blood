@@ -1,7 +1,7 @@
 namespace catalog
 
 // The API reference of community packages, from gen/api/OWNER/REPO/, which `extract api` writes
-// with hemopedia.gen for the repositories in data/api-docs.txt. Each package's part goes under its
+// with bloodroot.gen for the repositories in data/api-docs.txt. Each package's part goes under its
 // README on its page.
 
 /// The folder of `l`'s repository in gen/api/ under `root`.
@@ -12,7 +12,7 @@ priv fn api_dir(root: str, l: listing.Listing) -> str {
 /// The `## API` part of `l`'s generated page, or "" when its repository has none.
 pub fn community_api(root: str, l: listing.Listing) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     if l.kind != "community" { return "" }
-    let path = std.path.join(api_dir(root, l), "${hemopedia.gen.page_slug(l.name)}.md")
+    let path = std.path.join(api_dir(root, l), "${bloodroot.gen.page_slug(l.name)}.md")
     if !std.sys.Fs.exists(path)? { return "" }
     let md = std.sys.Fs.read_text(path)?
     let at = md.find("\n## API\n") catch { NotFound => return "" }
@@ -30,7 +30,7 @@ pub fn add_community_api(root: str, base: str, listings: [listing.Listing], mut 
         if !std.sys.Fs.exists(index)? { continue }
         let _ = done.insert(l.repo.clone())
         let here: Map<str, str> = Map.new()
-        for m in listings { if m.repo == l.repo { here.insert(hemopedia.gen.page_slug(m.name), href_of(base, m)) } }
+        for m in listings { if m.repo == l.repo { here.insert(bloodroot.gen.page_slug(m.name), href_of(base, m)) } }
         for (slug, href) in here.entries() { links.insert(slug.clone(), href.clone()) }
         let c = std.json.Cursor.new(std.sys.Fs.read_text(index)?).field("items")?
         while c.next_elem()? is .Some(x) {
@@ -48,7 +48,7 @@ pub fn add_community_api(root: str, base: str, listings: [listing.Listing], mut 
 /// The community packages a playground program may add, for docs' compile server: the ones whose
 /// repository has an API reference here, with no C code. Each may depend on Blood's own packages
 /// the playground already has, and on community packages that are on this list too, such as
-/// `hemopedia` on `hemopedia.text`. Blood fetches those with the package that needs them. Others
+/// `bloodroot` on `bloodroot.text`. Blood fetches those with the package that needs them. Others
 /// would reach outside the sandbox or need packages the server can't fetch.
 pub fn play_packages(root: str, listings: [listing.Listing]) -> manual.PlayPackages needs { std.sys.Fs } fails { std.sys.IoError } {
     let out: Vec<manual.PlayPackage> = []

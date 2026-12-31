@@ -162,7 +162,7 @@ Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs:/
 | Output | 64 KB each of stdout and stderr |
 | Program | 32 KB of source |
 | What it can use | `std.sys.Stdio` only: no files, network, clock, threads or C code |
-| Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex`, or community packages [Vials](https://vials.blooddocs.dev/publish.html#get-an-api-reference) offers for running, such as `bloody_mcp` |
+| Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex`, or community packages [Vials](https://vials.blooddocs.dev/publish.html#get-an-api-reference) offers for running, such as `bloody` |
 
 A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the Lab.
 
