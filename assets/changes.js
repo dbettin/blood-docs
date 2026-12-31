@@ -8,6 +8,10 @@
     const panel = document.getElementById(id)?.closest('.rel-panel') || document.querySelector(first.hash)
     for (const p of panels) p.hidden = p !== panel
     for (const t of tabs) t.setAttribute('aria-selected', String(t.hash === `#${panel.id}`))
+    // A link to an older release picks a tab past the row's edge: scroll the row to bring it in.
+    const tab = tabs.find((t) => t.hash === `#${panel.id}`), row = tab.parentElement
+    const r = row.getBoundingClientRect(), b = tab.getBoundingClientRect()
+    if (b.left < r.left || b.right > r.right) row.scrollLeft += b.left - r.left - (r.width - b.width) / 2
     if (id && id !== panel.id) document.getElementById(id).scrollIntoView()
   }
   for (const [i, t] of tabs.entries()) {
