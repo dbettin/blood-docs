@@ -3,7 +3,9 @@ title: Introduction
 description: Blood is a general-purpose programming language. It compiles to native code and WebAssembly, and it has no garbage collector.
 ---
 
-Blood is for writing whole programs, from command-line tools to web servers and native apps. Each function's signature lists the services it uses, such as the file system or the clock, so a test can swap in a fake. The compiler checks ownership, and you never write a lifetime. Blood's own repository includes HTTP, SQL and a native UI toolkit. For a good overview with live examples, see [blood-lang.org](https://blood-lang.org).
+Blood is meant to be the one language you write everything in, from a game and its multiplayer server to the website that sells it. Kit Langton, who created it, calls it "a vertically integrated everything language" and says it isn't a systems language. Blood's own repository already includes HTTP, SQL and a native UI toolkit. The plan is for it to include nearly everything a program needs. Then one toolchain upgrade moves the compiler and all of those libraries together.
+
+Each function's signature lists the services it uses, such as the file system or the clock, so a test can swap in a fake. The compiler checks ownership, and you never write a lifetime. For a good overview with live examples, see [blood-lang.org](https://blood-lang.org).
 
 <div class="ed-cards next-cards">
 <a class="ed-card" href="getting-started.html"><b>Getting started</b><p>Install Blood and set up your editor.</p></a>
