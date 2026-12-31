@@ -158,6 +158,26 @@ if [ -n "$prev" ] && [ "$prev" != "$v" ]; then
   theirs=$(g diff --stat=100 "v$prev" "v$v" -- docs site ':!site/*.css' && echo && g log --no-merges --format='- %s' "v$prev..v$v" -- docs site ':!site/*.css')
   [ -n "$theirs" ] || theirs="Nothing changed in Blood's docs or on blood-lang.org between $prev and $v."
 fi
+# The email gateway refuses a body over 64 KB, and 0.0.29's upgrade sheet alone is 63 KB. When
+# the email would be longer, cut the upgrade sheet at a line, then the notes, and link to the
+# full text instead.
+max=60000
+trim_to() { # trim_to TEXT BYTES URL: TEXT's first BYTES bytes, ending at a whole line, and a link to the rest
+  if [ "$2" -lt 2000 ]; then printf 'Too long for this email. Read it at %s' "$3"; return; fi
+  printf '%s' "$1" | head -c "$2" | sed '$d'; printf '\n\n[Cut to fit this email. Read the rest at %s]' "$3"
+}
+size() { local LC_ALL=C; printf '%s' "${#1}"; }
+fixed=$(( $(size "$notes") + $(size "$upgrade") + $(size "$theirs") + 1000 ))
+if [ $fixed -gt $max ]; then
+  over=$(( fixed - max ))
+  if [ $over -lt $(size "$upgrade") ]; then
+    upgrade=$(trim_to "$upgrade" $(( $(size "$upgrade") - over )) "$rel/download/v$v/UPGRADE.md")
+  else
+    over=$(( over - $(size "$upgrade") + 200 ))
+    upgrade=$(trim_to "$upgrade" 0 "$rel/download/v$v/UPGRADE.md")
+    notes=$(trim_to "$notes" $(( $(size "$notes") - over )) "$rel/tag/v$v")
+  fi
+fi
 body="The Blood docs now cover Blood $v.
 
 What changed in the docs: $site/changes
