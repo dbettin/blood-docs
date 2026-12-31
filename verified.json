@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)",
-  "at": "2026-12-30T22:33:59.658Z",
+  "at": "2026-12-31T04:35:19.782Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -172,12 +172,27 @@
       "kind": "check",
       "tests": 1
     },
+    "cancellation-05ca69334f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "cancellation-fa9a2d9999": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
+    "cancellation-f5157fdf3e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "channels-sync-a16b984bdc": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "channels-sync-b5c035e0af": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -772,6 +787,11 @@
       "kind": "check",
       "tests": 1
     },
+    "function-types-6b80be7fb1": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "function-types-22a0e32bb1": {
       "ok": true,
       "kind": "check",
@@ -1077,6 +1097,11 @@
       "kind": "check",
       "tests": 1
     },
+    "logging-d7ae085bbf": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "loop-297403499b": {
       "ok": true,
       "kind": "check",
@@ -1296,6 +1321,11 @@
       "ok": true,
       "kind": "check",
       "tests": 2
+    },
+    "parallelism-893a2cdc4e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
     },
     "parameters-84ace39fa6": {
       "ok": true,
@@ -1557,7 +1587,22 @@
       "kind": "check",
       "tests": 2
     },
+    "retries-0e645f6b39": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "retries-147505a72a": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "retries-87c0e5eea9": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "schedulers-2779035e70": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1582,12 +1627,22 @@
       "kind": "check",
       "tests": 1
     },
+    "shared-state-a6327305e8": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "shared-state-6264b91752": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
     "shared-state-4707258451": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-097eeab3ea": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1688,6 +1743,16 @@
       "tests": 1
     },
     "structured-concurrency-c3c4007071": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "structured-concurrency-34ec9fec75": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "structured-concurrency-3bae88be36": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2148,6 +2213,13 @@
         "for_break_value_without_else"
       ]
     },
+    "function-types-70fa7bc9c8": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "second_class_closure"
+      ]
+    },
     "function-types-edf1ecbf02": {
       "ok": true,
       "kind": "refused",
@@ -2167,6 +2239,13 @@
       "kind": "refused",
       "codes": [
         "syntax_error"
+      ]
+    },
+    "generics-traits-53fea1d764": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "old_syntax"
       ]
     },
     "generics-traits-53e28b429a": {
@@ -2441,6 +2520,13 @@
       "kind": "refused",
       "codes": [
         "contract_violation_static"
+      ]
+    },
+    "structured-concurrency-dd40280fa7": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "service_wiring"
       ]
     },
     "unicode-cf73b92a17": {

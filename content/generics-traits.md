@@ -53,6 +53,14 @@ test "traits" {
 
 There are no trait objects (`dyn Trait`) yet. For a list of different shapes, use an enum with one variant per shape. If configuration decides which implementation runs, use a [service](effects) with one layer per implementation.
 
+Trait methods can't use services. Writing `needs` on a trait method is refused with `old_syntax`, and on an `impl` header with `syntax_error`. A method that reads the clock or the disk belongs in a service, where each layer lists its own `needs`. A trait method can still fail. It declares a fixed set such as `fails { std.Malformed }`, and every `impl` has to declare the same set:
+
+```blood refused=old_syntax
+pub trait Stamped {
+    fn stamp(s: Self) -> u64 needs { std.sys.Clock };
+}
+```
+
 ## The standard traits
 
 | Trait | Gives you | Usually |

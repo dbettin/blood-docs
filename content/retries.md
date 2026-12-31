@@ -1,19 +1,20 @@
 ---
 title: Retries, backoff and cron
-description: The schedule package retries and repeats work with backoff, jitter and limits, and computes cron firing times. The pool package keeps connections and other resources for reuse.
+description: The schedule package retries and repeats work with backoff, jitter and limits, and computes cron firing times. The ratelimit package caps how often a call goes through, and the pool package keeps connections and other resources for reuse.
 ---
 
 A `schedule.Schedule` describes how long to wait between attempts and when to stop. It's plain data with no clock inside, so you can build one once and reuse it. The runners, such as `schedule.retry`, sleep through `std.sys.Clock`, so a test that provides `std.sys.Clock.Test` runs them without waiting. The same package parses cron expressions.
 
-The `pool` package is separate. It keeps idle connections, or any other resource, for the next caller to reuse.
+The `pool` package is separate. It keeps idle connections, or any other resource, for the next caller to reuse. The `ratelimit` package works the other way round: it caps how often you let a call through.
 
 ## Adding the package
 
-Both packages ship with the compiler. `schedule` needs the `Clock` capability for its runners; `pool` needs none:
+All three packages ship with the compiler. `schedule` needs the `Clock` capability for its runners. `pool` and `ratelimit` need none:
 
 ```sh
 blood pkg add schedule --caps Clock
 blood pkg add pool
+blood pkg add ratelimit
 ```
 
 The HTTP client's `http.Client.Retry(config)` layer and `execute_with_retry` take a `RetryConfig` built on a `schedule.Schedule`. [HTTP APIs](http#calling-other-apis) covers them.
@@ -174,6 +175,42 @@ test "a bad field is refused" {
 ```
 
 The package has no time-zone database. `next_after_at_offset` takes a fixed offset. For a zone with daylight saving time, `next_after_with_offset(after_ns, offset_at_utc, gap, fold)` takes a function that returns the offset at a given time, and `GapPolicy` and `FoldPolicy` decide what happens to a time the clock change skips or repeats. To run a job, sleep until the next firing time with `std.sys.Clock.sleep` and loop.
+
+## Rate limiting
+
+A `ratelimit.Limiter` is a token bucket. Think of a ticket machine that prints a few tickets a second and holds at most `burst` of them: each request takes a ticket, and when none are left it waits or gets turned away. `Config.per_second(rate, burst)` sets both numbers. `Config.every(interval_ns, burst)` adds one ticket per interval instead, and `Config.unlimited()` lets everything through.
+
+Like the pool, a limiter has no clock. Every call takes the current time as `now_ns`, which you read from `std.sys.Clock.now()`, and a test can pass any number it likes:
+
+```blood
+const SECOND: u64 = 1_000_000_000
+
+test "two requests a second" {
+    let lim = ratelimit.Limiter.new(ratelimit.Config.per_second(2, 2))
+    assert lim.allow(0) && lim.allow(0)
+    assert !lim.allow(0)
+    assert lim.check(0) is .Denied { retry_after_ns: 500_000_000 }
+    assert lim.allow(SECOND / 2)
+}
+```
+
+`allow` returns a `bool`. `check` returns a `ratelimit.Decision`: `.Allowed`, `.Denied { retry_after_ns }` with how long to wait before the next ticket, or `.ExceedsBurst` for a request that needs more tickets than the bucket holds. `retry_after_ns` is the number to put in a `Retry-After` header. `allow_n` and `check_n` take a weight for a request that costs more than one ticket. `reserve(now_ns, max_wait_ns)` takes a ticket from the future instead of refusing: it returns `.Reserved(r)` with `r.wait_ns` to sleep before going ahead, or `.Denied` when the wait would be longer than `max_wait_ns`. Hand a reservation you didn't use back with `cancel`.
+
+To give each client its own bucket, use `ratelimit.KeyedLimiter`. Its methods take a key, such as an IP address or an API token. They fail with `ratelimit.Error.KeyLimitReached` when the config's `max_keys` cap is reached:
+
+```blood
+test "one bucket per client" {
+    let lim = ratelimit.KeyedLimiter.new<str>(ratelimit.KeyedConfig.per_second(1, 1))?
+    assert lim.allow("10.0.0.1", 0)?
+    assert !lim.allow("10.0.0.1", 0)?
+    assert lim.allow("10.0.0.2", 0)?
+    assert lim.len() == 2
+}
+```
+
+Call `retain_recent(now_ns)` now and then. It drops the keys whose buckets have filled back up and returns how many it dropped.
+
+When several tasks share a limiter, use `AtomicLimiter` for one bucket or `ShardedKeyedLimiter` for one per key. `AtomicLimiter` has the same methods as `Limiter`, but they don't take `mut` because the bucket is a single atomic counter. `ShardedKeyedLimiter` spreads its keys over shards that each have their own mutex. It's [linear](linear-types), so finish it with `release()`.
 
 ## Pooling connections and other resources
 

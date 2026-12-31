@@ -24,6 +24,8 @@ Package {
         Dep { name: "schedule", source: .Blood, caps: [.Clock] }
         Dep { name: "tls", source: .Blood, caps: [.Fs] }
         Dep { name: "motion", source: .Blood }
+        Dep { name: "ratelimit", source: .Blood }
+        Dep { name: "metrics", source: .Blood }
     ]
     grants: [
         Grant { source: .Blood, via: ["http", "tls.io"], caps: [.Fs, .Net] }
