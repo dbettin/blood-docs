@@ -36,6 +36,12 @@ rm -rf "$2/std.next"; mkdir "$2/std.next"
 (cd "$1/std" && find . \( -type d \( -name '.?*' -o -name node_modules -o -name vendor -o -name target -o -name dist \) -prune \) -o -type f \( -iname '*.blood' -o -iname '*.md' \) -size -1000001c -print0 | tar --null -T - -cf -) | tar -C "$2/std.next" --no-same-owner -xf -
 rm -rf "$2/std"; mv "$2/std.next" "$2/std"; echo "std files: $(find "$2/std" -type f | wc -l)"
 }
+# The source browser and std are copied from this checkout, so it has to be at the Blood commit
+# the site lists. Nothing else moves it, and a stale one lists files the release doesn't have.
+rev=$(grep -m1 '"rev"' $L/site.next/data/blood.json | cut -d'"' -f4)
+B="runuser -u bloodpkgs -- git -C $L/blood-src"
+if $B fetch -q --depth 1 origin "$rev" && $B checkout -q --detach "$rev"; then echo "blood-src: ${rev:0:12}"
+else echo "blood-src: couldn't check out ${rev:0:12}; the source browser keeps $($B rev-parse --short HEAD)"; fi
 copy_std $L/blood-src $L/src; chown -R bloodpkgs:bloodpkgs $L/src/std
 back() {
   trap - ERR; systemctl stop blood-packages || true
