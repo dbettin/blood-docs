@@ -27,6 +27,8 @@ pub struct Shell {
     pub brand: str = "docs"
     pub foot_name: str = "Unofficial Blood docs"
     pub tagline: str = ""
+    /// An SVG the top bar draws where Hemo-chan stands, such as Vials' vial, or "" for Hemo-chan.
+    pub mark: str = ""
     /// What the address of a docs page starts with: "" on the docs, the docs' address on Vials.
     pub docs: str = ""
     /// What the address of a package page starts with.
@@ -268,9 +270,11 @@ priv fn top_bar(mut v: web.View<()>, s: Shell, hemo_mark: str, logo: str) {
             // drop is; site.css hides the drop here. The still shows until her rig is running.
             v.span { v =>
                 v.class("brand-mark")
-                v.span { v =>
-                    v.class("brand-hemo"); v.attr("title", "Hemo-chan, a character from Blood's website")
-                    v.el("img") { v => v.attr("src", hemo_mark); v.attr("alt", ""); v.attr("width", "54"); v.attr("height", "54") }
+                if s.mark != "" { raw(mut v, s.mark) } else {
+                    v.span { v =>
+                        v.class("brand-hemo"); v.attr("title", "Hemo-chan, a character from Blood's website")
+                        v.el("img") { v => v.attr("src", hemo_mark); v.attr("alt", ""); v.attr("width", "54"); v.attr("height", "54") }
+                    }
                 }
                 raw(mut v, logo)
             }

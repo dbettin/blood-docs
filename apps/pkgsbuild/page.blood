@@ -5,6 +5,10 @@ namespace pkgsbuild
 
 pub const UNOFFICIAL: str = "Unofficial. This site is a community project. It is not affiliated with, endorsed by or maintained by the Blood language project or Anomaly."
 
+/// The blood collection tube the top bar draws in place of Hemo-chan, the same drawing as the
+/// Lab's. pkgs.css colours it: a red cap and blood, and a tube in the text's colour.
+pub const VIAL: str = "<svg class=\"brand-vial\" viewBox=\"0 0 14 32\" width=\"14\" height=\"32\" aria-hidden=\"true\"><defs><clipPath id=\"vial-in\"><path d=\"M3.6 8v16.6a3.4 3.4 0 0 0 6.8 0V8z\"/></clipPath></defs><rect class=\"vial-red\" x=\"1.5\" y=\"1\" width=\"11\" height=\"6.6\" rx=\"1.6\"/><g clip-path=\"url(#vial-in)\"><rect class=\"vial-red vial-fill\" x=\"3\" y=\"12\" width=\"8\" height=\"18\"/></g><path class=\"vial-glass\" d=\"M3 7.6v17a4 4 0 0 0 8 0v-17\"/></svg>"
+
 /// Vials' public address, which every copy of a page names as its own.
 pub const PUBLIC: str = "https://vials.blooddocs.dev"
 
@@ -63,6 +67,7 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         brand: "Vials"
         foot_name: "Blood Vials"
         tagline: "the Blood package browser"
+        mark: VIAL
         // A copy under a path of the docs' host links the docs there; one on its own host, as live, links the public docs.
         docs: if s.base == "" { "https://blooddocs.dev/" } else { "/" }
         packages: "${s.base}/"
