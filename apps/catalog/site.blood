@@ -127,6 +127,7 @@ priv fn package_markdown(l: listing.Listing, s: listing.Score, body: str) -> str
     out.push_str("- Can use: $caps\n")
     out.push_str("- Depends on: ${if l.deps.is_empty() { "nothing" } else { std.text.join(l.deps, ", ") }}\n")
     if l.native { out.push_str("- Links C code: add with --allow-ffi\n") }
+    out.push_str("- For agents: the MCP server at $MCP_URL reads this page with get_package and the source with read_source, given \"${l.id}\".${if body.contains(hemopedia.START) && l.kind == "community" { " search_api and lookup_api find its items." } else { "" }} Setup: $MCP_SETUP\n")
     if l.kind == "community" { out.push_str("- GitHub stars: ${l.stars}\n") }
     out.push_str("\n## Score: ${s.total} of 100\n\n")
     for p in s.parts { out.push_str("- ${p.label}: ${p.got}/${p.max}. ${p.detail}\n") }
