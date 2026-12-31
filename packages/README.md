@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.28" src="https://img.shields.io/badge/Blood-0.0.28-7f1d1d"></a>
-  <img alt="3,314 packages" src="https://img.shields.io/badge/packages-3%2C314-b91c1c">
+  <img alt="16,258 packages" src="https://img.shields.io/badge/packages-16%2C258-b91c1c">
   <a href="#for-agents"><img alt="MCP 2026-07-28" src="https://img.shields.io/badge/MCP-2026--07--28-b91c1c"></a>
   <img alt="Unofficial" src="https://img.shields.io/badge/unofficial-not%20affiliated-444">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444"></a>
@@ -31,7 +31,7 @@
 
 ## What's in it
 
-- 3,314 packages: 92 ship with Blood 0.0.28, and 3,222 come from 1,082 GitHub repositories.
+- 16,258 packages: 92 ship with Blood 0.0.28, and 16,166 come from 4,728 GitHub repositories.
 - A page per package, with the command to add it, the capabilities it asks for, its README, its dependencies and, for Blood's own packages, every public item with its signature.
 - Search and filters by name, category, kind, and whether a package links C code, uses unaudited crypto or needs permissions. Press `/` to search from any page.
 - A source browser at `/src/`, with highlighted files and links to each line. It's its own package, [`source`](../pkg/source/), which other Blood sites can add.
