@@ -3,7 +3,13 @@ title: gRPC and Protobuf
 description: bproto turns a .proto file into Blood message types and a typed gRPC client and server. The grpc package runs them over HTTP/2.
 ---
 
-Three pieces work together. `bproto` reads your `.proto` files and writes Blood code: message structs with `encode` and `decode`, and for each service a typed client, a server trait and a dispatcher. The generated messages call the [`proto`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/proto) package. The [`grpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/grpc) package runs the calls over HTTP/2, in pure Blood. All three ship with the compiler as source in the Blood repository.
+gRPC in Blood uses these pieces:
+
+- `bproto` reads your `.proto` files and writes Blood code. You get message structs with `encode` and `decode`. For each service you also get a typed client, a server trait and a dispatcher.
+- The generated messages call the [`proto`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/proto) package.
+- The [`grpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/grpc) package runs the calls over HTTP/2, in pure Blood.
+
+All three ship with the compiler as source in the Blood repository.
 
 `grpc` is early. Its TLS support uses Blood's own TLS 1.3, which is pre-alpha and unaudited, so don't use it in production.
 
@@ -17,7 +23,9 @@ blood pkg add grpc --caps Clock,Fs,Net,Process,Random,Scheduler
 blood pkg add tls --caps Fs
 ```
 
-The second command changes nothing at first. It prints the `Grant` lines that `grpc`'s dependencies need. Paste them into `grants`, then run `blood pkg lock`. Since 0.0.27 every program that opens a channel or serves calls provides a `tls.Tls` layer, so it lists `tls` directly. A server also accepts sockets with the `http` package, so it lists `http` directly too. With all four, `package.blood` looks like this (in a workspace, `grants` go in `workspace.blood`):
+The second command changes nothing at first. It prints the `Grant` lines that `grpc`'s dependencies need. Paste them into `grants`, then run `blood pkg lock`.
+
+Since 0.0.27 every program that opens a channel or serves calls provides a `tls.Tls` layer, so it lists `tls` directly. A server also accepts sockets with the `http` package, so it lists `http` directly too. With all four, `package.blood` looks like this (in a workspace, `grants` go in `workspace.blood`):
 
 ```blood show title="package.blood"
 Package {
@@ -80,7 +88,15 @@ src/generated/greet/v1/greet.grpc.blood
 
 The generated code lives in the namespace from the `package` line, here `greet.v1`. `greet.pb.blood` holds `HelloRequest` and `HelloReply`, each with `encode`, `decode` and the method paths such as `greet.v1.GREETER_SAY_HELLO.path`. `greet.grpc.blood` holds `GreeterClient`, the `GreeterServer` trait and `GreeterDispatcher`. Without `--grpc` you get messages only. Since 0.0.27 the client methods need `tls.Tls`, so regenerate sidecars made by an older `bproto`.
 
-Run `bproto check` with the same arguments in CI. It exits `0` when the files on disk match the schemas, `1` when any are missing, outdated or stale, and `2` for usage errors, schema errors or unsafe paths. One `generate` command owns an output folder, so list every schema for that folder in the same command. `bproto` also reads a binary `FileDescriptorSet` with `--descriptor-set FILE`.
+Run `bproto check` with the same arguments in CI:
+
+| Exit code | Meaning |
+|---|---|
+| `0` | The files on disk match the schemas. |
+| `1` | Some files are missing, outdated or stale. |
+| `2` | A usage error, a schema error or an unsafe path. |
+
+One `generate` command owns an output folder, so list every schema for that folder in the same command. `bproto` also reads a binary `FileDescriptorSet` with `--descriptor-set FILE`.
 
 The generated `encode` and `decode` call `proto.Writer` and `proto.Reader`. You can use them directly. This is the Protobuf encoding guide's example, field 1 set to `150`:
 
@@ -147,9 +163,26 @@ pub fn main() fails { std.sys.IoError, http.FetchError } {
 }
 ```
 
-This serves one connection at a time, in cleartext HTTP/2 (h2c). Your methods run on the connection's loop, one at a time, and must not block. To serve many connections on worker threads, call `grpc.serve_reactor(addr, port, workers, |_worker| greet.v1.GreeterDispatcher.new(Greeter {}))` instead. It needs `std.tasks.Tasks`, and since 0.0.26 the handler type must be `std.Storable`. For TLS, provide `tls.Unaudited` instead, open a `tls.Server` with `tls.Tls.open_server(config)` from a `tls.ServerConfig` whose `alpn` list includes `"h2"`, and accept each connection with `http.accept_tls(fd, server, http.H2Config.streaming(), deadline)`.
+This serves one connection at a time, in cleartext HTTP/2 (h2c). Your methods run on the connection's loop, one at a time, and must not block.
 
-A method can do more through `ctx`: `ctx.metadata()` reads the request headers, `ctx.send_initial_metadata(meta)` sends headers once, `ctx.set_trailing_metadata(meta)` sets trailers, and `ctx.deadline_ns()` gives the client's deadline. Returning `.None` leaves the call open without a reply until it times out, the client cancels or the connection closes.
+To serve many connections on worker threads, call `grpc.serve_reactor(addr, port, workers, |_worker| greet.v1.GreeterDispatcher.new(Greeter {}))` instead. It needs `std.tasks.Tasks`. Since 0.0.26 the handler type must be `std.Storable`.
+
+To serve over TLS:
+
+1. Provide `tls.Unaudited` instead.
+2. Open a `tls.Server` with `tls.Tls.open_server(config)`, from a `tls.ServerConfig` whose `alpn` list includes `"h2"`.
+3. Accept each connection with `http.accept_tls(fd, server, http.H2Config.streaming(), deadline)`.
+
+A method can do more through `ctx`:
+
+| Call | What it does |
+|---|---|
+| `ctx.metadata()` | Reads the request headers. |
+| `ctx.send_initial_metadata(meta)` | Sends headers once. |
+| `ctx.set_trailing_metadata(meta)` | Sets trailers. |
+| `ctx.deadline_ns()` | Returns the client's deadline. |
+
+Returning `.None` leaves the call open without a reply until it times out, the client cancels or the connection closes.
 
 ### Testing a server without a socket
 
@@ -201,7 +234,18 @@ pub fn main() fails { grpc.Status, std.sys.IoError } {
 }
 ```
 
-For TLS, use `grpc.ChannelConfig.tls(host, port, roots)` and provide `tls.Unaudited` in place of `tls.Disabled`. Provide it once in `main` and pass `needs { tls.Tls }` down to helpers: a `tls.Unaudited` provided inside a helper compiles but its connections fail at run time. The channel trusts only the `tls.TrustStore` you pass, never the system store, checks the server's name against `host` and needs TLS 1.3 with ALPN `h2`. There is no option to skip verification.
+For TLS, use `grpc.ChannelConfig.tls(host, port, roots)` and provide `tls.Unaudited` in place of `tls.Disabled`.
+
+> [!WARNING]
+> Provide `tls.Unaudited` once in `main` and pass `needs { tls.Tls }` down to helpers. A `tls.Unaudited` provided inside a helper compiles, but its connections fail at run time.
+
+The channel checks the server strictly:
+
+- It trusts only the `tls.TrustStore` you pass, never the system store.
+- It checks the server's name against `host`.
+- It needs TLS 1.3 with ALPN `h2`.
+
+There is no option to skip verification.
 
 ### Deadlines
 

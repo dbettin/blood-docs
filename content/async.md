@@ -3,7 +3,9 @@ title: Async and waiting tasks
 description: Blood has no async runtime. A task that waits keeps its OS thread, and about 250 tasks can wait at once.
 ---
 
-You can't write `async fn` in Blood 0.0.28: the compiler rejects it as a syntax error. There's no `await` either, and nothing like Go's goroutines. A task that waits for a timer, a lock or another server blocks, and it keeps a whole OS thread until the wait ends. In return, no function has to be marked `async`. Any function can wait, and you call it the same way from a task or from `main`.
+You can't write `async fn` in Blood 0.0.28: the compiler rejects it as a syntax error. There's no `await` either, and nothing like Go's goroutines. A task that waits for a timer, a lock or another server blocks. It keeps a whole OS thread until the wait ends.
+
+In return, no function has to be marked `async`. Any function can wait, and you call it the same way from a task or from `main`.
 
 ## About 250 tasks can wait at once
 
@@ -29,11 +31,22 @@ In a test on a 4-CPU machine with Blood 0.0.28, 1,000 tasks were forked that all
 | CPU work | [`par_map`](parallelism), whose workers compute instead of waiting |
 | A few hundred waits at a time | Ordinary tasks on `PoolTasks` |
 
-`http.serve` runs your handlers on its one thread. In a test, one handler that slept for three seconds held up every other request until it finished, and `http.serve` has no way to move a slow route elsewhere. A server built on `http.Exchange` can send that route to an `http.WorkerPool`. Blood's [LLM gateway example](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/llm-gateway) works this way, and its test keeps 1,024 streams open with four workers.
+`http.serve` runs your handlers on its one thread. In a test, one handler that slept for three seconds held up every other request until it finished. `http.serve` has no way to move a slow route elsewhere.
+
+A server built on `http.Exchange` can send that route to an `http.WorkerPool`. Blood's [LLM gateway example](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/llm-gateway) works this way, and its test keeps 1,024 streams open with four workers.
 
 ## Waiting on several things
 
-`std.sync.wait_any` waits until the first of several sources is ready and returns its index, or `.None` at a deadline. The sources live in a [`std.sync.IoSlot`](std-sync#std-sync-IoSlot): channel receivers, timers, inboxes that other threads can signal, and file descriptors. It's the nearest thing Blood has to Go's `select`, but it's low level. The slot and each channel source are linear, so you remove and close them yourself on every path out, and `wait_any` needs `std.sys.Poll`. On WebAssembly it can't block, so it returns `.None` when nothing is ready.
+`std.sync.wait_any` waits until the first of several sources is ready and returns its index, or `.None` at a deadline. It's the nearest thing Blood has to Go's `select`, but it's low level.
+
+The sources live in a [`std.sync.IoSlot`](std-sync#std-sync-IoSlot). A slot can hold:
+
+- channel receivers
+- timers
+- inboxes that other threads can signal
+- file descriptors
+
+The slot and each channel source are linear, so you remove and close them yourself on every path out. `wait_any` needs `std.sys.Poll`. On WebAssembly it can't block, so it returns `.None` when nothing is ready.
 
 ## What's missing
 
@@ -57,4 +70,12 @@ Three forks of Blood run waiting tasks without holding a thread each. None of th
 <div><b><a href="https://github.com/s4wave/blood">s4wave/blood</a></b><p>Follows upstream's <code>dev</code> branch and adds changes for programs made of many small tasks. A comment on #1881 says it fixes the limit.</p><p>Active. Not merged upstream.</p></div>
 </figure>
 
-Myaku's README measures its runtime against Blood on the same code. A web server with 10,000 clients went from 5,000 to 185,000 requests a second, 37 times as many. A waiting task used 5.5 KB instead of 47 KB, about 8 times less memory. 500,000 tasks could wait at once instead of 254. These are the fork's own numbers on its own benchmark, and it won't follow Blood past 0.0.19.
+Myaku's README measures its runtime against Blood on the same code:
+
+| Measure | Blood | Myaku |
+|---|---|---|
+| Requests a second, web server with 10,000 clients | 5,000 | 185,000 (37 times as many) |
+| Memory for one waiting task | 47 KB | 5.5 KB (about 8 times less) |
+| Tasks waiting at once | 254 | 500,000 |
+
+These are the fork's own numbers on its own benchmark. Myaku won't follow Blood past 0.0.19.

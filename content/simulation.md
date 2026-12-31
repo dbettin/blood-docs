@@ -3,7 +3,9 @@ title: Simulation testing
 description: std.sim runs your code against a simulated disk and network. A test can cut the power at chosen points and replay any run exactly from its seed.
 ---
 
-Some bugs only show up when the power fails halfway through a save, or a reply arrives 30 ms late. `std.sim` lets a test cause those on purpose. It has an in-memory [layer](effects) (an implementation a test can swap in for the real one) for `std.sys.Fs`, `Net`, `Clock`, `Random` and the rest of `std.sys`. Every choice those layers make comes from one seeded stream. That includes how long a packet takes and which bytes survive a crash.
+Some bugs only show up when the power fails halfway through a save, or a reply arrives 30 ms late. `std.sim` lets a test cause those on purpose.
+
+It has an in-memory [layer](effects) (an implementation a test can swap in for the real one) for `std.sys.Fs`, `Net`, `Clock`, `Random` and the rest of `std.sys`. Every choice those layers make comes from one seeded stream. That includes how long a packet takes and which bytes survive a crash.
 
 You don't change the code under test. It still declares `needs { std.sys.Fs }`, and the test picks the simulated layer by wrapping the call in [`provide`](effects).
 
@@ -58,7 +60,14 @@ After `save_in_place`, some seeds leave an empty file. That function truncates t
 
 ## Crashing at every step
 
-The tests above only crash after the save returns. The power could also fail between any two of its steps, and `std.sim.sim_fs_cut_sweep` tries each of those points. First it runs your operation once to count its writes, syncs and renames. Then it reruns the operation for each of those steps and stops it just before and just after the step. At each stop it crashes the disk with 16 seeds. It also crashes the disk 16 times after a run that finished. You describe what to test as a layer for `std.sim.CutSweepTarget` with three functions:
+The tests above only crash after the save returns. The power could also fail between any two of its steps, and `std.sim.sim_fs_cut_sweep` tries each of those points:
+
+1. It runs your operation once to count its writes, syncs and renames.
+2. It reruns the operation for each of those steps and stops it just before and just after the step.
+3. At each stop it crashes the disk with 16 seeds.
+4. It also crashes the disk 16 times after a run that finished.
+
+You describe what to test as a layer for `std.sim.CutSweepTarget` with three functions:
 
 ```blood
 fn save_in_place(text: str) needs { std.sys.Fs } fails { std.sys.IoError } {

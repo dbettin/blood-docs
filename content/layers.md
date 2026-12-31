@@ -3,7 +3,9 @@ title: Layers in depth
 description: A layer is one implementation of a service; a provide block chooses which one your code gets. Layers can keep state and wrap other layers.
 ---
 
-A [service](effects) is a set of operations, like `Notes.save`, that a function can call once it lists the service in `needs`. A layer is one implementation of a service. A `Notes` service might have one layer that keeps notes in memory and another that keeps them in a database; the code that saves a note is the same for both.
+A [service](effects) is a set of operations, like `Notes.save`, that a function can call once it lists the service in `needs`. A layer is one implementation of a service.
+
+A `Notes` service might have one layer that keeps notes in memory and another that keeps them in a database. The code that saves a note is the same for both.
 
 A small layer is only a few functions. Bigger layers keep state, or open a connection when their `provide` block starts and close it when the block ends. A layer can also [wrap another layer](#wrapping-layers) to change part of what it does, even when both the service and the code using it belong to someone else.
 
@@ -49,7 +51,15 @@ Operations can read layer state directly. To change it, keep it behind a `Mutex`
 
 ## Mutable state in a layer
 
-An operation sees the layer's `let` fields through a shared view, so `n += 1` on a plain `let n: u64` field is refused with `cannot_mutate_immutable_borrow`. For a small value, such as a counter, a simulated clock or the seed of a random number generator, keep it in a `std.cell.Cell<T>`. `get` returns a copy of the value, `set(x)` stores a new one, and `replace(x)` stores a new one and returns the old one. A `Cell` takes no lock, and it only holds values that copy as plain bits, such as numbers and `bool`.
+An operation sees the layer's `let` fields through a shared view, so `n += 1` on a plain `let n: u64` field is refused with `cannot_mutate_immutable_borrow`. For a small value, such as a counter, a simulated clock or the seed of a random number generator, keep it in a `std.cell.Cell<T>`:
+
+| Method | What it does |
+|---|---|
+| `get` | Returns a copy of the value. |
+| `set(x)` | Stores a new value. |
+| `replace(x)` | Stores a new value and returns the old one. |
+
+A `Cell` takes no lock. It only holds values that copy as plain bits, such as numbers and `bool`.
 
 ```blood
 pub service Ids { fn next() -> u64; }
@@ -287,7 +297,14 @@ A wrapper has two limits:
 - It only sees calls that go through a service. If a library function has no `needs`, there's nothing to wrap.
 - It only changes the operations you write. `Tag` leaves `std.sys.Stdio.write_err_bytes` alone, so text sent that way has no tag.
 
-Blood's own packages come with wrappers for common jobs. [`log.With`](logging#sinks-and-filters) adds fields to every `std.Log` event, [`http.Client.Bearer`](http#calling-other-apis) adds a token to every request, and [`sql.ReadOnly`](sql#batches-and-middleware) refuses `exec` calls instead of passing them on. In `std`, `std.sys.Env.Overlay(patch)` wraps `std.sys.Env` to set or hide a few variables and read the rest from the layer underneath.
+Blood's own packages come with wrappers for common jobs:
+
+| Wrapper | What it does |
+|---|---|
+| [`log.With`](logging#sinks-and-filters) | Adds fields to every `std.Log` event. |
+| [`http.Client.Bearer`](http#calling-other-apis) | Adds a token to every request. |
+| [`sql.ReadOnly`](sql#batches-and-middleware) | Refuses `exec` calls instead of passing them on. |
+| `std.sys.Env.Overlay(patch)` | Wraps `std.sys.Env` to set or hide a few variables and reads the rest from the layer underneath. It's in `std`. |
 
 ### Stacking order
 
@@ -365,7 +382,9 @@ Pass the running total as a parameter instead.
 
 ## Where provide is allowed
 
-Only `main` and tests provide the system's services, such as the file system and the network. Any other function can provide one only if that service is already in its own `needs`; otherwise the checker refuses it with `service_wiring`. Without this rule, a function could provide the file system to itself and use the disk without listing it in `needs`.
+Only `main` and tests provide the system's services, such as the file system and the network. Any other function can provide one only if that service is already in its own `needs`. Otherwise the checker refuses it with `service_wiring`.
+
+Without this rule, a function could provide the file system to itself and use the disk without listing it in `needs`.
 
 Any function may write `provide { std.mem.Arena }`, because an [arena](memory#arenas) only hands out memory.
 

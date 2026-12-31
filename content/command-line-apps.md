@@ -203,7 +203,13 @@ Usage: shot [OPTIONS] <COMMAND>
 For more information, try '--help'.
 ```
 
-If you parse without `cli.run`, the failure is a `cli.Usage`. Its `code` is 0 for help, version and completions, and 2 for a mistake. `cli.report(u)` prints it to the right stream and returns that code. Since 0.0.28 it returns 1 instead when it can't write help, version or completions to stdout, as with `--help > /dev/full`. A pipe closed by the reader still returns 0 once the program [ignores SIGPIPE](#piping-into-head).
+If you parse without `cli.run`, the failure is a `cli.Usage`. `cli.report(u)` prints it to the right stream and returns its `code`:
+
+- 0 for help, version and completions
+- 2 for a mistake
+- 1, since 0.0.28, when it can't write help, version or completions to stdout, as with `--help > /dev/full`
+
+A pipe closed by the reader still returns 0 once the program [ignores SIGPIPE](#piping-into-head).
 
 To refuse a line for a reason of your own, call `cli.refuse("...")`. It returns a `cli.Usage` that you then `fail` with.
 
@@ -372,7 +378,12 @@ pub fn main() -> u8 fails { std.sys.IoError } {
 
 `prog | head -2` then prints two lines and `prog` exits with 0.
 
-Tools such as `grep` and `cat` instead end by `SIGPIPE`, so a shell sees status 141. For that, hold `std.sys.ignore_sigpipe_scoped()` while you write. It returns a linear `std.sys.SigpipeGuard`, and you end it in one of two ways. `guard.reraise()` puts the old `SIGPIPE` behavior back and sends `SIGPIPE` to the process. `guard.restore()` only puts the old behavior back. If `SIGPIPE` was already ignored when the program started, `reraise` returns instead of ending the process, so return an exit code after it:
+Tools such as `grep` and `cat` instead end by `SIGPIPE`, so a shell sees status 141. For that, hold `std.sys.ignore_sigpipe_scoped()` while you write. It returns a linear `std.sys.SigpipeGuard`, which you end in one of two ways:
+
+- `guard.reraise()` puts the old `SIGPIPE` behavior back and sends `SIGPIPE` to the process.
+- `guard.restore()` only puts the old behavior back.
+
+If `SIGPIPE` was already ignored when the program started, `reraise` returns instead of ending the process. Return an exit code after it:
 
 ```blood show
 fn print_all() -> bool needs { std.sys.Stdio } fails { std.sys.IoError } {
@@ -407,7 +418,9 @@ The `std.sys.Tty` service talks to the terminal behind a descriptor. `std.sys.Ho
 | `Tty.restore(fd, mode)` | Puts back the mode `raw_mode` returned |
 | `Tty.prompt_no_echo(prompt, max_bytes)` | Reads one line from standard input without showing it, for a password |
 
-A descriptor that isn't a terminal fails with an `IoError` whose code is `ENOTTY`, so piped output falls back to a fixed width. The calls take a `std.os.Fd`. For the standard streams, borrow the number with `std.os.from_raw` and hand it back with `std.os.into_raw`, so the stream isn't closed. `std` has no test layer for `Tty`, but a layer of your own is three functions:
+A descriptor that isn't a terminal fails with an `IoError` whose code is `ENOTTY`, so piped output falls back to a fixed width.
+
+The calls take a `std.os.Fd`. For the standard streams, borrow the number with `std.os.from_raw` and hand it back with `std.os.into_raw`, so the stream isn't closed. `std` has no test layer for `Tty`, but a layer of your own is three functions:
 
 ```blood
 /// The width to wrap output to: the terminal's columns, or 80 when stdout is no terminal.
@@ -463,7 +476,9 @@ pub fn main() fails { std.sys.IoError } {
 
 ## Printing untrusted text
 
-A file name, log line or HTTP header can hold bytes that a terminal acts on. An escape sequence can clear the screen or rewrite the title, and a BiDi control can make `fdp.exe` display as `exe.pdf`. Before you print text you didn't write, pass it through `std.text.escape_term_hazards`. It replaces each risky character with a visible escape and leaves everything else as it was:
+A file name, log line or HTTP header can hold bytes that a terminal acts on. An escape sequence can clear the screen or rewrite the title. A BiDi control can make `fdp.exe` display as `exe.pdf`.
+
+Before you print text you didn't write, pass it through `std.text.escape_term_hazards`. It replaces each risky character with a visible escape and leaves everything else as it was:
 
 ```blood
 test "escape text before printing it" {
@@ -475,7 +490,17 @@ test "escape text before printing it" {
 }
 ```
 
-The risky characters are the C0 controls (below `0x20`, including tab and newline), DEL, the C1 controls (`U+0080` to `U+009F`), the line and paragraph separators `U+2028` and `U+2029`, and the BiDi controls. `\n`, `\r`, `\t` and `\0` keep their short escapes. Other ASCII controls become `\xHH`, and the rest become `\u{...}`. `is_term_hazard(c)` tests one code point, and `term_hazard_at(bytes, i)` decodes the risky character that starts at byte `i`, if there is one. Use those two when you want to drop or color the characters instead of escaping them.
+The risky characters are:
+
+- the C0 controls (below `0x20`, including tab and newline)
+- DEL
+- the C1 controls (`U+0080` to `U+009F`)
+- the line and paragraph separators `U+2028` and `U+2029`
+- the BiDi controls
+
+`\n`, `\r`, `\t` and `\0` keep their short escapes. Other ASCII controls become `\xHH`, and the rest become `\u{...}`.
+
+`is_term_hazard(c)` tests one code point. `term_hazard_at(bytes, i)` decodes the risky character that starts at byte `i`, if there is one. Use those two when you want to drop or color the characters instead of escaping them.
 
 ## Attribute reference
 

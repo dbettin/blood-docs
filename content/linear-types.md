@@ -3,7 +3,9 @@ title: Linear types
 description: The compiler refuses code that forgets to close a file or wait for a task.
 ---
 
-Some values have to be dealt with before your code is done with them. An open file has to be closed. A running task has to be waited for or cancelled. Blood gives these values linear types, and a linear value is like a rental car: you have to return it, exactly once. The compiler tracks each one and refuses code that drops it unfinished or finishes it twice.
+Some values have to be dealt with before your code is done with them. An open file has to be closed. A running task has to be waited for or cancelled.
+
+Blood gives these values linear types. A linear value is like a rental car: you have to return it, exactly once. The compiler tracks each one and refuses code that drops it unfinished or finishes it twice.
 
 ## Declaring a linear type
 

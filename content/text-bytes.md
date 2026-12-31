@@ -70,7 +70,12 @@ test "slices" {
 }
 ```
 
-A slice can't outlive the text it came from. To keep the text in a field or a `Vec<str>`, make an owned copy: `s[a..b].clone()` on a slice expression, or `.to_owned()` on a `view str` value. Calling `.clone()` on a `view str` only copies the borrow, which is why you need `.to_owned()` there. To find a safe place to cut, use `s.is_char_boundary(i)` or `s.floor_char_boundary(i)`, as [Unicode](unicode#slicing) shows.
+A slice can't outlive the text it came from. To keep the text in a field or a `Vec<str>`, make an owned copy:
+
+- On a slice expression, call `s[a..b].clone()`.
+- On a `view str` value, call `.to_owned()`. Calling `.clone()` there only copies the borrow.
+
+To find a safe place to cut, use `s.is_char_boundary(i)` or `s.floor_char_boundary(i)`, as [Unicode](unicode#slicing) shows.
 
 A function can't return part of a `str` that `??`, `if` or `match` picked, as in `rest(o ?? "")`. Take the part inside each branch instead:
 
@@ -198,7 +203,9 @@ test "a custom tag" {
 }
 ```
 
-The rewrite calls `lit` and `val` without `?`, so if either has a `fails` row, every use of the tag is refused with `unhandled_failure`. A tag that refuses input records the first error in the builder and fails in `finish`, where the caller's `?` or `catch` applies. `std.url` and `std.sys.ShBuilder` work this way. `sql` keeps the error inside the query and reports it when the query runs.
+The rewrite calls `lit` and `val` without `?`. If either has a `fails` row, every use of the tag is refused with `unhandled_failure`.
+
+A tag that refuses input records the first error in the builder and fails in `finish`, where the caller's `?` or `catch` applies. `std.url` and `std.sys.ShBuilder` work this way. `sql` keeps the error inside the query and reports it when the query runs.
 
 The rules for `@interpolator`:
 

@@ -44,7 +44,11 @@ Workspace { members: ["app", "pkg/*"] }
 
 A command run at the root covers every member unless you name what to check or test.
 
-Keep programs and libraries in separate members. A member that another member lists in `deps` is a library, and since 0.0.26 its `main` is no longer a program root, even if its `entry` names it: `main` gets no system services from `needs`, so `blood run` and `blood build` refuse it with `service_wiring`. [Which `main` gets the system services](effects#which-main-gets-the-system-services) has the full rule. [Project conventions](conventions) shows how Blood's own repository arranges its members.
+Keep programs and libraries in separate members. A member that another member lists in `deps` is a library.
+
+Since 0.0.26 a library's `main` is no longer a program root, even if its `entry` names it. That `main` gets no system services from `needs`, so `blood run` and `blood build` refuse it with `service_wiring`.
+
+[Which `main` gets the system services](effects#which-main-gets-the-system-services) has the full rule. [Project conventions](conventions) shows how Blood's own repository arranges its members.
 
 ## blood pkg
 
@@ -92,7 +96,13 @@ Paste them into the manifest, or rerun with the flags it names, then run `blood 
 
 Blood's own packages always come from the release tag of the compiler you run. Because of that, `add` refuses `csv@ref`, `--tag`, `--branch` and `--rev` for them. To use another version, add it from Git, as in the `--path pkg/csv` line above.
 
-A compiler you build from source between releases can still report the last version number while `std` has changed. To match that build, point each direct dependency at its full lowercase commit SHA. For `http`, change its `source` to `.Git { url: "https://github.com/anomalyco/blood.git", rev: "SHA", path: "pkg/http" }`, keep its `caps` and your grants, and run `blood pkg lock`. Other packages from the same repository then follow that commit.
+A compiler you build from source between releases can still report the last version number while `std` has changed. To match that build, point each direct dependency at its full lowercase commit SHA. For `http`:
+
+1. Change its `source` to `.Git { url: "https://github.com/anomalyco/blood.git", rev: "SHA", path: "pkg/http" }`.
+2. Keep its `caps` and your grants.
+3. Run `blood pkg lock`.
+
+Other packages from the same repository then follow that commit.
 
 ### remove, update, lock, fetch
 

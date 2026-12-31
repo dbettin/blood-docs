@@ -108,7 +108,16 @@ Writing `@derive(Clone)` or `impl std.Clone for ...` is refused.
 
 ### Forwarding a Storable bound
 
-A `Storable` value can be kept somewhere the frame that built it can't follow, such as a box or a process-wide cell. Since 0.0.26, some generic functions require it on their type parameters, among them `std.iter.filter_map_fold`, `sql.each`, `grpc.serve_reactor` and `http.serve_sharded_until`. A call with a concrete type such as `u64` or `str` works as before. A generic function that passes its own type parameter on has to repeat the bound:
+A `Storable` value can be kept somewhere the frame that built it can't follow, such as a box or a process-wide cell.
+
+Since 0.0.26, some generic functions require it on their type parameters. Among them are:
+
+- `std.iter.filter_map_fold`
+- `sql.each`
+- `grpc.serve_reactor`
+- `http.serve_sharded_until`
+
+A call with a concrete type such as `u64` or `str` works as before. A generic function that passes its own type parameter on has to repeat the bound:
 
 ```blood
 pub fn fold_big<Acc: std.Storable>(xs: [u64], move init: Acc, step: |move Acc, u64| -> Acc) -> Acc {

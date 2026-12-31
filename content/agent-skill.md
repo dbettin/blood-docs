@@ -5,7 +5,14 @@ description: Blood ships a short Markdown file that teaches coding agents its sy
 
 ## What the skill is
 
-Blood changes from one release to the next. A model's training data lags behind. The skill gives a coding agent what it can't get from training: the current syntax, the everyday std signatures, the workflow and the traps. It's a short Markdown file in the Blood repository, [`skills/blood/SKILL.md`](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md), written in the [Agent Skills](https://agentskills.io) format. The `name` and `description` at the top let an agent load it only when a task touches Blood.
+Blood changes from one release to the next. A model's training data lags behind. The skill gives a coding agent what it can't get from training:
+
+- the current syntax
+- the everyday std signatures
+- the workflow
+- the traps
+
+It's a short Markdown file in the Blood repository, [`skills/blood/SKILL.md`](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md), written in the [Agent Skills](https://agentskills.io) format. The `name` and `description` at the top let an agent load it only when a task touches Blood.
 
 ```text title="SKILL.md"
 ---
@@ -87,4 +94,10 @@ These rows come from the skill's own table:
 
 ## Help from the compiler
 
-[`blood guide`](blood-guide), `blood show --sig` and `blood map --sig` look up syntax and signatures offline from the installed version. Every [diagnostic](diagnostics) has a stable code and a fix. Add `--json` to get them in a form an agent can parse. [`blood test`](cli) reruns only what an edit could affect, so an agent can afford to run it after every change. [Working with agents](with-agents) describes that loop.
+The compiler gives an agent more help:
+
+- [`blood guide`](blood-guide), `blood show --sig` and `blood map --sig` look up syntax and signatures offline from the installed version.
+- Every [diagnostic](diagnostics) has a stable code and a fix. Add `--json` to get them in a form an agent can parse.
+- [`blood test`](cli) reruns only what an edit could affect, so an agent can afford to run it after every change.
+
+[Working with agents](with-agents) describes that loop.

@@ -93,7 +93,15 @@ test "save writes the file" {
 | `http.Call.Loopback` | HTTP calls that go straight to your router |
 | `sql.sqlite.Memory` | An in-memory SQLite database. It needs a `std.sys.Clock` and, since 0.0.27, a `std.sys.Random` in the same `provide`, such as `provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory }`. The random source seeds SQL's `random()` and `randomblob()` |
 
-When a test needs a real disk, `std.test.TempDir` makes a folder under the system's temp directory. It's linear: you have to use it up exactly once, by calling `close` (which deletes it), `close_quiet`, or `keep` (which returns its path). `TempDir.new()` and `with_prefix(p)` need both `std.sys.Fs` and `std.sys.Env`. `new_in(base, p)` needs only `std.sys.Fs`. `std.test.with_temp_dir(prefix) { dir => ... }` creates the folder, passes its path to the closure and deletes it afterwards:
+When a test needs a real disk, `std.test.TempDir` makes a folder under the system's temp directory. It's linear: you have to use it up exactly once, by calling `close` (which deletes it), `close_quiet`, or `keep` (which returns its path).
+
+| Constructor | Needs |
+|---|---|
+| `TempDir.new()` | `std.sys.Fs` and `std.sys.Env` |
+| `with_prefix(p)` | `std.sys.Fs` and `std.sys.Env` |
+| `new_in(base, p)` | `std.sys.Fs` only |
+
+`std.test.with_temp_dir(prefix) { dir => ... }` creates the folder, passes its path to the closure and deletes it afterwards:
 
 ```blood
 test "writes into a scratch folder" {
@@ -107,7 +115,12 @@ test "writes into a scratch folder" {
 }
 ```
 
-A failed `assert` or a trap skips `defer` and cleanup. `blood test` gives native tests that touch the host a temp directory (mode `0700` on Linux and macOS). In 0.0.26, tests that run in parallel can share one, so give each test's files their own names. Blood's next release gives each test a directory of its own. When the test ends, it deletes that directory along with any folders made under it. A folder you make somewhere else with `new_in` is removed only if the code returns or fails normally.
+A failed `assert` or a trap skips `defer` and cleanup. `blood test` gives native tests that touch the host a temp directory (mode `0700` on Linux and macOS).
+
+> [!WARNING]
+> In 0.0.26, tests that run in parallel can share one temp directory, so give each test's files their own names. Blood's next release gives each test a directory of its own.
+
+When the test ends, `blood test` deletes that directory along with any folders made under it. A folder you make somewhere else with `new_in` is removed only if the code returns or fails normally.
 
 ## Debugging output
 

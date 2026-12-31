@@ -3,7 +3,15 @@ title: Unicode
 description: A str always holds valid UTF-8, and every offset into one counts bytes.
 ---
 
-Every `str` in Blood holds valid UTF-8, and every number that points into one counts bytes. That covers `s.len()`, `s.byte(i)`, the ends of `s[a..b]` and the offsets `find` returns. ASCII text has one byte per character, and the difference only shows once a string holds `é`, `日` or an emoji. Counting graphemes, comparing without case and converting to UTF-16 take functions from [std/text](std-text), [std/unicode](std-unicode) and [std/utf16](std-utf16).
+Every `str` in Blood holds valid UTF-8, and every number that points into one counts bytes. That covers `s.len()`, `s.byte(i)`, the ends of `s[a..b]` and the offsets `find` returns.
+
+ASCII text has one byte per character. The difference only shows once a string holds `é`, `日` or an emoji.
+
+Graphemes, case and UTF-16 each have a module:
+
+- [std/text](std-text) counts graphemes.
+- [std/unicode](std-unicode) compares without case.
+- [std/utf16](std-utf16) converts to UTF-16.
 
 ## Bytes, scalars and graphemes
 
@@ -16,7 +24,18 @@ One character on screen can take several bytes, and several code points too:
 | `日本語` | 9 | 3 | 3 | 6 |
 | 👨‍👩‍👧, three people joined by U+200D | 18 | 5 | 1 | 2 |
 
-The four columns come from `s.len()`, `std.text.char_count(s)`, `std.text.grapheme_count(s)` and `std.text.str_width(s)`. A scalar is one Unicode code point, U+0000 to U+10FFFF without the surrogates U+D800 to U+DFFF. Blood's type for it is `std.text.Char`, a `u32` that the compiler only lets hold those values. A grapheme cluster is what a reader calls one character: a letter with its accents, or an emoji sequence. `std.text` finds clusters with the rules of Unicode's UAX #29, from Unicode 18.0.0's tables.
+Each column comes from one function:
+
+| Column | Function |
+|---|---|
+| Bytes | `s.len()` |
+| Scalars | `std.text.char_count(s)` |
+| Graphemes | `std.text.grapheme_count(s)` |
+| Terminal cells | `std.text.str_width(s)` |
+
+A scalar is one Unicode code point, U+0000 to U+10FFFF without the surrogates U+D800 to U+DFFF. Blood's type for it is `std.text.Char`, a `u32` that the compiler only lets hold those values.
+
+A grapheme cluster is what a reader calls one character: a letter with its accents, or an emoji sequence. `std.text` finds clusters with the rules of Unicode's UAX #29, from Unicode 18.0.0's tables.
 
 ```blood
 test "four ways to measure text" {
@@ -51,7 +70,11 @@ A `str` has no `s[i]`. The compiler refuses it, because a byte offset can land i
 pub fn first(s: str) -> u8 { s[0] }
 ```
 
-The error says what to use instead: "`str` does not support `[]` indexing; `s.byte(i)` is the byte at `i`, `s[a..b]` the text between two byte offsets, and `s.chars()` walks the characters". `s.byte(i)` returns a `u8`, which is the right tool when you're parsing ASCII syntax such as JSON or a CSV header. To read the scalar that starts at a byte offset, call `std.text.decode_char(s, at)`. It returns the scalar and how many bytes it took:
+The error says what to use instead: "`str` does not support `[]` indexing; `s.byte(i)` is the byte at `i`, `s[a..b]` the text between two byte offsets, and `s.chars()` walks the characters".
+
+`s.byte(i)` returns a `u8`. It's the right tool when you're parsing ASCII syntax such as JSON or a CSV header.
+
+To read the scalar that starts at a byte offset, call `std.text.decode_char(s, at)`. It returns the scalar and how many bytes it took:
 
 ```blood
 test "bytes and scalars at an offset" {
@@ -67,7 +90,10 @@ A character literal such as `'ï'` is a `u32` holding the code point, so it comp
 
 ## Slicing
 
-`s[a..b]` borrows the bytes from `a` up to `b` without copying them. Both ends must fall between scalars. If either lands inside one, the program traps. It prints `blood trap: utf8_boundary` with the line and a backtrace, then exits with code 101. In a test, the trap fails that test. Nothing catches a trap, so check offsets that come from outside before you slice.
+`s[a..b]` borrows the bytes from `a` up to `b` without copying them. Both ends must fall between scalars.
+
+> [!WARNING]
+> If either end lands inside a scalar, the program traps. It prints `blood trap: utf8_boundary` with the line and a backtrace, then exits with code 101. In a test, the trap fails that test. Nothing catches a trap, so check offsets that come from outside before you slice.
 
 `s.is_char_boundary(i)` says whether `i` is a safe place to cut. `s.get_view(a, b)` returns `.None` instead of trapping. `s.floor_char_boundary(i)` moves `i` back to the nearest safe place, which is how you cut text to fit a byte limit:
 

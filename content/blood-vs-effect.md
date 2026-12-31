@@ -3,7 +3,9 @@ title: Blood vs Effect-TS
 description: Blood's compiler does the effect and error tracking that Effect adds to TypeScript as a library.
 ---
 
-Effect's main type, `Effect<A, E, R>`, records what a computation returns, how it can fail and which services it needs. In a Blood signature those are the return type, `fails` and `needs`. Because Effect is a library, it runs anywhere JavaScript does. It only sees code written as an `Effect`, though. Blood checks every function and compiles to native code. Blood is also pre-alpha, while Effect 4 is stable.
+Effect's main type, `Effect<A, E, R>`, records what a computation returns, how it can fail and which services it needs. In a Blood signature those are the return type, `fails` and `needs`.
+
+Because Effect is a library, it runs anywhere JavaScript does. It only sees code written as an `Effect`, though. Blood checks every function and compiles to native code. Blood is also pre-alpha, while Effect 4 is stable.
 
 The Effect examples use Effect 4.2.2 and TypeScript 7.1 with `@effect/vitest`. The Blood examples use blood {{VERSION}}.
 
@@ -34,7 +36,9 @@ The Effect examples use Effect 4.2.2 and TypeScript 7.1 with `@effect/vitest`. T
 
 ## When to pick Effect
 
-If your code is TypeScript, pick Effect. It's stable and runs in the browser and on any server that runs JavaScript. TypeScript also infers the error and service lists for you. Its library is much bigger than Blood's standard library, too: besides schema validation, an HTTP client and server, SQL, RPC and OpenTelemetry tracing, it even has software transactional memory.
+If your code is TypeScript, pick Effect. It's stable and runs in the browser and on any server that runs JavaScript. TypeScript also infers the error and service lists for you.
+
+Effect's library is also much bigger than Blood's standard library. It has schema validation, an HTTP client and server, SQL, RPC and OpenTelemetry tracing. It even has software transactional memory.
 
 Blood is worth a look if you want the same guarantees without a library in every signature. Function bodies are plain code instead of generators. Tasks run on every core. The checks also cover functions that never touch the effect system. [Missing features](missing-features) lists what Blood doesn't have.
 
@@ -106,7 +110,9 @@ test "pick a layer" {
 
 TypeScript infers that `welcome` needs `Greeter`. In Blood you write `needs { Greeter }` yourself.
 
-The bigger difference is when the wiring happens. Effect keeps services in a map that travels with the fiber, and it looks `Greeter` up when the code runs. Because of that, you can build a layer from config at startup, or swap one for a single request. Blood does the wiring while compiling: each service call becomes a direct call to its layer. Nothing is looked up at run time, but the layers in a `provide` are fixed in the source.
+The bigger difference is when the wiring happens. Effect keeps services in a map that travels with the fiber. It looks `Greeter` up when the code runs. Because of that, you can build a layer from config at startup, or swap one for a single request.
+
+Blood does the wiring while compiling: each service call becomes a direct call to its layer. Nothing is looked up at run time, but the layers in a `provide` are fixed in the source.
 
 ## Side effects missing from the type
 
@@ -135,7 +141,9 @@ pub fn page_size() -> u64 {
 
 </div>
 
-If you read the file through Effect's `FileSystem` service, it does show up in `R`. Nothing makes you use that service, though. In Blood the only way to reach files, clocks, sockets and processes is through services. A function that uses one without listing it in `needs` doesn't compile. The same lists let you [limit what a package may do](capabilities).
+If you read the file through Effect's `FileSystem` service, it does show up in `R`. Nothing makes you use that service, though.
+
+In Blood the only way to reach files, clocks, sockets and processes is through services. A function that uses one without listing it in `needs` doesn't compile. The same lists let you [limit what a package may do](capabilities).
 
 </div>
 
@@ -296,7 +304,9 @@ The Effect test runs the program in a forked fiber. It has to, because `TestCloc
 
 ## Fibers and tasks
 
-A fiber started with `Effect.forkChild` belongs to its parent and is interrupted when the parent finishes. A Blood `scope` waits for its tasks instead. You also have to join or cancel each one. The handle `fork` returns is [linear](linear-types), which means the compiler won't let you drop it without using it. Blood has nothing like Effect's `forkDetach`, which starts a fiber with no parent.
+A fiber started with `Effect.forkChild` belongs to its parent and is interrupted when the parent finishes. Effect's `forkDetach` starts a fiber with no parent, and Blood has nothing like it.
+
+A Blood `scope` waits for its tasks instead. You also have to join or cancel each one. The handle `fork` returns is [linear](linear-types), which means the compiler won't let you drop it without using it.
 
 Effect's fibers take turns on one JavaScript thread. They overlap while waiting but not while computing, unless you move the work to a worker. Blood's `PoolTasks` runs tasks on a pool of OS threads. For CPU work, [`par_map`](parallelism) splits it across cores.
 
@@ -365,7 +375,9 @@ Only Blood catches a connection used after it's closed; the error is `use_after_
 
 ## Resources in layers
 
-A `Layer` built with `Layer.effect` can acquire a resource, such as a database pool, and release it when the program or test that provided it ends. In a Blood layer you write `let` and `defer` steps. The `let` steps run when the layer's `provide` block starts, and the `defer` steps run when it ends. [Layers in depth](layers#parameters-setup-and-cleanup) has an example.
+A `Layer` built with `Layer.effect` can acquire a resource, such as a database pool. It releases the resource when the program or test that provided it ends.
+
+In a Blood layer you write `let` and `defer` steps. The `let` steps run when the layer's `provide` block starts, and the `defer` steps run when it ends. [Layers in depth](layers#parameters-setup-and-cleanup) has an example.
 
 </div>
 

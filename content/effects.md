@@ -5,7 +5,9 @@ description: A Blood function declares the services it uses in its signature, so
 
 An effect is anything a function does besides working out its answer, like reading a file or checking the clock. In Blood you can see a function's effects in its signature. In most languages you'd have to read the body, and the body of everything it calls, to find them.
 
-A **service** is a named set of operations, such as the file operations in `std.sys.Fs`. A **layer** is one implementation of a service. Think of a wall socket: the lamp works the same whether the power behind it comes from the grid or a battery. Because your code only calls the service, a test can put its own layer behind it.
+A **service** is a named set of operations, such as the file operations in `std.sys.Fs`. A **layer** is one implementation of a service.
+
+Think of a wall socket: the lamp works the same whether the power behind it comes from the grid or a battery. Because your code only calls the service, a test can put its own layer behind it.
 
 <figure class="ov ov-wire" aria-label="report needs a file system and a clock. main gets the real ones, and a test provides in-memory and fixed ones.">
 <div><b>main</b><div class="fn">report()</div><ul><li><code>std.sys.Fs</code><code>SystemFs</code></li><li><code>std.sys.Clock</code><code>Clock.Live</code></li></ul></div>
@@ -89,7 +91,12 @@ pub fn greet() {
 
 The message reads "`std.sys.Host` is the whole machine, and only a program root grants it". A `main` with parameters and `needs` is refused when you build or run it. Read the command line with `std.os.args()` instead.
 
-Since 0.0.26, a workspace member that another member depends on isn't a root, even if its `entry` names its `main`. Its `main` gets no layers from `needs` and can't provide `std.sys.Host`. A `main` there that lists `needs` still passes `blood check`, but `blood run tool.main` and `blood build` refuse it with `service_wiring`: "a non-root package's `main` cannot carry `needs` as a binary entry". Move the program into its own member that depends on the library, as in [several packages in one project](packages#several-packages-in-one-project).
+Since 0.0.26, a workspace member that another member depends on isn't a root, even if its `entry` names its `main`. Its `main` gets no layers from `needs` and can't provide `std.sys.Host`.
+
+> [!WARNING]
+> A `main` there that lists `needs` still passes `blood check`, but `blood run tool.main` and `blood build` refuse it with `service_wiring`: "a non-root package's `main` cannot carry `needs` as a binary entry".
+
+Move the program into its own member that depends on the library, as in [several packages in one project](packages#several-packages-in-one-project).
 
 ## The system services
 
@@ -204,7 +211,13 @@ Because of `default Greeter.Plain`, a `main` that `needs { Greeter }` gets that 
 
 In the other cases, and for a service with no default such as `std.tasks.Tasks`, leave the service out of `main`'s `needs` and provide the layer in its body. If you don't, the checker refuses the program with `service_wiring`.
 
-A composite layer, written `layer Name = { ... }`, gives a group of layers one name, so a test can provide them together. A signature can list one in `needs` too, which counts as listing every service its layers provide. Older code and some error messages call this a bundle and write `bundle Name = { ... }`; both spellings work. Layer names follow the pattern `Service.Kind`. Use `.Live` for the real implementation and `.Memory` for one that keeps its data in memory; pick another name for anything else.
+A composite layer, written `layer Name = { ... }`, gives a group of layers one name, so a test can provide them together. A signature can list one in `needs` too, which counts as listing every service its layers provide. Older code and some error messages call this a bundle and write `bundle Name = { ... }`. Both spellings work.
+
+Layer names follow the pattern `Service.Kind`:
+
+- `.Live` is the real implementation.
+- `.Memory` is one that keeps its data in memory.
+- Anything else gets another name.
 
 Layers can also hold state, wrap other layers and clean up after themselves. [Layers in depth](layers) shows how, including how to [change what a library does](layers#changing-what-a-library-does) without editing it.
 

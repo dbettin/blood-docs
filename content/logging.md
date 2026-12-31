@@ -19,7 +19,9 @@ fn charge(order: u64, cents: u64) needs { std.Log } {
 }
 ```
 
-There are five levels: `trace`, `debug`, `info`, `warn` and `error`. Each call takes a message and an optional list of fields. A field is a key with a typed value, written `.Str(key, s)`, `.Int`, `.Uint`, `.Float` or `.Bool`. Because the type is kept, a JSON sink can write `"cents": 2500` as a number. Fields don't build any strings, so a call that a filter drops costs very little.
+The five levels are `trace`, `debug`, `info`, `warn` and `error`. Each call takes a message and an optional list of fields.
+
+A field is a key with a typed value, written `.Str(key, s)`, `.Int`, `.Uint`, `.Float` or `.Bool`. Because the type is kept, a JSON sink can write `"cents": 2500` as a number. Fields don't build any strings, so a call that a filter drops costs very little.
 
 Keep passwords and tokens out of fields. If you hold one in a `std.Redacted<str>`, interpolating it writes `<REDACTED>`, so `.Str("token", "$token")` logs nothing secret. [Keeping secrets out of logs](security#keeping-secrets-out-of-logs) shows how.
 

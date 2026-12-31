@@ -195,7 +195,12 @@ In `main`, call `cli.run<Notes> { n => ... }`. It parses the process's arguments
 
 ## Configuration
 
-`@derive(config.Config)` reads a struct from the settings the `config` package loads from TOML, `.env` files, environment variables and overrides. Each field reads the key with its own name. `@config.Config(key: "server.port")` reads a different key. Add `env: "PORT"` to name a key that takes priority over it whenever it's present. A field with a default can be missing. A missing `Option` field is `.None`:
+`@derive(config.Config)` reads a struct from the settings the `config` package loads from TOML, `.env` files, environment variables and overrides. Each field reads the key with its own name.
+
+- `@config.Config(key: "server.port")` reads a different key.
+- Add `env: "PORT"` to name a key that takes priority over it whenever it's present.
+- A field with a default can be missing.
+- A missing `Option` field is `.None`.
 
 ```blood
 @derive(config.Config)
@@ -295,7 +300,9 @@ A deriver sees only the definitions its schema reached. It can't invent names or
 
 ### Your own attributes
 
-You can't declare a free-standing `@name` in Blood. Every attribute belongs to a trait. You list the keys it takes in a struct and pass that struct to `@deriver` as `attrs:`. After that, `@Columns(...)` can go on any field, variant or type header that derives `Columns`. This deriver lists a struct's column names; `name:` changes a field's name in the list, and `skip:` leaves the field out:
+You can't declare a free-standing `@name` in Blood. Every attribute belongs to a trait. You list the keys it takes in a struct and pass that struct to `@deriver` as `attrs:`. After that, `@Columns(...)` can go on any field, variant or type header that derives `Columns`.
+
+This deriver lists a struct's column names. `name:` changes a field's name in the list, and `skip:` leaves the field out:
 
 ```blood
 pub struct ColumnAttrs {
@@ -353,7 +360,15 @@ Because the deriver joins the names at compile time, `columns()` returns a strin
 | `attr_variant(attrs, key)` | A fieldless variant written as `.Name` |
 | `attr_fn(attrs, key)` | A function the user named, to call from generated code |
 
-The compiler checks every attribute against the struct before the deriver runs. If you misspell a key, you get `unknown attribute key nmae`. A wrong value type gives ``attribute key `skip` expects `bool`, got `str` ``, and deriving `Columns` on an enum fails with `Columns expects a struct`. All three errors point at the `@derive`. When a key has the same name as one of the trait's functions, it can also take a function; that's how `@std.Show(show: f)` works. `std.meta.call_or_override` writes a call to that function, or to the trait's own when the key isn't set.
+The compiler checks every attribute against the struct before the deriver runs. Each of these errors points at the `@derive`:
+
+| Mistake | Error |
+|---|---|
+| A misspelled key | `unknown attribute key nmae` |
+| A wrong value type | ``attribute key `skip` expects `bool`, got `str` `` |
+| Deriving `Columns` on an enum | `Columns expects a struct` |
+
+When a key has the same name as one of the trait's functions, it can also take a function; that's how `@std.Show(show: f)` works. `std.meta.call_or_override` writes a call to that function, or to the trait's own when the key isn't set.
 
 ### Sharing another trait's attributes
 
@@ -421,7 +436,17 @@ test "a companion function next to the type" {
 }
 ```
 
-In an `outputs` pattern, `{T}` stands for the type's name and `{attr:key}` for a value set in the type's attribute. When the target is a service, `{op}` stands for each of its operations. A trait that has methods lists `"default"` in `outputs` for its own impl. A deriver that returns an item `outputs` doesn't name fails with `trait has no declared @deriver outputs`. `std.SoA` uses this to write `Particle.SoA`, and `http.Api` uses it for its router and client. `forward_derives: ["{T}.SoA"]` gives a generated type the same `std.Json`, `Eq` and `Show` derives as the target.
+An `outputs` pattern can use these placeholders:
+
+| Placeholder | Stands for |
+|---|---|
+| `{T}` | The type's name. |
+| `{attr:key}` | A value set in the type's attribute. |
+| `{op}` | Each operation, when the target is a service. |
+
+A trait that has methods lists `"default"` in `outputs` for its own impl. A deriver that returns an item `outputs` doesn't name fails with `trait has no declared @deriver outputs`.
+
+`std.SoA` uses `outputs` to write `Particle.SoA`, and `http.Api` uses it for its router and client. `forward_derives: ["{T}.SoA"]` gives a generated type the same `std.Json`, `Eq` and `Show` derives as the target.
 
 `@derive` also works on a function or a service. The deriver then reads a `DefShape.Fn` or `DefShape.Service`. It returns `std.meta.define(...)` for one new function, or items such as a layer (an implementation of a service). `@derive(abi.C)` on a function and `@derive(http.Api)` on a service work this way.
 
@@ -439,7 +464,12 @@ In an `outputs` pattern, `{T}` stands for the type's name and `{attr:key}` for a
 
 ### Forwarding a trait through an enum
 
-`std.meta.derive_dispatch` is a ready-made deriver for your own traits. Put it on the trait, then derive the trait on an enum whose variants each hold one type that implements it. Each generated method matches on the variant and calls the payload's own implementation. You can use the enum where you'd otherwise use a trait object, and it needs no heap allocation or vtable:
+`std.meta.derive_dispatch` is a ready-made deriver for your own traits:
+
+1. Put it on the trait.
+2. Derive the trait on an enum whose variants each hold one type that implements it.
+
+Each generated method matches on the variant and calls the payload's own implementation. You can use the enum where you'd otherwise use a trait object, and it needs no heap allocation or vtable:
 
 ```blood
 @deriver(std.meta.derive_dispatch)

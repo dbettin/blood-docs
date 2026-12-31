@@ -164,11 +164,26 @@ Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs:/
 | What it can use | `std.sys.Stdio` only: no files, network, clock, threads or C code |
 | Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex`, or community packages [Vials](https://vials.blooddocs.dev/publish.html#get-an-api-reference) offers for running, such as `bloody_mcp` |
 
-A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the Lab. Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` says the compiler is busy, and the agent has to try again.
+A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the Lab.
+
+Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` returns a message that the compiler is busy. The agent has to try again.
 
 ## View source
 
-Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the Lab and the tour, the first file is the program in the editor. On a package page, the first is the package's own source. A std module page starts with the std files its items come from, and the HTTP, SQL and gRPC guides start with their package. Those files come from the [source browser in Vials](https://vials.blooddocs.dev/src/std/), which has Blood's standard library next to every package.
+Every page of the site has a View source button, the `</>` beside the theme button. `.` opens it from the keyboard.
+
+It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML. It shows each one highlighted with a link to it on GitHub.
+
+The first file depends on the page:
+
+| Page | First file |
+|---|---|
+| The Lab and the tour | The program in the editor. |
+| A package page | The package's own source. |
+| A std module page | The std files its items come from. |
+| The HTTP, SQL and gRPC guides | Their package. |
+
+Those files come from the [source browser in Vials](https://vials.blooddocs.dev/src/std/), which has Blood's standard library next to every package.
 
 `view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/docsmcp/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/docsmcp/sdk.blood.txt](source/apps/docsmcp/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
 

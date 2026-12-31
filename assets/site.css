@@ -243,6 +243,10 @@ tbody tr:last-child :is(th, td) { border-bottom: 0; }
 td code { white-space: nowrap; }
 td code.long { white-space: normal; }
 .content .table-wrap :is(th, td):first-child { padding-left: 0; }
+/* The key to the labels above code samples, on the introduction. */
+.code-key { width: auto; }
+.code-key td { padding: 6px 20px 6px 0; border-bottom: 0; }
+.code-key td:first-child { white-space: nowrap; }
 
 /* Comparison pages. .cmp is Blood against the other language, .cmp-time timings, .cmp-dict a phrase book. */
 :is(.cmp, .cmp-time, .cmp-dict) .table-wrap { border: 0; border-radius: 0; }
@@ -817,10 +821,10 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .play-out { flex: 1; margin: 0; padding: 14px 16px; font: 13.5px/1.6 var(--mono); white-space: pre-wrap; overflow: auto; color: var(--ink); }
 .play-out.err { color: var(--red-ink); }
 @media (max-width: 900px) { .play-pane { min-height: 240px; } }
-figure.code .run { margin-left: auto; font: 500 12px var(--mono); color: var(--red-ink); text-decoration: none; border: 1px solid var(--line-2); border-radius: 3px; padding: 4px 8px; margin-block: -2px; }
+figure.code .run, .code-key .run { margin-left: auto; font: 500 12px var(--mono); color: var(--red-ink); text-decoration: none; border: 1px solid var(--line-2); border-radius: 3px; padding: 4px 8px; margin-block: -2px; }
 figure.code .run:hover { background: var(--red-soft); color: var(--ink); }
 figure.code :is(.run, .local) + .copy { margin-left: 4px; }
-figure.code .local { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); cursor: help; }
+figure.code .local, .code-key .local { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); cursor: help; }
 .run-box { border-top: 1px solid var(--line); background: var(--bg-2); }
 .run-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 8px 12px; font: 12px var(--mono); color: var(--ink-3); }
 .run-bar a { margin-left: auto; color: var(--red-ink); white-space: nowrap; }

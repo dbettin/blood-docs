@@ -30,7 +30,10 @@ test "find orders over 100" {
 
 When a column's name differs from the field's, write `@sql.Row(column: "full_name")` on the field. On a type that derives `sql.Table`, use `@sql.Table(column: ...)` instead, because the table derive writes the `Row` impl and reads only its own attribute.
 
-Since 0.0.20, the SQLite layers (`Memory`, `MemoryWith` and `Open`) need `std.sys.Clock` for the database's wall clock. In `main`, Blood fills it in with `std.sys.Clock.Live`. Anywhere else, provide a clock next to the database layer, as these tests do. `std.sys.Clock.Fixed` and `std.sys.Clock.Test` give timestamps that don't change between runs. If you leave the clock out, the compiler refuses the `provide` with `missing_provider`.
+Since 0.0.20, the SQLite layers (`Memory`, `MemoryWith` and `Open`) need `std.sys.Clock` for the database's wall clock. If you leave the clock out, the compiler refuses the `provide` with `missing_provider`.
+
+- In `main`, Blood fills it in with `std.sys.Clock.Live`.
+- Anywhere else, provide a clock next to the database layer, as these tests do. `std.sys.Clock.Fixed` and `std.sys.Clock.Test` give timestamps that don't change between runs.
 
 ## Parameters in sql strings
 
@@ -61,11 +64,20 @@ test "sql strings bind their values" {
 | `scalar_opt<T>()` | Like `scalar`, but `None` on zero rows or `NULL` |
 | `returning_one<T>()`, `returning_opt<T>()`, `returning_all<T>()` | Rows from `... RETURNING` |
 
-`sql.list(xs)` expands to `(?, ?, ...)` for `IN`. To put a table or column name in a query, use `sql.ident(name)`, which checks the name and quotes it. Never pass user input to `sql.frag(text)` or `sql.unsafe_raw(text)`: both paste their text straight into the SQL. If you put one `sql"..."` query inside another, its SQL and its values both come along. Building a query never fails. A mistake such as an empty list shows up as an error when you run it.
+`sql.list(xs)` expands to `(?, ?, ...)` for `IN`. To put a table or column name in a query, use `sql.ident(name)`. It checks the name and quotes it.
+
+> [!WARNING]
+> Never pass user input to `sql.frag(text)` or `sql.unsafe_raw(text)`. Both paste their text straight into the SQL.
+
+If you put one `sql"..."` query inside another, its SQL and its values both come along. Building a query never fails. A mistake such as an empty list shows up as an error when you run it.
 
 The same methods exist as functions that take SQL text and a list of values, such as `sql.query_one<Item>("SELECT id, name FROM items WHERE id = ?", [sql.int(1)])`. In plain SQL text, write `?` for each value, or `?1`, `?2` to use one value twice.
 
-A `sql.Row` field can be `bool`, `i8` to `i64`, `u8` to `u64`, `f32`, `f64`, `str`, `Vec<u8>`, your own type that implements `sql.FromVal`, or an `Option` of one of these for a nullable column. Rename a column with `@sql.Row(column: "ord")`. Extra columns are ignored. A missing one fails with `Decode`. `u64` values above `std.i64.MAX` fail with `Usage`.
+A `sql.Row` field can be `bool`, `i8` to `i64`, `u8` to `u64`, `f32`, `f64`, `str`, `Vec<u8>`, your own type that implements `sql.FromVal`, or an `Option` of one of these for a nullable column. Rename a column with `@sql.Row(column: "ord")`.
+
+- Extra columns are ignored.
+- A missing column fails with `Decode`.
+- `u64` values above `std.i64.MAX` fail with `Usage`.
 
 ## Choosing the database
 
@@ -104,7 +116,10 @@ test "a transaction commits when its block returns" {
 
 The transaction commits when the block returns and rolls back when it fails. `sql.tx` starts a deferred transaction. On SQLite, `sql.tx_write` takes the write lock up front instead. To pick any other `sql.TxMode`, use `sql.tx_with(mode, ...)`.
 
-`sql.tx_retry` and `sql.tx_retry_write` take the total number of attempts and run the block again, with no delay, when the database reports `Busy` or `Timeout`. Their block returns a `Result`. Wrap its body in `try`, because a bare `?` fails at once without retrying. A `Timeout` during commit also retries, even if the commit went through, so keep the block safe to repeat.
+`sql.tx_retry` and `sql.tx_retry_write` take the total number of attempts. When the database reports `Busy` or `Timeout`, they run the block again with no delay. Their block returns a `Result`.
+
+> [!WARNING]
+> Wrap the block's body in `try`, because a bare `?` fails at once without retrying. A `Timeout` during commit also retries, even if the commit went through, so keep the block safe to repeat.
 
 To call your existing `needs { sql.Db }` functions inside a transaction, wrap them in `provide { sql.InTx(tx.id()) } { ... }`. Any transaction they start then becomes a savepoint. `sql.exec_script` fails there with `Usage`. Without `InTx`, a nested transaction is a second transaction: SQLite fails with `Busy`, and PostgreSQL runs it on another connection.
 
@@ -184,11 +199,23 @@ test "a patch updates only the fields it was given" {
 
 `@sql.Patch(column: ...)` names the column. A field that isn't an `Option` refuses `null` with `Constraint`, as `email` does here, unless it sets `not_null: false`.
 
-`sql.migrate` runs each new version in its own transaction and records it, with a checksum, in `schema_migrations`. It returns how many versions it applied. If you change a migration that has already run, `sql.migrate` fails with `MigrationMismatch`. Migrations only go forward. Versions must be positive and ascending, and only one migrator may run at a time. A script with its own `BEGIN` or `COMMIT` fails with `Usage`.
+`sql.migrate` runs each new version in its own transaction and records it, with a checksum, in `schema_migrations`. It returns how many versions it applied. Migrations only go forward.
+
+- Versions must be positive and ascending.
+- Only one migrator may run at a time.
+- If you change a migration that has already run, `sql.migrate` fails with `MigrationMismatch`.
+- A script with its own `BEGIN` or `COMMIT` fails with `Usage`.
 
 ## Rebuilding a SQLite table in a migration
 
-SQLite can't change most column definitions in place, so you rebuild the table: create a new one, copy the rows, drop the old one and rename. While the old table is gone, rows that point at it break their foreign keys. SQLite ignores `PRAGMA foreign_keys` inside a transaction, so since 0.0.26 `sql.migrate` handles it for you. Start the migration with `PRAGMA foreign_keys = OFF` and, if you like, end it with `PRAGMA foreign_keys = ON`:
+SQLite can't change most column definitions in place, so you rebuild the table:
+
+1. Create a new table.
+2. Copy the rows.
+3. Drop the old table.
+4. Rename the new one.
+
+While the old table is gone, rows that point at it break their foreign keys. SQLite ignores `PRAGMA foreign_keys` inside a transaction, so since 0.0.26 `sql.migrate` handles it for you. Start the migration with `PRAGMA foreign_keys = OFF` and, if you like, end it with `PRAGMA foreign_keys = ON`:
 
 ```blood
 test "a migration rebuilds a table with foreign keys off" {
@@ -226,9 +253,16 @@ test "a migration rebuilds a table with foreign keys off" {
 }
 ```
 
-`sql.migrate` strips the pragmas from the script and runs the rest in a write transaction opened by `sql.Db.begin_with_foreign_keys`, which sets foreign keys for that transaction only and restores the previous setting afterwards. The checksum still covers the script as you wrote it. When the migration turns foreign keys from on to off, `sql.migrate` runs `PRAGMA foreign_key_check` just before commit. If any row in the database points at a missing parent, the migration rolls back and fails with `ForeignKeyViolation`.
+`sql.migrate` strips the pragmas from the script and runs the rest in a write transaction opened by `sql.Db.begin_with_foreign_keys`. That call sets foreign keys for that transaction only and restores the previous setting afterwards. The checksum still covers the script as you wrote it.
 
-The setter must be the first statement, written `PRAGMA foreign_keys = OFF` or `PRAGMA main.foreign_keys = OFF` (`ON`, `true`, `1` and the like also work). The only other one allowed is a final `ON` after a leading `OFF`. Any other `PRAGMA foreign_keys` setter in a pending migration, such as one in the middle of the script or a second one, fails with `Usage` before any pending migration runs. Reading the setting with `PRAGMA foreign_keys` is fine. Migrations that have already run aren't checked again.
+When the migration turns foreign keys from on to off, `sql.migrate` runs `PRAGMA foreign_key_check` just before commit. If any row in the database points at a missing parent, the migration rolls back and fails with `ForeignKeyViolation`.
+
+The setter must be the first statement, written `PRAGMA foreign_keys = OFF` or `PRAGMA main.foreign_keys = OFF` (`ON`, `true`, `1` and the like also work).
+
+- The only other setter allowed is a final `ON` after a leading `OFF`.
+- Any other `PRAGMA foreign_keys` setter in a pending migration, such as one in the middle of the script or a second one, fails with `Usage`. It fails before any pending migration runs.
+- Reading the setting with `PRAGMA foreign_keys` is fine.
+- Migrations that have already run aren't checked again.
 
 If you wrote your own `sql.Db` layer without `..`, it has to implement `begin_with_foreign_keys` for these migrations to work. The default fails with `Usage`, and so does `sql.ReadOnly`. Layers that forward with `..` pass it through.
 
@@ -257,7 +291,12 @@ These layers wrap the database layer you provide:
 
 `sql.pg` is built on the `pg` package, a PostgreSQL wire-protocol client you can also use on its own. Reach for it when you need what `sql.Db` doesn't offer: pipelines, `COPY`, `LISTEN` and `NOTIFY`, or PostgreSQL types such as `uuid`. Like `sql.pg`, it uses Blood's early, unaudited TLS and cryptography, so don't use it in production.
 
-Add it with `blood pkg add pg`, which prints the `Dep` and `Grant` lines it needs. `pg.connect(config)` opens one `pg.Conn`. A connection is linear, so you must end it with `c.close()`. Its methods fail with `pg.Error`, and a server error arrives as `pg.Error.Server(srv)`. Since 0.0.27, `pg.connect` needs a `tls.Tls` layer and a `crypto.Crypto` layer, and the connection's methods need `tls.Tls`. Provide both once in `main`, and add `Dep` lines for `tls` and `crypto` (`blood pkg add tls --caps Fs` and `blood pkg add crypto`). `sql.pg.Open` and `sql.pg.Pooled` need the same two layers.
+Add it with `blood pkg add pg`, which prints the `Dep` and `Grant` lines it needs. `pg.connect(config)` opens one `pg.Conn`. A connection is linear, so you must end it with `c.close()`. Its methods fail with `pg.Error`, and a server error arrives as `pg.Error.Server(srv)`.
+
+Since 0.0.27, `pg.connect` needs a `tls.Tls` layer and a `crypto.Crypto` layer. The connection's methods need `tls.Tls`. `sql.pg.Open` and `sql.pg.Pooled` need the same two layers. To set them up:
+
+1. Add `Dep` lines for `tls` and `crypto` with `blood pkg add tls --caps Fs` and `blood pkg add crypto`.
+2. Provide both layers once, in `main`.
 
 ```blood show
 pub fn main() -> u8 needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } {

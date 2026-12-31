@@ -107,7 +107,16 @@ The musl targets have no short name; pass the triple. They build only static pro
 
 `wasm32` and `wasm32-unknown-unknown` mean `wasm32-unknown`. `wasi`, `wasip1` and `wasm32-wasip1` mean `wasm32-wasi`. `--target` also takes Linux triples with a vendor, as `clang -dumpmachine` prints them (`x86_64-redhat-linux-gnu`, `x86_64-alpine-linux-musl`), and Android triples with an API level of 28 or more (`aarch64-unknown-linux-android30`).
 
-Apple app platforms build static archives that you link into an Xcode project. Their oldest supported versions are iOS, Mac Catalyst and tvOS 17.4, visionOS 1.1, watchOS 26.0 on devices and watchOS 10.4 in the simulator. A triple without a version gets that oldest version. If a triple names an older one, like `arm64-apple-ios16.0`, Blood refuses it. `arm64_32`, `arm64e` and 32-bit Apple targets aren't supported.
+Apple app platforms build static archives that you link into an Xcode project. These are their oldest supported versions:
+
+| Platform | Oldest version |
+|---|---|
+| iOS, Mac Catalyst, tvOS | 17.4 |
+| visionOS | 1.1 |
+| watchOS on devices | 26.0 |
+| watchOS in the simulator | 10.4 |
+
+A triple without a version gets that oldest version. If a triple names an older one, like `arm64-apple-ios16.0`, Blood refuses it. `arm64_32`, `arm64e` and 32-bit Apple targets aren't supported.
 
 ## What each target needs
 

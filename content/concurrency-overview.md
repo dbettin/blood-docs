@@ -3,7 +3,9 @@ title: Concurrency overview
 description: Blood uses structured concurrency. Every task belongs to a block, and the block doesn't end until its tasks have finished.
 ---
 
-Blood's concurrency rests on one rule: a task can't outlive the block that started it. A task is code that runs at the same time as the code that started it. You start tasks inside a `scope` block, and the scope doesn't end until every task in it has finished. This rule is called **structured concurrency**. It's the same idea as a function call, where the caller waits for the callee to return, applied to code that runs at the same time.
+Blood's concurrency rests on one rule: a task can't outlive the block that started it. A task is code that runs at the same time as the code that started it.
+
+You start tasks inside a `scope` block, and the scope doesn't end until every task in it has finished. This rule is called **structured concurrency**. It's the same idea as a function call, where the caller waits for the callee to return, applied to code that runs at the same time.
 
 <figure class="ov ov-pair" aria-label="A loose task outlives its function. In Blood the block waits for both tasks.">
 <div><b>Loose tasks</b><div class="lane fn" style="--w:46%">function</div><div class="lane" style="--a:8%;--w:30%">task</div><div class="lane lost" style="--a:16%;--w:80%">still running</div></div>
@@ -12,7 +14,9 @@ Blood's concurrency rests on one rule: a task can't outlive the block that start
 
 ## Why tasks are scoped
 
-In Go, a `go` statement starts a goroutine that keeps running after the function that started it returns. Tokio's `spawn` in Rust works the same way. Nothing waits for that task. If it fails, nobody sees the error unless someone wrote code to pass it back. If it still holds a connection or a buffer, you can't tell from the code when that gets freed.
+In Go, a `go` statement starts a goroutine that keeps running after the function that started it returns. Tokio's `spawn` in Rust works the same way.
+
+Nothing waits for that task. If it fails, nobody sees the error unless someone wrote code to pass it back. If it still holds a connection or a buffer, you can't tell from the code when that gets freed.
 
 Blood doesn't have a way to start a task like that. Every task sits inside a block you can see in the source, so reading a function tells you that every task it started has finished by the time it returns. Blood's other rules depend on that:
 
@@ -46,7 +50,9 @@ When a task fails, the failure goes to the code that joins it. `Task.join` retur
 
 ## Cancellation follows the scopes
 
-Scopes nest inside one another, so cancelling one cancels every task inside it, including tasks in scopes nested further in. `race` and `with_timeout` use this to stop the work that lost. Cancellation is cooperative: a task stops the next time it sleeps, waits on a channel or checks for itself. A scope still waits for each cancelled task to stop, so it ends with nothing left running. [Cancellation](cancellation) covers timeouts and stopping tasks from outside.
+Scopes nest inside one another, so cancelling one cancels every task inside it, including tasks in scopes nested further in. `race` and `with_timeout` use this to stop the work that lost.
+
+Cancellation is cooperative: a task stops the next time it sleeps, waits on a channel or checks for itself. A scope still waits for each cancelled task to stop, so it ends with nothing left running. [Cancellation](cancellation) covers timeouts and stopping tasks from outside.
 
 <figure class="ov ov-three" aria-label="How all, race and with_timeout end">
 <div><b>all</b><div class="lane" style="--w:90%">users</div><div class="lane" style="--w:34%">orders</div><p>Waits for both and returns both results</p></div>
@@ -56,7 +62,12 @@ Scopes nest inside one another, so cancelling one cancels every task inside it, 
 
 ## Channels connect tasks in a scope
 
-A task can't take ownership of a value from outside, and it can't change a local it borrowed. To hand data from one task to another while both are running, send it through a [`Channel`](channels-sync). A channel is linear too, so the compiler makes you release every one. Close a channel before you join the tasks that read from it, or they wait forever and the scope never ends. To let several tasks change one value, put it in a [`Mutex` or an `Atomic`](shared-state).
+A task can't take ownership of a value from outside, and it can't change a local it borrowed. To hand data from one task to another while both are running, send it through a [`Channel`](channels-sync). A channel is linear too, so the compiler makes you release every one.
+
+> [!WARNING]
+> Close a channel before you join the tasks that read from it, or they wait forever and the scope never ends.
+
+To let several tasks change one value, put it in a [`Mutex` or an `Atomic`](shared-state).
 
 ## Picking a scheduler
 

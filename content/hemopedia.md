@@ -3,7 +3,18 @@ title: hemopedia
 description: hemopedia writes API docs for any Blood package or workspace, the way cargo doc does for Rust.
 ---
 
-`hemopedia` writes API docs for any Blood package or workspace, the way `cargo doc` does for Rust. Point it at a project and it writes a page per package with every public type and function: its signature, its `///` comment, its example and a link to its line on GitHub. You get the pages as HTML to open in a browser and as Markdown, plus a search index and an `llms.txt`, and `hemopedia mcp` serves them to an agent. The unofficial [Blood docs](https://blooddocs.dev) use it for std, for Blood's own packages and for community packages in [Vials](https://vials.blooddocs.dev/), the Blood package browser. It isn't affiliated with the Blood language project.
+`hemopedia` writes API docs for any Blood package or workspace, the way `cargo doc` does for Rust. Point it at a project and it writes a page per package with every public type and function. Each one shows its signature, its `///` comment, its example and a link to its line on GitHub.
+
+It writes:
+
+- the pages as HTML to open in a browser
+- the pages as Markdown
+- a search index
+- an `llms.txt`
+
+`hemopedia mcp` serves the pages to an agent.
+
+The unofficial [Blood docs](https://blooddocs.dev) use it for std, for Blood's own packages and for community packages in [Vials](https://vials.blooddocs.dev/), the Blood package browser. It isn't affiliated with the Blood language project.
 
 ![std/time on the docs site](assets/hemopedia.png)
 
@@ -149,4 +160,16 @@ fn ex_count_rows() needs { std.sys.Stdio } fails { std.sys.IoError, csv.Error } 
 }
 ```
 
-`hemopedia.examples(source, dep)` reads them by item name; put each on its `Item`. On the page the function becomes the program's `main`, with the same `needs` and `fails`. The `main` button shows the whole program, Copy copies it, and Run POSTs it to `build`. A server that answers with a `wasm32-wasip1` module gets it run in a worker, with stdout and exit only, for at most 5 seconds. The docs site's server is `apps/docsmcp`. An example with a `dep` sends that package's name in an `X-Blood-Deps` header, and the whole program starts with a comment holding the command that adds it: `add` when it's set, or `blood pkg add DEP` for Blood's own packages. The docs site's server compiles Blood's own packages and the community packages Vials lists in its `api/play.json`.
+`hemopedia.examples(source, dep)` reads them by item name; put each on its `Item`. On the page the function becomes the program's `main`, with the same `needs` and `fails`.
+
+| Button | What it does |
+|---|---|
+| `main` | Shows the whole program. |
+| Copy | Copies the program. |
+| Run | POSTs the program to `build`. |
+
+If the server returns a `wasm32-wasip1` module, the page runs it in a worker, with stdout and exit only, for at most 5 seconds. The docs site's server is `apps/docsmcp`.
+
+An example with a `dep` sends that package's name in an `X-Blood-Deps` header. The whole program starts with a comment holding the command that adds the package. That command is `add` when it's set, or `blood pkg add DEP` for Blood's own packages.
+
+The docs site's server compiles Blood's own packages and the community packages Vials lists in its `api/play.json`.

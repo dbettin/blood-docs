@@ -77,7 +77,12 @@ v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
 | `v.editor` | Multi-line editing over a shared document |
 | `v.image`, `v.canvas`, `v.rect` | Images, custom drawing, plain shapes |
 
-`ui.kit` has ready-made controls styled for the dark and light themes: `switch`, `segments`, `field`, `button`, `divider_h`, `card_toned` and `rolling_number`. It also has accordions, avatars, badges, cards, checkboxes, dialogs, drawers, menus, popovers, progress bars, radio groups, selects, sliders, spinners, tabs, toasts and tooltips. Every one takes the view and a key as its first two arguments, and most take a theme (`.Dark` or `.Light`). The other arguments come in different orders from one control to the next, so check the signature first, as in `blood show --sig ui.kit.slider`.
+`ui.kit` has ready-made controls styled for the dark and light themes:
+
+- `switch`, `segments`, `field`, `button`, `divider_h`, `card_toned` and `rolling_number`
+- accordions, avatars, badges, cards, checkboxes, dialogs, drawers, menus, popovers, progress bars, radio groups, selects, sliders, spinners, tabs, toasts and tooltips
+
+Every one takes the view and a key as its first two arguments. Most also take a theme (`.Dark` or `.Light`). The other arguments come in different orders from one control to the next, so check the signature first, as in `blood show --sig ui.kit.slider`.
 
 ## Clicks and keys
 
@@ -104,11 +109,33 @@ A shortcut fires only when exactly its modifiers are held. It gets the key befor
 
 When `on` needs to do more than change the state, it adds commands to the `ui.Cmds<Msg>` it was passed. It can `push` and `send` a message, send one `after` a delay, `focus` an element, `animate`, go `fullscreen` or `quit`.
 
-You set most animation in the style. `Style.transition` animates changes from one frame to the next. `fade_enter` and `fade_exit` animate an element as it appears and as it disappears. `v.spring_size()` springs a fixed width or height to its new value; the progress bar in the picture uses it. Call it right after a leaf such as `v.rect`, first inside a group, or right after a group closes. If you need an animated number to draw with yourself, use `v.spring(name, target, token)`. Apps follow the system's reduced-motion setting, and `w.prefer(.Reduced)` turns reduced motion on.
+You set most animation in the style:
 
-Since 0.0.28 a mouse wheel that moves in notches scrolls `v.scroll` and `v.list` smoothly, where it used to jump a whole notch at once. Each step eases to its target and stops on a whole device pixel. A trackpad still scrolls exactly as far as the fingers move, and with reduced motion on the wheel jumps as before. The curve is `motion.WheelEase` in the `motion` package, which you can use for scrolling you draw yourself.
+- `Style.transition` animates changes from one frame to the next.
+- `fade_enter` and `fade_exit` animate an element as it appears and as it disappears.
+- `v.spring_size()` springs a fixed width or height to its new value. The progress bar in the picture uses it. Call it right after a leaf such as `v.rect`, first inside a group, or right after a group closes.
+- `v.spring(name, target, token)` gives you an animated number to draw with yourself.
 
-The app learns which kind of wheel it has from `ui.Input.Wheel`, whose `notch` and `page` fields say whether the delta came from a notched wheel and whether it scrolls a whole page. To drive the same easing in scrolling you draw yourself, start a `motion.WheelEase.new(from, to, scale, curve)` with offsets in logical points and `scale` device pixels per point, then call `advance(dt, catch_up)` on each frame and read `value()`. `motion.WheelCurve` picks the curve: `.Chromium` matches Chrome's notched scrolling, `.CubicBezier { x1, y1, x2, y2 }` takes your own timing over the same 100 to 200 ms, `.FastStart` is the spring `motion.WheelCurve.fast_start_spring()` returns, and `.Spring(s)` takes your own. A notch that arrives mid-flight calls `retarget(to, scale)`, which keeps the current velocity. `motion.wheel_duration(delta, scale)` gives how long a Chromium ease takes, from 200 ms for a short step down to 100 ms for a long one. `motion.device_pixel` and `motion.on_grid_or_end` snap an offset to a whole device pixel, and the second lands exactly on the end:
+Apps follow the system's reduced-motion setting. `w.prefer(.Reduced)` turns reduced motion on.
+
+Since 0.0.28 a notched mouse wheel scrolls `v.scroll` and `v.list` smoothly. It used to jump a whole notch at once. Each step eases to its target and stops on a whole device pixel. A trackpad still scrolls exactly as far as the fingers move. With reduced motion on, the wheel jumps as before.
+
+`ui.Input.Wheel` tells the app which kind of wheel it has. Its `notch` field says whether the delta came from a notched wheel, and `page` whether it scrolls a whole page.
+
+To ease scrolling you draw yourself, use `motion.WheelEase` from the `motion` package:
+
+1. Start one with `motion.WheelEase.new(from, to, scale, curve)`. Offsets are in logical points, and `scale` is device pixels per point.
+2. On each frame, call `advance(dt, catch_up)` and read `value()`.
+3. When another notch arrives mid-flight, call `retarget(to, scale)`. It keeps the current velocity.
+
+| `motion.WheelCurve` | Timing |
+|---|---|
+| `.Chromium` | Matches Chrome's notched scrolling. A short step takes 200 ms and a long one 100 ms; `motion.wheel_duration(delta, scale)` gives the exact time. |
+| `.CubicBezier { x1, y1, x2, y2 }` | Your own curve over the same 100 to 200 ms. |
+| `.FastStart` | The spring that `motion.WheelCurve.fast_start_spring()` returns. |
+| `.Spring(s)` | Your own spring. |
+
+`motion.device_pixel` snaps an offset to a whole device pixel. `motion.on_grid_or_end` does the same, but lands exactly on the end:
 
 ```blood
 test "a notch eases to its target and lands on a whole pixel" {
@@ -143,7 +170,16 @@ test "a run of wheel deltas stays precise once a fraction arrives" {
 
 `draw` runs on every frame. If part of the screen depends on only a little data, wrap it in `v.memo(key, deps, body)`. That part is reused from the last frame, and `body` runs again only when `deps` changes. `body` has to be a plain `fn`. It can't capture local variables or use services, so everything it reads comes in through `deps`.
 
-`deps` must implement `ui.Stamp`. Numbers, short strings, `Option`, tuples of up to four and `ui` value types such as `ui.Color` and `ui.Theme` all do. Keep a large value, such as a `Vec`, in a `ui.Rev<T>` (new in 0.0.21). A `Rev` carries a stamp that changes on every `set` or `edit`. Checking whether it changed means comparing one number, with no hashing of the contents. `v.memo2` and `v.memo3` take two or three dependencies.
+`deps` must implement `ui.Stamp`. These types do:
+
+- numbers and short strings
+- `Option`
+- tuples of up to four
+- `ui` value types such as `ui.Color` and `ui.Theme`
+
+Keep a large value, such as a `Vec`, in a `ui.Rev<T>` (new in 0.0.21). A `Rev` carries a stamp that changes on every `set` or `edit`. Checking whether it changed means comparing one number, with no hashing of the contents.
+
+`v.memo2` and `v.memo3` take two or three dependencies.
 
 ```blood show
 struct Model { names: ui.Rev<Vec<str>> }
@@ -163,7 +199,12 @@ fn draw(s: Model, mut v: ui.View<Msg>) {
 s.names.edit { mut ns => ns.push("cy") }
 ```
 
-`ui.StyleId` and `ui.Box` can't be dependencies, because a style id lasts only one frame. Pass the theme or the colors instead, and call `v.style` inside `body`. `v.col_rev(key, rev, box)` and `v.row_rev` reuse a whole group for as long as a number you pass stays the same. Change that number whenever anything inside the group changes, including the messages it sends. If you don't, the window keeps showing the old content.
+`ui.StyleId` and `ui.Box` can't be dependencies, because a style id lasts only one frame. Pass the theme or the colors instead, and call `v.style` inside `body`.
+
+`v.col_rev(key, rev, box)` and `v.row_rev` reuse a whole group for as long as a number you pass stays the same.
+
+> [!WARNING]
+> Change that number whenever anything inside the group changes, including the messages it sends. If you don't, the window keeps showing the old content.
 
 If you read `v.width()` or `v.height()`, or use `v.list`, the whole frame is rebuilt on every resize. `v.vp()` gives you the size without that cost.
 
@@ -186,7 +227,9 @@ test "ticking the last item enables Publish" {
 }
 ```
 
-`step_with` draws a frame, and `input_with` sends one event through `on`. Input goes to the last frame drawn, so draw again after each change. Without the second `step_with`, the Publish event would reach a frame where the button was still disabled. The switch's path ends in `"action"` because `ui.kit` controls put their clickable part under their own key. `w.input_with` also takes pointer and key events, such as `.Down { x, y }` and `.Key { key }`.
+`step_with` draws a frame, and `input_with` sends one event through `on`. Input goes to the last frame drawn, so draw again after each change. Without the second `step_with`, the Publish event would reach a frame where the button was still disabled.
+
+The switch's path ends in `"action"` because `ui.kit` controls put their clickable part under their own key. `w.input_with` also takes pointer and key events, such as `.Down { x, y }` and `.Key { key }`.
 
 `ui.Window.headless(.Dark)` lays out and draws a whole window in memory. A common check is that redrawing a frame where nothing changed doesn't allocate:
 
@@ -208,9 +251,21 @@ assert std.perf.heap_allocs() == before
 | Android | `ui.android.Surface<Msg>`, in a native activity built with the Android NDK |
 | Windows | Experimental: `ui` uses Win32, Direct3D 12 and DirectWrite |
 
-`ui.app.run` opens one window, like `ui.run`. The difference is its `on`, which takes `mut cmds: ui.Cmds<Msg>` and returns nothing. `ui.app.Runner` adds more windows, panels and overlays. Since 0.0.21 you can call `ui.Window.open_layer` with a `ui.WaylandOptions` to place a panel or HUD on a Wayland layer (`Background`, `Bottom`, `Top` or `Overlay`), anchored to screen edges. A compositor without layer-shell opens an ordinary window instead.
+`ui.app.run` opens one window, like `ui.run`. The difference is its `on`, which takes `mut cmds: ui.Cmds<Msg>` and returns nothing. `ui.app.Runner` adds more windows, panels and overlays.
 
-`ui.desktop` has file dialogs, opening links, revealing files in the file manager, dock badges, notifications, files and PNG images on the clipboard, and stored credentials in the macOS Keychain. On Windows you get dialogs and links, but no badges, notifications or credentials. On Linux every call returns `Unsupported`. `ui.terminal` puts a terminal pane, built on `vt` and `pty`, inside a `ui` window.
+Since 0.0.21 you can call `ui.Window.open_layer` with a `ui.WaylandOptions` to place a panel or HUD on a Wayland layer (`Background`, `Bottom`, `Top` or `Overlay`). The layer is anchored to screen edges. A compositor without layer-shell opens an ordinary window instead.
+
+`ui.desktop` reaches the operating system's desktop features:
+
+- file dialogs
+- opening links and revealing files in the file manager
+- dock badges and notifications
+- files and PNG images on the clipboard
+- stored credentials in the macOS Keychain
+
+On Windows you get dialogs and links, but no badges, notifications or credentials. On Linux every call returns `Unsupported`.
+
+`ui.terminal` puts a terminal pane, built on `vt` and `pty`, inside a `ui` window.
 
 `ui` has these limits today:
 
@@ -232,7 +287,14 @@ deps: [
 
 `blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb` writes the first line for you. The callback lets the window redraw while you drag its edge.
 
-On macOS, `ui` needs Xcode Command Line Tools 16.3 or newer. On Linux it needs Clang 19 or newer, a Vulkan driver, `wgpu-native` v29 and the Wayland, XCB, xkbcommon, FreeType, HarfBuzz and Fontconfig development packages. Without them, headless tests still build and run, but `ui.run` returns `2` because it can't open the window.
+On macOS, `ui` needs Xcode Command Line Tools 16.3 or newer. On Linux it needs:
+
+- Clang 19 or newer
+- a Vulkan driver
+- `wgpu-native` v29
+- the Wayland, XCB, xkbcommon, FreeType, HarfBuzz and Fontconfig development packages
+
+Without them, headless tests still build and run, but `ui.run` returns `2` because it can't open the window.
 
 Blood clears `CPATH` and `C_INCLUDE_PATH` when it compiles a package's C code. If wgpu-native isn't in a system path such as `/usr/local`, point `BLOOD_CC` at a Clang wrapper that adds its directories:
 
@@ -242,7 +304,11 @@ prefix="$HOME/.local/wgpu-native"
 exec clang -DUI_LINUX_HAS_WGPU=1 -I"$prefix/include" -L"$prefix/lib" -Wl,-rpath,"$prefix/lib" "$@"
 ```
 
-`prefix` is the directory with `include/webgpu/` and `lib/libwgpu_native.so`. `UI_LINUX_HAS_WGPU=1` turns missing headers into a build error. The `rpath` lets the program find the library when it runs. The official wgpu-native v29 builds reserve GPU memory in blocks of 128 MiB on the device and 64 MiB visible to the CPU, however small the window. The `ui` README shows the one-line change for building wgpu-native with 8 MiB and 4 MiB blocks.
+- `prefix` is the directory with `include/webgpu/` and `lib/libwgpu_native.so`.
+- `UI_LINUX_HAS_WGPU=1` turns missing headers into a build error.
+- The `rpath` lets the program find the library when it runs.
+
+The official wgpu-native v29 builds reserve GPU memory in blocks of 128 MiB on the device and 64 MiB visible to the CPU, however small the window. The `ui` README shows the one-line change for building wgpu-native with 8 MiB and 4 MiB blocks.
 
 Up to 0.0.23, a project that added `ui` with `blood pkg add` didn't build on a Linux machine that had the HarfBuzz, FreeType and Fontconfig headers installed. The C compile of `wgpu_linux.c` stopped with `error: GNU-style inline assembly is disabled`. The 0.0.24 notes say that's fixed ([#6534](https://github.com/anomalyco/blood/issues/6534)), but it hasn't been retested for these docs.
 
@@ -258,7 +324,9 @@ cd target/view && python3 -m http.server 8000
 
 The view file uses `namespace preview`. It defines a `Model` whose fields all have defaults, a `Msg` enum, and two functions: `pub fn draw(s: Model, mut v: ui.View<Msg>)` and `pub fn on(mut s: Model, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg>`. If you don't pass a file, the script builds [`switches.blood`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/tools/ui-preview/switches.blood), which is a good one to copy. Set `PREVIEW_HEIGHT` to give your own view a height in pixels.
 
-The first build compiles `std` and the `ui` packages from source. With 0.0.24 on a 4-core Linux machine, that took 81 seconds. Later builds with the same inputs reuse the module. The page draws with WebGPU, or with Canvas 2D in a browser that lacks it. The script isn't part of the `blood` command, and the release notes may not mention changes to it.
+The first build compiles `std` and the `ui` packages from source. With 0.0.24 on a 4-core Linux machine, that took 81 seconds. Later builds with the same inputs reuse the module.
+
+The page draws with WebGPU, or with Canvas 2D in a browser that lacks it. The script isn't part of the `blood` command, and the release notes may not mention changes to it.
 
 ## Terminal apps
 
@@ -339,9 +407,20 @@ test "the button adds one" {
 }
 ```
 
-Focus starts on the first control that can take it, and Tab moves it along. Enter, Space or a left click presses a button, which sends the button's message to `update`. Any event that didn't send a message goes to `on_key`. If `on_key` returns `.None` for Ctrl-C, the app quits. `80, 24` is only the starting size; `tui.run` reads the terminal's size and follows it when it changes.
+Focus starts on the first control that can take it, and Tab moves it along. Enter, Space or a left click presses a button, which sends the button's message to `update`.
 
-A background task can feed results into the app. Before `tui.run`, take `let waker = wake.waker()`. The task sends a message to `inbox` and then calls `waker.wake()`. Start the task with `fork` inside a `scope` (a block that waits for every task started in it), and call `tui.run` in that same `scope`. When `tui.run` returns, close the channel with `std.sync.Channel.close(inbox)` and join the task. `main` then also has to provide `std.tasks.PoolTasks` and `terminal.TermWakeSys`.
+Any event that didn't send a message goes to `on_key`. If `on_key` returns `.None` for Ctrl-C, the app quits.
+
+`80, 24` is only the starting size. `tui.run` reads the terminal's size and follows it when it changes.
+
+A background task can feed results into the app:
+
+1. Before `tui.run`, take `let waker = wake.waker()`.
+2. Start the task with `fork` inside a `scope` (a block that waits for every task started in it). Call `tui.run` in that same `scope`.
+3. In the task, send a message to `inbox` and then call `waker.wake()`.
+4. When `tui.run` returns, close the channel with `std.sync.Channel.close(inbox)` and join the task.
+
+`main` then also has to provide `std.tasks.PoolTasks` and `terminal.TermWakeSys`.
 
 - The groups are `v.col`, `v.row`, `v.box`, `v.scroll` and `v.overlay`.
 - The leaves are `text`, `span`, `button`, `canvas`, `input_box` and `tui.text_input`.

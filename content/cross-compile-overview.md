@@ -3,7 +3,9 @@ title: Cross-compile overview
 description: Add --target to blood build and you get a program for another system or CPU. Your machine needs the target's linker and C library for the last step.
 ---
 
-On an x86-64 Linux machine, `blood build app.main --target linux-arm64` writes a program for 64-bit Arm Linux, such as an AWS Graviton server or a Raspberry Pi 5. For most targets, compiling works the same on any machine Blood runs on. The link at the end is the step that can fail. It needs a linker that knows the target, plus the target's C library, installed on the machine you build on.
+On an x86-64 Linux machine, `blood build app.main --target linux-arm64` writes a program for 64-bit Arm Linux, such as an AWS Graviton server or a Raspberry Pi 5.
+
+For most targets, compiling works the same on any machine Blood runs on. The link at the end is the step that can fail. It needs a linker that knows the target, plus the target's C library, installed on the machine you build on.
 
 <figure class="ov" aria-label="Blood compiles the code, Clang writes object files for the target, and a linker joins them with the target's C library">
 <ol class="ov-steps"><li><b>Compile</b><code>blood build</code><span>Blood checks your code and writes LLVM IR for <code>linux-arm64</code></span></li><li><b>Machine code</b><code>clang</code><span>Clang turns the IR into arm64 object files</span></li><li><b>Link</b><code>ld.lld</code><span>Joins them with the target's C library, which you install</span></li><li class="end"><b>Program</b><code>app</code><span>Copy it to the arm64 machine</span></li></ol>
@@ -145,7 +147,16 @@ The result is a static x86-64 Linux program. Ours printed its line on Linux. Wit
 
 ## C code and C libraries
 
-A package's `c_sources` are compiled for the target with the same Clang. We built a package with a C file for `linux-arm64`, both musl targets, `windows-x64` and `wasm32-unknown`, and each one ran. For musl, the C file is compiled against musl's headers. For `wasm32-wasi`, a C file that includes a header such as `<stdint.h>` fails to compile, because Clang picks up your system's glibc headers. A C file with no includes worked.
+A package's `c_sources` are compiled for the target with the same Clang. We built a package with a C file for these targets, and each one ran:
+
+- `linux-arm64`
+- both musl targets
+- `windows-x64`
+- `wasm32-unknown`
+
+For musl, the C file is compiled against musl's headers.
+
+For `wasm32-wasi`, a C file that includes a header such as `<stdint.h>` fails to compile, because Clang picks up your system's glibc headers. A C file with no includes worked.
 
 A library you link by name has to exist for the target. A package with `libs: ["z"]` stopped with `unable to find library -lz` for `linux-arm64` until we installed `zlib1g-dev:arm64`. The [FFI overview](ffi-overview) explains how a package names its C files and libraries.
 

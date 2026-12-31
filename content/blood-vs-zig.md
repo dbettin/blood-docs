@@ -71,7 +71,9 @@ test "view into a list" {
 
 </div>
 
-The Zig version compiles. When you run its test, it prints `expected 1, found 6148914691236517205`. That number comes from the test allocator, which overwrites freed memory to expose this kind of bug. Blood refuses to compile its version with a `live_view` error. The Blood test uses strings because `v[0]` on a list of numbers is a copy and can't go wrong this way.
+The Zig version compiles. When you run its test, it prints `expected 1, found 6148914691236517205`. That number comes from the test allocator, which overwrites freed memory to expose this kind of bug.
+
+Blood refuses to compile its version with a `live_view` error. The Blood test uses strings because `v[0]` on a list of numbers is a copy and can't go wrong this way.
 
 ## Freeing memory
 
@@ -207,7 +209,9 @@ If you write `!u64`, Zig infers the whole error set. In Blood you have to list t
 
 ## Code that runs while compiling
 
-Both run ordinary functions at compile time, but Zig takes it further. In Zig, types are values, and a generic is a function that takes a type and returns a new one. Blood has separate syntax for generics. Code that writes other code goes through [`@derive`](derive). That's less flexible, but in return Blood checks a generic function once against its bounds (the traits its type parameters must have), so you see a mistake where the function is written.
+Both run ordinary functions at compile time, but Zig takes it further. In Zig, types are values. A generic is a function that takes a type and returns a new one.
+
+Blood has separate syntax for generics. Code that writes other code goes through [`@derive`](derive). That's less flexible, but in return Blood checks a generic function once against its bounds (the traits its type parameters must have). You see a mistake where the function is written.
 
 ## Overflow
 
