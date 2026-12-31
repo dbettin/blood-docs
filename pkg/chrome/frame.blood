@@ -415,11 +415,11 @@ priv fn page(s: Shell, a: Assets, body: (mut web.View<()>) -> ()) -> str {
         preload_fonts: ["${a.dir}fonts/openmono-kinky-400.woff2", "${a.dir}fonts/openmono-cond-500.woff2"],
         more: move more,
     }
-    let html = web.render_page(head, body).html
-    if s.body_class == "" { return html }
-    let at = html.find("</head><body>") catch { NotFound => return html }
+    let page = web.render_page(head, body).html
+    if s.body_class == "" { return page }
+    let at = page.find("</head><body>") catch { NotFound => return page }
     let cut = at + 12
-    "${html[0..cut]} class=\"${bloodroot.text.esc(s.body_class)}\"${html[cut..html.len()]}"
+    "${page[0..cut]} class=\"${html.escape_attr(s.body_class)}\"${page[cut..page.len()]}"
 }
 
 /// A page with no top bar, sidebar or footer, for a page that draws its own, such as the tour.

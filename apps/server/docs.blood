@@ -174,11 +174,6 @@ pub fn page(docs: Docs, slug: str) -> Option<view Page> {
 /// Lower-case ASCII, other bytes unchanged.
 priv fn lower(s: str) -> str { std.text.ascii_lower_str(s) }
 
-/// The five entities the site's excerpts use, decoded.
-pub fn unescape(s: str) -> str {
-    s.replace("&#39;", "'").replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
-}
-
 /// Words a question has that say nothing about what it's after, such as "how do I".
 priv const STOP_WORDS: [str; 32] = ["a", "an", "and", "are", "can", "do", "does", "for", "from", "get", "how", "i", "in", "into", "is", "it", "my", "of", "on", "or", "the", "to", "what", "when", "where", "which", "why", "with", "you", "your", "blood", "use"]
 
@@ -207,8 +202,8 @@ priv fn is_word_byte(c: u8) -> bool { (c >= 'a' && c <= 'z') || (c >= '0' && c <
 /// has. Title matches count far more than excerpt matches, a whole word more than part of one,
 /// and a title equal to the query beats one that only contains it.
 pub fn score(e: Entry, query: str, terms: [str]) -> (u64, u64) {
-    let title = lower(unescape(e.t.trim()))
-    let excerpt = lower(unescape(e.x))
+    let title = lower(html.decode_entities(e.t.trim()))
+    let excerpt = lower(html.decode_entities(e.x))
     let total: u64 = 0
     let found: u64 = 0
     for term in terms {
@@ -285,7 +280,7 @@ pub fn prose_of(markdown: str) -> str {
 /// The excerpt for entry `e`: prose from its part of its page, or the site's own excerpt when
 /// that part has none, such as a std item.
 priv fn hit_excerpt(docs: Docs, e: Entry, terms: [str]) -> str {
-    let site_excerpt = excerpt_of(unescape(e.x), terms)
+    let site_excerpt = excerpt_of(html.decode_entities(e.x), terms)
     if e.u.starts_with("std-") { return site_excerpt }
     let .Some(p) = page(docs, url_page(e.u)) else { return site_excerpt }
     let hash = e.u.find("#") ?? e.u.len()
@@ -293,7 +288,7 @@ priv fn hit_excerpt(docs: Docs, e: Entry, terms: [str]) -> str {
     let prose = prose_of(part)
     if prose.is_empty() { return site_excerpt }
     // When the heading has every word, the start of its section says most about it.
-    let title = lower(unescape(e.t))
+    let title = lower(html.decode_entities(e.t))
     let all_in_title = true
     for t in terms { if !has(title, t) { all_in_title = false } }
     let none: Vec<str> = []
@@ -328,7 +323,7 @@ pub fn search_all(docs: Docs, query: str, limit: u64) -> (Vec<Hit>, bool) {
         let e = docs.entries[kept[k].2]
         let hash = e.u.find("#") ?? e.u.len()
         out.push(Hit {
-            title: unescape(e.t.trim()),
+            title: html.decode_entities(e.t.trim()),
             area: e.s.clone(),
             url: "/${e.u}",
             page: url_page(e.u),

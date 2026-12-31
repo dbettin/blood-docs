@@ -203,7 +203,7 @@ pub fn package_of(sig: str) -> str {
     while i < s.len() {
         let from = i
         while i < s.len() && bloodroot.text.is_word(s[i]) { i += 1 }
-        if i > from && i < s.len() && s[i] == '.' && !is_digit(s[from]) {
+        if i > from && i < s.len() && s[i] == '.' && !std.text.is_ascii_digit(s[from]) {
             let word = sig[from..i]
             if word != "std" { return word.clone() }
             found = "std"
@@ -231,14 +231,14 @@ pub fn shape(sig: str) -> str {
     while i < s.len() {
         let c = s[i]
         if !bloodroot.text.is_word(c) {
-            let point = c == '.' && i > 0 && is_digit(s[i - 1]) && i + 1 < s.len() && is_digit(s[i + 1])
+            let point = c == '.' && i > 0 && std.text.is_ascii_digit(s[i - 1]) && i + 1 < s.len() && std.text.is_ascii_digit(s[i + 1])
             if point || (c != ' ' && c != ',' && c != '|' && c != '(' && c != ')' && c != '.') { out.push_byte(c) }
             i += 1
             continue
         }
         let from = i
         while i < s.len() && bloodroot.text.is_word(s[i]) { i += 1 }
-        let is_path = i + 1 < s.len() && s[i] == '.' && bloodroot.text.is_word(s[i + 1]) && !is_digit(c)
+        let is_path = i + 1 < s.len() && s[i] == '.' && bloodroot.text.is_word(s[i + 1]) && !std.text.is_ascii_digit(c)
         let word = clean[from..i]
         if is_path || word == "pub" { continue }
         if word == "priv" {
@@ -251,7 +251,6 @@ pub fn shape(sig: str) -> str {
     std.text.from_utf8_lossy(out.view_of())
 }
 
-priv fn is_digit(b: u8) -> bool { b >= '0' && b <= '9' }
 
 /// Where the field starting at `i` ends: after its comma, or where the next field or the end of
 /// the struct is, because some releases print fields without commas.

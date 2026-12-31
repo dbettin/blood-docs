@@ -141,13 +141,13 @@ pub fn search_json(entries: [Entry]) -> str {
         if i > 0 { out.push_byte(',') }
         let e = entries[i]
         out.push_str("{\"t\":")
-        bloodroot.text.push_json_str(mut out, e.t)
+        std.json.push_str_bytes(mut out, e.t)
         out.push_str(",\"s\":")
-        bloodroot.text.push_json_str(mut out, e.s)
+        std.json.push_str_bytes(mut out, e.s)
         out.push_str(",\"u\":")
-        bloodroot.text.push_json_str(mut out, e.u)
+        std.json.push_str_bytes(mut out, e.u)
         out.push_str(",\"x\":")
-        bloodroot.text.push_json_str(mut out, e.x)
+        std.json.push_str_bytes(mut out, e.x)
         out.push_byte('}')
     }
     out.push_byte(']')

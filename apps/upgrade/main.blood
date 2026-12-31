@@ -26,30 +26,25 @@ pub struct Stopped { pub why: str }
 /// What a command printed, and whether it exited with 0.
 pub struct Ran { pub ok: bool, pub out: str, pub err: str }
 
-/// `1.10.2` as its numbers, for comparing; `.None` when it isn't three numbers.
-pub fn version_key(v: str) -> Option<(u64, u64, u64)> {
-    let parts = v.split(".")
-    if parts.len() != 3 { return .None }
-    let a = std.num.parse_u64(parts[0]) catch { std.Malformed { .. } => return .None, std.Overflow { .. } => return .None }
-    let b = std.num.parse_u64(parts[1]) catch { std.Malformed { .. } => return .None, std.Overflow { .. } => return .None }
-    let c = std.num.parse_u64(parts[2]) catch { std.Malformed { .. } => return .None, std.Overflow { .. } => return .None }
-    .Some((a, b, c))
+/// `v` as a release version; `.None` when it isn't one, such as `0.0.21-rc1` or `1.2`, so a
+/// release candidate is never picked.
+pub fn release(v: str) -> Option<semver.Version> {
+    let parsed: semver.Version = (try semver.Version.parse(v)).ok() ?? return .None
+    if parsed.is_prerelease() || !parsed.build.is_empty() { .None } else { .Some(parsed) }
 }
 
 /// Whether release `a` is newer than `b`. A version that doesn't parse is never newer.
 pub fn newer(a: str, b: str) -> bool {
-    let .Some(x) = version_key(a) else { return false }
-    let .Some(y) = version_key(b) else { return true }
-    if x.0 != y.0 { return x.0 > y.0 }
-    if x.1 != y.1 { return x.1 > y.1 }
-    x.2 > y.2
+    let .Some(x) = release(a) else { return false }
+    let .Some(y) = release(b) else { return true }
+    x.cmp_precedence(y) is .Greater
 }
 
 /// The version in a release URL such as `.../releases/tag/v0.0.22`.
 pub fn version_of_url(url: str) -> Option<str> {
     let at = url.find("/releases/tag/v") catch { NotFound => return .None }
     let v = url[at + 15..url.len()].trim()
-    if version_key(v) is .Some(_) { .Some(v) } else { .None }
+    if release(v) is .Some(_) { .Some(v) } else { .None }
 }
 
 /// The number of failed examples from doctest's last line, `195/198 blocks verified with ...`.
@@ -200,7 +195,7 @@ priv fn releases(git_dir: str, newest: str, known: [manual.Release]) -> Vec<manu
         let parts = line.split(" ")
         if parts.len() != 2 { continue }
         let version = parts[0][1..parts[0].len()].clone()
-        if version_key(version) is .None || newer(version, newest) { continue }
+        if release(version) is .None || newer(version, newest) { continue }
         let have = false
         for r in known {
             if r.version == version {
@@ -213,7 +208,7 @@ priv fn releases(git_dir: str, newest: str, known: [manual.Release]) -> Vec<manu
         for other in tags.lines() {
             let tag = other.split(" ")
             let v = tag[0].replace("v", "")
-            if newer(version, v) && version_key(v) is .Some(_) && (before == "" || newer(v, before)) { before = v }
+            if newer(version, v) && release(v) is .Some(_) && (before == "" || newer(v, before)) { before = v }
         }
         if read_release(git_dir, version, parts[1], before)? is .Some(r) { out.push(r) } else { say("no notes for $version yet") }
     }
