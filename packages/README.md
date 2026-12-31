@@ -51,7 +51,7 @@ The **score** (0 to 100) adds up seven checks that anyone can repeat by reading 
 
 The tools are written in Blood 0.0.28, and the site lists the packages that ship with it. You need [Blood](https://github.com/anomalyco/blood#get-started), plus `git` and a signed-in `gh` to gather community packages.
 
-The site's programs are members of this repository's Blood workspace: `pkg/listing` and `apps/pkgs*`, next to the docs site's. They share the toolchain, `package.lock`, and `manual` and `chrome`, which highlight code, turn Markdown into pages and lay out the API reference. Run these from the repository root:
+The site's programs are members of this repository's Blood workspace: `pkg/listing` and `apps/vials`, `apps/refresh`, `apps/catalog` and `apps/scout`, next to the docs site's. They share the toolchain, `package.lock`, and `manual` and `chrome`, which highlight code, turn Markdown into pages and lay out the API reference. Run these from the repository root:
 
 ```sh
 blood test                                                         # every test in the repository

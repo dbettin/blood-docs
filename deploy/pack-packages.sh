@@ -8,7 +8,7 @@ mkdir "$dir/up"
 for p in vials refresh; do (cd "apps/$p" && blood build "$p.main" -o "$dir/up/$p"); done
 blood build refresh.build.main -o "$dir/up/catalog"
 "$dir/up/catalog" packages "$dir/dist"
-strip "$dir"/up/pkgs*
+strip "$dir"/up/vials "$dir"/up/refresh "$dir"/up/catalog
 cp deploy/blood-packages*.* "$dir/up/"
 tar -C "$dir/dist" --zstd -cf "$dir/up/dist.tar.zst" .
 # The job builds the site away from the repository, so the files both sites use go along in shared/.
