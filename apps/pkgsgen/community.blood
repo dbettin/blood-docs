@@ -474,6 +474,10 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
     names.sort()
     std.sys.Stdio.eprintln("pkgsgen: ${names.len()} candidate repositories")
     let facts = repo_facts(names)?
+    // Every name this run might clone under: the candidates, and the names GitHub gave for them.
+    let wanted: Set<str> = Set.new()
+    for n in names { let _ = wanted.insert(n.clone()) }
+    for i in 0..facts.len() { let _ = wanted.insert(facts[i].full.clone()) }
     // A clone over the size limit, such as one made before the limit, gives its space back before
     // the first new clone needs it.
     if only == "" && std.sys.Fs.exists(cache)? {
@@ -628,6 +632,18 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
     } else {
         kept.sort()
         write(std.path.join(root, "data/repos.txt"), "${std.text.join(kept, "\n")}\n")?
+        // A clone of a repository that's no longer a candidate holds source nothing reads. If the
+        // search finds it again, it's cloned again.
+        if std.sys.Fs.exists(cache)? {
+            for owner in std.sys.Fs.list(cache)? {
+                if !(owner.kind is .Dir) { continue }
+                let at = std.path.join(cache, owner.name)
+                for r in std.sys.Fs.list(at)? {
+                    if r.kind is .Dir && !wanted.contains("${owner.name}/${r.name}") { std.sys.Fs.remove_tree(std.path.join(at, r.name))? }
+                }
+                if std.sys.Fs.list(at)?.is_empty() { std.sys.Fs.remove_tree(at)? }
+            }
+        }
     }
     let n = out.len()
     write_listings(path, pkglib.Listings { made, packages: out })?
