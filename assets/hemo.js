@@ -6,8 +6,11 @@ let compiled
 
 const rgba = (r, g, b, a) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`
 
-function replay(c, cmds, len) {
-  let i = 0
+// `dress(c, part)`, if given, paints over a part of her right after its red fill, inside its
+// outline and under her face. The rig fills her red parts in this order: two feet, two arms
+// (parts 0 and 1) and her body (part 2).
+function replay(c, cmds, len, dress) {
+  let i = 0, red = 0
   const n = () => cmds[i++]
   const color = () => rgba(n(), n(), n(), n())
   const stops = (g) => { for (let left = n() | 0; left > 0; left--) g.addColorStop(n(), color()); return g }
@@ -29,7 +32,11 @@ function replay(c, cmds, len) {
       case 14: c.arc(n(), n(), n(), n(), n()); break
       case 15: c.closePath(); break
       case 16: c.clip(); break
-      case 17: c.fillStyle = color(); c.fill(); break
+      case 17: {
+        c.fillStyle = color(); c.fill()
+        if (dress && c.fillStyle === '#e85a58' && red++ >= 2) { c.save(); c.clip(); dress(c, red - 3); c.restore() }
+        break
+      }
       case 18: c.fillStyle = stops(c.createRadialGradient(n(), n(), n(), n(), n(), n())); c.fill(); break
       case 19: c.fillStyle = stops(c.createLinearGradient(n(), n(), n(), n())); c.fill(); break
       case 20: {
@@ -47,9 +54,10 @@ function replay(c, cmds, len) {
 }
 
 // Draws her in a canvas that fills `slot`. She watches the mouse and reacts to a click.
-// Returns { tap, look, mouth }. tap() makes her react. look({ x, y, near }) has her watch a
+// Returns { tap, look, mouth, wear }. tap() makes her react. look({ x, y, near }) has her watch a
 // point, in pixels from her middle, instead of the mouse, until look(null). mouth(open) opens
-// her mouth in a round "o", from 0 to 1. Rejects if the rig can't load.
+// her mouth in a round "o", from 0 to 1. wear(dress) dresses her, as replay() says, until
+// wear(null). Rejects if the rig can't load.
 // `wasm` is hemo.wasm's address. The pages pass the copy with its hash in the name, which
 // browsers keep; without it the plain file beside this one is used.
 export async function mount(slot, wasm = new URL('hemo.wasm', import.meta.url)) {
@@ -65,6 +73,8 @@ export async function mount(slot, wasm = new URL('hemo.wasm', import.meta.url)) 
   const tap = () => { if (!still.matches) rig.blood_hemo_tap(performance.now() / 1000) }
   const look = (at) => { aim = at }
   const mouth = (open) => rig.blood_hemo_speak(open, .1, open > 0 ? 1 : 0)
+  let dress = null
+  const wear = (d) => { dress = d; delete canvas.dataset.still }
   slot.addEventListener('click', tap)
   new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting }).observe(slot)
   addEventListener('pointermove', (e) => {
@@ -95,8 +105,8 @@ export async function mount(slot, wasm = new URL('hemo.wasm', import.meta.url)) 
     c.lineCap = c.lineJoin = 'round'
     const len = aim ? rig.blood_hemo_step(dt, aim.x, aim.y, 1, aim.near ?? 0, still.matches ? 1 : 0)
       : rig.blood_hemo_step(dt, dx, dy, hover, near, still.matches ? 1 : 0)
-    replay(c, new Float32Array(rig.memory.buffer, rig.blood_hemo_cmd_ptr() >>> 0, len), len)
+    replay(c, new Float32Array(rig.memory.buffer, rig.blood_hemo_cmd_ptr() >>> 0, len), len, dress)
   }
   requestAnimationFrame(frame)
-  return { tap, look, mouth }
+  return { tap, look, mouth, wear }
 }
