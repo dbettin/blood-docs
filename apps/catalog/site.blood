@@ -435,7 +435,8 @@ pub fn fix_relative(html: str, l: listing.Listing) -> str {
         let hit = html.find_from("<a href=\"", at) catch { NotFound => break }
         let v = hit + 9
         out.push_str(html[at..v])
-        let rel = !(html[v..html.len()].starts_with("http") || html[v..html.len()].starts_with("#") || html[v..html.len()].starts_with("/") || html[v..html.len()].starts_with("mailto:"))
+        // "http://" rather than "http": a link to a folder named http, such as `[x](http)`, is relative.
+        let rel = !(html[v..html.len()].starts_with("http://") || html[v..html.len()].starts_with("https://") || html[v..html.len()].starts_with("#") || html[v..html.len()].starts_with("/") || html[v..html.len()].starts_with("mailto:"))
         if rel { out.push_str(base) }
         at = v
     }
