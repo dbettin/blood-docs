@@ -38,38 +38,6 @@ test "traversal stays inside the site folder" {
     assert site_path("/..%5c..%5cetc", "")? == "/..\\..\\etc"
 }
 
-test "content types follow the extension" {
-    assert content_type("/x.woff2") == "font/woff2"
-    assert content_type("/x.md") == "text/markdown; charset=utf-8"
-    assert content_type("/x.webp") == "image/webp"
-    assert content_type("/x.wasm") == "application/wasm"
-    assert content_type("/x.mp4") == "video/mp4"
-    assert content_type("/x.jpg") == "image/jpeg"
-    assert content_type("/x") == "application/octet-stream"
-    assert extname("/a.b/c") == ""
-    assert extname("/a/..") == ""
-}
-
-test "a Range header picks part of the file" {
-    // Safari asks for the first two bytes of a video before it plays it.
-    assert byte_range("bytes=0-1", 1000) == .Some((0, 2))
-    assert byte_range("bytes=100-", 1000) == .Some((100, 1000))
-    assert byte_range("bytes=-300", 1000) == .Some((700, 1000))
-    assert byte_range("bytes=-3000", 1000) == .Some((0, 1000))
-    assert byte_range("bytes=900-5000", 1000) == .Some((900, 1000))
-    assert byte_range("bytes=999-999", 1000) == .Some((999, 1000))
-    // Past the end is 416.
-    assert byte_range("bytes=1000-", 1000) == .Some((1000, 1000))
-    assert byte_range("bytes=-0", 1000) == .Some((1000, 1000))
-    // The whole file for no header, several ranges, other units or a backwards range.
-    assert byte_range("", 1000) == .None
-    assert byte_range("bytes=0-1,5-9", 1000) == .None
-    assert byte_range("items=0-1", 1000) == .None
-    assert byte_range("bytes=5-2", 1000) == .None
-    assert byte_range("bytes=+1-2", 1000) == .None
-    assert byte_range("bytes=-", 1000) == .None
-}
-
 test "the first namespace line is dropped" {
     assert strip_namespace("namespace app\n\npub fn main() {}\n") == "\npub fn main() {}\n"
     assert strip_namespace("// hi\nnamespace a.b;\nfn f() {}") == "// hi\n\nfn f() {}"

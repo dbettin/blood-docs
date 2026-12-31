@@ -20,77 +20,11 @@ priv const TOO_SLOW: str = "compile stopped: it took too much time or memory"
 priv const MAX_LOG: u64 = 1048576
 priv const NOT_FOUND: str = "<p>Not found. <a href=\"/\">Back to the docs</a></p>"
 
-/// The content type for a file name, by extension.
-pub fn content_type(path: str) -> str {
-    let ext = extname(path)
-    if ext == ".html" { return "text/html; charset=utf-8" }
-    if ext == ".css" { return "text/css" }
-    if ext == ".js" { return "text/javascript" }
-    if ext == ".json" { return "application/json" }
-    if ext == ".svg" { return "image/svg+xml" }
-    if ext == ".woff2" { return "font/woff2" }
-    if ext == ".png" { return "image/png" }
-    if ext == ".webp" { return "image/webp" }
-    if ext == ".jpg" { return "image/jpeg" }
-    if ext == ".mp4" { return "video/mp4" }
-    if ext == ".wasm" { return "application/wasm" }
-    if ext == ".md" { return "text/markdown; charset=utf-8" }
-    if ext == ".txt" { return "text/plain; charset=utf-8" }
-    "application/octet-stream"
-}
-
-/// Node's `path.extname`: the last `.` of the last segment onward, or "" for none, a leading dot
-/// or `..`.
-pub fn extname(path: str) -> str {
-    let n = path.len()
-    let start: u64 = 0
-    let dot: u64 = n
-    for i in 0..n {
-        let c = path.byte(i)
-        if c == '/' {
-            start = i + 1
-            dot = n
-        } else if c == '.' {
-            dot = i
-        }
-    }
-    if dot == n || dot == start { return "" }
-    if path[start..n] == ".." { return "" }
-    path[dot..n].clone()
-}
-
-/// The part of a `size`-byte file a `Range` header asks for, as (start, end) with `end`
-/// exclusive. `.None` means send the whole file: there's no header, it asks for several ranges,
-/// or the server can't read it. A start of `size` means no byte of the file matches, which is 416.
-/// Safari plays an MP4 only from a server that sends parts of it.
-pub fn byte_range(header: str, size: u64) -> Option<(u64, u64)> {
-    if !header.starts_with("bytes=") || header.contains(",") { return .None }
-    let spec = header[6..header.len()]
-    let dash = spec.find("-") ?? return .None
-    let from = spec[0..dash]
-    let to = spec[dash + 1..spec.len()]
-    if from.is_empty() {
-        // `bytes=-500` is the last 500 bytes.
-        let n = whole_number(to) ?? return .None
-        if n == 0 { return .Some((size, size)) }
-        return .Some((size - std.num.min(n, size), size))
-    }
-    let start = whole_number(from) ?? return .None
-    if start >= size { return .Some((size, size)) }
-    if to.is_empty() { return .Some((start, size)) }
-    let last = whole_number(to) ?? return .None
-    if last < start { return .None }
-    .Some((start, std.num.min(last + 1, size)))
-}
-
-priv fn whole_number(digits: str) -> Option<u64> {
-    if digits.is_empty() { return .None }
-    for i in 0..digits.len() { if !std.text.is_ascii_digit(digits.byte(i)) { return .None } }
-    let n = std.num.parse_u64(digits) catch {
-        std.Malformed { .. } => return .None,
-        std.Overflow { .. } => return .None,
-    }
-    .Some(n)
+/// The content type of a gzip copy's original file, with `; charset=utf-8` on text as
+/// `http.serve_file` writes it.
+priv fn gz_type(path: str) -> str {
+    let bare = std.mime.from_path(path) ?? "application/octet-stream"
+    if bare.starts_with("text/") { "$bare; charset=utf-8" } else { "$bare" }
 }
 
 priv fn is_dot(seg: str) -> bool { seg == "." || seg == "%2e" || seg == "%2E" }
@@ -146,7 +80,7 @@ pub fn site_path(target: str, accept: str) -> str fails { std.Malformed } {
     let decoded = std.text.from_utf8(std.enc.percent_decode_bytes(std.bytes.of_str(url_pathname(target)))?)?
     let path = normalize(decoded)
     if path.ends_with("/") { path.push("index.html") }
-    if extname(path) == "" { path.push(".html") }
+    if std.path.extension_view(path) is .None { path.push(".html") }
     // Agents that ask for Markdown get the page's .md twin; the book has none.
     if path.ends_with(".html") && accept.contains("text/markdown") {
         path = if path == "/index.html" { "/llms.txt" } else { "${path[0..path.len() - 5]}.md" }
@@ -531,25 +465,15 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
     if !path.ends_with(".gz") && (req.header("accept-encoding") ?? "").contains("gzip") {
         let packed = std.sys.Fs.read("$dist$path.gz") ?? [] // most files have none
         if !packed.is_empty() {
-            return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", manual.cache_control(path))
+            return http.Response.bytes(200, move packed).with_content_type(gz_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", manual.cache_control(path))
         }
     }
     // A host with its own folder still gets the docs' files it doesn't have, such as /mcp.html.
+    let options = http.FileOptions { cache_control: .Some(manual.cache_control(path)), redirect_trailing_slash: false }
     let folder = for_host(host, dist, folders)
-    let body = std.sys.Fs.read("$folder$path") catch { std.sys.IoError { .. } => {
-        std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found(dist) }
-    } }
-    let size = body.len()
-    match byte_range(req.header("range") ?? "", size) {
-        .Some((start, end)) => {
-            if start >= size {
-                return http.Response.bytes(416, []).with_header("content-range", "bytes */$size")
-            }
-            return http.Response.bytes(206, body.slice(start, end)).with_content_type(content_type(path)).with_header("content-range", "bytes $start-${end - 1}/$size").with_header("accept-ranges", "bytes").with_header("cache-control", manual.cache_control(path))
-        },
-        .None => {},
-    }
-    http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("accept-ranges", "bytes").with_header("cache-control", manual.cache_control(path))
+    let res = http.serve_file(std.path.OsPath.from_str(folder), path, req, options)
+    if res.status == 404 && folder != dist { res = http.serve_file(std.path.OsPath.from_str(dist), path, req, options) }
+    if res.status == 404 { not_found(dist) } else { res }
 }
 
 priv const ROUTE_BUILD: u32 = 1
