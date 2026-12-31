@@ -39,9 +39,10 @@ pub fn package_sources(kind: str) -> Vec<SourceFile> {
         "home" => [f("Home page", "packages/home.html"), build, f("Search and ratings", "packages/assets/pkgs.js"), frame],
         "package" => [f("Package page", "apps/catalog/page.blood"), f("Score", "pkg/listing/listing.blood"), build, frame],
         "src" => [f("Source browser", "pkg/source/source.blood"), f("Which packages", "apps/vials/source.blood"), f("Server", "apps/vials/main.blood")],
+        "mcp" => [f("Page text", "packages/content/mcp.md"), f("MCP server", "apps/vials/mcp.blood"), build, frame],
         _ => [f("Page text", "packages/content/$kind.md"), build, frame],
     }
 }
 
 /// Every kind `package_sources` knows, for the docs build to write their files.
-pub const PACKAGE_PAGES: [str; 5] = ["home", "package", "src", "scoring", "publish"]
+pub const PACKAGE_PAGES: [str; 6] = ["home", "package", "src", "scoring", "publish", "mcp"]

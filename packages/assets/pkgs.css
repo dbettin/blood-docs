@@ -154,8 +154,8 @@
 .parts-key small { color: var(--ink-2); font-weight: 600; }
 .parts figcaption { font-size: 12.5px; color: var(--ink-2); }
 :is(.prose .content, .score-lines) td:first-child { white-space: nowrap; font-weight: 500; color: var(--ink); }
-:is(.prose .content, .score-lines) td:nth-child(2) { font: 500 15px/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--red-ink); text-align: right; }
-:is(.prose .content, .score-lines) th:nth-child(2) { text-align: right; }
+:is(.page-scoring .content, .score-lines) td:nth-child(2) { font: 500 15px/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--red-ink); text-align: right; }
+:is(.page-scoring .content, .score-lines) th:nth-child(2) { text-align: right; }
 @media (max-width: 640px) { .two-nums { grid-template-columns: minmax(0, 1fr); } .part b { font-size: 11px; } }
 
 /* On a phone the bar has room for the package's name but not for the way to it, which the logo is too. */

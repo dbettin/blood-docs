@@ -159,7 +159,7 @@ priv fn prose_page(mut ws: web.build.Site, f: Files, root: str, dist: str, base:
     let (title, description, body) = front(read_text(std.path.join(root, "content/$name.md"))?)
     let r = hemopedia.text.render(site, hemopedia.text.Doc { slug: name.clone() }, body)
     let article = "<div class=\"page-head\"><div class=\"eyebrow\">Blood Vials</div></div><h1>${hemopedia.text.esc(title)}</h1><p class=\"lede\">${hemopedia.text.esc(description)}</p>\n${r.html.replace("<p>{{SCORE_PARTS}}</p>", extra)}"
-    ws.add_html("/$name.html", shell(Shell { path: "/$name.html", title: "$title · Blood Vials", description: description.clone(), md: "$base/$name.md", current: "${manual.PACKAGES_URL}$name.html", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources(name) }, f, logo, nav) { v => main_html(mut v, article, r.toc) })
+    ws.add_html("/$name.html", shell(Shell { path: "/$name.html", title: "$title · Blood Vials", description: description.clone(), md: "$base/$name.md", current: "${manual.PACKAGES_URL}$name.html", body_class: "prose page-$name", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources(name) }, f, logo, nav) { v => main_html(mut v, article, r.toc) })
     write(std.path.join(dist, "$name.md"), "# $title\n\n> $description\n\n_${UNOFFICIAL}_\n\n${body.trim()}\n")?
     1
 }
@@ -210,7 +210,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     let own_topics: Vec<(str, str)> = []
     for l in own { own_topics.push((l.name.clone(), l.category.clone())) }
     let nav = manual.nav_with(slugs, own_topics)
-    for name in ["scoring", "publish"] { links.insert(name.clone(), "$base/$name.html") }
+    for name in ["scoring", "publish", "mcp"] { links.insert(name.clone(), "$base/$name.html") }
     // The API items of Blood's own packages, for links and for the search.
     let api: Vec<(str, str, str)> = []
     let api_index = std.path.join(root, "gen/pkg/index.json")
@@ -393,7 +393,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     let az = std.bytes.Bytes.new()
     let map = std.bytes.Bytes.new()
     az.push_str("<div class=\"page-head\"><div class=\"eyebrow\">Blood Vials</div></div><h1>Every package, A to Z</h1><p class=\"lede\">All ${index.len()} packages by name. <a href=\"$base/\">The browse page</a> has search, filters and scores.</p>\n<ul class=\"az\">")
-    map.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>$PUBLIC/</loc></url>\n<url><loc>$PUBLIC/all.html</loc></url>\n<url><loc>$PUBLIC/scoring.html</loc></url>\n<url><loc>$PUBLIC/publish.html</loc></url>\n")
+    map.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>$PUBLIC/</loc></url>\n<url><loc>$PUBLIC/all.html</loc></url>\n<url><loc>$PUBLIC/scoring.html</loc></url>\n<url><loc>$PUBLIC/publish.html</loc></url>\n<url><loc>$PUBLIC/mcp.html</loc></url>\n")
     for (name, id, href) in index {
         az.push_str("<li><a href=\"${hemopedia.text.esc(href)}\">${hemopedia.text.esc(name)}</a>${if name == id { "" } else { " <span>${hemopedia.text.esc(id)}</span>" }}</li>")
         map.push_str("<url><loc>$PUBLIC${hemopedia.text.esc(href[base.len()..href.len()])}</loc></url>\n")
@@ -412,6 +412,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     let n = all.len() + 1
     n += prose_page(mut ws, files, root, dist, base, updated, "scoring", site, logo, nav, score_parts())?
     n += prose_page(mut ws, files, root, dist, base, updated, "publish", site, logo, nav, "")?
+    n += prose_page(mut ws, files, root, dist, base, updated, "mcp", site, logo, nav, "")?
 
     let llms = std.bytes.Bytes.new()
     llms.push_str("# Blood Vials\n\n> The Blood package browser: an unofficial community index of packages for the Blood programming language. Not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. The official site is https://blood-lang.org.\n\n")
@@ -419,7 +420,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     if scanned != "" { llms.push_str("Community packages were last scanned from GitHub at $scanned.\n\n") }
     llms.push_str("Data: [$base/packages.json]($base/packages.json) has every package, its facts and its score.\n\n")
     llms.push_str("MCP: an MCP server (protocol 2026-07-28, Streamable HTTP) answers at $base/mcp on this site, with the tools search_packages, get_package, list_source and read_source.\n\n")
-    llms.push_str("## Blood's own packages (v${listing.BLOOD_VERSION})\n\n${std.text.join(llms_own, "\n")}\n\n## Community packages\n\n${std.text.join(llms_community, "\n")}\n\n## Optional\n\n- [How scores work]($base/scoring.md)\n- [Publish a package]($base/publish.md)\n")
+    llms.push_str("## Blood's own packages (v${listing.BLOOD_VERSION})\n\n${std.text.join(llms_own, "\n")}\n\n## Community packages\n\n${std.text.join(llms_community, "\n")}\n\n## Optional\n\n- [How scores work]($base/scoring.md)\n- [Publish a package]($base/publish.md)\n- [MCP server]($base/mcp.md): how to connect an agent to Vials\n")
     write(std.path.join(dist, "llms.txt"), hemopedia.text.to_text(llms))?
     flush(dist, mut ws)?
     n
