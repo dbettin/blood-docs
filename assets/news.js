@@ -17,6 +17,7 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const body = document.body
   const docs = new URL('.', new URL($('a.brand')?.getAttribute('href') || '/', location.href))
+  const older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return (x[i] || 0) < (y[i] || 0); return false }
 
   style()
 
@@ -41,7 +42,8 @@
   fetch(new URL('whats-new.json', docs), { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
     .then((n) => {
-      if (!n?.version || n.version === get(SEEN)) return
+      // A build whose release list is behind its pages would announce a release older than the docs.
+      if (!n?.version || n.version === get(SEEN) || (n.docs && older(n.version, n.docs))) return
       news = n
       // After the page has settled, so the drop lands on a still page. Another tab may have shown it meanwhile.
       setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!busy() && news.version !== get(SEEN)) open() }), 600)
@@ -49,7 +51,6 @@
 
   function build() {
     const mark = $('.brand-hemo img')?.getAttribute('src')
-    const older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return (x[i] || 0) < (y[i] || 0); return false }
     const behind = news.docs && older(news.docs, news.version) ? `<p class="news-docs">These docs still match Blood ${esc(news.docs)}.</p>` : ''
     root = document.createElement('div')
     root.className = 'news'; root.hidden = true
