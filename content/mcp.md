@@ -225,63 +225,63 @@ Both servers are written in Blood with [Bloody MCP](https://github.com/dbettin/b
 Add the SDK and its stdio transport to a project:
 
 ```sh
-blood pkg add github:dbettin/bloody-mcp@v0.2.0 --path=pkg/bloody_mcp --name=bloody_mcp \
+blood pkg add github:dbettin/bloody-mcp@v0.3.0 --path=pkg/bloody --name=bloody \
   --caps=.Clock --caps=.Random --caps=.Scheduler
 blood pkg add jsonrpc
-blood pkg add github:dbettin/bloody-mcp@v0.2.0 --path=pkg/bloody_mcp/stdio --name=bloody_mcp.stdio \
+blood pkg add github:dbettin/bloody-mcp@v0.3.0 --path=pkg/bloody/stdio --name=bloody.stdio \
   --caps=.Clock --caps=.Process --caps=.Random --caps=.Scheduler --caps=.Stdio
 ```
 
-A server is a layer that implements `bloody_mcp.Handler`. This one has a single tool, and `bloody_mcp.Args` writes the tool's input schema from `ForecastArgs`:
+A server is a layer that implements `bloody.Handler`. This one has a single tool, and `bloody.Args` writes the tool's input schema from `ForecastArgs`:
 
 ```blood show title="weather.blood"
 namespace weather
 
-@derive(std.Json, bloody_mcp.Args)
+@derive(std.Json, bloody.Args)
 priv struct ForecastArgs {
     /// The city to forecast.
     city: str
 }
 
-priv layer Weather: bloody_mcp.Handler {
-    fn info() -> bloody_mcp.ServerInfo {
-        bloody_mcp.ServerInfo.new("weather", "1.0.0").with_tools()
+priv layer Weather: bloody.Handler {
+    fn info() -> bloody.ServerInfo {
+        bloody.ServerInfo.new("weather", "1.0.0").with_tools()
     }
 
-    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Page fails { jsonrpc.RpcError } {
-        bloody_mcp.Tool.Page { tools: [bloody_mcp.Tool.from_args<ForecastArgs>("forecast", "Gets the forecast for a city")] }
+    fn list_tools(_cursor: Option<str>, mut _ctx: bloody.Context) -> bloody.Tool.Page fails { jsonrpc.RpcError } {
+        bloody.Tool.Page { tools: [bloody.Tool.from_args<ForecastArgs>("forecast", "Gets the forecast for a city")] }
     }
 
-    fn call_tool(call: bloody_mcp.Tool.Call, mut ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Result fails { jsonrpc.RpcError } {
+    fn call_tool(call: bloody.Tool.Call, mut ctx: bloody.Context) -> bloody.Tool.Result fails { jsonrpc.RpcError } {
         match call.name {
             "forecast" => {
                 let args = call.input<ForecastArgs>()?
-                bloody_mcp.Tool.Result.text("Sunny in ${args.city}")
+                bloody.Tool.Result.text("Sunny in ${args.city}")
             },
-            _ => fail bloody_mcp.unknown_tool(call.name),
+            _ => fail bloody.unknown_tool(call.name),
         }
     }
 }
 
 pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    provide { std.tasks.PoolTasks, Weather } { bloody_mcp.stdio.serve()? }
+    provide { std.tasks.PoolTasks, Weather } { bloody.stdio.serve()? }
 }
 ```
 
-To check or change every request, wrap the server in another layer. [Wrapping a server](https://github.com/dbettin/bloody-mcp/blob/v0.2.0/docs/servers.md#wrapping-a-server) shows an access check and a layer that hides an API key.
+To check or change every request, wrap the server in another layer. [Wrapping a server](https://github.com/dbettin/bloody-mcp/blob/v0.3.0/docs/servers.md#wrapping-a-server) shows an access check and a layer that hides an API key.
 
-The other packages add what a bigger server needs. Their install commands are in the SDK's [installation guide](https://github.com/dbettin/bloody-mcp/blob/v0.2.0/docs/installation.md).
+The other packages add what a bigger server needs. Their install commands are in the SDK's [installation guide](https://github.com/dbettin/bloody-mcp/blob/v0.3.0/docs/installation.md).
 
 | Package | What it has |
 |---|---|
-| `bloody_mcp` | The protocol types, `Handler` for servers and `Client` for clients |
-| `bloody_mcp.stdio` | The stdio transport |
-| `bloody_mcp.http` | The Streamable HTTP server and client, with OAuth |
-| `bloody_mcp.ext.tasks` | Tool calls that finish later |
-| `bloody_mcp.ext.skills` | Skill folders a server offers to the client's model |
-| `bloody_mcp.ext.events` | Events by polling, push stream or webhook |
-| `bloody_mcp.ext.apps` | Tools with a user interface |
-| `bloody_mcp.ext.cards` | Server Cards and the AI Catalog, served and discovered |
-| `bloody_mcp.ext.files` | Files sent inline with a tool call, and download targets |
-| `bloody_mcp.ext.interceptors` | Validators, mutators and sinks that check or change messages |
-| `bloody_mcp.preview` | The draft 2027-03-30 revision |
+| `bloody` | The protocol types, `Handler` for servers and `Client` for clients |
+| `bloody.stdio` | The stdio transport |
+| `bloody.http` | The Streamable HTTP server and client, with OAuth |
+| `bloody.ext.tasks` | Tool calls that finish later |
+| `bloody.ext.skills` | Skill folders a server offers to the client's model |
+| `bloody.ext.events` | Events by polling, push stream or webhook |
+| `bloody.ext.apps` | Tools with a user interface |
+| `bloody.ext.cards` | Server Cards and the AI Catalog, served and discovered |
+| `bloody.ext.files` | Files sent inline with a tool call, and download targets |
+| `bloody.ext.interceptors` | Validators, mutators and sinks that check or change messages |
+| `bloody.preview` | The draft 2027-03-30 revision |

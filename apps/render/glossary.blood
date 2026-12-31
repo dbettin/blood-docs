@@ -29,7 +29,7 @@ priv fn other_meanings() -> Vec<str> {
 priv fn starts_lower(s: [u8], at: u64, p: [u8]) -> bool {
     if at + p.len() > s.len() { return false }
     for i in 0..p.len() {
-        if lower(s[at + i]) != lower(p[i]) { return false }
+        if std.text.ascii_lower(s[at + i]) != std.text.ascii_lower(p[i]) { return false }
     }
     true
 }
@@ -46,10 +46,6 @@ priv fn is_skipped(tag: [u8]) -> bool {
 /// Whether `b` joins a word: `out-of-bounds` and `--null-data` hold no glossary terms.
 priv fn joins(b: u8) -> bool {
     bloodroot.text.is_word(b) || b == '-'
-}
-
-priv fn lower(b: u8) -> u8 {
-    if b >= 'A' && b <= 'Z' { b + 32 } else { b }
 }
 
 /// `"`, `<` and `>` escaped for an attribute. `&` is already an entity in rendered text.
@@ -92,9 +88,9 @@ priv fn match_at(s: [u8], at: u64, t: Term) -> u64 {
     if t.word == "Effect" && s[at] == 'E' { return 0 }
     for i in 0..w.len() {
         let a = s[at + i]
-        if cased { if a != w[i] { return 0 } } else if lower(a) != lower(w[i]) {
+        if cased { if a != w[i] { return 0 } } else if std.text.ascii_lower(a) != std.text.ascii_lower(w[i]) {
             // "capabilities" for "Capability": the `y` becomes `ies`.
-            if i == w.len() - 1 && lower(w[i]) == 'y' && bloodroot.text.starts_at(s, at + i, b"ies") {
+            if i == w.len() - 1 && std.text.ascii_lower(w[i]) == 'y' && bloodroot.text.starts_at(s, at + i, b"ies") {
                 if at + i + 3 < s.len() && joins(s[at + i + 3]) { return 0 }
                 return i + 3
             }
@@ -134,7 +130,7 @@ pub fn link_terms(html: str, terms: [Term], own: bool) -> str {
             let e = n
             while e < close && (bloodroot.text.is_word(s[e]) || s[e] == '-') { e += 1 }
             let name = std.bytes.Bytes.with_capacity(e - n)
-            for k in n..e { name.push_byte(lower(s[k])) }
+            for k in n..e { name.push_byte(std.text.ascii_lower(s[k])) }
             if is_skipped(name.view_of()) && s[close - 1] != '/' {
                 if ending { if skip > 0 { skip -= 1 } } else { skip += 1 }
             }

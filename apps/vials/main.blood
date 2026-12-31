@@ -6,7 +6,8 @@
 /// same package replaces the earlier one. Votes are kept in RATINGS, rewritten after each one.
 ///
 /// Each client may POST at most `$RATE_LIMIT` ratings (default 30) per `$RATE_WINDOW` seconds
-/// (default 3600); past that it gets 429 with Retry-After. The client is the last address in
+/// (default 3600); past that it gets 429 with Retry-After. Every client's allowance comes back
+/// when the window ends. The client is the last address in
 /// X-Forwarded-For, which exe.dev's proxy appends, so earlier entries a visitor sends don't count.
 ///
 /// With `$BASE` set, such as `/packages`, everything above is under it (/packages/api/rate) and
@@ -20,7 +21,7 @@ priv const MCP_PATH: str = "/mcp"
 priv const ROUTE_RATE: u32 = 10
 priv const DEFAULT_LIMIT: u64 = 30
 priv const DEFAULT_WINDOW: u64 = 3600
-/// Past this many tracked clients, those whose window has ended are forgotten.
+/// At most this many clients are tracked in a window; past it, a new client waits for the next one.
 priv const MAX_TRACKED: u64 = 10000
 
 /// One person's rating of one package.
@@ -63,16 +64,41 @@ pub fn client_key(forwarded: Option<str>) -> str {
     if last == "" { "direct" } else { last }
 }
 
-/// Counts one request from `key` at `now` seconds in its fixed window. 0 when it's allowed,
-/// otherwise the seconds until the window ends. `hits` holds each client's window start and count,
-/// in a seeded map because the keys come from requests.
-pub fn take_hit(mut hits: std.SecureMap<str, (u64, u64)>, key: str, now: u64, limit: u64, window: u64) -> u64 {
-    if hits.len() > MAX_TRACKED { hits.retain({ _, v => now < v.0 + window }) }
-    let (start, n) = hits.get_cloned(key) ?? (now, 0)
-    let (start, n) = if now >= start + window { (now, 0u64) } else { (start, n) }
-    if n >= limit { return start + window - now }
-    hits.insert(key.clone(), (start, n + 1))
-    0
+/// Each client's allowance of ratings: `limit` per window of `window` seconds, all back when the
+/// window ends. The limiter's map isn't seeded and the client keys come from requests, so it holds
+/// a secret hash of each key instead.
+pub struct Throttle {
+    priv sip: std.crypto.SipKey,
+    priv buckets: ratelimit.KeyedLimiter<u64>,
+    priv window_ns: u64,
+    /// The window the buckets count, as `now / window_ns`.
+    priv current: u64,
+}
+
+pub fn Throttle.new(limit: u64, window: u64) -> Throttle needs { std.sys.Random } fails { ratelimit.Error, std.os.Errno } {
+    if window == 0 || window > std.u64.MAX / ratelimit.NS_PER_SEC { fail ratelimit.Error.InvalidConfig }
+    // A zero rate never refills a bucket; clearing them all starts the next window.
+    let buckets: ratelimit.KeyedLimiter<u64> = ratelimit.KeyedLimiter.new(ratelimit.KeyedConfig { rate: ratelimit.Rate.zero(), burst: limit, max_keys: MAX_TRACKED })?
+    Throttle { sip: std.crypto.SipKey.random()?, buckets, window_ns: window * ratelimit.NS_PER_SEC, current: 0 }
+}
+
+/// Takes one rating from `key`'s allowance at `now` nanoseconds on the monotonic clock: 0 when
+/// it's allowed, otherwise the whole seconds until the window ends.
+pub fn take_hit(mut t: Throttle, key: str, now: u64) -> u64 {
+    let w = now / t.window_ns
+    if w != t.current {
+        t.buckets.clear()
+        t.current = w
+    }
+    let left = t.window_ns - now % t.window_ns
+    let wait = (left - 1) / ratelimit.NS_PER_SEC + 1
+    let id = t.sip.hash24(std.bytes.of_str(key).view_of())
+    let decision = t.buckets.check(id, now) catch {
+        ratelimit.Error.KeyLimitReached => return wait,
+        ratelimit.Error.InvalidConfig => return wait,
+    }
+    // A used-up bucket at a zero rate answers ExceedsBurst, as does a limit of 0.
+    if decision.is_allowed() { 0 } else { wait }
 }
 
 /// Checks a rating against the packages the site lists; the error text when it's refused.
@@ -197,7 +223,7 @@ pub fn rate(body: [u8], ids: Set<str>, mut book: Map<str, u64>) -> (u16, str) {
 
 /// The site, GET /api/ratings and POST /api/rate, wrapped around the MCP endpoint, which gets
 /// /mcp and the streams it starts.
-pub layer Site(move base: str, move dist: str, move src: str, move view: source.Options, move pkgs: Map<str, source.Tree>, move store: str, move ids: Set<str>, move book: std.sync.Shared<std.sync.Mutex<Map<str, u64>>>, move hits: std.sync.Shared<std.sync.Mutex<std.SecureMap<str, (u64, u64)>>>, limit: u64, window: u64): http.Exchange needs { http.Exchange, std.sys.Fs, std.sys.Clock } {
+pub layer Site(move base: str, move dist: str, move src: str, move view: source.Options, move pkgs: Map<str, source.Tree>, move store: str, move ids: Set<str>, move book: std.sync.Shared<std.sync.Mutex<Map<str, u64>>>, move throttle: std.sync.Shared<std.sync.Mutex<Throttle>>): http.Exchange needs { http.Exchange, std.sys.Fs, std.sys.Clock } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         http.Exchange.routes(mut b)?
         b.add(.Post, "$base/api/rate", ROUTE_RATE)?
@@ -222,8 +248,8 @@ pub layer Site(move base: str, move dist: str, move src: str, move view: source.
         if path == "/api/rate" {
             if !(req.method() is .Post) { return .Reply(json_reply(405, "{\"error\":\"POST a rating\"}")) }
             let key = client_key(req.header("x-forwarded-for"))
-            let now = std.sys.Clock.now() / 1_000_000_000
-            let wait = std.sync.Shared.with_mutex(hits, { mut h => take_hit(mut h, key, now, limit, window) })
+            let now = std.sys.Clock.now()
+            let wait = std.sync.Shared.with_mutex(throttle, { mut t => take_hit(mut t, key, now) })
             if wait > 0 {
                 return .Reply(json_reply(429, "{\"error\":\"too many ratings, try again later\",\"retry_after\":$wait}").with_header("retry-after", "$wait"))
             }
@@ -294,9 +320,17 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
     // against DNS rebinding and other sites' pages. MCP_ORIGINS such as https://blooddocs.dev
     // lets this site's own pages call it.
     let mcp_options = bloody.http.Options { path: "$base$MCP_PATH", workers: 0, allowed_hosts: env_list("MCP_HOSTS"), allowed_origins: env_list("MCP_ORIGINS") }
-    let hits: std.SecureMap<str, (u64, u64)> = std.SecureMap.new() catch {
-        std.sys.IoError { kind, path } => {
-            std.sys.Stdio.eprintln("vials: no random seed for the rate limit ($kind $path)")
+    let throttle = Throttle.new(limit, window) catch {
+        ratelimit.Error.InvalidConfig => {
+            std.sys.Stdio.eprintln("vials: RATE_WINDOW must be 1 to ${std.u64.MAX / ratelimit.NS_PER_SEC} seconds")
+            return 1
+        }
+        ratelimit.Error.KeyLimitReached => {
+            std.sys.Stdio.eprintln("vials: the rate limit has no room for clients")
+            return 1
+        }
+        std.os.Errno { code } => {
+            std.sys.Stdio.eprintln("vials: no random seed for the rate limit (errno $code)")
             return 1
         }
     }
@@ -317,7 +351,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
             bloody.http.Listeners.Local,
             bloody.http.Runner.Pool,
             bloody.http.Endpoint(mcp_options),
-            Site(base.clone(), move dist, move src, source.Options { prefix: "$base/src/", shell: move shell, title_suffix: " · Blood Vials" }, move pkgs, move store, move ids, std.sync.Shared.new_mutex(move book), std.sync.Shared.new_mutex(move hits), limit, window) } {
+            Site(base.clone(), move dist, move src, source.Options { prefix: "$base/src/", shell: move shell, title_suffix: " · Blood Vials" }, move pkgs, move store, move ids, std.sync.Shared.new_mutex(move book), std.sync.Shared.new_mutex(move throttle)) } {
             try {
                 let (srv, handle) = http.BoundServer.bind(config)?
                 handle.release()

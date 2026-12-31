@@ -85,7 +85,7 @@ pub fn byte_range(header: str, size: u64) -> Option<(u64, u64)> {
 
 priv fn whole_number(digits: str) -> Option<u64> {
     if digits.is_empty() { return .None }
-    for i in 0..digits.len() { if !is_digit(digits.byte(i)) { return .None } }
+    for i in 0..digits.len() { if !std.text.is_ascii_digit(digits.byte(i)) { return .None } }
     let n = std.num.parse_u64(digits) catch {
         std.Malformed { .. } => return .None,
         std.Overflow { .. } => return .None,
@@ -164,7 +164,7 @@ pub fn strip_namespace(code: str) -> str {
     }
     for s in starts {
         let j = s
-        while j < n && is_space(code.byte(j)) { j += 1 }
+        while j < n && std.bytes.is_space(code.byte(j)) { j += 1 }
         if !code[j..n].starts_with("namespace ") { continue }
         let k = j + 10
         let name_start = k
@@ -173,7 +173,7 @@ pub fn strip_namespace(code: str) -> str {
         if k < n && code.byte(k) == ';' { k += 1 }
         let e = k
         let last_nl: Option<u64> = .None
-        while e < n && is_space(code.byte(e)) {
+        while e < n && std.bytes.is_space(code.byte(e)) {
             if code.byte(e) == '\n' { last_nl = .Some(e) }
             e += 1
         }
@@ -185,11 +185,7 @@ pub fn strip_namespace(code: str) -> str {
     code.clone()
 }
 
-priv fn is_space(c: u8) -> bool { c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 0x0b || c == 0x0c }
-
-priv fn is_digit(c: u8) -> bool { c >= '0' && c <= '9' }
-
-priv fn is_word(c: u8) -> bool { is_digit(c) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '.' }
+priv fn is_word(c: u8) -> bool { std.text.is_ascii_alnum(c) || c == '_' || c == '.' }
 
 /// `n - 2`, at least 1, for a run of digits; the digits unchanged if they don't fit a u64.
 priv fn shift_line(digits: str) -> str {
@@ -200,26 +196,13 @@ priv fn shift_line(digits: str) -> str {
     if n < 3 { "1" } else { "${n - 2}" }
 }
 
-/// The compiler's log with colours removed and line numbers moved back by the two lines the
-/// server adds, as the JS does.
+/// The compiler's log with terminal control sequences removed and line numbers moved back by
+/// the two lines the server adds.
 pub fn clean_log(raw: str) -> str {
-    let plain = ""
-    let n = raw.len()
-    let i: u64 = 0
-    while i < n {
-        if raw.byte(i) == 0x1b && i + 1 < n && raw.byte(i + 1) == '[' {
-            let j = i + 2
-            while j < n && (is_digit(raw.byte(j)) || raw.byte(j) == ';') { j += 1 }
-            if j < n && raw.byte(j) == 'm' {
-                i = j + 1
-                continue
-            }
-        }
-        let to = i + 1
-        while to < n && !raw.is_char_boundary(to) { to += 1 }
-        plain.push(raw[i..to])
-        i = to
-    }
+    let stripped = std.bytes.Bytes.with_capacity(raw.len())
+    let pending: ansi.Pending = ansi.Pending.None
+    ansi.strip_into(raw, mut pending, .All, mut stripped)
+    let plain = std.text.from_utf8_lossy(stripped.view_of())
     let marked = ""
     let key = "main.blood:"
     let rest: u64 = 0
@@ -227,7 +210,7 @@ pub fn clean_log(raw: str) -> str {
         let at = plain.find_from(key, rest) catch { NotFound => break }
         let d = at + key.len()
         let e = d
-        while e < plain.len() && is_digit(plain.byte(e)) { e += 1 }
+        while e < plain.len() && std.text.is_ascii_digit(plain.byte(e)) { e += 1 }
         marked.push(plain[rest..d])
         if e > d { marked.push(shift_line(plain[d..e].clone())) }
         rest = e
@@ -236,9 +219,9 @@ pub fn clean_log(raw: str) -> str {
     let lines: Vec<str> = []
     for line in marked.split("\n") {
         let j: u64 = 0
-        while j < line.len() && is_space(line.byte(j)) { j += 1 }
+        while j < line.len() && std.bytes.is_space(line.byte(j)) { j += 1 }
         let e = j
-        while e < line.len() && is_digit(line.byte(e)) { e += 1 }
+        while e < line.len() && std.text.is_ascii_digit(line.byte(e)) { e += 1 }
         if e > j && line[e..line.len()].starts_with(" |") {
             lines.push("${line[0..j]}${shift_line(line[j..e].clone())}${line[e..line.len()]}")
         } else {
