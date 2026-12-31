@@ -829,10 +829,17 @@ figure.code .local, .code-key .local { margin-left: auto; font: 12px var(--mono)
 .run-bar a { margin-left: auto; color: var(--red-ink); white-space: nowrap; }
 .run-bar button { min-height: 24px; margin: -4px -6px; background: none; border: 0; padding: 4px 6px; color: var(--ink-3); font: inherit; cursor: pointer; }
 .run-bar button:hover { color: var(--ink); }
-@media (max-width: 420px) { .run-status { flex-basis: 100%; } }
+@media (max-width: 420px) { .run-status { flex: 1 1 calc(100% - 40px); } }
 figure.code .run-out { padding: 2px 18px 14px; max-height: 340px; overflow: auto; font-size: 13px; white-space: pre-wrap; }
 figure.code .run-out:empty { display: none; }
 .run-box.bad .run-status { color: var(--red-ink); }
+.run-hemo { flex: none; width: 24px; height: 24px; margin: -6px -8px -6px -2px; }
+.run-hemo:empty { display: none; }
+.run-hemo img { display: block; width: 100%; height: 100%; }
+/* Hemo-chan spins while the sample compiles. With reduced motion she tilts and stays still. */
+.run-box.compiling .run-hemo img { transform-origin: 50% 62%; animation: run-spin .8s linear infinite; }
+@keyframes run-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .run-box.compiling .run-hemo img { animation: none; transform: rotate(-12deg); } }
 
 /* A page in parts, one tab each. The first part shows until the script has made the tabs. */
 html.js article:not(.tabbed) .pane ~ .pane { display: none; }

@@ -57,7 +57,8 @@ function replay(c, cmds, len, dress) {
 // Returns { tap, look, mouth, wear }. tap() makes her react. look({ x, y, near }) has her watch a
 // point, in pixels from her middle, instead of the mouse, until look(null). mouth(open) opens
 // her mouth in a round "o", from 0 to 1. wear(dress) dresses her, as replay() says, until
-// wear(null). Rejects if the rig can't load.
+// wear(null). Once she's drawn, `slot` sends a "hemo" event that bubbles up, with the same
+// object as its detail. Rejects if the rig can't load.
 // `wasm` is hemo.wasm's address. The pages pass the copy with its hash in the name, which
 // browsers keep; without it the plain file beside this one is used.
 export async function mount(slot, wasm = new URL('hemo.wasm', import.meta.url)) {
@@ -108,5 +109,8 @@ export async function mount(slot, wasm = new URL('hemo.wasm', import.meta.url)) 
     replay(c, new Float32Array(rig.memory.buffer, rig.blood_hemo_cmd_ptr() >>> 0, len), len, dress)
   }
   requestAnimationFrame(frame)
-  return { tap, look, mouth, wear }
+  // A page can dress every Hemo-chan in it, even ones it didn't mount, by listening for this.
+  const her = { tap, look, mouth, wear }
+  slot.dispatchEvent(new CustomEvent('hemo', { bubbles: true, detail: her }))
+  return her
 }

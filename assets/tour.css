@@ -45,6 +45,11 @@
 .lt-body { width: 100%; height: 100%; transform-origin: 50% 88%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 .lt-body canvas { display: block; width: 100%; height: 100%; }
 .lt-mascot.busy .lt-body { animation: lt-wobble .45s ease-in-out infinite; }
+/* In the Lab she spins while the program compiles. With reduced motion she stands still, tilted
+   to one side as if she's thinking, and the status beside "output" says "compiling…". */
+.play-floor .lt-mascot.busy .lt-body { transform-origin: 50% 62%; animation: lt-spin .8s linear infinite; }
+@keyframes lt-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .play-floor .lt-mascot.busy .lt-body { transform: rotate(-12deg); } }
 @keyframes lt-wobble { 0%, 100% { transform: rotate(-9deg) scale(1.03, .97); } 50% { transform: rotate(9deg) scale(.97, 1.03); } }
 .lt-mascot.sad .lt-body { transform: scale(1.12, .78) rotate(-4deg); }
 .lt-splash { position: absolute; left: 50%; bottom: 8px; }

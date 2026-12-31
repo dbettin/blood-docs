@@ -64,6 +64,8 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   if (location.hash.startsWith('#tour=')) { location.replace(`tour/#${location.hash.slice(6)}`); return }
 
   S.theme($('play-theme'))
+  // Every Hemo-chan in the Lab wears the lab coat, including the one in the top bar.
+  document.addEventListener('hemo', (e) => e.detail.wear(S.coat))
 
   // Everything stays in this browser. `play` is the program that's open, unsaved edits by key and
   // the last programs a docs page and a shared link sent. `play-saved` is the saved programs, newest

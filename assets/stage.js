@@ -16,6 +16,50 @@ window.BloodStage = (() => {
     })
   }
 
+  // In the Lab Hemo-chan wears a white lab coat, painted on her body and arms inside her outline
+  // so that it moves with her: hemo.js calls this with `part` 0 and 1 for her arms and 2 for her
+  // body, whose front runs from 0 to 100 across. Her face is drawn over it: her eyes sit near
+  // y 54, and her cheeks span about y 58 to 65 around x 30 and 70. Its front edges run down
+  // beside her cheeks and meet just under her mouth, so her face stays on red. It has lapels, a
+  // stethoscope, buttons and white sleeves with cuffs.
+  function coat(c, part) {
+    const ink = '#1a1012', white = '#fbfcfd', light = '#e2e6eb'
+    const line = (w) => { c.strokeStyle = ink; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.stroke() }
+    if (part < 2) {
+      // Her arm runs from her shoulder near y -2 to her hand near y 15.
+      c.fillStyle = white; c.fillRect(-12, -6, 24, 18)
+      c.fillStyle = light; c.fillRect(-12, 8.4, 24, 3.6)
+      c.beginPath(); c.moveTo(-12, 8.4); c.lineTo(12, 8.4); c.moveTo(-12, 12); c.lineTo(12, 12); line(1)
+      return
+    }
+    // The front edge of the left panel, from her shoulder to the middle; `x` mirrors it for the right.
+    const edge = (x) => { c.moveTo(x(19), 38); c.bezierCurveTo(x(17), 62, x(22), 70, x(49), 71) }
+    const left = (v) => v, right = (v) => 100 - v
+    const panels = () => {
+      c.beginPath()
+      for (const x of [left, right]) { c.moveTo(x(-10), 36); c.lineTo(x(19), 38); c.bezierCurveTo(x(17), 62, x(22), 70, x(49), 71); c.lineTo(x(49), 112); c.lineTo(x(-10), 112); c.closePath() }
+    }
+    const shade = c.createLinearGradient(0, 0, 100, 0)
+    shade.addColorStop(0, '#d3d9e0'); shade.addColorStop(.2, white); shade.addColorStop(.8, white); shade.addColorStop(1, '#d3d9e0')
+    panels(); c.fillStyle = shade; c.fill()
+    // A stethoscope around her neck, passing below her cheeks, its ends under the lapels.
+    const tube = (path) => { path(); line(4); path(); c.strokeStyle = '#4a515c'; c.lineWidth = 2.2; c.stroke() }
+    tube(() => { c.beginPath(); c.moveTo(14, 44); c.bezierCurveTo(12, 86, 88, 86, 86, 44) })
+    // Lapels: a light band folded back along each front edge, with a crease line.
+    c.save(); panels(); c.clip()
+    c.beginPath(); edge(left); edge(right); line(10.4)
+    c.beginPath(); edge(left); edge(right); c.strokeStyle = light; c.lineWidth = 8; c.stroke()
+    c.restore()
+    panels(); line(1.3)
+    // The stethoscope's tube hangs from the loop beside the buttons to a silver chest piece.
+    tube(() => { c.beginPath(); c.moveTo(39, 74.2); c.quadraticCurveTo(38.4, 77, 37.8, 79.2) })
+    c.beginPath(); c.arc(37.6, 83, 4, 0, Math.PI * 2); c.fillStyle = '#c9ced6'; c.fill(); line(1.2)
+    c.beginPath(); c.arc(37.6, 83, 1.9, 0, Math.PI * 2); c.fillStyle = '#eef1f4'; c.fill(); line(.8)
+    // Buttons down the left front edge.
+    c.fillStyle = ink
+    for (const y of [76, 83, 90]) { c.beginPath(); c.arc(45.6, y, 1.4, 0, Math.PI * 2); c.fill() }
+  }
+
   // Hemo-chan in `root`, an .lt-mascot. mood() takes 'busy', 'happy', 'sad' or ''.
   function mascot(root) {
     root.innerHTML = '<div class="lt-hop"><div class="lt-body"></div></div><div class="lt-splash"></div>'
@@ -133,7 +177,7 @@ window.BloodStage = (() => {
       }
       // R.run hands the bytes to the worker, which leaves this copy empty.
       const kb = (b.wasm.byteLength / 1024).toFixed(1)
-      status.textContent = 'running…'
+      status.textContent = 'running…'; mood('')
       const r = await R.run(b.wasm, (s) => { if (id === runId) type.push(s) })
       if (id !== runId) return
       await type.done()
@@ -148,5 +192,5 @@ window.BloodStage = (() => {
     return { ed, go, stop, clear }
   }
 
-  return { still, theme, mascot, dialog, menu, program }
+  return { still, theme, coat, mascot, dialog, menu, program }
 })()
