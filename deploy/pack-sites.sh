@@ -7,7 +7,7 @@
 set -eu
 out=$(cd "$(dirname "${1:-sites.tar.xz}")" && pwd)/$(basename "${1:-sites.tar.xz}")
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
-git clone -q https://github.com/dbettin/bloodroot "$dir/bloodroot"
+git clone -q https://github.com/dbettin/blood-root "$dir/bloodroot"
 git -C "$dir/bloodroot" checkout -q "${BLOODROOT_REF:-main}"
 (cd "$dir/bloodroot" && blood pkg fetch >/dev/null && blood build bloodroot.cli.main -o "$dir/bloodroot-bin" >/dev/null)
 git clone -q https://github.com/dbettin/bloody-mcp "$dir/bloody-mcp"

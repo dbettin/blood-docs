@@ -2,4 +2,4 @@
 # The hourly job clones each at the commit the scan read and runs `blood map` on it, which the
 # scan alone never does. To add yours, open a pull request with a line here.
 dbettin/bloody-mcp
-dbettin/bloodroot
+dbettin/blood-root

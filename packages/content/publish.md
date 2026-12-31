@@ -41,7 +41,7 @@ The index makes these pages only for repositories listed in [`packages/data/api-
 You can see the same pages before that, on your own machine, with the [`bloodroot`](https://bloodroot.blooddocs.dev) command:
 
 ```sh
-git clone https://github.com/dbettin/bloodroot && cd bloodroot
+git clone https://github.com/dbettin/blood-root && cd blood-root
 blood pkg fetch && blood build bloodroot.cli.main -o bloodroot
 ./bloodroot ../mylib     # writes ../mylib/docs/api/; open index.html in it
 ```

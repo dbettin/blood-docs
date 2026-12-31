@@ -15,7 +15,7 @@
   <img alt="Unofficial" src="https://img.shields.io/badge/unofficial-not%20affiliated-444">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444"></a>
   <a href="https://lab.blooddocs.dev/#z=VY9LS8NAFIX38ysOoYsEakxL7KKYFAQXrhU3KpLHTDsQ75R5aMow_12SNLXe5b3fuYfv6GoYq11j8aLUg9zDg7ZwmxyBMUE4VN03j6dVgptyPIlKdgZ-jgR4BgBSgFBilWXwI3P1EwFhhAi3WLPA2NHVEISvSlKcgDhvh5fGtqk5mfTZtlIhXKrm_ZN61FrpS2fHLXqzxStv7t0mL1HgbZUtcZdlS-TrjxESSqOHJPTmHJujnSSOAlaf4BEt_KTbJ7sQIaCpbHP485w0inIAKUAaWKVQy310dhvmn0D6o6Xln8rZOFoMXe8UJbuRDSywXw&n=Typed%20failures&run" title="Run a program with a typed failure in the Blood Lab"><img alt="Lab results" src="https://blooddocs.dev/assets/lab-badge.svg"></a>
-  <a href="https://bloodroot.blooddocs.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dbettin/bloodroot/main/docs/assets/made-with-bloodroot-dark.svg"><img src="https://raw.githubusercontent.com/dbettin/bloodroot/main/docs/assets/made-with-bloodroot.svg" height="32" alt="Made with Bloodroot"></picture></a>
+  <a href="https://bloodroot.blooddocs.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dbettin/blood-root/main/docs/assets/made-with-bloodroot-dark.svg"><img src="https://raw.githubusercontent.com/dbettin/blood-root/main/docs/assets/made-with-bloodroot.svg" height="32" alt="Made with Bloodroot"></picture></a>
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@ blood run server.main -- site 4321 dist # serve the site, the Lab and MCP
 | `apps/upgrade` | Looks for a new Blood release and updates the site for it |
 | `apps/server` | The web server, the Lab's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
 
-The API reference pages, the Markdown renderer and the code highlighting come from [Bloodroot](https://bloodroot.blooddocs.dev), which has [its own repository](https://github.com/dbettin/bloodroot).
+The API reference pages, the Markdown renderer and the code highlighting come from [Bloodroot](https://bloodroot.blooddocs.dev), which has [its own repository](https://github.com/dbettin/blood-root).
 
 Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `chrome.frame` draws the top bar, sidebar and footer with its views, and its `web.build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `chrome.render` and `bloodroot`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
 
