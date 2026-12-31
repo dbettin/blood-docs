@@ -303,11 +303,22 @@ priv fn fetch_play_deps(state: str, version: str) needs { std.sys.Fs, std.sys.Pr
     say("fetched ${docslib.PLAY_DEPS.len()} packages for the playground")
 }
 
+/// The capability, such as `.Fs`, that `blood check` says a package needs and wasn't granted, from
+/// its output. The Lab grants a fixed set, so that failure won't go away on its own.
+pub fn sandbox_refusal(out: str) -> Option<str> {
+    if !out.contains("rejected service_wiring") || !out.contains("was not granted") { return .None }
+    let parts = out.split("` (`")
+    if parts.len() < 2 { return .None }
+    .Some(parts[1].split("`)")[0].clone())
+}
+
 /// Downloads the community packages a playground program may add, from the list the package site
 /// serves at the URL in `$PLAY_PACKAGES`, and builds an empty program with each, as
 /// `fetch_play_deps` does for Blood's own. The ones that built go into state/play-packages.json,
 /// which the server offers, so it never offers one it can't build offline. Each is fetched once
-/// per release and commit; one that fails is logged and tried again next run.
+/// per release and commit; one that fails is logged and tried again next run. One that needs a
+/// capability the Lab doesn't give, such as `.Fs`, fails the same way every time, so it goes into
+/// state/play-refused instead, is logged once and isn't tried again until its commit changes.
 priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let url = std.sys.Env.var("PLAY_PACKAGES") ?? ""
     if url == "" { return }
@@ -319,6 +330,9 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
     }
     let done_file = std.path.join(state, "play-packages")
     let done = text_or_empty(done_file).lines()
+    let refused_file = std.path.join(state, "play-refused")
+    let refused = text_or_empty(refused_file).lines()
+    let still_refused: Vec<str> = []
     let kept: Vec<str> = []
     let ready: Vec<docslib.PlayPackage> = []
     let dir = std.path.join(state, "play-fetch")
@@ -326,6 +340,10 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
     for p in list.packages {
         let key = "$version ${p.name} ${p.rev}"
         let ok = done.contains(key)
+        if !ok && refused.contains(key) {
+            still_refused.push(key)
+            continue
+        }
         if !ok {
             empty_dir(dir)?
             std.sys.write_text(std.path.join(dir, "package.blood"), docslib.play_manifest([p.name.clone()], list.packages))?
@@ -336,7 +354,12 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
                 for a in step.split(" ") { argv.push(a.clone()) }
                 let r = run_in(dir, argv, [("NO_COLOR", "1")], 15)
                 if !r.ok {
-                    say("examples that use ${p.name} can't run yet: `blood $step` failed: ${"${r.out}${r.err}".trim()}")
+                    if sandbox_refusal("${r.out}${r.err}") is .Some(cap) {
+                        say("${p.name} isn't offered in the Lab: it needs `$cap`, which the Lab's sandbox doesn't give")
+                        still_refused.push(key.clone())
+                    } else {
+                        say("examples that use ${p.name} can't run yet: `blood $step` failed: ${"${r.out}${r.err}".trim()}")
+                    }
                     ok = false
                     break
                 }
@@ -350,6 +373,7 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
     }
     if std.sys.Fs.exists(dir)? { std.sys.Fs.remove_tree(dir)? }
     std.sys.write_text(done_file, if kept.is_empty() { "" } else { "${std.text.join(kept, "\n")}\n" })?
+    std.sys.write_text(refused_file, if still_refused.is_empty() { "" } else { "${std.text.join(still_refused, "\n")}\n" })?
     std.sys.write_text(std.path.join(state, "play-packages.json"), std.json.encode(docslib.PlayPackages { packages: ready }))?
 }
 
