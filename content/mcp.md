@@ -207,6 +207,15 @@ The API tools cover community packages whose repositories are listed for an API 
 claude mcp add --transport http blood-packages https://mcp.blooddocs.dev/packages/mcp
 ```
 
+## Docs sites made with hemopedia
+
+Each docs site [hemopedia](hemopedia.md) makes here has its own server at `/docs/mcp`, with tools that search that project's guides and API and read its pages and items. Each site's MCP page says how to add it:
+
+| Site | Server |
+|---|---|
+| [Bloody MCP](https://mcp.blooddocs.dev/mcp.html) | `https://mcp.blooddocs.dev/docs/mcp` |
+| [hemopedia](https://hemopedia.blooddocs.dev/mcp.html) | `https://hemopedia.blooddocs.dev/docs/mcp` |
+
 ## Build your own server
 
 Both servers are written in Blood with [Bloody MCP](https://github.com/dbettin/bloody-mcp), an MIT-licensed SDK for MCP servers and clients. It's a community project, unaffiliated with the Blood team. It passes the official conformance suite for MCP 2026-07-28 and serves over stdio or Streamable HTTP, with OAuth 2.1 on both sides.

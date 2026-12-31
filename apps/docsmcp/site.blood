@@ -560,9 +560,10 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
 
 priv const ROUTE_BUILD: u32 = 1
 priv const ROUTE_MCP: u32 = 3
+priv const ROUTE_SITE_MCP: u32 = 4
 
-/// Runs on the reactor thread: every request except POST /api/build and POST to `mcp_path`,
-/// which go to the workers so a compile never holds up the site. Wraps the MCP endpoint (the
+/// Runs on the reactor thread: every request except POST /api/build and POST to `mcp_path` or
+/// to a hemopedia site's `docsmcp.SITE_MCP_PATH`, which go to the workers so a compile never holds up the site. Wraps the MCP endpoint (the
 /// `http.Exchange` beneath it), which answers the other methods on `mcp_path`. (The package
 /// answers 400 before this for targets it refuses, such as a `%2F` or a malformed `%` escape in
 /// the path.)
@@ -570,6 +571,7 @@ pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, st
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         // Not the endpoint's own routes: its POST route would run tools on the reactor thread.
         b.add_with_plan(.Post, mcp_path, ROUTE_MCP, http.BodyPlan.Worker { max_bytes: .Some(MAX_BODY) })?
+        b.add_with_plan(.Post, docsmcp.SITE_MCP_PATH, ROUTE_SITE_MCP, http.BodyPlan.Worker { max_bytes: .Some(MAX_BODY) })?
         b.add_with_plan(.Post, "/api/build", ROUTE_BUILD, http.BodyPlan.Worker { max_bytes: .Some(MAX_BODY) })?
     }
 
@@ -580,6 +582,15 @@ pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, st
                 return .Reply(http.Response.text(302, "").with_header("location", "${mcp_path}.html"))
             }
             return http.Exchange.handle(meta, mut req, body)
+        }
+        // A hemopedia site's MCP server takes only POSTs, which go to a worker; in a browser it's the
+        // site's MCP page.
+        if std.text.from_utf8_lossy(req.path()) == docsmcp.SITE_MCP_PATH {
+            if for_host(req.header("host") ?? "", "", folders) == "" { return .Reply(not_found()) }
+            if req.method() == .Get && (req.header("accept") ?? "").contains("text/html") {
+                return .Reply(http.Response.text(302, "").with_header("location", "/mcp.html"))
+            }
+            return .Reply(http.Response.text(405, "Method Not Allowed\n").with_header("allow", "POST"))
         }
         .Reply(static_response(dist, req, homes, folders, moves))
     }
@@ -603,11 +614,13 @@ pub fn mcp_response(req: http.Request, options: bloody_mcp.http.Options) -> http
     bloody_mcp.http.answer(req.body_bytes(), headers, options).response()
 }
 
-/// Runs on the workers: playground builds and MCP requests. `Builder` keeps the builds one at a
-/// time, so MCP searches and reads go on while a program compiles.
-pub layer PlayBuilds(move dist: str, move mcp: bloody_mcp.http.Options): http.WorkerHandler needs { std.sys.Fs, Builder, bloody_mcp.Handler } {
+/// Runs on the workers: playground builds and MCP requests, the docs' and each hemopedia site's in
+/// `sites`. `Builder` keeps the builds one at a time, so MCP searches and reads go on while a
+/// program compiles.
+pub layer PlayBuilds(move dist: str, move mcp: bloody_mcp.http.Options, move sites: Vec<docsmcp.Site>): http.WorkerHandler needs { std.sys.Fs, Builder, bloody_mcp.Handler } {
     fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
         if req.route_id() == ROUTE_MCP { return .Reply(mcp_response(req, mcp)) }
+        if req.route_id() == ROUTE_SITE_MCP { return .Reply(docsmcp.site_mcp_response(req, sites)) }
         // Builds only for the exact URL; with a query it looks for a file.
         if !req.query().is_empty() { return .Reply(static_response(dist, req, [], [], [])) }
         .Reply(build_response(req.body_bytes(), req.header("x-blood-deps") ?? ""))

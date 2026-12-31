@@ -7,17 +7,15 @@
 /// `$DOCS_HOSTS` lists the host names clients reach a public server by, separated by commas; `/mcp`
 /// refuses any other name except loopback ones. `$TOUR_HOSTS` lists host names, such as
 /// `tour.example.com`, whose home page is the tour instead of the docs; `$PLAY_HOSTS` gets the
-/// playground and `$HEMOPEDIA_HOSTS` the hemopedia page. Names in `$SDK_HOSTS` serve the Bloody MCP SDK's docs site from the folder
-/// `$SDK_DIR`, and the docs' files it lacks; without `$SDK_DIR`, their home page goes to the SDK's
-/// API docs on the package site. `/mcp` and `/packages/` stay the same on every name.
+/// playground. `$SITES` pairs host names with docs sites hemopedia wrote, such as
+/// `mcp.example.com=/opt/sdk-docs`: that name serves the folder, the docs' files it lacks, and the
+/// site's own MCP server at /docs/mcp. `/mcp` and `/packages/` stay the same on every name.
 /// `$MOVED_HOSTS` redirects old names to new ones, such as `play.example.com=lab.example.com`. `$PACKAGES_PORT` is the
 /// local port of the package site, which `site` then serves at /packages/. `$PORT` wins over the PORT argument (default
 /// 8000); DIST defaults to `dist`. HTTP listens on every interface.
 namespace docsmcp
 
 pub const DEFAULT_PORT: u16 = 8000
-/// The Bloody MCP SDK's docs on the package site.
-pub const SDK_HOME: str = "/packages/gh/dbettin/bloody-mcp/pkg/bloody_mcp.html"
 priv const USAGE: str = "usage: docsmcp stdio [DIST] | docsmcp http [PORT [DIST]] | docsmcp site [PORT [DIST]]"
 
 /// The port from `$PORT`, else `arg`, else DEFAULT_PORT; `.None` when it isn't a port number.
@@ -39,28 +37,17 @@ pub fn hosts_of(list: str) -> Vec<str> {
     out
 }
 
-/// The home pages of the host names in `$TOUR_HOSTS`, `$PLAY_HOSTS`, `$HEMOPEDIA_HOSTS` and
-/// `$SDK_HOSTS`. The SDK's names get the SDK's API docs on the package site only while there's no
-/// `$SDK_DIR`.
-pub fn homes_of(tour: str, play: str, hemopedia: str, sdk: str, sdk_dir: str) -> Vec<(str, str)> {
+/// The home pages of the host names in `$TOUR_HOSTS` and `$PLAY_HOSTS`.
+pub fn homes_of(tour: str, play: str) -> Vec<(str, str)> {
     let out: Vec<(str, str)> = []
     for h in hosts_of(tour) { out.push((h.clone(), "/tour/index.html")) }
     for h in hosts_of(play) { out.push((h.clone(), site.LAB_PAGE)) }
-    for h in hosts_of(hemopedia) { out.push((h.clone(), "/hemopedia.html")) }
-    if sdk_dir.trim() == "" { for h in hosts_of(sdk) { out.push((h.clone(), SDK_HOME)) } }
     out
 }
 
-/// The names in `$SDK_HOSTS` paired with `$SDK_DIR`, the SDK's own docs site, when there is one.
-pub fn folders_of(sdk: str, sdk_dir: str) -> Vec<(str, str)> {
-    let out: Vec<(str, str)> = []
-    if sdk_dir.trim() == "" { return out }
-    for h in hosts_of(sdk) { out.push((h.clone(), sdk_dir.trim())) }
-    out
-}
-
-/// The pairs in `$MOVED_HOSTS`, such as `play.example.com=lab.example.com`, separated by commas:
-/// every request to the first name goes to the same path on the second.
+/// The pairs in a list such as `$MOVED_HOSTS`, `play.example.com=lab.example.com` separated by
+/// commas: there every request to the first name goes to the same path on the second, and in
+/// `$SITES` the first name serves the folder that is the second.
 pub fn moves_of(list: str) -> Vec<(str, str)> {
     let out: Vec<(str, str)> = []
     for pair in hosts_of(list) {
@@ -115,11 +102,11 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub
             return 1
         },
     }
-    let sdk_hosts = std.sys.Env.var("SDK_HOSTS") ?? ""
-    let sdk_dir = std.sys.Env.var("SDK_DIR") ?? ""
+    let sites = load_sites(moves_of(std.sys.Env.var("SITES") ?? ""))
     let fault: str = if mode == "site" {
         std.sys.Stdio.eprintln("docsmcp: serving $dist on :$port (all interfaces), MCP at /mcp with ${docs.pages.len()} pages")
-        serve_site(move docs, port, hosts, homes_of(std.sys.Env.var("TOUR_HOSTS") ?? "", std.sys.Env.var("PLAY_HOSTS") ?? "", std.sys.Env.var("HEMOPEDIA_HOSTS") ?? "", sdk_hosts, sdk_dir), folders_of(sdk_hosts, sdk_dir), moves_of(std.sys.Env.var("MOVED_HOSTS") ?? ""), dist.clone(), site.play_from_env(), pkgs_port)
+        for s in sites { std.sys.Stdio.eprintln("docsmcp: ${s.host} serves ${s.dir}, MCP at $SITE_MCP_PATH with ${s.api.pages.len()} pages") }
+        serve_site(move docs, port, hosts, homes_of(std.sys.Env.var("TOUR_HOSTS") ?? "", std.sys.Env.var("PLAY_HOSTS") ?? ""), move sites, moves_of(std.sys.Env.var("MOVED_HOSTS") ?? ""), dist.clone(), site.play_from_env(), pkgs_port)
     } else {
         try {
             if networked {
