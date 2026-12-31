@@ -17,7 +17,7 @@ priv const STD_DESC: str = "Looks up Blood standard library items by name and re
 priv const RUN_DESC: str = "Compiles a Blood program with the docs' Blood release and runs it, as the Lab on the docs site does. Send a whole file: a `pub fn main()`, or `test` blocks, which run in order. The program may print with std.sys.Stdio; it gets no files, network, clock, threads or C code, at most 128 MB of memory and 5 seconds. Returns status (ok, exit, compile_error, timeout, output_limit, trap, unavailable), exit_code, stdout and stderr (64 KB each at most), and the compiler's errors when it doesn't compile, with line numbers in your code. `packages` adds up to 4 of Blood's own packages, such as \"csv\" or \"toml\", or community packages Vials, the Blood package browser, offers to the Lab, such as \"bloody\"."
 priv const LESSONS_DESC: str = "Lists the lessons of the tour of Blood in order, by part: number, id and title. Each lesson is a few paragraphs and a short program. Deep dives, numbered like 10.1, follow the main lesson they go further on."
 priv const LESSON_DESC: str = "Returns one tour lesson as Markdown: its text, its program, what the program prints, and the docs pages to read next. `lesson` is its id (\"ownership\") or number (\"13\"). The text often suggests a change to make; try it with run_lesson."
-priv const SOURCE_DESC: str = "Shows the source behind a page of the docs site: the files of github.com/dbettin/blood-docs that make it, such as its Markdown, the Blood code that builds or serves it and its scripts, with a GitHub link for each. Pass `page` for the list: a slug from list_pages, \"home\", \"tour\", \"playground\", or a page of Vials, the Blood package browser (\"packages/home\", \"packages/package\", \"packages/src\"). This MCP server's own code is under \"mcp\". Pass `path`, a file from a list such as \"apps/server/sdk.blood\", for its text. The site's View source button shows the same files."
+priv const SOURCE_DESC: str = "Shows the source behind a page of the docs site: the files of github.com/dbettin/blood-docs that make it, such as its Markdown, the Blood code that builds or serves it and its scripts, with a GitHub link for each. Pass `page` for the list: a slug from list_pages, \"home\", \"tour\" or \"playground\". This MCP server's own code is under \"mcp\". Pass `path`, a file from a list such as \"apps/server/sdk.blood\", for its text. The site's View source button shows the same files."
 priv const RUN_LESSON_DESC: str = "Runs a tour lesson's program, as run_code does, and says whether its output matches what the lesson expects. Pass `code` to run your own version of the lesson's program instead, such as the change its text suggests."
 
 @derive(std.Json, bloody.Args)
@@ -56,7 +56,7 @@ priv struct RunArgs {
 
 @derive(std.Json, bloody.Args)
 priv struct SourceArgs {
-    /// The page, e.g. "mcp", "effects", "home", "tour" or "packages/package". Empty when `path` is given.
+    /// The page, e.g. "mcp", "effects", "home" or "tour". Empty when `path` is given.
     page: str = ""
     /// A file the page's list names, e.g. "apps/server/sdk.blood". Empty for the list.
     path: str = ""
@@ -355,7 +355,7 @@ pub layer DocsServer(move docs: Docs): bloody.Handler needs { site.Builder } {
                     return bloody.Tool.Result.text("$head${fenced(ext, text)}")
                 }
                 let .Some(p) = source_page(docs, args.page) else {
-                    return bloody.Tool.Result.error("no page '${args.page}'. Pass a slug from list_pages, \"home\", \"tour\", \"playground\" or \"packages/package\".")
+                    return bloody.Tool.Result.error("no page '${args.page}'. Pass a slug from list_pages, \"home\", \"tour\", \"playground\".")
                 }
                 both(sources_markdown(p), p)
             },

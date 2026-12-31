@@ -1,6 +1,6 @@
 namespace extract
 
-// Vials' reference in packages/gen/pkg/, from a checkout of the Blood repository at
+// Vials' reference in gen/pkg/, from a checkout of the Blood repository at
 // a release's tag: one page per folder of pkg/, with the README of each package in it and every
 // public item, each with its example from examples/pkg/ when it has one.
 
@@ -109,7 +109,7 @@ pub fn link_target(target: str, dir: str, tag: str) -> str {
     "$REPO/$kind/$tag/$path$hash"
 }
 
-/// Writes packages/gen/pkg/ under the repository `root` from the checkout `repo` of Blood's
+/// Writes gen/pkg/ under the repository `root` from the checkout `repo` of Blood's
 /// repository at the tag of the `blood` that runs; returns the summary line.
 pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, bloodroot.gen.Failed } {
     let version = bloodroot.gen.trim(bloodroot.gen.run_blood(["--version"], repo, true)?).split(" (")[0].replace("blood ", "")
@@ -126,7 +126,7 @@ pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Pro
     }
     let g = bloodroot.gen.group(bloodroot.gen.add_members(all, repo)?, { x => area_page("pkg", x) }, reference.std_links(root)?)
     let abouts = package_abouts(std.sys.Fs.read_text(std.path.join(repo, "pkg/README.md"))?)
-    let out = std.path.join(root, "packages/gen/pkg")
+    let out = std.path.join(root, "gen/pkg")
     let lines: Map<str, u64> = Map.new()
     bloodroot.gen.add_tree(mut lines, repo, "pkg")?
     let src = bloodroot.gen.Source { repo: REPO, rev: tag.clone(), lines }
@@ -173,5 +173,5 @@ pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Pro
     overview.push("| Package | What it does | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n")
     bloodroot.gen.write(std.path.join(out, "package-reference.md"), overview)?
     bloodroot.gen.write_index(out, slugs, g.rows)?
-    "wrote ${rows.len()} package pages and package-reference.md ($total items) to packages/gen/pkg/"
+    "wrote ${rows.len()} package pages and package-reference.md ($total items) to gen/pkg/"
 }

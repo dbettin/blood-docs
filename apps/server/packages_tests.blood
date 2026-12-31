@@ -58,7 +58,7 @@ test "agents keep /packages/mcp, and Vials' names get everything but the docs' o
     // 501 is a pipe to Vials here: these tests have no `http.PipeLane.Live`.
     assert routed(8100, http.TestReq.get("/packages/mcp").header("host", "docs.example")).0 == 501
     assert routed(8100, http.TestReq.post("/packages/mcp").body_json("{}").header("host", "docs.example")).0 == 501
-    for target in ["/", "/p/csv.html", "/mcp", "/packages/"] { assert routed(8100, http.TestReq.get(target).header("host", "vials.example:443")).0 == 501 }
-    for target in ["/source/content/mcp.md.html", "/api/build"] { assert routed(8100, http.TestReq.get(target).header("host", "vials.example")).0 == 200 }
+    for target in ["/", "/p/csv.html", "/mcp", "/packages/", "/source/apps/catalog/site.blood.html"] { assert routed(8100, http.TestReq.get(target).header("host", "vials.example:443")).0 == 501 }
+    for target in ["/api/build"] { assert routed(8100, http.TestReq.get(target).header("host", "vials.example")).0 == 200 }
 }
 
