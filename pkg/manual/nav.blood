@@ -250,16 +250,18 @@ pub fn std_groups(slugs: [str]) -> Vec<(str, Vec<str>)> {
     out
 }
 
-/// The address of the docs page `slug`, from the top of the site. The tour is a page of its own
-/// without the sidebar, in `tour/`, so that another host name can serve it as its home page. The
-/// Lab, the `playground` page, has a host name of its own, `LAB_URL`.
-pub fn page_href(slug: str) -> str { if slug == "tour" { "tour/" } else if slug == "playground" { LAB_URL } else { "$slug.html" } }
+/// The address of the docs page `slug`, from the top of the site. The tour and the Lab, the
+/// `playground` page, have host names of their own, `TOUR_URL` and `LAB_URL`.
+pub fn page_href(slug: str) -> str { if slug == "tour" { TOUR_URL } else if slug == "playground" { LAB_URL } else { "$slug.html" } }
 
 /// Whether `slug` is a generated std module page, such as `std-json`.
 pub fn is_module(slug: str) -> bool { slug.starts_with("std-") }
 
 /// Vials, the Blood package browser, on its own host name. /packages/ on the docs redirects there.
 pub const PACKAGES_URL: str = "https://vials.blooddocs.dev/"
+
+/// The tour on its own host name. The docs still serve it at `tour/`, its canonical address.
+pub const TOUR_URL: str = "https://tour.blooddocs.dev/"
 
 /// The Lab, the `playground` page on its own host name. `/playground.html` on the docs redirects there.
 pub const LAB_URL: str = "https://lab.blooddocs.dev/"

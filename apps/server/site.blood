@@ -529,6 +529,11 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
         let lab = host_for(LAB_PAGE, homes)
         if lab != "" && for_host(host, "", homes) != LAB_PAGE { return http.Response.text(301, "").with_header("location", "https://$lab/$tail") }
     }
+    // The tour has a host name of its own too, and the Lab's name sends its copy there.
+    if (raw == "/tour/" || raw == "/tour" || raw == "/tour/index.html") && for_host(host, "", homes) == LAB_PAGE {
+        let tour = host_for("/tour/index.html", homes)
+        if tour != "" { return http.Response.text(301, "").with_header("location", "https://$tour/$tail") }
+    }
     // The Bloodroot page was called hemopedia.
     if raw == "/hemopedia" || raw == "/hemopedia.html" || raw == "/hemopedia.md" {
         return http.Response.text(301, "").with_header("location", "/bloodroot${raw[10..raw.len()]}$tail")

@@ -32,3 +32,10 @@ test "the playground takes packages whose community deps it also takes" {
         for p in got.packages { assert p.uses == (if p.name == "hemopedia" { ["hemopedia.text"] } else { [] }) }
     }
 }
+
+test "a README's link to a folder named http points into its repository" {
+    let l = listing("d/sdk/pkg/sdk", "sdk", [])
+    l.path = "pkg/sdk"
+    let got = fix_relative("<a href=\"http\">a</a> <a href=\"https://x.dev\">b</a> <a href=\"http://y.dev\">c</a>", l)
+    assert got == "<a href=\"https://github.com/d/sdk/blob/r1/pkg/sdk/http\">a</a> <a href=\"https://x.dev\">b</a> <a href=\"http://y.dev\">c</a>"
+}

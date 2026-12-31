@@ -19,7 +19,7 @@
   const here = tour ? 'Tour' : play ? 'Lab' : body.classList.contains('pk') ? 'Vials' : 'Docs'
 
   const GO = [['h', 'Home', home.href], ['i', 'Introduction', at('introduction.html')], ['s', 'Standard library', at('std.html')],
-    ['p', 'Vials', pkgs.href], ['t', 'Tour', at('tour/')], ['l', 'Lab', 'https://lab.blooddocs.dev/'], ['g', 'Glossary', at('glossary.html')], ['c', 'Changelog', at('changes.html')]]
+    ['p', 'Vials', pkgs.href], ['t', 'Tour', 'https://tour.blooddocs.dev/'], ['l', 'Lab', 'https://lab.blooddocs.dev/'], ['g', 'Glossary', at('glossary.html')], ['c', 'Changelog', at('changes.html')]]
 
   const theme = () => $('.theme-btn')?.click()
   const pager = (d) => {

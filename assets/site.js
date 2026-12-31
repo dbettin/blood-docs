@@ -223,24 +223,27 @@
     if (!box) {
       box = document.createElement('div')
       box.className = 'run-box'
-      box.innerHTML = '<div class="run-bar"><span class="run-status" role="status"></span><a>Edit in the Lab</a><button type="button">close</button></div><pre class="run-out" aria-live="polite"></pre>'
+      box.innerHTML = '<div class="run-bar"><span class="run-hemo" aria-hidden="true"></span><span class="run-status" role="status"></span><a>Edit in the Lab</a><button type="button">close</button></div><pre class="run-out" aria-live="polite"></pre>'
+      // Hemo-chan spins beside the status while the sample compiles.
+      const mark = $('.brand-hemo img')?.getAttribute('src')
+      if (mark) { const img = new Image(); img.src = mark; img.alt = ''; $('.run-hemo', box).append(img) }
       $('a', box).href = link.href
       $('button', box).addEventListener('click', () => { box.hidden = true; link.focus() })
       fig.append(box)
     }
     box.hidden = false
     const out = $('.run-out', box), status = $('.run-status', box)
-    out.textContent = ''; box.className = 'run-box'; status.textContent = 'compiling…'
+    out.textContent = ''; box.className = 'run-box compiling'; status.textContent = 'compiling…'
     // On a phone a long sample pushes its output below the screen, away from the button.
     const reveal = () => box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     reveal()
     out.setAttribute('aria-busy', 'true')
-    const end = (text, bad) => { status.textContent = text; box.classList.toggle('bad', !!bad) }
+    const end = (text, bad) => { status.textContent = text; box.classList.remove('compiling'); box.classList.toggle('bad', !!bad) }
     try {
       await load()
       const b = await BloodRunner.build(decodeURIComponent(new URL(link.href).hash.slice('#code='.length)))
       if (!b.ok) { out.textContent = b.text.trim(); end(b.refused ? 'refused by the compiler' : 'failed', true); return }
-      status.textContent = 'running…'
+      status.textContent = 'running…'; box.classList.remove('compiling')
       const r = await BloodRunner.run(b.wasm, (s) => { out.textContent += s })
       if (r.err) out.textContent += (out.textContent ? '\n' : '') + r.err
       end(r.code === 0 ? `done in ${Math.round(b.ms + r.ms)} ms` : `exited with ${r.code}`, r.code !== 0)
