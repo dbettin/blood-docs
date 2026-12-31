@@ -3,7 +3,7 @@ title: Introduction
 description: Blood is a general-purpose programming language. It compiles to native code and WebAssembly, and it has no garbage collector.
 ---
 
-A Blood function's signature lists the errors it can raise and the services it uses, such as the file system or the clock. A test can hand the function a fake service in place of the real one. The compiler also checks who owns each value, and you never write a lifetime annotation.
+Blood is for writing whole programs, from command-line tools to web servers and native apps. Each function's signature lists the services it uses, such as the file system or the clock, so a test can swap in a fake. The compiler checks ownership, and you never write a lifetime. Blood's own repository includes HTTP, SQL and a native UI toolkit. For a good overview with live examples, see [blood-lang.org](https://blood-lang.org).
 
 <div class="ed-cards next-cards">
 <a class="ed-card" href="getting-started.html"><b>Getting started</b><p>Install Blood and set up your editor.</p></a>
@@ -48,7 +48,7 @@ test "read the page size from a file" {
 | Incremental builds | `blood check` and `blood test` reuse earlier results per function. A one-line change in a 3.6-million-line codebase rechecks in about 0.2 s. | [The blood command](cli) |
 | Package permissions | A package you fetch can't touch files, the network or C code until your manifest grants it. | [Capabilities](capabilities) |
 | Many targets | macOS, Linux, Windows, iOS, Android and WebAssembly. Hello world is a few KB of WebAssembly. | [Cross-compiling](targets) |
-| Bundled libraries | Native GUI, terminal UI, HTTP, SQL, SQLite written in Blood, and about 90 more packages. | [First-party packages](batteries) |
+| Batteries included | Native GUI, terminal UI, HTTP, SQL, SQLite written in Blood, and about 90 more packages. | [First-party packages](batteries) |
 
 ## Where to go next
 
