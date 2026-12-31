@@ -7,7 +7,7 @@ description: Starts programs in a pseudo-terminal. 35 public items.
 blood pkg add pty
 ```
 
-This page has the README from [pkg/pty](https://github.com/anomalyco/blood/tree/v0.0.28/pkg/pty) at v0.0.28, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/pty](https://github.com/anomalyco/blood/tree/v0.0.29/pkg/pty) at v0.0.29, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Cross-platform pseudo-terminal package (`namespace pty`) for spawning interactive child processes
 behind a structurally linear `Pty` handle.
@@ -117,13 +117,13 @@ behind a structurally linear `Pty` handle.
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.28. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="pty-ProcessId"><a class="ref-name" href="#pty-ProcessId">pty.ProcessId</a><a class="ref-of" href="#of-pty-ProcessId">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L26" target="_blank" rel="noopener" title="pty.ProcessId on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-ProcessId"><a class="ref-name" href="#pty-ProcessId">pty.ProcessId</a><a class="ref-of" href="#of-pty-ProcessId">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L26" target="_blank" rel="noopener" title="pty.ProcessId on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub struct pty.ProcessId
@@ -135,7 +135,7 @@ Sealed OS process identifier for a spawned PTY child.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pty-ProcessId-raw" data-of="pty.ProcessId"><a class="ref-name" href="#pty-ProcessId-raw">pty.ProcessId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L31" target="_blank" rel="noopener" title="pty.ProcessId.raw on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-ProcessId-raw" data-of="pty.ProcessId"><a class="ref-name" href="#pty-ProcessId-raw">pty.ProcessId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L31" target="_blank" rel="noopener" title="pty.ProcessId.raw on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.ProcessId.raw(id: ProcessId) -> u32
@@ -145,7 +145,7 @@ Returns the underlying OS process ID.
 
 </div>
 
-<div class="ref-item" id="pty-Pty"><a class="ref-name" href="#pty-Pty">pty.Pty</a><a class="ref-of" href="#of-pty-Pty">15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L399" target="_blank" rel="noopener" title="pty.Pty on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty"><a class="ref-name" href="#pty-Pty">pty.Pty</a><a class="ref-of" href="#of-pty-Pty">15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L399" target="_blank" rel="noopener" title="pty.Pty on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub struct pty.Pty
@@ -158,7 +158,7 @@ Consume via `Pty.close(move p)` or `Pty.kill_and_close(move p)`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pty-Pty-close" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-close">pty.Pty.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L1064" target="_blank" rel="noopener" title="pty.Pty.close on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-close" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-close">pty.Pty.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L1064" target="_blank" rel="noopener" title="pty.Pty.close on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.close(move p: Pty) -> ExitStatus needs { PtySys, std.os.Libc }
@@ -185,7 +185,7 @@ exiting an enclosing task `scope` on the UI thread, since those wait for complet
 `PoolTasks` may also run the work inline). Single-window callers already exiting `main` may wait
 inline after closing their window to run the bounded teardown and reap the child when possible.
 
-<div class="ref-item" id="pty-Pty-echo_state" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-echo_state">pty.Pty.echo_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L939" target="_blank" rel="noopener" title="pty.Pty.echo_state on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-echo_state" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-echo_state">pty.Pty.echo_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L939" target="_blank" rel="noopener" title="pty.Pty.echo_state on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.echo_state(p: Pty) -> EchoState needs { PtySys }
@@ -196,7 +196,7 @@ Queries the current line-discipline echo state of `p`, derived from `Pty.line_mo
 Returns `EchoState.Unknown` whenever `Pty.line_mode` returns `LineMode.Unknown` (after EOF or
 child exit, on `tcgetattr` failure, on Windows ConPTY, or on Wasm).
 
-<div class="ref-item" id="pty-Pty-is_eof" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-is_eof">pty.Pty.is_eof</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L904" target="_blank" rel="noopener" title="pty.Pty.is_eof on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-is_eof" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-is_eof">pty.Pty.is_eof</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L904" target="_blank" rel="noopener" title="pty.Pty.is_eof on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.is_eof(p: Pty) -> bool
@@ -204,7 +204,7 @@ pub fn pty.Pty.is_eof(p: Pty) -> bool
 
 Returns `true` once `read_some` or `read_within` has observed end of file.
 
-<div class="ref-item" id="pty-Pty-kill_and_close" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-kill_and_close">pty.Pty.kill_and_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L1086" target="_blank" rel="noopener" title="pty.Pty.kill_and_close on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-kill_and_close" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-kill_and_close">pty.Pty.kill_and_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L1086" target="_blank" rel="noopener" title="pty.Pty.kill_and_close on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.kill_and_close(move p: Pty) -> ExitStatus needs { PtySys, std.os.Libc }
@@ -229,7 +229,7 @@ exiting an enclosing task `scope` on the UI thread, since those wait for complet
 `PoolTasks` may also run the work inline). Single-window callers already exiting `main` may wait
 inline after closing their window to run the bounded teardown and reap the child when possible.
 
-<div class="ref-item" id="pty-Pty-line_mode" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-line_mode">pty.Pty.line_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L913" target="_blank" rel="noopener" title="pty.Pty.line_mode on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-line_mode" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-line_mode">pty.Pty.line_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L913" target="_blank" rel="noopener" title="pty.Pty.line_mode on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.line_mode(p: Pty) -> LineMode needs { PtySys }
@@ -243,7 +243,7 @@ exit has been observed (since both kernels keep returning the last termios after
 closes), when `tcgetattr` fails (e.g. `EBADF`/`ENOTTY`/`EIO`), on Windows ConPTY (where
 `h_in_w` is a pipe rather than a console handle), and on Wasm.
 
-<div class="ref-item" id="pty-Pty-process_id" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-process_id">pty.Pty.process_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L959" target="_blank" rel="noopener" title="pty.Pty.process_id on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-process_id" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-process_id">pty.Pty.process_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L959" target="_blank" rel="noopener" title="pty.Pty.process_id on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.process_id(p: Pty) -> ProcessId
@@ -251,7 +251,7 @@ pub fn pty.Pty.process_id(p: Pty) -> ProcessId
 
 Returns the sealed OS process ID of the spawned child.
 
-<div class="ref-item" id="pty-Pty-read_some" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-read_some">pty.Pty.read_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L655" target="_blank" rel="noopener" title="pty.Pty.read_some on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-read_some" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-read_some">pty.Pty.read_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L655" target="_blank" rel="noopener" title="pty.Pty.read_some on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.read_some(mut p: Pty, mut into: std.bytes.Bytes) -> u64 needs { PtySys, std.os.Libc } fails { std.sys.IoError }
@@ -263,7 +263,7 @@ Returns `0` at end of file (including Linux's `EIO`, Windows' `ERROR_BROKEN_PIPE
 flush finds no remaining bytes) and marks `Pty.is_eof` true. On Windows, buffered output
 drained during earlier `write_all` calls is served first.
 
-<div class="ref-item" id="pty-Pty-read_within" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-read_within">pty.Pty.read_within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L681" target="_blank" rel="noopener" title="pty.Pty.read_within on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-read_within" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-read_within">pty.Pty.read_within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L681" target="_blank" rel="noopener" title="pty.Pty.read_within on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.read_within(mut p: Pty, mut into: std.bytes.Bytes, timeout: std.time.Duration) -> u64 needs { PtySys, std.os.Libc } fails { std.sys.IoError }
@@ -275,7 +275,7 @@ returns `0` on EOF and marks `Pty.is_eof` true. On Windows, buffered output drai
 earlier `write_all` calls is served first, and the post-exit drain deadline persists across
 repeated short or zero-timeout calls (returning `0` once elapsed before raising `TimedOut`).
 
-<div class="ref-item" id="pty-Pty-resize" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-resize">pty.Pty.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L802" target="_blank" rel="noopener" title="pty.Pty.resize on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-resize" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-resize">pty.Pty.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L802" target="_blank" rel="noopener" title="pty.Pty.resize on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.resize(p: Pty, size: WinSize) needs { PtySys } fails { std.sys.IoError }
@@ -283,7 +283,7 @@ pub fn pty.Pty.resize(p: Pty, size: WinSize) needs { PtySys } fails { std.sys.Io
 
 Updates the PTY window size (`TIOCSWINSZ` on POSIX, `ResizePseudoConsole` on Windows).
 
-<div class="ref-item" id="pty-Pty-signal" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-signal">pty.Pty.signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L831" target="_blank" rel="noopener" title="pty.Pty.signal on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-signal" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-signal">pty.Pty.signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L831" target="_blank" rel="noopener" title="pty.Pty.signal on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.signal(mut p: Pty, sig: Signal) needs { PtySys } fails { std.sys.IoError }
@@ -296,7 +296,7 @@ Probes whether the child has already terminated before signaling (caching the te
 OS PID is never signaled. On Windows, records `sig` so `ExitStatus` distinguishes
 `Hangup`/`Interrupt`/`Quit`/`Terminate`/`Kill` (`1`/`2`/`3`/`15`/`9`).
 
-<div class="ref-item" id="pty-Pty-spawn" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-spawn">pty.Pty.spawn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L579" target="_blank" rel="noopener" title="pty.Pty.spawn on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-spawn" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-spawn">pty.Pty.spawn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L579" target="_blank" rel="noopener" title="pty.Pty.spawn on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.spawn(program: str, args: [str], options: SpawnOptions) -> Pty needs { PtySys } fails { std.sys.IoError }
@@ -317,7 +317,7 @@ Windows, the child starts suspended attached
 to a ConPTY and a `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` Job Object before resuming. Fails
 `IoKind.Other { code: std.os.ENOSYS }` on Wasm.
 
-<div class="ref-item" id="pty-Pty-try_wait" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-try_wait">pty.Pty.try_wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L871" target="_blank" rel="noopener" title="pty.Pty.try_wait on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-try_wait" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-try_wait">pty.Pty.try_wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L871" target="_blank" rel="noopener" title="pty.Pty.try_wait on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.try_wait(mut p: Pty) -> Option<ExitStatus> needs { PtySys }
@@ -329,7 +329,7 @@ The first observed `ExitStatus` is cached on `p` so repeated `try_wait` calls an
 `close` / `kill_and_close` return the same status without ever waiting on or signaling a
 recycled OS PID.
 
-<div class="ref-item" id="pty-Pty-wait_handle" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-wait_handle">pty.Pty.wait_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L951" target="_blank" rel="noopener" title="pty.Pty.wait_handle on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-wait_handle" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-wait_handle">pty.Pty.wait_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L951" target="_blank" rel="noopener" title="pty.Pty.wait_handle on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.wait_handle(p: Pty) -> WaitHandle
@@ -340,7 +340,7 @@ Returns the borrowed platform-native handle (`PosixFd` on POSIX, pollable for re
 `PeekNamedPipe`, NOT waitable with `WaitForSingleObject`). Remains owned by `p` until
 `close` or `kill_and_close`.
 
-<div class="ref-item" id="pty-Pty-write_all" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-write_all">pty.Pty.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L773" target="_blank" rel="noopener" title="pty.Pty.write_all on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-write_all" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-write_all">pty.Pty.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L773" target="_blank" rel="noopener" title="pty.Pty.write_all on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.write_all(mut p: Pty, bytes: [u8]) needs { PtySys, std.os.Libc } fails { std.sys.IoError }
@@ -356,7 +356,7 @@ pending, the pending write is cancelled and drained via `CancelIoEx` + `GetOverl
 and the call fails with `IoKind.WouldBlock` (or `IoKind.BrokenPipe` if the child exits while
 pending), preventing bidirectional deadlock without unbounded buffering.
 
-<div class="ref-item" id="pty-Pty-write_some" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-write_some">pty.Pty.write_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L747" target="_blank" rel="noopener" title="pty.Pty.write_some on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Pty-write_some" data-of="pty.Pty"><a class="ref-name" href="#pty-Pty-write_some">pty.Pty.write_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L747" target="_blank" rel="noopener" title="pty.Pty.write_some on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.Pty.write_some(mut p: Pty, bytes: [u8]) -> u64 needs { PtySys, std.os.Libc } fails { std.sys.IoError }
@@ -374,7 +374,7 @@ before cancellation instead of discarding progress, or failing `IoKind.WouldBloc
 
 </div>
 
-<div class="ref-item" id="pty-SpawnOptions"><a class="ref-name" href="#pty-SpawnOptions">pty.SpawnOptions</a><a class="ref-of" href="#of-pty-SpawnOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L164" target="_blank" rel="noopener" title="pty.SpawnOptions on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-SpawnOptions"><a class="ref-name" href="#pty-SpawnOptions">pty.SpawnOptions</a><a class="ref-of" href="#of-pty-SpawnOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L164" target="_blank" rel="noopener" title="pty.SpawnOptions on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub struct pty.SpawnOptions { cwd: str, env: EnvPolicy, size: WinSize, raw_win_args: std.Option<str> }
@@ -391,7 +391,7 @@ Configuration for `Pty.spawn`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pty-SpawnOptions-new" data-of="pty.SpawnOptions"><a class="ref-name" href="#pty-SpawnOptions-new">pty.SpawnOptions.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L177" target="_blank" rel="noopener" title="pty.SpawnOptions.new on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-SpawnOptions-new" data-of="pty.SpawnOptions"><a class="ref-name" href="#pty-SpawnOptions-new">pty.SpawnOptions.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L177" target="_blank" rel="noopener" title="pty.SpawnOptions.new on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.SpawnOptions.new(size: WinSize) -> SpawnOptions
@@ -401,7 +401,7 @@ Creates `SpawnOptions` with inherited working directory and environment at `size
 
 </div>
 
-<div class="ref-item" id="pty-WinSize"><a class="ref-name" href="#pty-WinSize">pty.WinSize</a><a class="ref-of" href="#of-pty-WinSize">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L12" target="_blank" rel="noopener" title="pty.WinSize on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-WinSize"><a class="ref-name" href="#pty-WinSize">pty.WinSize</a><a class="ref-of" href="#of-pty-WinSize">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L12" target="_blank" rel="noopener" title="pty.WinSize on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub struct pty.WinSize { rows: u16, cols: u16, xpixel: u16, ypixel: u16 }
@@ -413,7 +413,7 @@ Terminal dimensions in character cells and optional pixel dimensions.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pty-WinSize-new" data-of="pty.WinSize"><a class="ref-name" href="#pty-WinSize-new">pty.WinSize.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L20" target="_blank" rel="noopener" title="pty.WinSize.new on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-WinSize-new" data-of="pty.WinSize"><a class="ref-name" href="#pty-WinSize-new">pty.WinSize.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L20" target="_blank" rel="noopener" title="pty.WinSize.new on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.WinSize.new(rows: u16, cols: u16) -> WinSize
@@ -426,7 +426,7 @@ Creates a `WinSize` with the given character-cell dimensions and zero pixel dime
 
 ## Enums
 
-<div class="ref-item" id="pty-EchoState"><a class="ref-name" href="#pty-EchoState">pty.EchoState</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L142" target="_blank" rel="noopener" title="pty.EchoState on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-EchoState"><a class="ref-name" href="#pty-EchoState">pty.EchoState</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L142" target="_blank" rel="noopener" title="pty.EchoState on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub enum pty.EchoState { Enabled, Disabled, Unknown }
@@ -438,7 +438,7 @@ Line-discipline echo state observed on a `Pty`, derived from `LineMode`.
 - `Disabled`: Echo is disabled (`ECHO` clear, e.g. password prompt or raw mode).
 - `Unknown`: Echo state cannot be determined (EOF/reaped, `tcgetattr` error, Windows ConPTY, or Wasm).
 
-<div class="ref-item" id="pty-EnvPolicy"><a class="ref-name" href="#pty-EnvPolicy">pty.EnvPolicy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L153" target="_blank" rel="noopener" title="pty.EnvPolicy on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-EnvPolicy"><a class="ref-name" href="#pty-EnvPolicy">pty.EnvPolicy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L153" target="_blank" rel="noopener" title="pty.EnvPolicy on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub enum pty.EnvPolicy { Inherit, Overlay { set: std.Vec<(str, str)>, unset: std.Vec<str> }, Clear (std.Vec<(str, str)>) }
@@ -450,7 +450,7 @@ Environment construction policy for a spawned `Pty` child.
 - `Overlay { set: std.Vec<(str, str)>, unset: std.Vec<str> }`: Inherit the parent environment, remove any keys listed in `unset`, and apply `set` `(key, value)` pairs (later duplicates win; when a key appears in both, `set` wins).
 - `Clear (std.Vec<(str, str)>)`: Start from an empty environment containing only the supplied `(key, value)` pairs.
 
-<div class="ref-item" id="pty-ExitStatus"><a class="ref-name" href="#pty-ExitStatus">pty.ExitStatus</a><a class="ref-of" href="#of-pty-ExitStatus">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L85" target="_blank" rel="noopener" title="pty.ExitStatus on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-ExitStatus"><a class="ref-name" href="#pty-ExitStatus">pty.ExitStatus</a><a class="ref-of" href="#of-pty-ExitStatus">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L85" target="_blank" rel="noopener" title="pty.ExitStatus on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub enum pty.ExitStatus { Exited (u32), Signaled (u32), Unknown }
@@ -463,7 +463,7 @@ from signal termination (e.g. `Signaled(9)`).
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pty-ExitStatus-code" data-of="pty.ExitStatus"><a class="ref-name" href="#pty-ExitStatus-code">pty.ExitStatus.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L100" target="_blank" rel="noopener" title="pty.ExitStatus.code on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-ExitStatus-code" data-of="pty.ExitStatus"><a class="ref-name" href="#pty-ExitStatus-code">pty.ExitStatus.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L100" target="_blank" rel="noopener" title="pty.ExitStatus.code on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.ExitStatus.code(s: ExitStatus) -> Option<u32>
@@ -471,7 +471,7 @@ pub fn pty.ExitStatus.code(s: ExitStatus) -> Option<u32>
 
 Returns the exit code when the child exited normally, or `None` if signaled or unknown.
 
-<div class="ref-item" id="pty-ExitStatus-is_success" data-of="pty.ExitStatus"><a class="ref-name" href="#pty-ExitStatus-is_success">pty.ExitStatus.is_success</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L92" target="_blank" rel="noopener" title="pty.ExitStatus.is_success on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-ExitStatus-is_success" data-of="pty.ExitStatus"><a class="ref-name" href="#pty-ExitStatus-is_success">pty.ExitStatus.is_success</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L92" target="_blank" rel="noopener" title="pty.ExitStatus.is_success on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.ExitStatus.is_success(s: ExitStatus) -> bool
@@ -479,7 +479,7 @@ pub fn pty.ExitStatus.is_success(s: ExitStatus) -> bool
 
 Returns `true` strictly when the child exited normally with code `0`.
 
-<div class="ref-item" id="pty-ExitStatus-signal" data-of="pty.ExitStatus"><a class="ref-name" href="#pty-ExitStatus-signal">pty.ExitStatus.signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L108" target="_blank" rel="noopener" title="pty.ExitStatus.signal on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-ExitStatus-signal" data-of="pty.ExitStatus"><a class="ref-name" href="#pty-ExitStatus-signal">pty.ExitStatus.signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L108" target="_blank" rel="noopener" title="pty.ExitStatus.signal on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.ExitStatus.signal(s: ExitStatus) -> Option<u32>
@@ -489,7 +489,7 @@ Returns the terminating signal number when the child ended by signal, or `None` 
 
 </div>
 
-<div class="ref-item" id="pty-LineMode"><a class="ref-name" href="#pty-LineMode">pty.LineMode</a><a class="ref-of" href="#of-pty-LineMode">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L121" target="_blank" rel="noopener" title="pty.LineMode on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-LineMode"><a class="ref-name" href="#pty-LineMode">pty.LineMode</a><a class="ref-of" href="#of-pty-LineMode">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L121" target="_blank" rel="noopener" title="pty.LineMode on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub enum pty.LineMode { CanonicalEcho, CanonicalNoEcho, RawEcho, RawNoEcho, Unknown }
@@ -511,7 +511,7 @@ Pairing `ICANON` with `ECHO` distinguishes real password prompts (`CanonicalNoEc
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pty-LineMode-is_password_prompt" data-of="pty.LineMode"><a class="ref-name" href="#pty-LineMode-is_password_prompt">pty.LineMode.is_password_prompt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L136" target="_blank" rel="noopener" title="pty.LineMode.is_password_prompt on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-LineMode-is_password_prompt" data-of="pty.LineMode"><a class="ref-name" href="#pty-LineMode-is_password_prompt">pty.LineMode.is_password_prompt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L136" target="_blank" rel="noopener" title="pty.LineMode.is_password_prompt on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.LineMode.is_password_prompt(m: LineMode) -> bool
@@ -522,7 +522,7 @@ matching conventional password prompts without flagging raw TUIs or shell line e
 
 </div>
 
-<div class="ref-item" id="pty-Signal"><a class="ref-name" href="#pty-Signal">pty.Signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L74" target="_blank" rel="noopener" title="pty.Signal on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-Signal"><a class="ref-name" href="#pty-Signal">pty.Signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L74" target="_blank" rel="noopener" title="pty.Signal on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub enum pty.Signal { Hangup, Interrupt, Quit, Terminate, Kill }
@@ -536,7 +536,7 @@ On Windows (ConPTY), `Interrupt` writes Ctrl-C (`0x03`) to the pseudo-console in
 `Quit` writes `0x1C`, and `Hangup`, `Terminate`, and `Kill` terminate the child's Job Object
 (or process if unattached).
 
-<div class="ref-item" id="pty-WaitHandle"><a class="ref-name" href="#pty-WaitHandle">pty.WaitHandle</a><a class="ref-of" href="#of-pty-WaitHandle">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L43" target="_blank" rel="noopener" title="pty.WaitHandle on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-WaitHandle"><a class="ref-name" href="#pty-WaitHandle">pty.WaitHandle</a><a class="ref-of" href="#of-pty-WaitHandle">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L43" target="_blank" rel="noopener" title="pty.WaitHandle on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub enum pty.WaitHandle { PosixFd (i32), WindowsPipe (u64) }
@@ -557,7 +557,7 @@ Platform-native handle borrowed from an open `Pty`; never close it directly.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="pty-WaitHandle-as_raw_fd" data-of="pty.WaitHandle"><a class="ref-name" href="#pty-WaitHandle-as_raw_fd">pty.WaitHandle.as_raw_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L51" target="_blank" rel="noopener" title="pty.WaitHandle.as_raw_fd on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-WaitHandle-as_raw_fd" data-of="pty.WaitHandle"><a class="ref-name" href="#pty-WaitHandle-as_raw_fd">pty.WaitHandle.as_raw_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L51" target="_blank" rel="noopener" title="pty.WaitHandle.as_raw_fd on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.WaitHandle.as_raw_fd(h: WaitHandle) -> Option<i32>
@@ -565,7 +565,7 @@ pub fn pty.WaitHandle.as_raw_fd(h: WaitHandle) -> Option<i32>
 
 Returns the POSIX master descriptor when this handle is `WaitHandle.PosixFd`.
 
-<div class="ref-item" id="pty-WaitHandle-as_windows_handle" data-of="pty.WaitHandle"><a class="ref-name" href="#pty-WaitHandle-as_windows_handle">pty.WaitHandle.as_windows_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L59" target="_blank" rel="noopener" title="pty.WaitHandle.as_windows_handle on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-WaitHandle-as_windows_handle" data-of="pty.WaitHandle"><a class="ref-name" href="#pty-WaitHandle-as_windows_handle">pty.WaitHandle.as_windows_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L59" target="_blank" rel="noopener" title="pty.WaitHandle.as_windows_handle on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub fn pty.WaitHandle.as_windows_handle(h: WaitHandle) -> Option<u64>
@@ -578,7 +578,7 @@ Returns the Win32 `HANDLE` word when this handle is `WaitHandle.WindowsPipe`.
 
 ## Services
 
-<div class="ref-item" id="pty-PtySys"><a class="ref-name" href="#pty-PtySys">pty.PtySys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood#L190" target="_blank" rel="noopener" title="pty.PtySys on GitHub">pkg/pty/pty.blood ↗</a></div>
+<div class="ref-item" id="pty-PtySys"><a class="ref-name" href="#pty-PtySys">pty.PtySys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood#L190" target="_blank" rel="noopener" title="pty.PtySys on GitHub">pkg/pty/pty.blood ↗</a></div>
 
 ```blood sig
 pub shareable extern service pty.PtySys
@@ -604,5 +604,5 @@ not race a concurrent foreign `setenv`.
 
 | File | Items |
 |---|---|
-| [pkg/pty/pty.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/pty.blood) | 35 |
-| [pkg/pty/win_conpty.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/pty/win_conpty.blood) | 0 |
+| [pkg/pty/pty.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/pty.blood) | 35 |
+| [pkg/pty/win_conpty.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/pty/win_conpty.blood) | 0 |

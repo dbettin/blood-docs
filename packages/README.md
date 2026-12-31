@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.28" src="https://img.shields.io/badge/Blood-0.0.28-7f1d1d"></a>
+  <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.29" src="https://img.shields.io/badge/Blood-0.0.29-7f1d1d"></a>
   <img alt="About 16,000 packages" src="https://img.shields.io/badge/packages-~16%2C000-b91c1c">
   <a href="#for-agents"><img alt="MCP 2026-07-28" src="https://img.shields.io/badge/MCP-2026--07--28-b91c1c"></a>
   <img alt="Unofficial" src="https://img.shields.io/badge/unofficial-not%20affiliated-444">
@@ -31,7 +31,7 @@
 
 ## What's in it
 
-- About 16,000 packages: 92 ship with Blood 0.0.28, and the rest come from about 4,700 GitHub repositories.
+- About 16,000 packages: 95 ship with Blood 0.0.29, and the rest come from about 5,700 GitHub repositories.
 - A page per package, with the command to add it, the capabilities it asks for, its README, its dependencies and, for Blood's own packages, every public item with its signature.
 - Search and filters by name, category, kind, and whether a package links C code, uses unaudited crypto or needs permissions. Press `/` to search from any page.
 - A source browser at `/src/`, with highlighted files and links to each line. It's its own package, [`source`](../pkg/source/), which other Blood sites can add.
@@ -59,7 +59,7 @@ Ratings are one to five stars from visitors, one per package per browser. The se
 
 ## Build
 
-The tools are written in Blood 0.0.28, and the site lists the packages that ship with it. You need [Blood](https://github.com/anomalyco/blood#get-started), plus `git` and a signed-in `gh` to gather community packages.
+The tools are written in Blood 0.0.29, and the site lists the packages that ship with it. You need [Blood](https://github.com/anomalyco/blood#get-started), plus `git` and a signed-in `gh` to gather community packages.
 
 The site's programs are members of this repository's Blood workspace, next to the docs site's: `pkg/listing`, `apps/vials`, `apps/refresh`, `apps/catalog` and `apps/scout`. They share the toolchain and `package.lock`. They also share `manual` and `chrome`, which highlight code, turn Markdown into pages and lay out the API reference.
 

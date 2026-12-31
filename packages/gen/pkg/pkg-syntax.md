@@ -7,7 +7,7 @@ description: A fast lexer for highlighting ten languages. 12 public items.
 blood pkg add syntax
 ```
 
-This page has the README from [pkg/syntax](https://github.com/anomalyco/blood/tree/v0.0.28/pkg/syntax) at v0.0.28, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/syntax](https://github.com/anomalyco/blood/tree/v0.0.29/pkg/syntax) at v0.0.29, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Zero-C, zero-allocation line-oriented syntax lexer (`namespace syntax`) for 13 languages: Blood, Rust, Swift, Kotlin, TypeScript/JS, Python, Shell, JSON, C, SQL, YAML/TOML, Diff, and plain text.
 
@@ -27,13 +27,13 @@ Use `start("generic")` for unlabeled code when a caller wants common keywords, q
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.28. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="syntax-Lexer"><a class="ref-name" href="#syntax-Lexer">syntax.Lexer</a><a class="ref-of" href="#of-syntax-Lexer">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L423" target="_blank" rel="noopener" title="syntax.Lexer on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-Lexer"><a class="ref-name" href="#syntax-Lexer">syntax.Lexer</a><a class="ref-of" href="#of-syntax-Lexer">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L399" target="_blank" rel="noopener" title="syntax.Lexer on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub struct syntax.Lexer { language: Lang, .. }
@@ -67,7 +67,7 @@ types, and heritage expressions (e.g. `class extends {Base}.Base\n{} / re/`) kee
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="syntax-Lexer-reset" data-of="syntax.Lexer"><a class="ref-name" href="#syntax-Lexer-reset">syntax.Lexer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L2895" target="_blank" rel="noopener" title="syntax.Lexer.reset on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-Lexer-reset" data-of="syntax.Lexer"><a class="ref-name" href="#syntax-Lexer-reset">syntax.Lexer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L1532" target="_blank" rel="noopener" title="syntax.Lexer.reset on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub fn syntax.Lexer.reset(mut lexer: Lexer)
@@ -76,7 +76,7 @@ pub fn syntax.Lexer.reset(mut lexer: Lexer)
 Resets all cross-line lexer state and companion metadata back to `.Normal`, keeping the
 configured language and JSX/TSX mode (matching a fresh `start` call).
 
-<div class="ref-item" id="syntax-Lexer-state" data-of="syntax.Lexer"><a class="ref-name" href="#syntax-Lexer-state">syntax.Lexer.state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L461" target="_blank" rel="noopener" title="syntax.Lexer.state on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-Lexer-state" data-of="syntax.Lexer"><a class="ref-name" href="#syntax-Lexer-state">syntax.Lexer.state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L431" target="_blank" rel="noopener" title="syntax.Lexer.state on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub fn syntax.Lexer.state(lexer: Lexer) -> State
@@ -87,7 +87,7 @@ checkpoint: see `State`.
 
 </div>
 
-<div class="ref-item" id="syntax-Run"><a class="ref-name" href="#syntax-Run">syntax.Run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L32" target="_blank" rel="noopener" title="syntax.Run on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-Run"><a class="ref-name" href="#syntax-Run">syntax.Run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L32" target="_blank" rel="noopener" title="syntax.Run on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub struct syntax.Run { end: u64, tone: Tone }
@@ -95,7 +95,7 @@ pub struct syntax.Run { end: u64, tone: Tone }
 
 One lexed run on a line: the exclusive end byte offset and its tone.
 
-<div class="ref-item" id="syntax-Span"><a class="ref-name" href="#syntax-Span">syntax.Span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L39" target="_blank" rel="noopener" title="syntax.Span on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-Span"><a class="ref-name" href="#syntax-Span">syntax.Span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L39" target="_blank" rel="noopener" title="syntax.Span on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub struct syntax.Span { start: u64, end: u64, tone: Tone }
@@ -106,7 +106,7 @@ A half-open `[start, end)` byte span on a line with its tone.
 
 ## Enums
 
-<div class="ref-item" id="syntax-Lang"><a class="ref-name" href="#syntax-Lang">syntax.Lang</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L47" target="_blank" rel="noopener" title="syntax.Lang on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-Lang"><a class="ref-name" href="#syntax-Lang">syntax.Lang</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L47" target="_blank" rel="noopener" title="syntax.Lang on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub enum syntax.Lang { Plain, Generic, Blood, Rust, Swift, Kotlin, WebScript, Python, Shell, Json, C, Sql, Config, Diff }
@@ -114,7 +114,7 @@ pub enum syntax.Lang { Plain, Generic, Blood, Rust, Swift, Kotlin, WebScript, Py
 
 The supported highlighting languages.
 
-<div class="ref-item" id="syntax-State"><a class="ref-name" href="#syntax-State">syntax.State</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L319" target="_blank" rel="noopener" title="syntax.State on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-State"><a class="ref-name" href="#syntax-State">syntax.State</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L295" target="_blank" rel="noopener" title="syntax.State on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub enum syntax.State { Normal, BlockComment { depth: u64 }, LineComment, Template { depth: u8, in_block: bool, quote: u8, ws_prev: u8, ctrl_mask: u32, braces: [u16; 8], parens: [u8; 8] }, ShellSub { depth: u8, cont_word: bool, frames: [u8; 30] }, Heredoc { hash: u64, len: u16, strip_tabs: bool, delim: [u8; 21] }, HeredocPending { hash: u64, len: u16, strip_tabs: bool, delim: [u8; 21] }, TripleDouble, TripleSingle, QuoteDouble, QuoteSingle, QuoteAnsiC, RawString { hashes: u64 }, DiffHunk { old_rem: u64, new_rem: u64 } }
@@ -136,7 +136,7 @@ doesn't mean that both lexers go on the same way.
 - `QuoteAnsiC`: Inside a Bash ANSI-C single-quoted string (`$'...'`), where backslashes escape `'`.
 - `DiffHunk { old_rem: u64, new_rem: u64 }`: Inside a unified diff hunk with remaining old/new line counts from `@@ -a,b +c,d @@`.
 
-<div class="ref-item" id="syntax-Tone"><a class="ref-name" href="#syntax-Tone">syntax.Tone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L10" target="_blank" rel="noopener" title="syntax.Tone on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-Tone"><a class="ref-name" href="#syntax-Tone">syntax.Tone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L10" target="_blank" rel="noopener" title="syntax.Tone on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub enum syntax.Tone { Plain, Space, Keyword, StringLit, Comment, Number, Type, Function, Property, Parameter, Variable, Constant, Operator, Punctuation, Addition, Deletion, Info }
@@ -147,7 +147,7 @@ The visual token class a byte span carries.
 
 ## Functions
 
-<div class="ref-item" id="syntax-lang_from_name"><a class="ref-name" href="#syntax-lang_from_name">syntax.lang_from_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L1023" target="_blank" rel="noopener" title="syntax.lang_from_name on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-lang_from_name"><a class="ref-name" href="#syntax-lang_from_name">syntax.lang_from_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L998" target="_blank" rel="noopener" title="syntax.lang_from_name on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub fn syntax.lang_from_name(name: str) -> Lang
@@ -157,7 +157,7 @@ Map a language name or common alias to its lexer language, case-insensitively.
 `"generic"` selects the opt-in `Lang.Generic` mode; unknown names return `Lang.Plain`.
 Note: `jsonc` and `json5` intentionally alias strict `Lang.Json` (no comment syntax).
 
-<div class="ref-item" id="syntax-lex_line"><a class="ref-name" href="#syntax-lex_line">syntax.lex_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L3760" target="_blank" rel="noopener" title="syntax.lex_line on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-lex_line"><a class="ref-name" href="#syntax-lex_line">syntax.lex_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L2400" target="_blank" rel="noopener" title="syntax.lex_line on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub fn syntax.lex_line(mut lexer: Lexer, line: str, mut out: Vec<Span>)
@@ -171,7 +171,7 @@ active probe stops when the budget reaches zero), so pathological incomplete pro
 strictly O(n) while valid regexes whose body and closing `/` fit within the remaining budget
 scan intact.
 
-<div class="ref-item" id="syntax-next"><a class="ref-name" href="#syntax-next">syntax.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L3193" target="_blank" rel="noopener" title="syntax.next on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-next"><a class="ref-name" href="#syntax-next">syntax.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L1827" target="_blank" rel="noopener" title="syntax.next on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub fn syntax.next(mut lexer: Lexer, line: str, start_at: u64) -> Run
@@ -222,7 +222,7 @@ EOL) preserve cross-line WebScript `WsCtx` and Shell state:
 Use `lex_line` for single-pass O(n) lexing with a shared `line.len()` probe budget and no
 per-call fingerprinting.
 
-<div class="ref-item" id="syntax-start"><a class="ref-name" href="#syntax-start">syntax.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood#L2882" target="_blank" rel="noopener" title="syntax.start on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+<div class="ref-item" id="syntax-start"><a class="ref-name" href="#syntax-start">syntax.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood#L1519" target="_blank" rel="noopener" title="syntax.start on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
 pub fn syntax.start(language: str) -> Lexer
@@ -241,6 +241,7 @@ JSX closing-tag disambiguation (`</tag>`) is enabled only for `jsx` and `tsx` (n
 
 | File | Items |
 |---|---|
-| [pkg/syntax/syntax.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax.blood) | 12 |
-| [pkg/syntax/syntax/quotes.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax/quotes.blood) | 0 |
-| [pkg/syntax/syntax/ws_probe.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/syntax/syntax/ws_probe.blood) | 0 |
+| [pkg/syntax/syntax.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax.blood) | 12 |
+| [pkg/syntax/syntax/quotes.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax/quotes.blood) | 0 |
+| [pkg/syntax/syntax/webscript.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax/webscript.blood) | 0 |
+| [pkg/syntax/syntax/ws_probe.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/syntax/syntax/ws_probe.blood) | 0 |

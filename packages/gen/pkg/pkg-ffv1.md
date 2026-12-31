@@ -7,7 +7,7 @@ description: Early. Reads and writes FFV1 lossless video frames. 24 public items
 blood pkg add ffv1
 ```
 
-This page has the README from [pkg/ffv1](https://github.com/anomalyco/blood/tree/v0.0.28/pkg/ffv1) at v0.0.28, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/ffv1](https://github.com/anomalyco/blood/tree/v0.0.29/pkg/ffv1) at v0.0.29, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Encode or decode one lossless video frame in memory. Add `Dep { name: "ffv1" }`
 to a workspace package. The container supplies the frame size, configuration
@@ -179,13 +179,13 @@ and `Rgba*`, leaving YCbCr matrix conversion and display metadata to the caller.
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.28. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="ffv1-Decoder"><a class="ref-name" href="#ffv1-Decoder">ffv1.Decoder</a><a class="ref-of" href="#of-ffv1-Decoder">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L99" target="_blank" rel="noopener" title="ffv1.Decoder on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Decoder"><a class="ref-name" href="#ffv1-Decoder">ffv1.Decoder</a><a class="ref-of" href="#of-ffv1-Decoder">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L99" target="_blank" rel="noopener" title="ffv1.Decoder on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub struct ffv1.Decoder
@@ -199,7 +199,7 @@ retained across non-keyframe packets and reset on each keyframe or `reset()`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="ffv1-Decoder-decode" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-decode">ffv1.Decoder.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L196" target="_blank" rel="noopener" title="ffv1.Decoder.decode on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Decoder-decode" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-decode">ffv1.Decoder.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L196" target="_blank" rel="noopener" title="ffv1.Decoder.decode on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Decoder.decode(mut d: Decoder, packet: [u8]) -> Vec<u8> fails { Error }
@@ -210,7 +210,7 @@ headers, and the `intra = 0` state budget before allocating the output frame or
 any slice state. Any packet error on an `intra = 0` stream invalidates retained
 state until the next valid keyframe.
 
-<div class="ref-item" id="ffv1-Decoder-decode_into" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-decode_into">ffv1.Decoder.decode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L175" target="_blank" rel="noopener" title="ffv1.Decoder.decode_into on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Decoder-decode_into" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-decode_into">ffv1.Decoder.decode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L175" target="_blank" rel="noopener" title="ffv1.Decoder.decode_into on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Decoder.decode_into(mut d: Decoder, packet: [u8], mut pixels: [u8]) fails { Error }
@@ -222,7 +222,7 @@ and, on `intra = 0` streams, invalidates retained per-slice entropy-coder state
 until the next valid keyframe (so dropping a damaged packet cannot decode later
 non-keyframes against stale contexts).
 
-<div class="ref-item" id="ffv1-Decoder-format" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-format">ffv1.Decoder.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L138" target="_blank" rel="noopener" title="ffv1.Decoder.format on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Decoder-format" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-format">ffv1.Decoder.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L138" target="_blank" rel="noopener" title="ffv1.Decoder.format on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Decoder.format(d: Decoder) -> PixelFormat
@@ -230,7 +230,7 @@ pub fn ffv1.Decoder.format(d: Decoder) -> PixelFormat
 
 Pixel layout declared by the stream's configuration record.
 
-<div class="ref-item" id="ffv1-Decoder-frame_bytes" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-frame_bytes">ffv1.Decoder.frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L143" target="_blank" rel="noopener" title="ffv1.Decoder.frame_bytes on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Decoder-frame_bytes" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-frame_bytes">ffv1.Decoder.frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L143" target="_blank" rel="noopener" title="ffv1.Decoder.frame_bytes on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Decoder.frame_bytes(d: Decoder) -> u64
@@ -238,13 +238,13 @@ pub fn ffv1.Decoder.frame_bytes(d: Decoder) -> u64
 
 Exact decoded byte length required for each frame of this stream.
 
-<div class="ref-item" id="ffv1-Decoder-new" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-new">ffv1.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L113" target="_blank" rel="noopener" title="ffv1.Decoder.new on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Decoder-new" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-new">ffv1.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L113" target="_blank" rel="noopener" title="ffv1.Decoder.new on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Decoder.new(size: Size, record: [u8]) -> Decoder fails { Error }
 ```
 
-<div class="ref-item" id="ffv1-Decoder-reset" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-reset">ffv1.Decoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L149" target="_blank" rel="noopener" title="ffv1.Decoder.reset on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Decoder-reset" data-of="ffv1.Decoder"><a class="ref-name" href="#ffv1-Decoder-reset">ffv1.Decoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L149" target="_blank" rel="noopener" title="ffv1.Decoder.reset on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Decoder.reset(mut d: Decoder)
@@ -255,7 +255,7 @@ Drop retained per-slice entropy-coder state (e.g. before seeking on an
 
 </div>
 
-<div class="ref-item" id="ffv1-Encoder"><a class="ref-name" href="#ffv1-Encoder">ffv1.Encoder</a><a class="ref-of" href="#of-ffv1-Encoder">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L240" target="_blank" rel="noopener" title="ffv1.Encoder on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Encoder"><a class="ref-name" href="#ffv1-Encoder">ffv1.Encoder</a><a class="ref-of" href="#of-ffv1-Encoder">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L240" target="_blank" rel="noopener" title="ffv1.Encoder on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub struct ffv1.Encoder
@@ -270,7 +270,7 @@ quantization table set). Reuses quantization tables, range-coder state buffers
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="ffv1-Encoder-configuration" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-configuration">ffv1.Encoder.configuration</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L305" target="_blank" rel="noopener" title="ffv1.Encoder.configuration on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Encoder-configuration" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-configuration">ffv1.Encoder.configuration</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L305" target="_blank" rel="noopener" title="ffv1.Encoder.configuration on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Encoder.configuration(e: Encoder) -> Vec<u8>
@@ -278,7 +278,7 @@ pub fn ffv1.Encoder.configuration(e: Encoder) -> Vec<u8>
 
 Configuration record for all packets written by this encoder.
 
-<div class="ref-item" id="ffv1-Encoder-encode" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-encode">ffv1.Encoder.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L377" target="_blank" rel="noopener" title="ffv1.Encoder.encode on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Encoder-encode" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-encode">ffv1.Encoder.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L377" target="_blank" rel="noopener" title="ffv1.Encoder.encode on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Encoder.encode(mut e: Encoder, pixels: [u8]) -> Vec<u8> fails { Error }
@@ -286,7 +286,7 @@ pub fn ffv1.Encoder.encode(mut e: Encoder, pixels: [u8]) -> Vec<u8> fails { Erro
 
 Encode one frame into a new byte buffer.
 
-<div class="ref-item" id="ffv1-Encoder-encode_into" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-encode_into">ffv1.Encoder.encode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L339" target="_blank" rel="noopener" title="ffv1.Encoder.encode_into on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Encoder-encode_into" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-encode_into">ffv1.Encoder.encode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L339" target="_blank" rel="noopener" title="ffv1.Encoder.encode_into on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Encoder.encode_into(mut e: Encoder, pixels: [u8], mut packet: Vec<u8>) fails { Error }
@@ -300,7 +300,7 @@ on `gop != 1` streams, any mid-frame error (such as an invalid sample or a
 slice exceeding 16 MiB − 1) clears `packet` and forces the next frame to be a
 fresh keyframe so retained contexts never diverge from the decoder.
 
-<div class="ref-item" id="ffv1-Encoder-format" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-format">ffv1.Encoder.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L310" target="_blank" rel="noopener" title="ffv1.Encoder.format on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Encoder-format" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-format">ffv1.Encoder.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L310" target="_blank" rel="noopener" title="ffv1.Encoder.format on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Encoder.format(e: Encoder) -> PixelFormat
@@ -308,7 +308,7 @@ pub fn ffv1.Encoder.format(e: Encoder) -> PixelFormat
 
 Pixel layout expected by this encoder.
 
-<div class="ref-item" id="ffv1-Encoder-frame_bytes" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-frame_bytes">ffv1.Encoder.frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L315" target="_blank" rel="noopener" title="ffv1.Encoder.frame_bytes on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Encoder-frame_bytes" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-frame_bytes">ffv1.Encoder.frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L315" target="_blank" rel="noopener" title="ffv1.Encoder.frame_bytes on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Encoder.frame_bytes(e: Encoder) -> u64
@@ -316,13 +316,13 @@ pub fn ffv1.Encoder.frame_bytes(e: Encoder) -> u64
 
 Exact input byte length required for each frame.
 
-<div class="ref-item" id="ffv1-Encoder-new" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-new">ffv1.Encoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L255" target="_blank" rel="noopener" title="ffv1.Encoder.new on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Encoder-new" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-new">ffv1.Encoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L255" target="_blank" rel="noopener" title="ffv1.Encoder.new on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Encoder.new(size: Size, options: EncoderOptions) -> Encoder fails { Error }
 ```
 
-<div class="ref-item" id="ffv1-Encoder-next_is_keyframe" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-next_is_keyframe">ffv1.Encoder.next_is_keyframe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L322" target="_blank" rel="noopener" title="ffv1.Encoder.next_is_keyframe on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Encoder-next_is_keyframe" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-next_is_keyframe">ffv1.Encoder.next_is_keyframe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L322" target="_blank" rel="noopener" title="ffv1.Encoder.next_is_keyframe on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Encoder.next_is_keyframe(e: Encoder) -> bool
@@ -332,7 +332,7 @@ Whether the next encoded frame will be emitted as a keyframe (always `true`
 when `gop == 1`, initially, immediately after `reset()`, and after a
 mid-frame encode error).
 
-<div class="ref-item" id="ffv1-Encoder-reset" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-reset">ffv1.Encoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L328" target="_blank" rel="noopener" title="ffv1.Encoder.reset on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Encoder-reset" data-of="ffv1.Encoder"><a class="ref-name" href="#ffv1-Encoder-reset">ffv1.Encoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L328" target="_blank" rel="noopener" title="ffv1.Encoder.reset on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Encoder.reset(mut e: Encoder)
@@ -343,7 +343,7 @@ keyframe, resetting all per-slice range-coder states. No-op when `gop == 1`.
 
 </div>
 
-<div class="ref-item" id="ffv1-EncoderOptions"><a class="ref-name" href="#ffv1-EncoderOptions">ffv1.EncoderOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L222" target="_blank" rel="noopener" title="ffv1.EncoderOptions on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-EncoderOptions"><a class="ref-name" href="#ffv1-EncoderOptions">ffv1.EncoderOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L222" target="_blank" rel="noopener" title="ffv1.EncoderOptions on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub struct ffv1.EncoderOptions { format: PixelFormat, cols: u64, rows: u64, crc: bool, gop: u64 }
@@ -358,7 +358,7 @@ so no single slice payload exceeds the 24-bit `slice_size` field (16 MiB − 1).
 
 - `gop: u64`: Keyframe interval in frames: `1` (default) writes intra-only (`intra = 1`) streams; `0` emits a single initial keyframe followed by inter frames until `Encoder.reset()`; `N >= 2` emits a keyframe every `N` frames. Any value other than `1` writes `intra = 0` in the configuration record and retains per-slice range-coder states across non-keyframes (note that FFmpeg's `-g 0` means intra-only rather than infinite GOP).
 
-<div class="ref-item" id="ffv1-Size"><a class="ref-name" href="#ffv1-Size">ffv1.Size</a><a class="ref-of" href="#of-ffv1-Size">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L65" target="_blank" rel="noopener" title="ffv1.Size on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Size"><a class="ref-name" href="#ffv1-Size">ffv1.Size</a><a class="ref-of" href="#of-ffv1-Size">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L65" target="_blank" rel="noopener" title="ffv1.Size on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub struct ffv1.Size { width: u64, height: u64 }
@@ -368,7 +368,7 @@ pub struct ffv1.Size { width: u64, height: u64 }
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="ffv1-Size-byte_len" data-of="ffv1.Size"><a class="ref-name" href="#ffv1-Size-byte_len">ffv1.Size.byte_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L92" target="_blank" rel="noopener" title="ffv1.Size.byte_len on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Size-byte_len" data-of="ffv1.Size"><a class="ref-name" href="#ffv1-Size-byte_len">ffv1.Size.byte_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L92" target="_blank" rel="noopener" title="ffv1.Size.byte_len on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Size.byte_len(s: Size) -> u64 fails { Error }
@@ -377,7 +377,7 @@ pub fn ffv1.Size.byte_len(s: Size) -> u64 fails { Error }
 Packed planar 8-bit Y, Cb, Cr (YUV 4:2:0), with each chroma plane half as
 wide and half as high. Width and height must be even values from 16 through 4,096.
 
-<div class="ref-item" id="ffv1-Size-frame_bytes" data-of="ffv1.Size"><a class="ref-name" href="#ffv1-Size-frame_bytes">ffv1.Size.frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L72" target="_blank" rel="noopener" title="ffv1.Size.frame_bytes on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Size-frame_bytes" data-of="ffv1.Size"><a class="ref-name" href="#ffv1-Size-frame_bytes">ffv1.Size.frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L72" target="_blank" rel="noopener" title="ffv1.Size.frame_bytes on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.Size.frame_bytes(s: Size, format: PixelFormat) -> u64 fails { Error }
@@ -391,13 +391,13 @@ and return the total packed byte length (planar or interleaved RGB/RGBA).
 
 ## Enums
 
-<div class="ref-item" id="ffv1-Error"><a class="ref-name" href="#ffv1-Error">ffv1.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L5" target="_blank" rel="noopener" title="ffv1.Error on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-Error"><a class="ref-name" href="#ffv1-Error">ffv1.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L5" target="_blank" rel="noopener" title="ffv1.Error on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub enum ffv1.Error { Truncated, Malformed, ChecksumMismatch, Unsupported, InvalidSize, InvalidBuffer }
 ```
 
-<div class="ref-item" id="ffv1-PixelFormat"><a class="ref-name" href="#ffv1-PixelFormat">ffv1.PixelFormat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L21" target="_blank" rel="noopener" title="ffv1.PixelFormat on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-PixelFormat"><a class="ref-name" href="#ffv1-PixelFormat">ffv1.PixelFormat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L21" target="_blank" rel="noopener" title="ffv1.PixelFormat on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub enum ffv1.PixelFormat { Gray8, Ya8p, Yuv420p, Yuv422p, Yuv444p, Yuva420p, Yuva422p, Yuva444p, Rgb8, Rgba8, Gray10le, Ya10ple, Yuv420p10le, Yuv422p10le, Yuv444p10le, Yuva420p10le, Yuva422p10le, Yuva444p10le, Gray12le, Ya12ple, Yuv420p12le, Yuv422p12le, Yuv444p12le, Yuva420p12le, Yuva422p12le, Yuva444p12le, Gray16le, Ya16ple, Yuv420p16le, Yuv422p16le, Yuv444p16le, Yuva420p16le, Yuva422p16le, Yuva444p16le, Rgb10le, Rgba10le, Rgb12le, Rgba12le, Rgb16le, Rgba16le }
@@ -413,7 +413,7 @@ interleaved (`Rgb*` = `R, G, B`, `Rgba*` = `R, G, B, A`, coded via JPEG 2000 RCT
 
 ## Functions
 
-<div class="ref-item" id="ffv1-configuration"><a class="ref-name" href="#ffv1-configuration">ffv1.configuration</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/config.blood#L177" target="_blank" rel="noopener" title="ffv1.configuration on GitHub">pkg/ffv1/config.blood ↗</a></div>
+<div class="ref-item" id="ffv1-configuration"><a class="ref-name" href="#ffv1-configuration">ffv1.configuration</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/config.blood#L189" target="_blank" rel="noopener" title="ffv1.configuration on GitHub">pkg/ffv1/config.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.configuration() -> Vec<u8>
@@ -421,7 +421,7 @@ pub fn ffv1.configuration() -> Vec<u8>
 
 Return the configuration record for all packets written by `encode` (2×2 YUV 4:2:0, CRC).
 
-<div class="ref-item" id="ffv1-encode"><a class="ref-name" href="#ffv1-encode">ffv1.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood#L385" target="_blank" rel="noopener" title="ffv1.encode on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
+<div class="ref-item" id="ffv1-encode"><a class="ref-name" href="#ffv1-encode">ffv1.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood#L385" target="_blank" rel="noopener" title="ffv1.encode on GitHub">pkg/ffv1/ffv1.blood ↗</a></div>
 
 ```blood sig
 pub fn ffv1.encode(size: Size, yuv420p: [u8]) -> Vec<u8> fails { Error }
@@ -439,5 +439,5 @@ Write one 2×2 CRC-protected YUV 4:2:0 keyframe. Keep `configuration()` separate
 
 | File | Items |
 |---|---|
-| [pkg/ffv1/config.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/config.blood) | 1 |
-| [pkg/ffv1/ffv1.blood](https://github.com/anomalyco/blood/blob/v0.0.28/pkg/ffv1/ffv1.blood) | 23 |
+| [pkg/ffv1/config.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/config.blood) | 1 |
+| [pkg/ffv1/ffv1.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/ffv1/ffv1.blood) | 23 |
