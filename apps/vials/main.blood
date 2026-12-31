@@ -5,8 +5,9 @@
 /// takes `{"id":"csv","stars":4,"voter":"<16 to 64 of a-z0-9>"}`; a voter's later rating of the
 /// same package replaces the earlier one. Votes are kept in RATINGS, rewritten after each one.
 ///
-/// Each client may POST `$RATE_LIMIT` ratings (default 30) at once, and gets them back evenly over
-/// `$RATE_WINDOW` seconds (default 3600); past that it gets 429 with Retry-After. The client is the last address in
+/// Each client may POST at most `$RATE_LIMIT` ratings (default 30) per `$RATE_WINDOW` seconds
+/// (default 3600); past that it gets 429 with Retry-After. Every client's allowance comes back
+/// when the window ends. The client is the last address in
 /// X-Forwarded-For, which exe.dev's proxy appends, so earlier entries a visitor sends don't count.
 ///
 /// With `$BASE` set, such as `/packages`, everything above is under it (/packages/api/rate) and
@@ -20,8 +21,7 @@ priv const MCP_PATH: str = "/mcp"
 priv const ROUTE_RATE: u32 = 10
 priv const DEFAULT_LIMIT: u64 = 30
 priv const DEFAULT_WINDOW: u64 = 3600
-/// At most this many clients are tracked; past it, the ones back to a full allowance are forgotten,
-/// and a new client waits while every tracked one is still using theirs.
+/// At most this many clients are tracked in a window; past it, a new client waits for the next one.
 priv const MAX_TRACKED: u64 = 10000
 
 /// One person's rating of one package.
@@ -64,37 +64,41 @@ pub fn client_key(forwarded: Option<str>) -> str {
     if last == "" { "direct" } else { last }
 }
 
-/// Each client's allowance of ratings: `limit` at once, refilled evenly over `window` seconds.
-/// The limiter's map isn't seeded and the client keys come from requests, so it holds a secret
-/// hash of each key instead.
+/// Each client's allowance of ratings: `limit` per window of `window` seconds, all back when the
+/// window ends. The limiter's map isn't seeded and the client keys come from requests, so it holds
+/// a secret hash of each key instead.
 pub struct Throttle {
     priv sip: std.crypto.SipKey,
     priv buckets: ratelimit.KeyedLimiter<u64>,
-    /// Seconds one rating takes to come back, the wait when no client can be added.
-    priv refill: u64,
+    priv window_ns: u64,
+    /// The window the buckets count, as `now / window_ns`.
+    priv current: u64,
 }
 
 pub fn Throttle.new(limit: u64, window: u64) -> Throttle needs { std.sys.Random } fails { ratelimit.Error, std.os.Errno } {
     if window == 0 || window > std.u64.MAX / ratelimit.NS_PER_SEC { fail ratelimit.Error.InvalidConfig }
-    let rate = ratelimit.Rate.per_period(limit, window * ratelimit.NS_PER_SEC)?
-    let buckets: ratelimit.KeyedLimiter<u64> = ratelimit.KeyedLimiter.new(ratelimit.KeyedConfig { rate, burst: limit, max_keys: MAX_TRACKED })?
-    Throttle { sip: std.crypto.SipKey.random()?, buckets, refill: if limit == 0 { window } else { (window + limit - 1) / limit } }
+    // A zero rate never refills a bucket; clearing them all starts the next window.
+    let buckets: ratelimit.KeyedLimiter<u64> = ratelimit.KeyedLimiter.new(ratelimit.KeyedConfig { rate: ratelimit.Rate.zero(), burst: limit, max_keys: MAX_TRACKED })?
+    Throttle { sip: std.crypto.SipKey.random()?, buckets, window_ns: window * ratelimit.NS_PER_SEC, current: 0 }
 }
 
 /// Takes one rating from `key`'s allowance at `now` nanoseconds on the monotonic clock: 0 when
-/// it's allowed, otherwise the whole seconds until it would be.
+/// it's allowed, otherwise the whole seconds until the window ends.
 pub fn take_hit(mut t: Throttle, key: str, now: u64) -> u64 {
+    let w = now / t.window_ns
+    if w != t.current {
+        t.buckets.clear()
+        t.current = w
+    }
+    let left = t.window_ns - now % t.window_ns
+    let wait = (left - 1) / ratelimit.NS_PER_SEC + 1
     let id = t.sip.hash24(std.bytes.of_str(key).view_of())
     let decision = t.buckets.check(id, now) catch {
-        ratelimit.Error.KeyLimitReached => return t.refill,
-        ratelimit.Error.InvalidConfig => return t.refill,
+        ratelimit.Error.KeyLimitReached => return wait,
+        ratelimit.Error.InvalidConfig => return wait,
     }
-    match decision {
-        .Allowed => 0,
-        .Denied { retry_after_ns } => if retry_after_ns == 0 { 1 } else { (retry_after_ns - 1) / ratelimit.NS_PER_SEC + 1 },
-        // A limit of 0 refuses every rating.
-        .ExceedsBurst => t.refill,
-    }
+    // A used-up bucket at a zero rate answers ExceedsBurst, as does a limit of 0.
+    if decision.is_allowed() { 0 } else { wait }
 }
 
 /// Checks a rating against the packages the site lists; the error text when it's refused.
@@ -334,7 +338,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
         let signals = std.sys.Signals.open([.Int, .Term])?
         defer signals.close() ?? ()
         let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: MAX_BODY } }
-        let hello = "vials: serving $dist on :$port, ${ids.len()} packages, source in $src, ratings in $store, $limit ratings per client, refilled over ${window}s, under $base/, MCP at $base$MCP_PATH"
+        let hello = "vials: serving $dist on :$port, ${ids.len()} packages, source in $src, ratings in $store, at most $limit per client per ${window}s, under $base/, MCP at $base$MCP_PATH"
         provide {
             http.SseHub.Memory(http.SseHubConfig {}),
             http.WorkerLane.None,

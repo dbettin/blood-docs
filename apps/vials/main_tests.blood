@@ -39,27 +39,27 @@ test "the limit counts the address exe.dev appends, not ones a visitor sends" {
     assert client_key(.Some(" , ")) == "direct"
 }
 
-test "each client gets its own allowance, refilled evenly" {
-    // 2 ratings at once, one back every 30 s.
+test "each client gets its allowance back when the window ends" {
+    // 2 ratings per 60 s window; 1000 s is 40 s into the window from 960 s to 1020 s.
     let t = provide { std.sys.Random.Fixed } { Throttle.new(2, 60)? }
     let s: u64 = 1_000_000_000
     assert take_hit(mut t, "a", 1000 * s) == 0
     assert take_hit(mut t, "a", 1000 * s) == 0
-    assert take_hit(mut t, "a", 1000 * s) == 30
+    assert take_hit(mut t, "a", 1000 * s) == 20
     assert take_hit(mut t, "b", 1000 * s) == 0
-    // A refused rating doesn't use the allowance; part of a second counts as a whole one.
-    assert take_hit(mut t, "a", 1029 * s + 1) == 1
-    assert take_hit(mut t, "a", 1030 * s) == 0
-    assert take_hit(mut t, "a", 1030 * s + 1) == 30
-    // A long-idle client has its full allowance again, and no more.
-    assert take_hit(mut t, "a", 5000 * s) == 0
-    assert take_hit(mut t, "a", 5000 * s) == 0
-    assert take_hit(mut t, "a", 5000 * s) == 30
+    // Part of a second counts as a whole one.
+    assert take_hit(mut t, "a", 1019 * s + 1) == 1
+    // The next window gives the whole allowance back at once, and no more.
+    assert take_hit(mut t, "a", 1020 * s) == 0
+    assert take_hit(mut t, "a", 1020 * s) == 0
+    assert take_hit(mut t, "a", 1020 * s) == 60
+    assert take_hit(mut t, "b", 1079 * s) == 0
 }
 
 test "a limit of 0 refuses every rating, and a window of 0 is refused" {
     let t = provide { std.sys.Random.Fixed } { Throttle.new(0, 60)? }
     assert take_hit(mut t, "a", 0) == 60
+    assert take_hit(mut t, "a", 30_000_000_000) == 30
     let refused = provide { std.sys.Random.Fixed } {
         try { let _ = Throttle.new(30, 0)?; false } catch {
             ratelimit.Error.InvalidConfig => true,
