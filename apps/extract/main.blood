@@ -3,35 +3,55 @@ namespace extract
 // Writes the generated parts of the docs into a site folder. A port of gen-std.mjs,
 // gen-guide.mjs and gen-runnable.mjs, one subcommand each.
 
-priv const USAGE: str = "usage: extract std [ROOT [PROJECT]] | packages [ROOT [BLOOD_CHECKOUT]] | api [PACKAGE_SITE [WORK]] | guide [ROOT] | runnable [ROOT [PLAY_DIR]]\n"
-
-priv fn arg_or(args: [str], i: u64, fallback: str) -> str {
-    if args.len() > i { args[i].clone() } else { fallback.clone() }
+/// Writes the generated parts of the docs into a site folder.
+@derive(cli.Command)
+@cli.Command(name: "extract")
+pub enum Command {
+    /// Writes the std reference from Blood's own docs.
+    Std {
+        @cli.Command(positional: true, value_name: "ROOT", help: "The site folder")
+        root: str = ".",
+        @cli.Command(positional: true, value_name: "PROJECT", help: "A Blood package to map std from (default ROOT)")
+        project: Option<str>,
+    },
+    /// Writes the reference of the packages that ship with Blood.
+    Packages {
+        @cli.Command(positional: true, value_name: "ROOT", help: "The site folder")
+        root: str = ".",
+        @cli.Command(positional: true, value_name: "BLOOD_CHECKOUT", help: "A checkout of Blood at the release")
+        checkout: str = "../blood",
+    },
+    /// Writes the reference of community packages listed in data/api-docs.txt.
+    Api {
+        @cli.Command(positional: true, value_name: "PACKAGE_SITE", help: "The package site's folder")
+        site: str = "../blood-vial/packages",
+        @cli.Command(positional: true, value_name: "WORK", help: "Where the repositories are cloned (default ~/.cache/blood-docs-api)")
+        work: Option<str>,
+    },
+    /// Writes the blood guide cards.
+    Guide {
+        @cli.Command(positional: true, value_name: "ROOT", help: "The site folder")
+        root: str = ".",
+    },
+    /// Writes the runnable examples.
+    Runnable {
+        @cli.Command(positional: true, value_name: "ROOT", help: "The site folder")
+        root: str = ".",
+        @cli.Command(positional: true, value_name: "PLAY_DIR", help: "A scratch package to build them in (default ~/workspace/scratch/play-docsgen)")
+        play_dir: Option<str>,
+    },
 }
 
-/// Runs one subcommand; `args` are the subcommand and its arguments. Returns the exit status.
-pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process } {
-    if args.len() == 0 {
-        std.sys.Stdio.eprintln(USAGE)
-        return 2
-    }
-    let what = args[0].clone()
-    let root = arg_or(args, 1, ".")
+/// Runs one subcommand. Returns the exit status.
+pub fn run(command: Command) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process } {
     let home = std.sys.Env.var("HOME") ?? ""
     try {
-        let said = if what == "std" {
-            gen_std(root, arg_or(args, 2, root))?
-        } else if what == "packages" {
-            gen_packages(root, arg_or(args, 2, "../blood"))?
-        } else if what == "api" {
-            reference.gen_api(arg_or(args, 1, "../blood-vial/packages"), arg_or(args, 2, std.path.join(home, ".cache/blood-docs-api")))?
-        } else if what == "guide" {
-            gen_guide(root)?
-        } else if what == "runnable" {
-            gen_runnable(root, arg_or(args, 2, std.path.join(home, "workspace/scratch/play-docsgen")))?
-        } else {
-            std.sys.Stdio.eprintln(USAGE)
-            return 2
+        let said = match command {
+            .Std { root, project } => gen_std(root, project ?? root)?,
+            .Packages { root, checkout } => gen_packages(root, checkout)?,
+            .Api { site, work } => reference.gen_api(site, work ?? std.path.join(home, ".cache/blood-docs-api"))?,
+            .Guide { root } => gen_guide(root)?,
+            .Runnable { root, play_dir } => gen_runnable(root, play_dir ?? std.path.join(home, "workspace/scratch/play-docsgen"))?,
         }
         std.sys.Stdio.write_out("$said\n")?
         0
@@ -56,5 +76,6 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
 }
 
 pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process } {
-    run(std.os.args())
+    let command = cli.try_parse_env_as<Command>("extract", "") catch { u => return cli.report(u) }
+    run(command)
 }

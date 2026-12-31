@@ -492,15 +492,21 @@ pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.
     "published; ${history.unreleased.total} commits since Blood $newest"
 }
 
-pub fn run(args: [str], exe: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock } {
-    if args.len() != 2 {
-        std.sys.Stdio.eprintln("usage: upgrade SITE STATE")
-        return 2
-    }
+/// Keeps the site on the newest Blood release.
+@derive(cli.Command)
+@cli.Command(name: "upgrade")
+pub struct Args {
+    @cli.Command(positional: true, value_name: "SITE", help: "The site's source folder")
+    pub site: str
+    @cli.Command(positional: true, value_name: "STATE", help: "Everything else: a clone of Blood's history, the compiler, scratch folders and the built site")
+    pub state: str
+}
+
+pub fn run(args: Args, exe: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock } {
     try {
-        let site = std.sys.Fs.resolve(args[0])?
-        std.sys.Fs.make_dir_all(args[1])?
-        let state = std.sys.Fs.resolve(args[1])?
+        let site = std.sys.Fs.resolve(args.site)?
+        std.sys.Fs.make_dir_all(args.state)?
+        let state = std.sys.Fs.resolve(args.state)?
         let tools = folder_of(std.sys.Fs.resolve(exe)?)
         say(update(site, state, tools)?)
         0
@@ -525,5 +531,6 @@ pub fn run(args: [str], exe: str) -> u8 needs { std.sys.Fs, std.sys.Process, std
 }
 
 pub fn main() -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock } {
-    run(std.os.args(), "/proc/self/exe")
+    let args = cli.try_parse_env_as<Args>("upgrade", "") catch { u => return cli.report(u) }
+    run(args, "/proc/self/exe")
 }

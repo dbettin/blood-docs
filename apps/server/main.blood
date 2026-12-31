@@ -17,7 +17,30 @@
 namespace server
 
 pub const DEFAULT_PORT: u16 = 8000
-priv const USAGE: str = "usage: server stdio [DIST] | server http [PORT [DIST]] | server site [PORT [DIST]]"
+
+/// MCP server for the built docs, and the docs site.
+@derive(cli.Command)
+@cli.Command(name: "server", after_help: "$$PORT wins over the PORT argument. The doc comment at the top of apps/server/main.blood lists\nthe other environment variables.")
+pub enum Command {
+    /// MCP over stdio.
+    Stdio {
+        @cli.Command(positional: true, value_name: "DIST", help: "The built site")
+        dist: str = "dist",
+    },
+    /// MCP over Streamable HTTP at /mcp.
+    Http(Listen),
+    /// The docs site and its playground, with MCP at /mcp.
+    Site(Listen),
+}
+
+/// Where a networked mode listens and what it serves.
+@derive(cli.Command)
+pub struct Listen {
+    @cli.Command(positional: true, value_name: "PORT", help: "The port, on every interface (default 8000)")
+    pub port: Option<str>
+    @cli.Command(positional: true, value_name: "DIST", help: "The built site")
+    pub dist: str = "dist"
+}
 
 /// The port from `$PORT`, else `arg`, else DEFAULT_PORT; `.None` when it isn't a port number.
 pub fn port_of(env: Option<str>, arg: str) -> Option<u16> {
@@ -58,21 +81,13 @@ pub fn moves_of(list: str) -> Vec<(str, str)> {
     out
 }
 
-pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
-    let mode = if args.len() > 0 { args[0].clone() } else { "" }
-    let networked = mode == "http" || mode == "site"
-    if !networked && mode != "stdio" {
-        std.sys.Stdio.eprintln(USAGE)
-        return 2
+pub fn run(command: Command) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
+    let (mode, port_arg, dist) = match command {
+        .Stdio { dist } => ("stdio", "", dist.clone()),
+        .Http(l) => ("http", l.port.clone() ?? "", l.dist.clone()),
+        .Site(l) => ("site", l.port.clone() ?? "", l.dist.clone()),
     }
-    let max_args: u64 = if networked { 3 } else { 2 }
-    if args.len() > max_args {
-        std.sys.Stdio.eprintln(USAGE)
-        return 2
-    }
-    let port_arg = if networked && args.len() > 1 { args[1].clone() } else { "" }
-    let dist_at: u64 = if networked { 2 } else { 1 }
-    let dist = if args.len() > dist_at { args[dist_at].clone() } else { "dist" }
+    let networked = mode != "stdio"
     let port: u16 = if networked {
         let .Some(p) = port_of(std.sys.Env.var("PORT"), port_arg) else {
             std.sys.Stdio.eprintln("server: bad port '${std.sys.Env.var("PORT") ?? port_arg}'")
@@ -131,7 +146,8 @@ pub fn main() -> u8 {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         try {
             // The hub for SSE streams over HTTP; it has to be provided at the root.
-            provide { http.SseHub.Memory(http.SseHubConfig {}) } { run(std.os.args()) }
+            let command = cli.try_parse_env_as<Command>("server", "") catch { u => return cli.report(u) }
+            provide { http.SseHub.Memory(http.SseHubConfig {}) } { run(command) }
         } catch {
             std.sys.IoError { kind, path } => {
                 std.sys.Stdio.eprintln("server: cannot start ($kind $path)")
