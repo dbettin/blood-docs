@@ -73,7 +73,7 @@ Add `--scope user` to have it in every project.
 
 Cursor was renamed Grok Build in November 2026. In the desktop app, use the install link:
 
-<p class="mcp-install"><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=blood-docs&amp;config=eyJ1cmwiOiJodHRwczovL2Jsb29kLWRvY3MuZXhlLnh5ei9tY3AifQ==">Add to Grok Build</a></p>
+<p class="mcp-install"><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=blood-docs&amp;config=eyJ1cmwiOiJodHRwczovL21jcC5ibG9vZGRvY3MuZGV2L21jcCJ9">Add to Grok Build</a></p>
 
 The app asks before it adds the server. To add it by hand, put this in `~/.cursor/mcp.json`, the folder it kept from Cursor:
 
