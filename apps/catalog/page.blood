@@ -14,7 +14,7 @@ pub const PUBLIC: str = "https://vials.blooddocs.dev"
 /// Vials' MCP server, which agents read every package through.
 pub const MCP_URL: str = "https://vials.blooddocs.dev/mcp"
 /// The page that says how to add MCP_URL to an agent.
-pub const MCP_SETUP: str = "https://blooddocs.dev/mcp.html#vials"
+pub const MCP_SETUP: str = "https://vials.blooddocs.dev/mcp.html"
 
 /// One page of Vials. `md` is its Markdown twin, `/p/csv.md`, or "".
 pub struct Shell {
