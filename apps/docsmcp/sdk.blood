@@ -269,7 +269,7 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
                 let found = page_section(p.markdown, section)
                 if found.is_none() { found = page_section(p.markdown, section.replace(".", "-")) }
                 // A heading that moved to a page of its own: read it there.
-                if found.is_none() && docslib.moved_to(slug, section) is .Some(to) {
+                if found.is_none() && manual.moved_to(slug, section) is .Some(to) {
                     let parts = to.split("#")
                     let to_slug = parts[0].replace(".html", "")
                     if page(docs, to_slug) is .Some(q) {
@@ -347,7 +347,7 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
                     let .Some(text) = docs.texts.lookup(path) else {
                         return bloody_mcp.Tool.Result.error("no page lists '$path'. Call view_source with a `page` to see its files, e.g. {\"page\": \"mcp\"}.")
                     }
-                    let head = "`$path`, ${hemopedia.text.line_count(text)} lines, from ${pagelib.SOURCE_REPO}$path\n\n"
+                    let head = "`$path`, ${hemopedia.text.line_count(text)} lines, from ${chrome.SOURCE_REPO}$path\n\n"
                     let ext = path[(path.rfind(".") ?? path.len()) + 1..path.len()].clone()
                     if text.len() > MAX_PAGE {
                         return bloody_mcp.Tool.Result.text("$head${fenced(ext, text[0..std.text.floor_char_boundary(text, MAX_PAGE)].clone())}\nThe file goes on past ${MAX_PAGE / 1000} kB. The rest is at /source/$path.txt on the docs site.\n")

@@ -55,7 +55,7 @@ pub fn source_page(docs: Docs, name: str) -> Option<view SourcePage> {
 }
 
 /// Where a file of the repository is on GitHub.
-pub fn github_of(f: SourceRef) -> str { if f.github != "" { f.github.clone() } else { "${pagelib.SOURCE_REPO}${f.path}" } }
+pub fn github_of(f: SourceRef) -> str { if f.github != "" { f.github.clone() } else { "${chrome.SOURCE_REPO}${f.path}" } }
 
 /// A page's files as Markdown: each one's label, path and GitHub link.
 pub fn sources_markdown(p: SourcePage) -> str {

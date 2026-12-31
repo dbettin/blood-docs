@@ -103,7 +103,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub
     let hosts = hosts_of(std.sys.Env.var("DOCS_HOSTS") ?? "")
     let docs = try { load(dist)? } catch {
         std.sys.IoError { kind, path } => {
-            std.sys.Stdio.eprintln("docsmcp: cannot read $dist ($kind $path); run docsbuild first or pass DIST")
+            std.sys.Stdio.eprintln("docsmcp: cannot read $dist ($kind $path); run render first or pass DIST")
             return 1
         },
         std.Malformed { .. } => {

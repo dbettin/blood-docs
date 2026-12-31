@@ -1,0 +1,132 @@
+namespace extract
+
+// The standard library reference in gen/std/, from `blood --json map --sig --docs 'std.*'` (and the
+// `bind`, `cli` and `ws` namespaces std also holds), plus
+// `blood --json show` for what map leaves out: whole doc
+// comments, service operations, trait methods, fields and variants.
+//
+// one page per top-level area of std/ (std/path.blood, std/sys/...), one section per kind of item.
+
+/// What each area holds, for its page and the overview.
+priv fn about_pairs() -> Vec<(str, str)> {
+    [
+        ("algebra", "Set and map algebra: union, intersection, difference, filter and map_values."),
+        ("arena", "std.mem.Arena: scratch memory freed all at once when a provide block ends."),
+        ("asserts", "assert_eq, expect and the Asserts service blood test provides."),
+        ("bigint", "Arbitrary-precision integers."),
+        ("bind", "bind.Pack: a compact binary codec for structs and enums."),
+        ("bit", "BitFlags: fieldless enums as bit masks, plus bit sets."),
+        ("bits", "Bit tricks on integers: counts, rotations, masks."),
+        ("btree", "BTreeMap and BTreeSet, ordered by std.Ord."),
+        ("bytes", "std.bytes.Bytes and Reader: building and parsing binary data and text."),
+        ("cell", "Cell: a value you can change through a borrow, on one thread."),
+        ("cli", "Command-line parsing: @derive(cli.Command), cli.Value, help, completions and test helpers."),
+        ("compress", "gzip, Deflate, zlib and Zstandard."),
+        ("cpu", "AVX-512 and AES feature checks for the CPU a program runs on."),
+        ("copy", "The Copy, Clone and related marker traits."),
+        ("core", "The Show trait and min, max, clamp."),
+        ("crypto", "SHA-1/2/3, BLAKE2, AES-GCM, ChaCha20-Poly1305, Ed25519, X25519, HMAC, HKDF, Argon2. Unaudited."),
+        ("draw", "The Draw trait: values drawn from a std.Tape for property tests."),
+        ("enc", "Hex, base32, base64 and percent encoding."),
+        ("ffi", "C strings, raw pointers and sizes for calling C."),
+        ("fs_ops", "TempFile and directory walks with reports."),
+        ("gen", "std.Gen: generated values for property tests."),
+        ("hash", "BLAKE3 (unaudited), XXH64 and CRC-32C."),
+        ("hash_fast", "FNV, CRC-32 hardware paths and the Hasher trait."),
+        ("heap", "BinaryHeap, a priority queue."),
+        ("hot", "Hot reloading of code into a running host."),
+        ("io", "Line readers for stdin and file descriptors, and buffered stdout."),
+        ("iter", "Ranges and the Iter trait."),
+        ("json", "JSON encoding, decoding, cursors and pretty printing."),
+        ("log", "std.Log: structured logging as a service."),
+        ("map", "Map, Set, OrderedMap and SecureMap."),
+        ("math", "Floating-point and integer math."),
+        ("mem", "Memory: size_of, take, replace, swap, Box and arenas."),
+        ("meta", "Compile-time reflection used by @derive."),
+        ("mime", "MIME types from file extensions."),
+        ("num", "Number parsing, conversions and the Eq, Ord, Hash and Default traits."),
+        ("option", "Option: a value that may be missing."),
+        ("option_ops", "Option.map, and_then, filter, map_or, ok_or."),
+        ("ord", "Ordering.reverse, then, then_with and by_key."),
+        ("os", "Operating system calls: file descriptors, processes, signals, errno."),
+        ("parse", "Number and boolean parsing: parse_i64, parse_bool, radix parsing."),
+        ("patch", "FieldPatch: leave, clear or replace a field in a partial update."),
+        ("path", "Paths: join, normalize, relative, Windows and POSIX flavors."),
+        ("perf", "Clocks, allocation counters, benchmarks and statistics."),
+        ("rand", "Rng and the std.sys.Random service."),
+        ("result", "Result: a value or the error that replaced it."),
+        ("sim", "Deterministic simulation: networks, disks and clocks under test."),
+        ("simd", "Fixed-width SIMD vectors such as u8x32 and f32x8."),
+        ("slot_map", "SlotMap: values under stable keys, with O(1) insert, lookup and removal."),
+        ("slice", "Operations on slices."),
+        ("soa", "Struct-of-arrays storage, with @derive(std.SoA)."),
+        ("sort", "Stable sort_by_key for vectors and slices."),
+        ("sync", "Shared, Mutex, Channel, atomics and other synchronization."),
+        ("sys", "The services programs use to reach the outside world: files, stdio, environment, clock, network, processes."),
+        ("tape", "std.Tape: recorded random input for property tests and replay."),
+        ("tasks", "Tasks, pools, par_map, race, timeouts and cancellation."),
+        ("test", "Test helpers: TempDir, MemFs, capture layers."),
+        ("text", "Text: str methods, joining, UTF-8 decoding."),
+        ("time", "Dates, times, durations, instants and calendar math."),
+        ("tuple", "Tuple helpers."),
+        ("unicode", "Grapheme clusters, display width and case folding."),
+        ("url", "URL parsing and building."),
+        ("utf16", "UTF-16 conversion."),
+        ("uuid", "UUIDs."),
+        ("vec", "Vec, VecDeque and vector algorithms."),
+        ("worklist", "IdSet and dense ID worklists for graph algorithms."),
+        ("ws", "The compiler's diagnostic and trace types, the shape of `blood --json` diagnostics."),
+    ]
+}
+
+/// The page `PREFIX-AREA` an item goes on, or "" for one left out: std/rt and std.rt.* are the
+/// runtime the compiler calls into, wherever they're declared, and `.internal.` names, such as
+/// cli.internal, are std's own.
+pub fn area_page(prefix: str, x: hemopedia.gen.Item) -> str {
+    let a = area(x.file)
+    if a == "rt" || x.name.starts_with("std.rt.") || x.name.contains(".internal.") { "" } else { "$prefix-$a" }
+}
+
+/// The area an item's file belongs to: `std/path.blood` and `std/sys/fs.blood` are `path` and `sys`.
+pub fn area(file: str) -> str {
+    let parts = file.split("/")
+    let part = if parts.len() > 1 { parts[1].clone() } else { "" }
+    if part.ends_with(".blood") { part[0..part.len() - 6].clone() } else { part }
+}
+
+/// Writes gen/std/ under `root` from the compiler run in `project`; returns the summary line.
+pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.json.Bad, hemopedia.gen.Failed } {
+    let version = hemopedia.gen.trim(hemopedia.gen.run_blood(["--version"], project, true)?).split(" (")[0].clone()
+    let raw = hemopedia.gen.run_blood(["--json", "map", "--sig", "--docs", "std.*", "bind.*", "cli.*", "ws.*", "--limit", "100000"], project, false)?
+    let g = hemopedia.gen.group(hemopedia.gen.add_members(hemopedia.gen.read_items(raw)?, project)?, { x => area_page("std", x) }, Map.new())
+    let out = std.path.join(std.path.join(root, "gen"), "std")
+    let abouts: Map<str, str> = Map.new()
+    for p in about_pairs() { abouts.insert(p.0.clone(), p.1.clone()) }
+    hemopedia.gen.fresh_dir(out)?
+    let src = fetch_source("v${version.replace("blood ", "")}", std.path.join(out, "source"))?
+    let rows: Vec<str> = []
+    let slugs: Vec<str> = []
+    let total: u64 = 0
+    for slug in g.pages {
+        let .Some(xs) = g.items.get_view(slug) else { continue }
+        let a = slug[4..slug.len()].clone()
+        let about = abouts.lookup(a) ?? "The $a area of std."
+        let count = hemopedia.gen.count_real(xs.view_of())
+        let md = hemopedia.gen.front_matter("std/$a", about)
+        md.push("`std/$a` has $count public items in $version. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.\n\n")
+        md.push(hemopedia.gen.item_sections(xs.clone(), g.home, src, hemopedia.gen.read_examples(std.path.join(root, "examples/std/$a.blood"), "")?, true))
+        hemopedia.gen.write(std.path.join(out, "std-$a.md"), md)?
+        rows.push("| [std/$a](std-$a) | $about | $count |")
+        slugs.push("std-$a")
+        total += count
+    }
+
+    // The build puts this list at the top of content/std.md.
+    let list = "## Every module\n\n"
+    list.push("std has $total public items in $version, and each one links to its source on GitHub.\n\n")
+    list.push("| Module | What's there | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")
+    list.push("Left out: `std/rt` and the other `std.rt` items, the runtime the compiler calls into, and `cli.internal`, which the `cli` derives use. Programs don't call them directly.\n")
+    hemopedia.gen.write(std.path.join(out, "modules.md"), list)?
+    hemopedia.gen.write_index(out, slugs, g.rows)?
+    "wrote ${g.pages.len()} area pages and modules.md ($total items) to gen/std/"
+}

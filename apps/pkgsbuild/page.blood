@@ -13,8 +13,8 @@ pub struct Shell {
     pub title: str
     pub description: str
     pub md: str = ""
-    /// The sidebar entry to mark, from `docslib.nav`.
-    pub current: str = docslib.PACKAGES_URL
+    /// The sidebar entry to mark, from `manual.nav`.
+    pub current: str = manual.PACKAGES_URL
     pub body_class: str = ""
     /// Where the site sits under its host, such as `/packages`, or "" for the root.
     pub base: str = ""
@@ -24,7 +24,7 @@ pub struct Shell {
     pub updated: str = ""
     /// Whether the page has an API reference.
     /// The files behind the page, for View source.
-    pub sources: Vec<pagelib.SourceFile> = []
+    pub sources: Vec<chrome.SourceFile> = []
 }
 
 /// The site's stylesheets, its scripts and Hemo-chan's files, as web.build named them.
@@ -37,23 +37,23 @@ pub struct Files {
 }
 
 /// Where a package's files are on GitHub.
-pub fn package_repo_url(l: pkglib.Listing) -> str {
+pub fn package_repo_url(l: listing.Listing) -> str {
     if l.kind == "blood" { "https://github.com/anomalyco/blood/tree/${l.tag}/${l.path}" } else if l.path == "" { "https://github.com/${l.repo}" } else { "https://github.com/${l.repo}/tree/${l.rev}/${l.path}" }
 }
 
 /// The whole page, in the docs' frame, around what `body` draws. `nav` is the sidebar, from
-/// `docslib.nav_with`.
-pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut web.View<()>) -> ()) -> str {
+/// `manual.nav_with`.
+pub fn shell(s: Shell, f: Files, logo: str, nav: [manual.Section], body: (mut web.View<()>) -> ()) -> str {
     let titles: Map<str, str> = Map.new()
     for sec in nav {
-        for slug in sec.pages { titles.insert(slug.clone(), if docslib.is_module(slug) { slug.replace("std-", "std/") } else { docslib.nav_label(slug, "") }) }
+        for slug in sec.pages { titles.insert(slug.clone(), if manual.is_module(slug) { slug.replace("std-", "std/") } else { manual.nav_label(slug, "") }) }
     }
     let scanned = if s.updated == "" { "" } else { " Community packages were last scanned from GitHub ${s.updated}." }
-    let frame = pagelib.Shell {
+    let frame = chrome.Shell {
         title: s.title.clone()
         description: s.description.clone()
         current: s.current.clone()
-        version: pkglib.BLOOD_VERSION
+        version: listing.BLOOD_VERSION
         body_class: "pk ${s.body_class}"
         md: s.md.clone()
         json: "${s.base}/packages.json"
@@ -69,14 +69,14 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         search_hint: "Search: csv, http, sqlite, Cursor…"
         sources: s.sources.clone()
     }
-    let a = pagelib.Assets { dir: "${s.base}/assets/", css: f.css.clone(), scripts: f.js.clone(), base: s.base.clone(), hemo_mark: f.hemo_mark.clone(), hemo_js: f.hemo_js.clone(), hemo_wasm: f.hemo_wasm.clone() }
-    pagelib.frame(frame, a, logo, nav, titles, body)
+    let a = chrome.Assets { dir: "${s.base}/assets/", css: f.css.clone(), scripts: f.js.clone(), base: s.base.clone(), hemo_mark: f.hemo_mark.clone(), hemo_js: f.hemo_js.clone(), hemo_wasm: f.hemo_wasm.clone() }
+    chrome.frame(frame, a, logo, nav, titles, body)
 }
 
 /// The seven checks of the score as one bar of 100 points, each part as wide as the points it
-/// can earn. Read from `pkglib.score`, so the picture follows the real weights.
+/// can earn. Read from `listing.score`, so the picture follows the real weights.
 pub fn score_parts() -> str {
-    let s = pkglib.score(pkglib.Listing { id: "", kind: "community", name: "", repo: "" }, 0)
+    let s = listing.score(listing.Listing { id: "", kind: "community", name: "", repo: "" }, 0)
     let out = std.bytes.Bytes.with_capacity(2048)
     let total: u64 = 0
     for p in s.parts { total += p.max }
@@ -99,13 +99,13 @@ pub fn score_parts() -> str {
 /// A scan time such as `2026-12-24T20:50:47.12Z` as a `<time>` reading `2026-12-24 20:50 UTC`,
 /// which the browser script turns into "3 hours ago". "" when it isn't such a time.
 pub fn updated_html(made: str) -> str {
-    if made.len() < 17 || made.byte(10) != 'T' || pkglib.day_number(made) is .None { return "" }
+    if made.len() < 17 || made.byte(10) != 'T' || listing.day_number(made) is .None { return "" }
     "<time datetime=\"${hemopedia.text.esc(made)}\" data-ago>${made[0..10]} ${made[11..16]} UTC</time>"
 }
 
 /// A package's page under the site's base, `/p/csv.html` or `/packages/p/csv.html`.
-pub fn href_of(base: str, l: pkglib.Listing) -> str {
-    "$base/${pkglib.page_path(l)}.html"
+pub fn href_of(base: str, l: listing.Listing) -> str {
+    "$base/${listing.page_path(l)}.html"
 }
 
 /// The score as a ring with the number in it. `big` for the package page.
@@ -117,7 +117,7 @@ pub fn ring(total: u64, big: bool) -> str {
 }
 
 /// The small marks a package can carry.
-pub fn flags(l: pkglib.Listing) -> str {
+pub fn flags(l: listing.Listing) -> str {
     let out = std.bytes.Bytes.new()
     if l.kind == "blood" { out.push_str("<span class=\"tag own\" title=\"Ships in Blood's repository\">First-party</span>") }
     if l.early { out.push_str("<span class=\"tag early\" title=\"Blood marks it early, in its package list or the package's README: the least tested and used\">early</span>") }
@@ -128,7 +128,7 @@ pub fn flags(l: pkglib.Listing) -> str {
 }
 
 /// One card in the browse list. Its data attributes are what the list's filters read.
-pub fn card(base: str, l: pkglib.Listing, s: pkglib.Score) -> str {
+pub fn card(base: str, l: listing.Listing, s: listing.Score) -> str {
     let out = std.bytes.Bytes.new()
     out.push_str("<li class=\"card\" data-id=\"")
     hemopedia.text.push_esc(mut out, l.id)
@@ -172,7 +172,7 @@ priv fn fact(mut out: std.bytes.Bytes, label: str, html: str) {
 }
 
 /// Links for a package's dependencies: ours when the site lists them, GitHub otherwise.
-priv fn dep_links(l: pkglib.Listing, pages: Map<str, str>) -> str {
+priv fn dep_links(l: listing.Listing, pages: Map<str, str>) -> str {
     if l.deps.is_empty() { return "None" }
     let parts: Vec<str> = []
     for d in l.deps {
@@ -187,7 +187,7 @@ priv fn dep_links(l: pkglib.Listing, pages: Map<str, str>) -> str {
 }
 
 /// What a manifest lets a package use, in words.
-pub fn caps_text(l: pkglib.Listing) -> str {
+pub fn caps_text(l: listing.Listing) -> str {
     if l.caps_open { return "Not limited: the manifest sets no <code>caps</code>, so it may use whatever its code asks for. Blood still gives an added package only what your <code>Dep</code> grants." }
     if l.caps.is_empty() { return "Nothing: <code>caps: []</code>, so it can't touch files, the network or other processes." }
     let shown: Vec<str> = []
@@ -197,7 +197,7 @@ pub fn caps_text(l: pkglib.Listing) -> str {
 
 /// Whether `blood pkg add` may refuse the one-line command: since Blood 0.0.26 it wants the
 /// capabilities a package uses named with `--caps`, and grants for what its dependencies use.
-pub fn needs_grants(l: pkglib.Listing) -> bool {
+pub fn needs_grants(l: listing.Listing) -> bool {
     l.caps_open || !l.caps.is_empty() || !l.deps.is_empty()
 }
 
@@ -205,7 +205,7 @@ pub fn needs_grants(l: pkglib.Listing) -> bool {
 pub const GRANTS_NOTE: str = "If `blood pkg add` refuses this, add `--caps=.Net` and the like for each capability the package may use. If it then stops and prints `grants`, paste them inside `Package { ... }` in `package.blood` and run it again."
 
 /// The header of a package page: install command, warnings, facts, score and ratings.
-pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str, str>, has_api: bool) -> str {
+pub fn package_head(base: str, l: listing.Listing, s: listing.Score, md: str, pages: Map<str, str>, has_api: bool) -> str {
     let out = std.bytes.Bytes.with_capacity(8192)
     if has_api {
         // A page with an API keeps this bar in view, as the docs' reference pages do.
@@ -266,7 +266,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
     // Facts.
     out.push_str("<div class=\"table-wrap facts\"><table><tbody>")
     let repo_url = package_repo_url(l)
-    fact(mut out, "Source", "<a href=\"$base/src/${pkglib.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${hemopedia.text.esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${hemopedia.text.esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
+    fact(mut out, "Source", "<a href=\"$base/src/${listing.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${hemopedia.text.esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${hemopedia.text.esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
     fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${hemopedia.text.esc(l.tag)}</code>" } else if l.older_tag != "" { "Commit <code>${hemopedia.text.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code> on the default branch. The newest tag, <code>${hemopedia.text.esc(l.older_tag)}</code>, is older than this code." } else { "No release tag. The command above pins commit <code>${hemopedia.text.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
     fact(mut out, "License", if l.license != "" { hemopedia.text.esc(l.license) } else { "None that GitHub recognises" })
     fact(mut out, "Last change", if l.updated.len() >= 10 { l.updated[0..10].clone() } else { "Unknown" })
@@ -285,7 +285,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
 }
 
 /// The score's lines as a table, for the end of a package page.
-pub fn score_table(base: str, s: pkglib.Score) -> str {
+pub fn score_table(base: str, s: listing.Score) -> str {
     let out = std.bytes.Bytes.new()
     out.push_str("<h2 id=\"score\"><a class=\"anchor\" href=\"#score\" aria-hidden=\"true\" tabindex=\"-1\">#</a>Score: ${s.total} of 100</h2>\n<p>Every package gets the same checks, read from its source at the commit above. <a href=\"$base/scoring.html\">How scores work</a>.</p>\n<div class=\"table-wrap\"><table class=\"score-lines\"><thead><tr><th>Check</th><th>Points</th><th>What was found</th></tr></thead><tbody>")
     for p in s.parts {

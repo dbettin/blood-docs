@@ -13,7 +13,7 @@ namespace docsrelease
 //   3. rebuilds the site when anything changed and points STATE/dist at the new build.
 //
 // It uses git and plain downloads, because GitHub's API refuses busy addresses. The other docs
-// tools (docsbuild, docsgen, docsverify) are run from this binary's own folder.
+// tools (render, extract, doctest) are run from this binary's own folder.
 
 priv const REPO: str = "https://github.com/anomalyco/blood"
 /// How many unreleased commits the changelog lists.
@@ -52,7 +52,7 @@ pub fn version_of_url(url: str) -> Option<str> {
     if version_key(v) is .Some(_) { .Some(v) } else { .None }
 }
 
-/// The number of failed examples from docsverify's last line, `195/198 blocks verified with ...`.
+/// The number of failed examples from doctest's last line, `195/198 blocks verified with ...`.
 pub fn failed_examples(log: str) -> Option<u64> {
     for line in log.lines() {
         if !line.contains(" blocks verified with ") { continue }
@@ -67,12 +67,12 @@ pub fn failed_examples(log: str) -> Option<u64> {
 }
 
 /// `git log --format=%H%x09%cs%x09%s` as commits.
-pub fn read_log(log: str) -> Vec<docslib.Commit> {
-    let out: Vec<docslib.Commit> = []
+pub fn read_log(log: str) -> Vec<manual.Commit> {
+    let out: Vec<manual.Commit> = []
     for line in log.lines() {
         let parts = line.split("\t")
         if parts.len() < 3 { continue }
-        out.push(docslib.Commit { sha: parts[0].clone(), date: parts[1].clone(), title: parts[2].clone() })
+        out.push(manual.Commit { sha: parts[0].clone(), date: parts[1].clone(), title: parts[2].clone() })
     }
     out
 }
@@ -133,21 +133,21 @@ priv fn fetch_history(git_dir: str) needs { std.sys.Fs, std.sys.Process, std.sys
 }
 
 /// The branch's commits that `version` doesn't have.
-priv fn unreleased(git_dir: str, version: str) -> docslib.Unreleased needs { std.sys.Process, std.sys.Env } fails { Stopped } {
+priv fn unreleased(git_dir: str, version: str) -> manual.Unreleased needs { std.sys.Process, std.sys.Env } fails { Stopped } {
     let branch = need(git_dir, ["git", "symbolic-ref", "--short", "HEAD"], [], 1)?.trim()
     let head = read_log(need(git_dir, ["git", "log", "-1", "--format=%H%x09%cs%x09%s", "HEAD"], [], 1)?)
     if head.is_empty() { fail Stopped { why: "no commits on $branch" } }
     // A release is cut on its own branch, with some fixes copied there under the same title.
     let copied: Set<str> = Set.new()
     for c in read_log(need(git_dir, ["git", "log", "--format=%H%x09%cs%x09%s", "HEAD..v$version"], [], 1)?) { let _ = copied.insert(c.title.clone()) }
-    let commits: Vec<docslib.Commit> = []
+    let commits: Vec<manual.Commit> = []
     let total: u64 = 0
     for c in read_log(need(git_dir, ["git", "log", "--no-merges", "--format=%H%x09%cs%x09%s", "v$version..HEAD"], [], 1)?) {
         if copied.contains(c.title) { continue }
         total += 1
         if total <= MAX_COMMITS { commits.push(c.clone()) }
     }
-    docslib.Unreleased { branch, sha: head[0].sha.clone(), date: head[0].date.clone(), total, commits }
+    manual.Unreleased { branch, sha: head[0].sha.clone(), date: head[0].date.clone(), total, commits }
 }
 
 /// What's in `folder` at a tag, with each entry's hash.
@@ -178,23 +178,23 @@ pub fn new_modules(before: Map<str, str>, now: Map<str, str>) -> Vec<str> {
 
 /// The release's notes and what changed in std and Blood's packages since `before`, the release
 /// ahead of it ("" for the first). `.None` while its files aren't uploaded.
-priv fn read_release(git_dir: str, version: str, date: str, before: str) -> Option<docslib.Release> needs { std.sys.Process, std.sys.Env } fails { Stopped } {
+priv fn read_release(git_dir: str, version: str, date: str, before: str) -> Option<manual.Release> needs { std.sys.Process, std.sys.Env } fails { Stopped } {
     let .Some(notes) = download("$REPO/releases/download/v$version/UPGRADE.md") else { return .None }
-    let r = docslib.Release { version: version.clone(), date: date.clone(), notes, has_diff: false, added: [], changed: [], removed: [], new_std: [], libraries: [], inside: [] }
+    let r = manual.Release { version: version.clone(), date: date.clone(), notes, has_diff: false, added: [], changed: [], removed: [], new_std: [], libraries: [], inside: [] }
     let .Some(diff) = download("$REPO/releases/download/v$version/api-diff.txt") else { return .None }
-    docslib.read_diff(mut r, diff)
+    manual.read_diff(mut r, diff)
     if before != "" {
         r.new_std = new_modules(listing(git_dir, before, "std")?, listing(git_dir, version, "std")?)
         let folders = listing(git_dir, version, "pkg")?
         let _ = folders.remove("README.md")
-        docslib.read_packages(mut r, listing(git_dir, before, "pkg")?, folders, need(git_dir, ["git", "show", "v$version:pkg/README.md"], [], 5)?)
+        manual.read_packages(mut r, listing(git_dir, before, "pkg")?, folders, need(git_dir, ["git", "show", "v$version:pkg/README.md"], [], 5)?)
     }
     .Some(r)
 }
 
 /// Every release up to `newest`, newest first, reusing those in `known`.
-priv fn releases(git_dir: str, newest: str, known: [docslib.Release]) -> Vec<docslib.Release> needs { std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Stopped } {
-    let out: Vec<docslib.Release> = []
+priv fn releases(git_dir: str, newest: str, known: [manual.Release]) -> Vec<manual.Release> needs { std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Stopped } {
+    let out: Vec<manual.Release> = []
     let tags = need(git_dir, ["git", "for-each-ref", "--format=%(refname:short) %(creatordate:short)", "refs/tags/v*"], [], 1)?
     for line in tags.lines() {
         let parts = line.split(" ")
@@ -275,21 +275,21 @@ priv fn has_compiler(state: str, version: str) -> bool needs { std.sys.Fs } fail
     std.sys.Fs.resolve(link)?.ends_with("/v$version")
 }
 
-/// Downloads Blood's own packages that a playground program may add (`docslib.PLAY_DEPS`) and
+/// Downloads Blood's own packages that a playground program may add (`manual.PLAY_DEPS`) and
 /// builds an empty program with all of them, because the server builds offline and with a time
 /// limit that a compiler's first build doesn't fit in. Does nothing when that's done for
 /// `version`. A failure is only logged: the pages work without the packages, and the next run
 /// tries again.
 priv fn fetch_play_deps(state: str, version: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let done = std.path.join(state, "play-deps")
-    let want = "$version ${std.text.join(docslib.PLAY_DEPS.to_vec(), " ")}\n"
+    let want = "$version ${std.text.join(manual.PLAY_DEPS.to_vec(), " ")}\n"
     if text_or_empty(done) == want { return }
     let dir = std.path.join(state, "play-fetch")
     empty_dir(dir)?
-    std.sys.write_text(std.path.join(dir, "package.blood"), docslib.play_manifest(docslib.PLAY_DEPS, []))?
+    std.sys.write_text(std.path.join(dir, "package.blood"), manual.play_manifest(manual.PLAY_DEPS, []))?
     std.sys.write_text(std.path.join(dir, "main.blood"), "namespace play\n\npub fn main() {}\n")?
     let blood = std.path.join(state, "toolchain/blood")
-    for step in docslib.play_steps(docslib.PLAY_DEPS) {
+    for step in manual.play_steps(manual.PLAY_DEPS) {
         let argv: Vec<str> = [blood.clone()]
         for a in step.split(" ") { argv.push(a.clone()) }
         let r = run_in(dir, argv, [("NO_COLOR", "1")], 15)
@@ -300,7 +300,7 @@ priv fn fetch_play_deps(state: str, version: str) needs { std.sys.Fs, std.sys.Pr
     }
     std.sys.Fs.remove_tree(dir)?
     std.sys.write_text(done, want)?
-    say("fetched ${docslib.PLAY_DEPS.len()} packages for the playground")
+    say("fetched ${manual.PLAY_DEPS.len()} packages for the playground")
 }
 
 /// The capability, such as `.Fs`, that `blood check` says a package needs and wasn't granted, from
@@ -322,7 +322,7 @@ pub fn sandbox_refusal(out: str) -> Option<str> {
 priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let url = std.sys.Env.var("PLAY_PACKAGES") ?? ""
     if url == "" { return }
-    let list: docslib.PlayPackages = std.json.decode(download(url) ?? "") catch {
+    let list: manual.PlayPackages = std.json.decode(download(url) ?? "") catch {
         std.json.Bad { .. } => {
             say("can't read the playground's community packages from $url")
             return
@@ -334,7 +334,7 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
     let refused = text_or_empty(refused_file).lines()
     let still_refused: Vec<str> = []
     let kept: Vec<str> = []
-    let ready: Vec<docslib.PlayPackage> = []
+    let ready: Vec<manual.PlayPackage> = []
     let dir = std.path.join(state, "play-fetch")
     let blood = std.path.join(state, "toolchain/blood")
     for p in list.packages {
@@ -346,10 +346,10 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
         }
         if !ok {
             empty_dir(dir)?
-            std.sys.write_text(std.path.join(dir, "package.blood"), docslib.play_manifest([p.name.clone()], list.packages))?
+            std.sys.write_text(std.path.join(dir, "package.blood"), manual.play_manifest([p.name.clone()], list.packages))?
             std.sys.write_text(std.path.join(dir, "main.blood"), "namespace play\n\npub fn main() {}\n")?
             ok = true
-            for step in docslib.play_steps([p.name.clone()]) {
+            for step in manual.play_steps([p.name.clone()]) {
                 let argv: Vec<str> = [blood.clone()]
                 for a in step.split(" ") { argv.push(a.clone()) }
                 let r = run_in(dir, argv, [("NO_COLOR", "1")], 15)
@@ -374,7 +374,7 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
     if std.sys.Fs.exists(dir)? { std.sys.Fs.remove_tree(dir)? }
     std.sys.write_text(done_file, if kept.is_empty() { "" } else { "${std.text.join(kept, "\n")}\n" })?
     std.sys.write_text(refused_file, if still_refused.is_empty() { "" } else { "${std.text.join(still_refused, "\n")}\n" })?
-    std.sys.write_text(std.path.join(state, "play-packages.json"), std.json.encode(docslib.PlayPackages { packages: ready }))?
+    std.sys.write_text(std.path.join(state, "play-packages.json"), std.json.encode(manual.PlayPackages { packages: ready }))?
 }
 
 /// Installs `version`, regenerates what the site takes from the compiler and runs every example,
@@ -393,10 +393,10 @@ priv fn upgrade(site: str, state: str, tools: str, version: str) -> str needs { 
     // Blood refuses a package with no source files.
     std.sys.write_text(std.path.join(project, "main.blood"), "namespace empty\n\npub fn main() {}\n")?
     let env = [("BLOOD", blood.clone()), ("NO_COLOR", "1"), ("DOCS_VERIFY_DIR", std.path.join(work, "verify"))]
-    let gen = std.path.join(tools, "docsgen")
+    let gen = std.path.join(tools, "extract")
     let _ = need(copy, [gen.clone(), "std", ".", project.clone()], env, 15)?
     let _ = need(copy, [gen.clone(), "guide", "."], env, 15)?
-    let checked = run_in(copy, [std.path.join(tools, "docsverify")], env, 60)
+    let checked = run_in(copy, [std.path.join(tools, "doctest")], env, 60)
     if !checked.ok {
         std.sys.Stdio.eprintln(checked.out)
         let what = if failed_examples(checked.out) is .Some(n) && n > 0 {
@@ -420,7 +420,7 @@ priv fn publish(site: str, state: str, tools: str) needs { std.sys.Fs, std.sys.P
     let builds = std.path.join(state, "builds")
     std.sys.Fs.make_dir_all(builds)?
     let name = "${std.time.wall_ns() / 1_000_000_000}"
-    let _ = need(site, [std.path.join(tools, "docsbuild"), ".", std.path.join(builds, name)], [], 10)?
+    let _ = need(site, [std.path.join(tools, "render"), ".", std.path.join(builds, name)], [], 10)?
     let newest_before = ""
     for e in std.sys.Fs.list(builds)? {
         if e.name != name && e.name > newest_before { newest_before = e.name.clone() }
@@ -445,7 +445,7 @@ pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.
     let file = std.path.join(site, "data/releases.json")
     let held_file = std.path.join(state, "held")
     let before = text_or_empty(file)
-    let known: Vec<docslib.Release> = if before == "" { [] } else { std.json.decode<docslib.History>(before)?.releases }
+    let known: Vec<manual.Release> = if before == "" { [] } else { std.json.decode<manual.History>(before)?.releases }
 
     let newest = newest_release()?
     fetch_history(git_dir)?
@@ -482,7 +482,7 @@ pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.
     }
     fetch_play_deps(state, if upgraded { newest.clone() } else { current.clone() })?
     fetch_play_packages(state, if upgraded { newest.clone() } else { current.clone() })?
-    let history = docslib.History { unreleased: unreleased(git_dir, newest)?, releases: found, held }
+    let history = manual.History { unreleased: unreleased(git_dir, newest)?, releases: found, held }
     let after = std.json.encode(history)
     if after != before { std.sys.write_text(file, after)? }
     // Installing new site sources deletes `published`, and the old pages stay up until the new build.

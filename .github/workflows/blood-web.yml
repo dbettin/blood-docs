@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v7
       - id: pin
         run: |
-          old=$(sed -n 's/.*blood-web\.git", rev: "\([0-9a-f]*\)".*/\1/p' pkg/pagelib/package.blood)
+          old=$(sed -n 's/.*blood-web\.git", rev: "\([0-9a-f]*\)".*/\1/p' pkg/chrome/package.blood)
           new=$(git ls-remote https://github.com/anomalyco/blood-web.git HEAD | head -n 1 | cut -f1)
           echo "pinned $old, newest $new"
           echo "old=$old" >> "$GITHUB_OUTPUT"

@@ -70,7 +70,7 @@ jobs:
         run: blood test
 
       - name: Compile and test every example in the docs
-        run: blood run docsverify.main
+        run: blood run doctest.main
         env:
           DOCS_VERIFY_DIR: ${{ runner.temp }}/verify
 
@@ -83,7 +83,7 @@ jobs:
           done
 
       - name: Build the site
-        run: blood run docsbuild.main
+        run: blood run render.main
 
       - name: Serve it and ask for a page, a playground build, an MCP search and an MCP run
         run: |

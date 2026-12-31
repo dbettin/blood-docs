@@ -1,0 +1,118 @@
+namespace render
+
+// View source: which files make each page: this repository's, and for a std module or a package
+// guide, the Blood code it documents, from the package site's source browser. The frame's View source button
+// lists them, and `write_sources` puts each one in dist/source/ once, as PATH.html (highlighted,
+// for the dialog) and PATH.txt (its text, for agents and the MCP server's view_source tool).
+
+/// A page's files for `source/index.json`, which the MCP server reads.
+@derive(std.Json)
+pub struct SourcePage {
+    pub page: str
+    pub title: str
+    pub url: str
+    pub files: Vec<chrome.SourceFile>
+}
+
+priv fn f(label: str, path: str) -> chrome.SourceFile { chrome.SourceFile { label: label.clone(), path: path.clone() } }
+
+/// The guides about one of Blood's own packages, whose View source starts with that package.
+priv const PACKAGE_GUIDES: [str; 3] = ["grpc", "http", "sql"]
+
+/// The std files a std module page documents, from the source links on its items, most items
+/// first. Each opens from the package site's source browser at /packages/src/std/.
+pub fn std_sources(body: str, version: str) -> Vec<chrome.SourceFile> {
+    let counts: Map<str, u64> = Map.new()
+    let order: Vec<str> = []
+    let mark = "class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/"
+    let at: u64 = 0
+    loop {
+        let hit = body.find_from(mark, at) catch { NotFound => break }
+        let from = (body.find_from("/", hit + mark.len()) ?? body.len()) + 1
+        let end = body.find_from("#", from) ?? body.len()
+        let quote = body.find_from("\"", from) ?? body.len()
+        let path = body[from..std.num.min(end, quote)].clone()
+        at = std.num.min(end, quote)
+        if !path.starts_with("std/") { continue }
+        let n = counts.lookup(path) ?? 0
+        if n == 0 { order.push(path.clone()) }
+        counts.insert(path, n + 1)
+    }
+    order.sort_by({ a, b => (counts.lookup(b) ?? 0).cmp(counts.lookup(a) ?? 0) })
+    let out: Vec<chrome.SourceFile> = []
+    for path in order[0..std.num.min(6u64, order.len())] {
+        out.push(chrome.SourceFile { label: "Std source", path: path.clone(), url: "/packages/src/$path", github: "https://github.com/anomalyco/blood/blob/v$version/$path" })
+    }
+    out
+}
+
+/// The files behind the page `slug`, most specific first. `file` is the Markdown it's made from,
+/// such as `content/effects.md`, or "" for a page from pages/ or the home page (""). `body` is the
+/// page's Markdown, and `version` the Blood release it documents.
+pub fn sources_for(slug: str, file: str, body: str, version: str) -> Vec<chrome.SourceFile> {
+    let frame = f("Frame", "pkg/chrome/frame.blood")
+    match slug {
+        "" => return [f("Home page", "home.html"), f("Home page demos", "assets/demos.js"), f("Site build", "apps/render/main.blood"), frame, f("Styles", "assets/site.css")],
+        "tour" => return [f("Lessons", "data/tour-lessons.json"), f("Tour page", "pages/tour.html"), f("Tour script", "assets/tour.js"), f("Editor and runner", "assets/runner.js"), f("Compile endpoint", "apps/docsmcp/site.blood")],
+        "playground" => return [f("Lab page", "pages/playground.html"), f("Lab script", "assets/play.js"), f("Editor and runner", "assets/runner.js"), f("Compile endpoint", "apps/docsmcp/site.blood"), f("Packages it allows", "pkg/manual/play.blood")],
+        "changes" => return [f("Changelog", "apps/render/changes.blood"), f("Releases", "data/releases.json"), f("Release picker", "assets/changes.js"), f("Release popup", "assets/news.js"), f("Release data", "pkg/manual/history.blood"), frame],
+        "benchmarks" => return [f("Benchmarks page", "pages/benchmarks.html"), f("Timings", "data/benchmarks.json"), f("Charts", "assets/bench.js"), frame],
+        _ => (),
+    }
+    let out: Vec<chrome.SourceFile> = []
+    // A std module and a package guide start with the code they document.
+    if manual.is_module(slug) { out.append_move(std_sources(body, version)) }
+    if PACKAGE_GUIDES.to_vec().contains(slug) {
+        out.push(chrome.SourceFile { label: "Package source", path: "pkg/$slug/", url: "/packages/src/p/$slug/", github: "https://github.com/anomalyco/blood/tree/v$version/pkg/$slug" })
+    }
+    out.push(f("Page text", file))
+    if slug == "mcp" {
+        out.push(f("MCP tools", "apps/docsmcp/sdk.blood"))
+        out.push(f("Docs index", "apps/docsmcp/docs.blood"))
+        out.push(f("Server", "apps/docsmcp/main.blood"))
+    } else if slug == "std" {
+        out.push(f("Module list", "gen/std/modules.md"))
+        out.push(f("Generator", "apps/extract/reference.blood"))
+    } else if manual.is_module(slug) {
+        out.push(f("Generator", "apps/extract/reference.blood"))
+        let module = slug[4..slug.len()].clone().replace("-", "_")
+        out.push(f("Examples", "examples/std/$module.blood"))
+    } else if file.starts_with("gen/agents/") {
+        out.push(f("Generator", "apps/extract/guide.blood"))
+    }
+    if !manual.is_module(slug) { out.push(f("Glossary links", "apps/render/glossary.blood")) }
+    out.push(f("Article", "apps/render/page.blood"))
+    out.push(frame)
+    out
+}
+
+/// `files` without the ones of this repository missing under `root`, such as examples a std
+/// module doesn't have. Files from the source browser (`url`) stay.
+pub fn existing(root: str, files: Vec<chrome.SourceFile>) -> Vec<chrome.SourceFile> needs { std.sys.Fs } {
+    let out: Vec<chrome.SourceFile> = []
+    for x in files { if x.url != "" || (std.sys.Fs.exists(std.path.join(root, x.path)) ?? false) { out.push(x.clone()) } }
+    out
+}
+
+/// Writes each file `pages` name to `dist/source/` once, highlighted and as text, then the index.
+/// Returns the copies over 200 kB, for `pack_large`.
+pub fn write_sources(root: str, dist: str, pages: [SourcePage]) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let done: Set<str> = Set.new()
+    let large: Vec<str> = []
+    for p in pages {
+        for x in p.files {
+            if x.url != "" || !done.insert(x.path.clone()) { continue }
+            let text = read_text(std.path.join(root, x.path))?
+            let at = std.path.join(dist, "source/${x.path}")
+            std.sys.Fs.make_dir_all(std.path.parent(at) ?? dist)?
+            let html = std.bytes.Bytes.with_capacity(text.len() * 3 + 256)
+            hemopedia.text.source_view_into(mut html, text, hemopedia.text.lang_of(x.path), false)
+            std.sys.write_text("$at.html", std.text.from_utf8_lossy(html.view_of()))?
+            std.sys.write_text("$at.txt", text)?
+            if html.len() > 200000 { large.push("source/${x.path}.html") }
+            if text.len() > 200000 { large.push("source/${x.path}.txt") }
+        }
+    }
+    std.sys.write_text(std.path.join(dist, "source/index.json"), std.json.encode<Vec<SourcePage>>(pages.to_vec()))?
+    large
+}

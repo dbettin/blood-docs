@@ -86,7 +86,7 @@ libllvm trace: 10 tiles, 270 ms wall; summed parse 6 ms, passes 134 ms, codegen 
 
 ## Build times
 
-libLLVM is faster because one process compiles every shard. Nothing is written to disk as `.ll` files, and no `clang` has to start for each shard. These are cold builds of this site's own `docsbuild` tool, with an empty cache each time:
+libLLVM is faster because one process compiles every shard. Nothing is written to disk as `.ll` files, and no `clang` has to start for each shard. These are cold builds of this site's own `render` tool, with an empty cache each time:
 
 | Build | libLLVM | Clang (`BLOOD_RELEASE_CC=clang`, `BLOOD_DEV_CC=clang`) |
 |---|---:|---:|

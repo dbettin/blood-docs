@@ -19,7 +19,7 @@ pub fn shrank(before: u64, after: u64) -> bool {
 priv fn count(site: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let path = std.path.join(site, "data/community.json")
     if !std.sys.Fs.exists(path)? { return 0 }
-    let all: pkglib.Listings = std.json.decode(std.sys.Fs.read_text(path)?)?
+    let all: listing.Listings = std.json.decode(std.sys.Fs.read_text(path)?)?
     all.packages.len()
 }
 
@@ -70,16 +70,16 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
         clear(next_dist)?
         copy_tree(site, next_site)?
         let before = count(site)?
-        if pkgsgen.run(["community", next_site.clone(), cache.clone()]) != 0 { return 1 }
+        if scout.run(["community", next_site.clone(), cache.clone()]) != 0 { return 1 }
         let after = count(next_site)?
         if shrank(before, after) {
             std.sys.Stdio.eprintln("pkgsjob: the scan found $after community packages, down from $before, so the site stays as it was")
             return 1
         }
-        if pkgsgen.run(["source", next_site.clone(), next_src.clone(), checkout, cache.clone()]) != 0 { return 1 }
+        if scout.run(["source", next_site.clone(), next_src.clone(), checkout, cache.clone()]) != 0 { return 1 }
         // API pages for the repositories in data/api-docs.txt. One that fails keeps its old pages.
         let api = try {
-            apidocs.gen_api(next_site, "$cache-api")?
+            reference.gen_api(next_site, "$cache-api")?
         } catch {
             std.sys.IoError { kind, path } => "the API pages weren't refreshed: ${std.text.show(kind)}: $path",
             std.Malformed { .. } => "the API pages weren't refreshed: a file is not valid UTF-8",

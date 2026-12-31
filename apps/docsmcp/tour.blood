@@ -1,4 +1,4 @@
-/// The tour's lessons, read from the `tour/lessons.json` that docsbuild copies from
+/// The tour's lessons, read from the `tour/lessons.json` that render copies from
 /// data/tour-lessons.json, so a lesson added there reaches MCP clients with the next build.
 namespace docsmcp
 

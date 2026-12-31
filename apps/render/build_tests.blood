@@ -1,0 +1,125 @@
+namespace render
+
+// Expected values were taken from the original Node builder, whose output this build matches byte for byte.
+
+test "to_fixed rounds the exact double half up like toFixed" {
+    assert to_fixed(1.005, 2) == "1.00" && to_fixed(2.675, 2) == "2.67" && to_fixed(2.675, 0) == "3"
+    assert to_fixed(0.5, 0) == "1" && to_fixed(0.08, 1) == "0.1" && to_fixed(12.345, 2) == "12.35"
+    assert to_fixed(999.95, 1) == "1000.0" && to_fixed(46.71 / 1000.0, 2) == "0.05" && to_fixed(304.0, 2) == "304.00"
+    assert to_fixed(14182.0 / 46.71, 0) == "304" && to_fixed(14182.0 / 46.71, 2) == "303.62"
+}
+
+test "js_number prints a literal as String(Number(literal))" {
+    assert js_number("304.0") == "304" && js_number("1.0") == "1" && js_number("14.3") == "14.3"
+    assert js_number("1e3") == "1000" && js_number("-0.000001") == "-0.000001" && js_number("1.5e-7") == "1.5e-7"
+    assert js_number("34.755902999999996") == "34.755902999999996"
+}
+
+test "slugify and uri_component match build.mjs" {
+    assert hemopedia.text.slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "dont-use-rusts-x"
+    assert hemopedia.text.slugify(hemopedia.text.esc("How it's built")) == hemopedia.text.slugify(std.bytes.of_str("How it's built"))
+    assert hemopedia.text.slugify("-A-") == "a"
+    assert hemopedia.text.uri_component("let s = \"ü\" + (x)*~!_.-\n") == "let%20s%20%3D%20%22%C3%BC%22%20%2B%20(x)*~!_.-%0A"
+}
+
+test "plain flattens HTML for the search index" {
+    assert hemopedia.text.plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; '"
+}
+
+test "a labelled release note becomes a label with one item per sentence" {
+    let notes = "- **`pkg/tls` fixes:** adds `a. B`. `pkg/quic` needs e.g. more. Done.\n- plain. Line."
+    assert split_items(notes) == "- **`pkg/tls` fixes**\n  - Adds `a. B`.\n  - `pkg/quic` needs e.g. more.\n  - Done.\n- plain. Line."
+}
+
+test "a migration sheet loses its section numbers and lists removed symbols in a table" {
+    let notes = "## 1. Upgrade commands\n### 5.1 `tls` (#1)\n### Removed (2)\n- `a.B` — use `a.C`.\n- `a.D` (#9) — use `a.E | F`.\n\nAfter."
+    assert is_sheet("# Upgrading to Blood 0.0.28\n")
+    assert !is_sheet("# Blood 0.0.26\n")
+    assert tidy_sheet(notes, "0.0.28") == "## Upgrade commands\n### `tls` (#1)\n### Removed (2)\n| Removed | Use instead |\n|---|---|\n| `a.B` | `a.C`. |\n| `a.D` | `a.E \\| F`. (#9) |\n\nAfter."
+}
+
+priv fn source_paths(slug: str, file: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for x in sources_for(slug, file, "", "0.0.28") { out.push(x.path.clone()) }
+    out
+}
+
+test "View source lists the files that make each kind of page" {
+    let mcp = source_paths("mcp", "content/mcp.md")
+    assert mcp[0] == "content/mcp.md"
+    assert mcp.contains("apps/docsmcp/sdk.blood") && mcp.contains("pkg/chrome/frame.blood")
+    assert source_paths("std-sys-fs", "gen/std/std-sys-fs.md").contains("examples/std/sys_fs.blood")
+    assert source_paths("blood-guide", "gen/agents/blood-guide.md").contains("apps/extract/guide.blood")
+    assert source_paths("tour", "")[0] == "data/tour-lessons.json"
+    assert source_paths("", "")[0] == "home.html"
+}
+
+test "a std page starts with the std files its items come from, most items first" {
+    let body = "<a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.28/std/text/case.blood#L3\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.28/std/text.blood#L9\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.28/std/text.blood#L40\">src</a>"
+    let got = sources_for("std-text", "gen/std/std-text.md", body, "0.0.28")
+    assert got[0].path == "std/text.blood" && got[0].url == "/packages/src/std/text.blood"
+    assert got[0].github == "https://github.com/anomalyco/blood/blob/v0.0.28/std/text.blood"
+    assert got[1].path == "std/text/case.blood"
+    assert got[2].path == "gen/std/std-text.md"
+    let http = sources_for("http", "content/http.md", "", "0.0.28")
+    assert http[0].url == "/packages/src/p/http/" && http[1].path == "content/http.md"
+}
+
+/// Known bugs and upgrading with `n` upgrade sections, after `fold_upgrades`.
+priv fn upgrades(n: u64) -> hemopedia.text.Rendered {
+    let html = "<h2 id=\"upgrading\">Upgrading</h2>"
+    let toc: Vec<hemopedia.text.TocEntry> = [hemopedia.text.TocEntry { depth: 2, id: "upgrading", html: "Upgrading" }]
+    for i in 0..n {
+        html.push("<h3 id=\"to-$i\">To $i</h3>")
+        toc.push(hemopedia.text.TocEntry { depth: 3, id: "to-$i", html: "To $i" })
+    }
+    html.push("<h2 id=\"next\">Next</h2><h3 id=\"sub\">Sub</h3>")
+    toc.push(hemopedia.text.TocEntry { depth: 2, id: "next", html: "Next" })
+    toc.push(hemopedia.text.TocEntry { depth: 3, id: "sub", html: "Sub" })
+    fold_upgrades(hemopedia.text.Rendered { html, toc })
+}
+
+test "upgrade sections past the newest five go in a fold, in the contents too" {
+    let five = upgrades(5)
+    assert !five.html.contains("<details") && five.toc.len() == 8
+    let seven = upgrades(7)
+    assert seven.html.contains("To 4</h3><details class=\"rel older\" id=\"older-releases\"><summary>Older releases…</summary>\n<h3 id=\"to-5\">")
+    assert seven.html.contains("To 6</h3></details>\n<h2 id=\"next\">")
+    let ids: Vec<str> = []
+    for t in seven.toc { ids.push(t.id.clone()) }
+    assert std.text.join(ids, " ") == "upgrading to-0 to-1 to-2 to-3 to-4 older-releases next sub"
+}
+
+test "the release popup takes the newest release's entry from the releases page" {
+    let page = "## Major features by release\n\n<details class=\"rel\" open>\n<summary><b>0.0.28</b> · 2026-12-30 · AWS-LC, smooth wheel scrolling</summary>\n\n- `crypto.awslc` replaces OpenSSL.\n- `ui` eases scrolling.\n\n</details>\n\n<details class=\"rel\">\n<summary><b>0.0.27</b> · 2026-12-30 · explicit TLS</summary>\n\n- Older.\n\n</details>\n"
+    assert feature_summary(page, "0.0.28") == ("AWS-LC, smooth wheel scrolling", "- `crypto.awslc` replaces OpenSSL.\n- `ui` eases scrolling.")
+    assert feature_summary(page, "0.0.27") == ("explicit TLS", "- Older.")
+    assert feature_summary(page, "0.0.2") == ("", "")
+}
+
+test "a release the releases page doesn't describe yet is summed up from its API diff" {
+    let abouts: Map<str, str> = Map.new()
+    abouts.insert("slot_map", "Stable keys into a dense store.")
+    let r = manual.Release { version: "0.0.29", date: "2027-01-02", notes: "", has_diff: true, added: ["fn a()", "fn b()"], changed: [], removed: ["fn c()"], new_std: ["slot_map"],
+        libraries: [manual.Library { name: "kv", is_new: true, about: "a key-value store" }, manual.Library { name: "otel", added: ["x"] }, manual.Library { name: "cli", added: ["y"] }], inside: [] }
+    assert summary_from_diff(abouts, r) == "- `std.slot_map` is new. Stable keys into a dense store.\n- `kv` is a new package. A key-value store.\n- `otel` changes its public API.\n- In std, 2 signatures are new, 0 changed and 1 removed."
+}
+
+test "glossary terms link once per page, outside code, links and headings" {
+    let terms: Vec<Term> = [
+        Term { word: "Capability", id: "capability", def: "Permission \"to\" touch <files>." },
+        Term { word: "Linear type", id: "linear-type", def: "" },
+        Term { word: "Result", id: "result", def: "" },
+    ]
+    let html = "<h2 id=\"x\">Capabilities</h2><p><code>capability</code> <a href=\"c\">capability</a> out-of-capability. Capabilities and capability.</p><p>linear types, then a Linear type. The result, a Result.</p>"
+    assert link_terms(html, terms, false) == "<h2 id=\"x\">Capabilities</h2><p><code>capability</code> <a href=\"c\">capability</a> out-of-capability. <a class=\"gl\" href=\"glossary.html#capability\" title=\"Permission &quot;to&quot; touch &lt;files&gt;.\">Capabilities</a> and capability.</p><p><a class=\"gl\" href=\"glossary.html#linear-type\" title=\"\">linear types</a>, then a Linear type. The result, a <a class=\"gl\" href=\"glossary.html#result\" title=\"\">Result</a>.</p>"
+}
+
+test "each glossary entry links the other terms it mentions, but not itself" {
+    let html = "<h3 id=\"arena\"><a class=\"anchor\" href=\"#arena\">#</a>Arena</h3>\n<p>An arena of heap memory. <span class=\"more\"><a href=\"memory\">Arenas</a></span></p>\n<h3 id=\"heap\"><a class=\"anchor\" href=\"#heap\">#</a>Heap</h3>\n<p>Heap memory, unlike an arena.</p>"
+    let terms = glossary_terms(html)
+    assert terms.len() == 2 && terms[0].word == "Arena" && terms[0].id == "arena" && terms[0].def == "An arena of heap memory."
+    let out = link_terms(html, terms, true)
+    assert out.contains("<p>An arena of <a class=\"gl\" href=\"#heap\"")
+    assert out.contains("<p>Heap memory, unlike an <a class=\"gl\" href=\"#arena\"")
+}
