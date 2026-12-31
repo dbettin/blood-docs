@@ -169,3 +169,9 @@
 .brand-vial .vial-fill { transform-box: fill-box; transform-origin: 50% 100%; animation: vial-up 1.6s cubic-bezier(.3, .6, .3, 1) .5s both; }
 @keyframes vial-up { from { transform: scaleY(0); } }
 @media (prefers-reduced-motion: reduce) { .brand-vial .vial-fill { animation: none; } }
+
+/* Every package, A to Z: names in columns, each with its repository after it when that differs. */
+.az { columns: 18em; column-gap: 28px; padding: 0; list-style: none; }
+.az li { break-inside: avoid; padding: 2px 0; overflow-wrap: anywhere; }
+.az span { color: var(--ink-3); font-size: 12.5px; }
+.az-link { margin-top: 28px; color: var(--ink-3); font-size: 13.5px; }

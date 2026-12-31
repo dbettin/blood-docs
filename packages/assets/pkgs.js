@@ -140,15 +140,58 @@
   // Browse page
   const list = $('#cards')
   if (list) {
-    const cards = $$('.card', list)
     const q = $('#q'), cat = $('#cat'), sort = $('#sort'), noApps = $('#no-apps'), noC = $('#no-c'), noCrypto = $('#no-crypto'), noPerms = $('#no-perms')
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+    // A package is { id, kind, score, stars, updated, cat, flags, text, el }. The page holds the
+    // first cards, best score first. The rest come from assets/cards.json, loaded the first time
+    // someone filters, sorts or scrolls past them, and get a card only when they're shown.
+    const fromCard = (el) => ({ ...el.dataset, score: +el.dataset.score, stars: +el.dataset.stars, el })
+    let all = $$('.card', list).map(fromCard)
+    const total = +$('#shown').textContent
+    // Draws a card the way page.blood's `card` does.
+    const tones = (n) => (n >= 70 ? 'hi' : n >= 40 ? 'mid' : 'lo')
+    const draw = (p) => {
+      const f = p.flags, tags = [
+        p.kind === 'blood' && '<span class="tag own" title="Ships in Blood\'s repository">First-party</span>',
+        f.includes('early') && '<span class="tag early" title="Blood marks it early, in its package list or the package\'s README: the least tested and used">early</span>',
+        f.includes('unaudited') && '<span class="tag warn" title="Is or builds on Blood\'s unaudited cryptography or TLS">unaudited crypto</span>',
+        f.includes('native') && '<span class="tag" title="Links C code">C code</span>',
+        f.includes(' app') && '<span class="tag" title="Has an entry point, so it builds a program">app</span>',
+        p.cat && `<span class="tag cat">${esc(p.cat)}</span>`,
+        p.kind === 'community' && p.stars > 0 && `<span class="tag star" title="GitHub stars">★ ${p.stars}</span>`,
+      ].filter(Boolean).join('')
+      const li = document.createElement('li')
+      li.className = 'card'
+      li.innerHTML = `<a href="${esc(p.href)}"><span class="ring ${tones(p.score)}" title="Score ${p.score} of 100" style="--s:${p.score}"><svg viewBox="0 0 36 36" width="44" height="44" aria-hidden="true"><circle class="track" cx="18" cy="18" r="15.5" pathLength="100"/><circle class="fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg><b><span class="sr">Score </span>${p.score}<span class="sr"> of 100</span></b></span>` +
+        `<span class="card-main"><span class="card-name">${esc(p.name)}</span>${p.kind === 'community' ? `<span class="card-repo">${esc(p.id)}</span>` : ''}<span class="card-about">${esc(p.about || 'No description.')}</span><span class="card-tags">${tags}<span class="tag rated" data-rating hidden></span></span></span></a>`
+      showRating(li, p.id)
+      return li
+    }
+    const card = (p) => (p.el ||= draw(p))
+    let loading = null
+    const loadAll = () => loading ||= fetch(`${BASE}/assets/cards.json`).then((r) => r.json()).then((rows) => {
+      const held = new Map(all.map((p) => [p.id, p.el]))
+      all = rows.map(([id, name, kind, score, stars, updated, cat, flags, about, href]) =>
+        ({ id, name, kind, score, stars, updated, cat, flags, about, href, text: `${name} ${id} ${about} ${cat}`.toLowerCase(), el: held.get(id) }))
+      order = ''
+      apply()
+    }).catch(() => {})
+
     let kind = 'all'
     let rated = {}
     const state = new URLSearchParams(location.search)
     if (state.get('q')) q.value = state.get('q')
     if (state.get('kind')) kind = state.get('kind')
     if (state.get('sort')) sort.value = state.get('sort')
-    const avg = (c) => { const r = rated[c.dataset.id]; return r && r.n >= 3 ? r.sum / r.n : -1 }
+    const avg = (p) => { const r = rated[p.id]; return r && r.n >= 3 ? r.sum / r.n : -1 }
+    const showRating = (el, id) => {
+      const r = rated[id]
+      if (!r || r.n < 3) return
+      const t = $('[data-rating]', el)
+      t.textContent = `♥ ${(r.sum / r.n).toFixed(1)} (${r.n})`
+      t.title = `Rated ${(r.sum / r.n).toFixed(1)} of 5 by ${r.n} people`
+      t.hidden = false
+    }
     // The list holds only the cards that match: hiding thousands of cards in place makes the
     // browser lay them all out again, which took seconds on a phone.
     // A filter that hides little can leave the top of the list unchanged, so the first cards
@@ -166,14 +209,16 @@
     // Only the first PAGE matches are in the list; more come in as the end of the list
     // nears the screen. Putting thousands of cards in at once took two seconds on a phone.
     const PAGE = 60
-    let matches = []
+    let matches = all
     const more = document.createElement('li')
     more.className = 'more'
     more.setAttribute('aria-hidden', 'true')
     const grow = () => {
       const n = list.children.length - 1
+      // Past the cards the page holds, the rest have to load first.
+      if (all.length < total) { loadAll(); return }
       if (n >= matches.length) return
-      more.before(...matches.slice(n, n + PAGE))
+      more.before(...matches.slice(n, n + PAGE).map(card))
       more.hidden = n + PAGE >= matches.length
       watch()
     }
@@ -181,8 +226,8 @@
     // fast scroll keeps filling.
     const seen = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) grow() }, { rootMargin: '1200px 0px' })
     const watch = () => { seen.unobserve(more); if (!more.hidden) seen.observe(more) }
-    // Every card in the current sort, worked out again only when the sort changes.
-    let sorted = cards
+    // Every package in the current sort, worked out again only when the sort or the list changes.
+    let sorted = all
     let order = ''
     const apply = () => {
       // Only first-party packages have a category, so the menu shows only with them.
@@ -192,60 +237,57 @@
       const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
       if (order !== sort.value) {
         const by = {
-          score: (a, b) => b.dataset.score - a.dataset.score,
-          rating: (a, b) => avg(b) - avg(a) || b.dataset.score - a.dataset.score,
-          updated: (a, b) => (b.dataset.updated > a.dataset.updated ? 1 : b.dataset.updated < a.dataset.updated ? -1 : 0),
-          stars: (a, b) => b.dataset.stars - a.dataset.stars || b.dataset.score - a.dataset.score,
-          name: (a, b) => a.dataset.id.localeCompare(b.dataset.id),
+          score: (a, b) => b.score - a.score,
+          rating: (a, b) => avg(b) - avg(a) || b.score - a.score,
+          updated: (a, b) => (b.updated > a.updated ? 1 : b.updated < a.updated ? -1 : 0),
+          stars: (a, b) => b.stars - a.stars || b.score - a.score,
+          name: (a, b) => a.id.localeCompare(b.id),
         }[sort.value]
-        sorted = cards.slice().sort((a, b) => by(a, b) || a.dataset.id.localeCompare(b.dataset.id))
+        sorted = all.slice().sort((a, b) => by(a, b) || a.id.localeCompare(b.id))
         order = sort.value
       }
-      const shown = sorted.filter((c) => {
-        const f = c.dataset.flags
-        return (kind === 'all' || c.dataset.kind === kind) &&
-          (!cat.value || c.dataset.cat === cat.value) &&
+      const shown = sorted.filter((p) => {
+        const f = p.flags
+        return (kind === 'all' || p.kind === kind) &&
+          (!cat.value || p.cat === cat.value) &&
           (!noApps.checked || !f.includes('app')) &&
           (!noC.checked || !f.includes('native')) &&
           (!noCrypto.checked || !f.includes('unaudited')) &&
           (!noPerms.checked || !(f.includes('caps') || f.includes('native'))) &&
-          words.every((w) => c.dataset.text.includes(w))
+          words.every((w) => p.text.includes(w))
       })
       matches = shown
-      list.replaceChildren(...shown.slice(0, PAGE))
+      list.replaceChildren(...shown.slice(0, PAGE).map(card))
       list.append(more)
-      more.hidden = shown.length <= PAGE
+      more.hidden = shown.length <= PAGE && all.length >= total
       watch()
-      $('#shown').textContent = shown.length
-      $('.empty').hidden = shown.length > 0
+      $('#shown').textContent = all.length < total ? total : shown.length
+      $('.empty').hidden = shown.length > 0 || all.length < total
       const p = new URLSearchParams()
       if (q.value.trim()) p.set('q', q.value.trim())
       if (kind !== 'all') p.set('kind', kind)
       if (sort.value !== 'score') p.set('sort', sort.value)
       history.replaceState(null, '', p.size ? '?' + p : location.pathname)
     }
+    // A change to the list needs every package, so it loads them first; the page's cards answer
+    // until then.
+    const changed = () => { if (all.length < total) loadAll(); apply() }
     $$('.chip').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.kind === kind))
       b.addEventListener('click', () => {
         kind = b.dataset.kind
         $$('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
-        apply()
+        changed()
         redraw()
       })
     })
-    for (const el of [q, cat, sort, noApps, noC, noCrypto, noPerms]) el.addEventListener('input', apply)
+    for (const el of [q, cat, sort, noApps, noC, noCrypto, noPerms]) el.addEventListener('input', changed)
     for (const el of [cat, sort, noApps, noC, noCrypto, noPerms]) el.addEventListener('change', redraw)
+    if (state.size) loadAll()
     apply()
-    ratings.then((all) => {
-      rated = all
-      for (const c of cards) {
-        const r = all[c.dataset.id]
-        if (!r || r.n < 3) continue
-        const t = $('[data-rating]', c)
-        t.textContent = `♥ ${(r.sum / r.n).toFixed(1)} (${r.n})`
-        t.title = `Rated ${(r.sum / r.n).toFixed(1)} of 5 by ${r.n} people`
-        t.hidden = false
-      }
+    ratings.then((r) => {
+      rated = r
+      for (const p of all) if (p.el) showRating(p.el, p.id)
       if (sort.value === 'rating') { order = ''; apply() }
     })
   }

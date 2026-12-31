@@ -135,6 +135,40 @@ pub fn flags(l: pkglib.Listing) -> str {
     hemopedia.text.to_text(out)
 }
 
+/// A card's facts as one row of assets/cards.json, from which pkgs.js draws the cards the page
+/// doesn't hold: `[id, name, kind, score, stars, updated, category, flags, about, href]`. The flags
+/// are the card's `data-flags`.
+pub fn card_row(base: str, l: pkglib.Listing, s: pkglib.Score) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_byte('[')
+    hemopedia.text.push_json_str(mut out, l.id)
+    out.push_byte(',')
+    hemopedia.text.push_json_str(mut out, l.name)
+    out.push_str(",\"${l.kind}\",${s.total},${l.stars},")
+    hemopedia.text.push_json_str(mut out, l.updated)
+    out.push_byte(',')
+    hemopedia.text.push_json_str(mut out, l.category)
+    out.push_byte(',')
+    hemopedia.text.push_json_str(mut out, card_flags(l))
+    out.push_byte(',')
+    hemopedia.text.push_json_str(mut out, l.about.replace("`", ""))
+    out.push_byte(',')
+    hemopedia.text.push_json_str(mut out, href_of(base, l))
+    out.push_byte(']')
+    hemopedia.text.to_text(out)
+}
+
+/// What a card's `data-flags` lists, such as " early caps".
+priv fn card_flags(l: pkglib.Listing) -> str {
+    let out = ""
+    if l.early { out.push(" early") }
+    if l.unaudited { out.push(" unaudited") }
+    if l.native { out.push(" native") }
+    if l.program { out.push(" app") }
+    if l.caps_open || !l.caps.is_empty() { out.push(" caps") }
+    out
+}
+
 /// One card in the browse list. Its data attributes are what the list's filters read.
 pub fn card(base: str, l: pkglib.Listing, s: pkglib.Score) -> str {
     let out = std.bytes.Bytes.new()
@@ -144,13 +178,7 @@ pub fn card(base: str, l: pkglib.Listing, s: pkglib.Score) -> str {
     hemopedia.text.push_esc(mut out, l.updated)
     out.push_str("\" data-cat=\"")
     hemopedia.text.push_esc(mut out, l.category)
-    out.push_str("\" data-flags=\"")
-    if l.early { out.push_str(" early") }
-    if l.unaudited { out.push_str(" unaudited") }
-    if l.native { out.push_str(" native") }
-    if l.program { out.push_str(" app") }
-    if l.caps_open || !l.caps.is_empty() { out.push_str(" caps") }
-    out.push_str("\" data-text=\"")
+    out.push_str("\" data-flags=\"${card_flags(l)}\" data-text=\"")
     hemopedia.text.push_esc(mut out, std.text.lower("${l.name} ${l.id} ${l.about} ${l.category}"))
     out.push_str("\"><a href=\"${href_of(base, l)}\">")
     out.push_str(ring(s.total, false))

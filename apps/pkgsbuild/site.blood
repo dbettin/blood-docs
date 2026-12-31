@@ -150,6 +150,9 @@ priv fn push_entry(mut out: std.bytes.Bytes, first: bool, t: str, s: str, u: str
     out.push_byte('}')
 }
 
+/// How many cards the browse page holds before pkgs.js loads the rest.
+const FIRST_CARDS: u64 = 60
+
 /// Renders a prose page from content/NAME.md.
 priv fn prose_page(mut ws: web.build.Site, f: Files, root: str, dist: str, base: str, updated: str, name: str, site: hemopedia.text.Site, logo: str, nav: [docslib.Section], extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let (title, description, body) = front(read_text(std.path.join(root, "content/$name.md"))?)
@@ -266,8 +269,10 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     let batch = pages_into(dist, base)
     let held: u64 = 0
 
-    let cards_own = std.bytes.Bytes.new()
-    let cards_community = std.bytes.Bytes.new()
+    // Every card as (score, id, its HTML, its row in cards.json), for the browse page.
+    let cards: Vec<(u64, str, str, str)> = []
+    // Every package as (name, id, address), for the A to Z page and the sitemap.
+    let index: Vec<(str, str, str)> = []
     let search = std.bytes.Bytes.new()
     search.push_byte('[')
     let published: Vec<Published> = []
@@ -335,7 +340,8 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
             held = 0
         }
         write(std.path.join(dist, "${pkglib.page_path(l)}.md"), package_markdown(l, s, body))?
-        if l.kind == "blood" { cards_own.push_str(card(base, l, s)) } else { cards_community.push_str(card(base, l, s)) }
+        cards.push((s.total, l.id.clone(), card(base, l, s), card_row(base, l, s)))
+        index.push((l.name.clone(), l.id.clone(), href.clone()))
         push_entry(mut search, first, l.name, if l.kind == "blood" { "First-party" } else { "Community · ${l.repo}" }, href, l.about)
         first = false
         let line = "- [${l.name}]($md): ${if l.about == "" { "No description." } else { l.about.clone() }} Score ${s.total}/100."
@@ -359,13 +365,43 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     let catalog = Catalog { note: UNOFFICIAL, blood: pkglib.BLOOD_VERSION, made: made.clone(), scanned: scanned.clone(), packages: published }
     write_packed(std.path.join(dist, "packages.json"), std.json.encode(catalog))?
 
-    // Browse page.
+    // Browse page. It holds the first FIRST_CARDS cards in the default order, best score first,
+    // and pkgs.js loads the rest from assets/cards.json when someone filters, sorts or scrolls
+    // past them. With every card in the page it was 20 MB and took 10 seconds to load.
+    cards.sort_by({ a, b => if a.0 != b.0 { b.0.cmp(a.0) } else { a.1.cmp(b.1) } })
+    let first_cards = std.bytes.Bytes.new()
+    let rows = std.bytes.Bytes.new()
+    rows.push_byte('[')
+    for i in 0..cards.len() {
+        if i < FIRST_CARDS { first_cards.push_str(cards[i].2) }
+        if i > 0 { rows.push_str(",\n") }
+        rows.push_str(cards[i].3)
+    }
+    rows.push_byte(']')
+    write_packed(std.path.join(dist, "assets/cards.json"), hemopedia.text.to_text(rows))?
     let home = read_text(std.path.join(root, "home.html"))?
     let cats = std.bytes.Bytes.new()
     for c in categories { cats.push_str("<option>${hemopedia.text.esc(c)}</option>") }
-    let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", pkglib.BLOOD_VERSION).replace("{{UPDATED}}", if updated == "" { "" } else { "<p class=\"hero-note scanned\">Last scanned from GitHub $updated.</p>" }).replace("{{CATEGORIES}}", hemopedia.text.to_text(cats)).replace("{{OWN_CARDS}}", hemopedia.text.to_text(cards_own)).replace("{{COMMUNITY_CARDS}}", hemopedia.text.to_text(cards_community))
+    let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", pkglib.BLOOD_VERSION).replace("{{UPDATED}}", if updated == "" { "" } else { "<p class=\"hero-note scanned\">Last scanned from GitHub $updated.</p>" }).replace("{{CATEGORIES}}", hemopedia.text.to_text(cats)).replace("{{CARDS}}", hemopedia.text.to_text(first_cards))
     let description = "Search and compare packages for the Blood language: Blood's own and community ones from GitHub, each with a score worked out from its source."
     ws.add_html("/", shell(Shell { path: "/", title: "Blood Vials: the Blood package browser (unofficial)", description, body_class: "home", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources("home") }, files, logo, nav) { v => raw(mut v, body) })
+
+    // Every package as a plain link, A to Z, for visitors without JavaScript, whom the browse
+    // page shows only its first cards. The sitemap lists the same pages for search engines.
+    index.sort_by({ a, b => if a.0 != b.0 { a.0.cmp(b.0) } else { a.1.cmp(b.1) } })
+    let az = std.bytes.Bytes.new()
+    let map = std.bytes.Bytes.new()
+    az.push_str("<div class=\"page-head\"><div class=\"eyebrow\">Blood Vials</div></div><h1>Every package, A to Z</h1><p class=\"lede\">All ${index.len()} packages by name. <a href=\"$base/\">The browse page</a> has search, filters and scores.</p>\n<ul class=\"az\">")
+    map.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url><loc>$PUBLIC/</loc></url>\n<url><loc>$PUBLIC/all.html</loc></url>\n<url><loc>$PUBLIC/scoring.html</loc></url>\n<url><loc>$PUBLIC/publish.html</loc></url>\n")
+    for (name, id, href) in index {
+        az.push_str("<li><a href=\"${hemopedia.text.esc(href)}\">${hemopedia.text.esc(name)}</a>${if name == id { "" } else { " <span>${hemopedia.text.esc(id)}</span>" }}</li>")
+        map.push_str("<url><loc>$PUBLIC${hemopedia.text.esc(href[base.len()..href.len()])}</loc></url>\n")
+    }
+    az.push_str("</ul>")
+    map.push_str("</urlset>\n")
+    ws.add_html("/all.html", shell(Shell { path: "/all.html", title: "Every package, A to Z · Blood Vials", description: "Every Blood package in Vials, by name.", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources("home") }, files, logo, nav) { v => main_html(mut v, hemopedia.text.to_text(az), []) })
+    write_packed(std.path.join(dist, "sitemap.xml"), hemopedia.text.to_text(map))?
+    write(std.path.join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: $PUBLIC/sitemap.xml\n")?
 
     // The server fills this in for source pages.
     ws.add_html("/_shell.html", shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body_class: "wide", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources("src") }, files, logo, nav) { v => raw(mut v, "{{BODY}}") })
