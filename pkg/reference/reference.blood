@@ -1,0 +1,124 @@
+namespace reference
+
+// API reference pages for the community packages whose repositories data/api-docs.txt lists, in
+// gen/api/OWNER/REPO/ under Vials' folder. Each comes from a clone of the repository
+// at the commit the last scan read, mapped with `blood map` and `blood show` by bloodroot.gen.
+// That runs the compiler's front end on the package, which the scan itself never does, so a
+// repository is only read once someone has added it to the list.
+
+/// The repositories api-docs.txt lists: `owner/repo` lines, with `#` comments and blank lines
+/// skipped. A line that isn't `owner/repo` with safe characters is left out.
+pub fn api_repos(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for line in text.lines() {
+        let l = (line[0..line.find("#") ?? line.len()]).trim()
+        if l == "" || out.contains(l) { continue }
+        let parts = l.split("/")
+        if parts.len() != 2 || !parts.all({ p => safe_name(p) }) { continue }
+        out.push(l.clone())
+    }
+    out
+}
+
+/// Whether `s` can be part of a GitHub `owner/repo`: letters, digits, `-`, `_` and `.`, and not
+/// a dot name.
+priv fn safe_name(s: str) -> bool {
+    if s == "" || s.starts_with(".") { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if !(bloodroot.gen.is_alnum(c) || c == '-' || c == '_' || c == '.') { return false }
+    }
+    true
+}
+
+/// The commit the last scan read of `repo`, from data/community.json, or "".
+priv fn scanned_rev(listings: [listing.Listing], repo: str) -> str {
+    for l in listings { if l.repo == repo && l.rev != "" { return l.rev.clone() } }
+    ""
+}
+
+/// `repo` at `rev` in `dir`, with its dependencies fetched. A clone already at `rev` is kept.
+priv fn checkout(repo: str, rev: str, dir: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, bloodroot.gen.Failed } {
+    let marker = std.path.join(dir, ".bloodroot-rev")
+    if std.sys.Fs.exists(marker)? && (std.sys.Fs.read_text(marker) ?? "") == rev { return }
+    bloodroot.gen.fresh_dir(dir)?
+    let _ = bloodroot.gen.run_tool("git", ["init", "--quiet"], dir, false)?
+    let _ = bloodroot.gen.run_tool("git", ["fetch", "--quiet", "--depth", "1", "https://github.com/$repo.git", rev.clone()], dir, false)?
+    let _ = bloodroot.gen.run_tool("git", ["checkout", "--quiet", "--detach", "FETCH_HEAD"], dir, false)?
+    let _ = bloodroot.gen.run_blood(["pkg", "fetch"], dir, true)?
+    bloodroot.gen.write(marker, rev)?
+}
+
+/// The examples folder of the clone in `dir`, relative to it: the repository's own examples/api
+/// when it has one, else a copy of the `.blood` files in `ours`, the docs' examples for it, or
+/// examples/api when neither exists.
+priv fn site_examples(ours: str, dir: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    if std.sys.Fs.exists(std.path.join(dir, "examples/api"))? || !std.sys.Fs.exists(ours)? { return "examples/api" }
+    let to = std.path.join(dir, ".bloodroot-examples")
+    bloodroot.gen.fresh_dir(to)?
+    for e in std.sys.Fs.list(ours)? {
+        if e.name.ends_with(".blood") { bloodroot.gen.write(std.path.join(to, e.name), std.sys.Fs.read_text(std.path.join(ours, e.name))?)? }
+    }
+    ".bloodroot-examples"
+}
+
+/// Writes gen/api/ under Vials' folder `site` for the repositories its
+/// data/api-docs.txt lists, cloning them into `work`; returns the summary line. A repository that
+/// fails keeps the pages it had, and the others go on.
+pub fn gen_api(site: str, work: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let list = std.path.join(site, "data/api-docs.txt")
+    let repos = if std.sys.Fs.exists(list)? { api_repos(std.sys.Fs.read_text(list)?) } else { [] }
+    let community = std.path.join(site, "data/community.json")
+    let listings: Vec<listing.Listing> = if std.sys.Fs.exists(community)? { std.json.decode<listing.Listings>(std.sys.Fs.read_text(community)?)?.packages } else { [] }
+    // Names in std link to the docs' std reference, as on Blood's own package pages.
+    let from = std.path.join(site, "shared")
+    let known = std_links(if std.sys.Fs.exists(from)? { from } else { std.path.join(site, "..") })?
+    let done: u64 = 0
+    let items: u64 = 0
+    for repo in repos {
+        let rev = scanned_rev(listings, repo)
+        if rev == "" {
+            std.sys.Stdio.eprintln("extract api: $repo has no scanned package; skipped")
+            continue
+        }
+        let dir = std.path.join(work, repo)
+        let out = std.path.join(std.path.join(site, "gen/api"), repo)
+        let g = try {
+            checkout(repo, rev, dir)?
+            let examples = site_examples(if std.sys.Fs.exists(from)? { std.path.join(from, "examples/api/$repo") } else { std.path.join(std.path.join(site, ".."), "examples/api/$repo") }, dir)?
+            bloodroot.gen.generate(dir, out, bloodroot.gen.Options { repo: "https://github.com/$repo", rev: rev.clone(), examples, known: known.clone() })?
+        } catch {
+            bloodroot.gen.Failed { why } => {
+                std.sys.Stdio.eprintln("extract api: $repo: $why")
+                continue
+            }
+            std.sys.IoError { kind, path } => {
+                std.sys.Stdio.eprintln("extract api: $repo: ${std.text.show(kind)}: $path")
+                continue
+            }
+            std.Malformed { .. } => {
+                std.sys.Stdio.eprintln("extract api: $repo: a file or command output is not valid UTF-8")
+                continue
+            }
+            std.json.Bad { at, expected, .. } => {
+                std.sys.Stdio.eprintln("extract api: $repo: bad JSON from blood at byte $at: expected $expected")
+                continue
+            }
+        }
+        for n in g.counts { items += n }
+        done += 1
+        std.sys.Stdio.eprintln("extract api: $repo at ${rev[0..std.num.min(rev.len(), 12)]}: ${g.packages.len()} packages")
+    }
+    "wrote API docs for $done of ${repos.len()} repositories ($items items) to gen/api/"
+}
+
+/// Links into the std reference, from its index.json when it has been generated.
+pub fn std_links(root: str) -> Map<str, str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let out: Map<str, str> = Map.new()
+    let path = std.path.join(root, "gen/std/index.json")
+    if !std.sys.Fs.exists(path)? { return out }
+    let text = std.sys.Fs.read_text(path)?
+    let items = std.json.Cursor.new(text).field("items")?
+    while items.next_elem()? is .Some(x) { out.insert(x.index(0)?.as_str()?, x.index(1)?.as_str()?) }
+    out
+}

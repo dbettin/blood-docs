@@ -139,4 +139,11 @@ pub fn main() needs { std.sys.Stdio } {
 }
 ```
 
-The package lists the symbol, as in `ffi: Ffi { symbols: ["getpid"] }`. Blood prunes each function on its own. If a call to `getpid` can still be reached on Windows, for example when `main` calls `pid()` outside the `match`, `blood build --target windows-x64` refuses it with `emit`: `foreign symbol 'getpid' is @target(os = "linux", os = "macos") and reachable on x86_64-pc-windows-msvc`. `blood check` doesn't catch this; only a build for that target does. An `@export` or `@c_fn` function built for a system outside its list isn't exported, and its body becomes a trap.
+The package lists the symbol, as in `ffi: Ffi { symbols: ["getpid"] }`. Blood prunes each function on its own.
+
+If a call to `getpid` can still be reached on Windows, `blood build --target windows-x64` refuses it with `emit`: `foreign symbol 'getpid' is @target(os = "linux", os = "macos") and reachable on x86_64-pc-windows-msvc`. That happens, for example, when `main` calls `pid()` outside the `match`.
+
+> [!WARNING]
+> `blood check` doesn't catch this. Only a build for that target does.
+
+An `@export` or `@c_fn` function built for a system outside its list isn't exported, and its body becomes a trap.

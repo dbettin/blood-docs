@@ -1,0 +1,17 @@
+/// `extract`: writes the generated parts of the docs, as gen-std.mjs, gen-guide.mjs and
+/// gen-runnable.mjs do. `blood run extract.main -- std [ROOT [PROJECT]]`, `guide [ROOT]` or
+/// `runnable [ROOT [PLAY_DIR]]`; ROOT is the site folder to write into and defaults to `.`.
+/// `api [PACKAGE_SITE [WORK]]` writes Vials' API pages for the community packages
+/// in data/api-docs.txt.
+Package {
+    name: "extract"
+    src: "."
+    entry: "extract.main"
+    deps: [
+        Dep { name: "bloodroot.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/text" }, caps: [] }
+        Dep { name: "manual" }
+        Dep { name: "bloodroot", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot" }, caps: [] }
+        Dep { name: "bloodroot.gen", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "reference", caps: [.Env, .Fs, .Process, .Stdio] }
+    ]
+}

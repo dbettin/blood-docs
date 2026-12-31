@@ -11,8 +11,8 @@
     </button>
     <nav class="tour-links" aria-label="Docs">
       <a href="introduction.html">Docs</a>
-      <a href="std.html">Std library</a>
-      <a href="tour/" target="_blank" rel="noopener">Tour<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+      <a href="reference.html">Reference</a>
+      <a href="https://tour.blooddocs.dev/" target="_blank" rel="noopener">Tour<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
       <a href="mcp.html" title="Connect an agent to these docs over MCP">MCP</a>
       <a class="version" href="changes.html" title="What changed in each release">v{{VERSION}}</a>
     </nav>
@@ -38,8 +38,15 @@
     </section>
   </main>
   <footer class="tour-foot">
-    <p>Compiled with Blood {{VERSION}} on the docs server and run in your browser, for up to 5 seconds. Files, the network, threads and C need <a href="getting-started.html">Blood on your computer</a>.</p>
-    <p><b>Unofficial Blood docs</b>, not affiliated with the Blood language project · <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a></p>
+    <ul class="lab-key" aria-label="What the output status means">
+      <li><span class="badge ok">done</span> It ran and exited with 0.</li>
+      <li><span class="badge plain">exited with N</span> It returned N. 124 means it ran past 5 seconds.</li>
+      <li><span class="badge refused">refused</span> The compiler's error is in the output.</li>
+      <li><span class="badge plain">failed</span> The server couldn't build it. Try again.</li>
+      <li><span class="local">run locally</span> Files, the network, threads and C need <a href="getting-started.html">Blood on your computer</a>.</li>
+    </ul>
+    <p>Compiled with Blood {{VERSION}} on the docs server and run in your browser, for up to 5 seconds.</p>
+    <p><b>Unofficial Blood docs</b>, not affiliated with the Blood language project · <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a> · <a href="https://github.com/dbettin/blood-docs/issues/new" data-issue="https://github.com/dbettin/blood-docs/issues/new" target="_blank" rel="noopener">Report an issue</a></p>
   </footer>
   <div class="tour-menu" id="play-menu" hidden>
     <div class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="play-menu-title">

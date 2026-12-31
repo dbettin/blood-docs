@@ -127,7 +127,9 @@ There's no `String`, `&str` or `Substring`. [`str`](text-bytes) is the owned UTF
 
 ## No async runtime
 
-Blood has no `async` or `await`, and nothing like Go's goroutines. While a task waits, for a timer or a reply from another server, it keeps a whole OS thread to itself, and with 1 to 16 CPUs about 250 tasks can wait at once. A web server doesn't need a task for each connection: `http.serve` looks after up to 10,000 of them from one thread.
+Blood has no `async` or `await`, and nothing like Go's goroutines. While a task waits, for a timer or a reply from another server, it keeps a whole OS thread to itself. With 1 to 16 CPUs, about 250 tasks can wait at once.
+
+A web server doesn't need a task for each connection. `http.serve` looks after up to 10,000 of them from one thread.
 
 [Async](async) has the numbers, what to use instead, what the Blood team has said, and the community forks that add an async runtime, such as Nathan Flurry's [Myaku](https://github.com/NathanFlurry/myaku). Myaku is based on Blood 0.0.19, and its README calls it experimental and not maintained.
 

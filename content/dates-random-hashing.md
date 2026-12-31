@@ -31,7 +31,15 @@ test "dates and times" {
 
 `add_months` clamps to the end of a shorter month, so January 31 plus a month is February 28. `std.time.date` fails with `std.Malformed` for a day the month doesn't have. `format_civil` accepts `%Y %y %m %d %e %H %M %S %N %a %A %b %B %F %T` and `%%`.
 
-The current time comes from the `std.sys.Clock` service. Like any [service](effects), a function lists it in `needs` and its caller provides it, which is how a test can swap in a fake clock. `std.sys.Clock.now()` counts nanoseconds on a clock that never goes backwards. For the date and time, call `std.sys.Clock.wall()`, which returns a `Timestamp`. `std.time.local(t)` uses the machine's time zone. For other zones, add the [`time`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/time) package.
+The current time comes from the `std.sys.Clock` service. Like any [service](effects), a function lists it in `needs` and its caller provides it. That's how a test can swap in a fake clock.
+
+| Function | Returns |
+|---|---|
+| `std.sys.Clock.now()` | Nanoseconds on a clock that never goes backwards. |
+| `std.sys.Clock.wall()` | The date and time, as a `Timestamp`. |
+| `std.time.local(t)` | The time in the machine's time zone. |
+
+For other zones, add the [`time`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/time) package.
 
 To measure how long something took, start a `Timer`. It reads the `Clock` service, so a test that provides `std.sys.Clock.Test` can move the time forward itself:
 

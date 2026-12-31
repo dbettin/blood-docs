@@ -3,7 +3,9 @@ title: FFI overview
 description: Blood calls C through a service you declare, so every function that reaches C says so in its signature.
 ---
 
-FFI, the foreign function interface, is how code in one language calls code in another. In Blood you write each C function you need as an operation of an `extern service`. A service is a set of operations, and a function that uses one lists it in `needs`. The compiler checks those lists all the way down, so a call into C can't hide three calls deep.
+FFI, the foreign function interface, is how code in one language calls code in another. In Blood you write each C function you need as an operation of an `extern service`.
+
+A service is a set of operations, and a function that uses one lists it in `needs`. The compiler checks those lists all the way down, so a call into C can't hide three calls deep.
 
 <figure class="ov ov-sig" aria-label="A C function declared in an extern service, with its three parts labelled">
 <code><b>fn</b> close(fd: i32) <span class="p1">-&gt; i32</span> <span class="p2">fails { std.os.Errno }</span> <span class="p3">= "close"</span></code>
@@ -36,7 +38,9 @@ test "a negative result from C is a failure" {
 }
 ```
 
-`c"blood"` is a C string: the bytes with a NUL at the end. A Blood `str` can't be passed to C directly, and `std.ffi.CStr.from_str` makes a C string from one. For your own C code or an installed library, a `Link` in the manifest's `ffi` field lists the `.c` files to compile or the libraries to link. [Declaring C functions](ffi#declaring-c-functions) shows a package with its own C file.
+`c"blood"` is a C string: the bytes with a NUL at the end. A Blood `str` can't be passed to C directly. `std.ffi.CStr.from_str` makes a C string from one.
+
+For your own C code or an installed library, a `Link` in the manifest's `ffi` field lists the `.c` files to compile or the libraries to link. [Declaring C functions](ffi#declaring-c-functions) shows a package with its own C file.
 
 ## The manifest lists every C symbol
 
@@ -49,7 +53,12 @@ Package {
 }
 ```
 
-Without that line, `provide { CLib }` is refused with `service_wiring`. Packages you fetch get no C at all until you set `allow_ffi: true` on their `Dep`. The flag reaches further than any [capability](capabilities), the permission a manifest gives a package to use files or the network. Blood doesn't check C code, so a package with `allow_ffi` can do anything your program can. Read the package's `ffi.symbols` before you set it.
+Without that line, `provide { CLib }` is refused with `service_wiring`.
+
+Packages you fetch get no C at all until you set `allow_ffi: true` on their `Dep`. The flag reaches further than any [capability](capabilities), the permission a manifest gives a package to use files or the network.
+
+> [!WARNING]
+> Blood doesn't check C code, so a package with `allow_ffi` can do anything your program can. Read the package's `ffi.symbols` before you set it.
 
 ## Tests without the C library
 
@@ -101,7 +110,10 @@ test "without it" {
 
 ## Memory and safety
 
-Blood checks your side of the call and trusts the C side. A borrowed `[u8]` reaches C as a pointer and a length, and C may read it only until the call returns. Mark it `mut` and C may write to it too. Blood frees the buffer after its last use in Blood, even if C kept the pointer. If C needs the memory longer, keep the value alive in Blood, for example with a `defer` that uses it at the end of the block.
+Blood checks your side of the call and trusts the C side. A borrowed `[u8]` reaches C as a pointer and a length, and C may read it only until the call returns. Mark it `mut` and C may write to it too.
+
+> [!WARNING]
+> Blood frees the buffer after its last use in Blood, even if C kept the pointer. If C needs the memory longer, keep the value alive in Blood, for example with a `defer` that uses it at the end of the block.
 
 | You write | C gets |
 |---|---|
@@ -111,7 +123,11 @@ Blood checks your side of the call and trusts the C side. A borrowed `[u8]` reac
 | `Option<std.ffi.CStr>` | A `const char *` that may be `NULL` |
 | `fn(f64, mut Ctx)` with a `mut ctx` argument | A function pointer and a `void *` |
 
-Blood has no null value, so a pointer that may be `NULL` is an `Option`. Raw pointers exist as `std.ffi.Ptr` and `MutPtr`. Reading through one needs the `std.Unsafe` service, and only a package of your own that declares `ffi` can provide it. If C writes past the end of a buffer, Blood doesn't notice. You get no [trap](errors), which is what Blood calls a bug it catches and reports with the file and line.
+Blood has no null value, so a pointer that may be `NULL` is an `Option`.
+
+Raw pointers exist as `std.ffi.Ptr` and `MutPtr`. Reading through one needs the `std.Unsafe` service, and only a package of your own that declares `ffi` can provide it.
+
+If C writes past the end of a buffer, Blood doesn't notice. You get no [trap](errors), which is what Blood calls a bug it catches and reports with the file and line.
 
 Code on worker threads can call C only through a `shareable extern service`. Mark one that way only when every function in it is safe to call from several threads at once.
 
@@ -138,7 +154,12 @@ Variadic C functions work when you give the extra argument a type, as in `fn ope
 
 ## When to use it
 
-Reach for FFI when a C library does the job and nothing in Blood does, such as a vendor SDK or a codec, or to put Blood inside a C, Swift or Android app. Look first in the [Standard library](std), the [First-party packages](batteries) and Community packages. `sql.sqlite` reads and writes SQLite files in Blood alone. `ui` already wraps the native windowing code on macOS, Linux and Windows.
+Reach for FFI when:
+
+- a C library does the job and nothing in Blood does, such as a vendor SDK or a codec
+- you want to put Blood inside a C, Swift or Android app
+
+Look first in the [Standard library](std), the [First-party packages](batteries) and Community packages. `sql.sqlite` reads and writes SQLite files in Blood alone. `ui` already wraps the native windowing code on macOS, Linux and Windows.
 
 ## Pages in this section
 

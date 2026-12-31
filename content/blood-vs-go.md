@@ -3,7 +3,10 @@ title: Blood vs Go
 description: Blood's compiler catches some concurrency bugs that Go only finds at run time. Blood is pre-alpha, though, and Go 1 code has kept compiling since 2012.
 ---
 
-Go and Blood both build a single native binary and have concurrency built into the language. They differ in how long concurrent work may live. A goroutine runs until it returns, whether or not anyone is waiting for it. A Blood task belongs to the block of code that started it and can't outlive that block. The other big difference is memory. Blood has no garbage collector; its compiler checks who owns each value instead.
+Go and Blood both build a single native binary and have concurrency built into the language. They differ in two big ways:
+
+- How long concurrent work may live. A goroutine runs until it returns, whether or not anyone is waiting for it. A Blood task belongs to the block of code that started it and can't outlive that block.
+- Memory. Blood has no garbage collector. Its compiler checks who owns each value instead.
 
 The Go examples were compiled with Go 1.27.5 and the Blood examples with {{VERSION}}.
 
@@ -196,7 +199,9 @@ pub fn count() -> u64 needs { std.tasks.Tasks } {
 
 </div>
 
-A Blood task can't change a local declared outside it. Instead, have each task return its result and add the results up after `join`. You could also keep the count in an `Atomic` or a [`Mutex`](shared-state#mutex). The compiler checks every `fork` for this, including ones that no test runs. Go's race detector only sees races in code your tests run.
+A Blood task can't change a local declared outside it. Instead, have each task return its result and add the results up after `join`. You could also keep the count in an `Atomic` or a [`Mutex`](shared-state#mutex).
+
+The compiler checks every `fork` for this, including ones that no test runs. Go's race detector only sees races in code your tests run.
 
 ## Where Go is ahead
 
@@ -285,7 +290,9 @@ test "the caller sees which error" {
 
 ## Panics and traps
 
-Go panics on a nil pointer or an index out of range, and a deferred `recover` can stop the panic. A Blood [trap](errors#traps) stops the program. You can't catch it, and deferred code doesn't run. Integer overflow is a trap too. Adding 10 to a `uint8` holding 250 gives 4 in Go. In Blood the same sum stops the program in every build, unless the function is marked `@overflow(wrap)`.
+Go panics on a nil pointer or an index out of range, and a deferred `recover` can stop the panic. A Blood [trap](errors#traps) stops the program. You can't catch it, and deferred code doesn't run.
+
+Integer overflow is a trap too. Adding 10 to a `uint8` holding 250 gives 4 in Go. In Blood the same sum stops the program in every build, unless the function is marked `@overflow(wrap)`.
 
 </div>
 
@@ -293,7 +300,9 @@ Go panics on a nil pointer or an index out of range, and a deferred `recover` ca
 
 ## Garbage collection
 
-Go's garbage collector runs alongside your program and pauses it only briefly. In Go you never decide who owns a value, and you can keep a pointer for as long as you like. Blood frees each value when its owner goes away. There's no collector to tune with `GOGC` or `GOMEMLIMIT`. In exchange, the [ownership rules](ownership) reject some code that Go would accept.
+Go's garbage collector runs alongside your program and pauses it only briefly. In Go you never decide who owns a value, and you can keep a pointer for as long as you like.
+
+Blood frees each value when its owner goes away. There's no collector to tune with `GOGC` or `GOMEMLIMIT`. In exchange, the [ownership rules](ownership) reject some code that Go would accept.
 
 ## Closing files
 

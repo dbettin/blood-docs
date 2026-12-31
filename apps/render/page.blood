@@ -1,0 +1,155 @@
+namespace render
+
+// A Markdown page's article, as a blood-web view. The frame around every page is `chrome.frame`.
+
+priv fn raw(mut v: web.View<()>, html: str) {
+    v.html(web.Html.trusted(html))
+}
+
+/// The heading row of a page: where it sits, and the menu that copies it for an agent.
+priv fn page_head(mut v: web.View<()>, page: Page) {
+    let md = "${manual.copied_from(page.slug)}.md"
+    v.div { v =>
+        v.class("page-head")
+        if list_of(page.slug) is .Some(_) {
+            let crumbs = std.bytes.Bytes.new()
+            push_crumbs(mut crumbs, page.slug, page.section, page.title)
+            raw(mut v, bloodroot.text.to_text(crumbs))
+        } else {
+            v.div { v => v.class("eyebrow"); v.text(page.section) }
+        }
+        v.el("details") { v =>
+            v.class("agent-menu"); v.attr("data-md", "$md"); v.attr("data-title", page.title)
+            v.el("summary") { v => v.class("act"); v.span { v => v.class("am-label"); v.text("Copy for agent") } }
+            v.div { v =>
+                v.class("am-items")
+                v.el("button") { v => v.attr("type", "button"); v.attr("data-act", "copy-md"); v.text("Copy page"); v.el("small") { v => v.text("The whole page as Markdown") } }
+                v.el("button") { v => v.attr("type", "button"); v.attr("data-act", "copy-prompt"); v.text("Copy prompt"); v.el("small") { v => v.text("Points an agent at this page") } }
+                v.link(md) { v => v.text("View Markdown"); v.el("small") { v => v.text("Opens $md") } }
+            }
+        }
+    }
+}
+
+priv fn pager_link(mut v: web.View<()>, cls: str, label: str, page: Option<view Page>) {
+    if page is .Some(p) {
+        v.link(manual.page_href(p.slug)) { v => v.class(cls); v.span { v => v.text(label) }; v.text(p.title) }
+    } else {
+        v.span { _v => () }
+    }
+}
+
+/// For a page some of whose headings moved to other pages, a script that sends a link to one of
+/// them on to where it is now.
+priv fn moved_script(mut v: web.View<()>, slug: str) {
+    let pairs: Vec<str> = []
+    for (from, id, to) in manual.moved() {
+        if from == slug { pairs.push("\"$id\":\"$to\"") }
+    }
+    if pairs.is_empty() { return }
+    raw(mut v, "<script>(function(){var m={${std.text.join(pairs, ",")}};var t=m[location.hash.slice(1)];if(t)location.replace(t)})()</script>")
+}
+
+/// The `<main>` of a Markdown page: heading, actions, body, pager and footer, then the toc.
+pub fn article(mut v: web.View<()>, page: Page, version: str, r: bloodroot.text.Rendered, prev: Option<view Page>, next: Option<view Page>) {
+    v.el("main") { v =>
+        v.attr("id", "main"); v.class("content")
+        v.el("article") { v =>
+            page_head(mut v, page)
+            v.h1 { v => v.text(page.title) }
+            if page.description != "" { v.p { v => v.class("lede"); v.text(page.description) } }
+            raw(mut v, r.html)
+            moved_script(mut v, page.slug)
+        }
+        v.nav { v =>
+            v.class("pager"); v.attr("aria-label", "Next and previous")
+            pager_link(mut v, "prev", "Previous", prev)
+            pager_link(mut v, "next", "Next", next)
+        }
+        v.footer { v =>
+            v.class("foot")
+            v.p { v =>
+                v.text("Every ")
+                v.span { v => v.class("badge ok"); v.text("tested") }
+                v.text(" block on this page was compiled and its tests run with ")
+                v.el("b") { v => v.text("blood $version") }
+                v.text(".")
+            }
+            v.link("https://github.com/anomalyco/blood/tree/HEAD/docs/guide") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("Upstream guides ↗") }
+        }
+    }
+    chrome.toc(mut v, r.toc)
+}
+
+/// One search entry: title, section, URL and nearby text.
+pub struct Entry {
+    pub t: str
+    pub s: str
+    pub u: str
+    pub x: str
+}
+
+/// Search entries for a page: one for the page and one per level 2 or 3 heading.
+pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
+    let h: [u8] = html
+    // html.split(/(?=<h[23] id=)/)
+    let cuts: Vec<u64> = [0]
+    let at: u64 = 1
+    while at < h.len() {
+        let hit = bloodroot.text.find_from(h, at, b"<h")
+        if hit >= h.len() { break }
+        if hit + 7 <= h.len() && (h[hit + 2] == '2' || h[hit + 2] == '3') && bloodroot.text.starts_at(h, hit + 3, b" id=") { cuts.push(hit) }
+        at = hit + 1
+    }
+    cuts.push(h.len())
+    let intro = std.bytes.Bytes.new()
+    intro.push_str(page.description)
+    intro.push_byte(' ')
+    intro.push_bytes(h[cuts[0]..cuts[1]])
+    out.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: bloodroot.text.slice_units(bloodroot.text.plain(intro.view_of()), 400) })
+    for k in 1..cuts.len() - 1 {
+        let sec = h[cuts[k]..cuts[k + 1]]
+        // id="([^"]+)"
+        let idq = bloodroot.text.find_from(sec, 0, b"id=\"") + 4
+        let idz = std.bytes.find_byte(sec, idq, sec.len(), '"')
+        let id = std.text.from_utf8_lossy(sec[idq..idz])
+        // <h[23][^>]*>([\s\S]*?)<\/h[23]>, then the same match removed for the text.
+        let open = std.bytes.find_byte(sec, 0, sec.len(), '>') + 1
+        let close = open
+        while close < sec.len() {
+            close = bloodroot.text.find_from(sec, close, b"</h")
+            if close + 5 <= sec.len() && (sec[close + 3] == '2' || sec[close + 3] == '3') && sec[close + 4] == '>' { break }
+            close += 1
+        }
+        let head: [u8] = sec[open..std.num.min(close, sec.len())]
+        let title = bloodroot.text.plain(head)
+        let tb: [u8] = title
+        let t = if tb.len() > 0 && tb[0] == '#' { std.text.from_utf8_lossy(tb[1..]) } else { title.clone() }
+        // The glossary's A to Z headings would only add noise.
+        if t.trim().len() == 1 { continue }
+        let rest = std.bytes.Bytes.new()
+        rest.push_bytes(sec[std.num.min(close + 5, sec.len())..])
+        out.push(Entry { t, s: page.title.clone(), u: "${page.slug}.html#$id", x: bloodroot.text.slice_units(bloodroot.text.plain(rest.view_of()), 400) })
+    }
+}
+
+/// The search index as JSON.stringify writes it.
+pub fn search_json(entries: [Entry]) -> str {
+    let out = std.bytes.Bytes.with_capacity(entries.len() * 300)
+    out.push_byte('[')
+    for i in 0..entries.len() {
+        if i > 0 { out.push_byte(',') }
+        let e = entries[i]
+        out.push_str("{\"t\":")
+        bloodroot.text.push_json_str(mut out, e.t)
+        out.push_str(",\"s\":")
+        bloodroot.text.push_json_str(mut out, e.s)
+        out.push_str(",\"u\":")
+        bloodroot.text.push_json_str(mut out, e.u)
+        out.push_str(",\"x\":")
+        bloodroot.text.push_json_str(mut out, e.x)
+        out.push_byte('}')
+    }
+    out.push_byte(']')
+    bloodroot.text.to_text(out)
+}

@@ -3,7 +3,9 @@ title: Property testing
 description: blood test can make up inputs for you, then shrink a failing one until it's easy to read.
 ---
 
-An ordinary test, like "25 rows need one page", checks only a case you thought of. In a property test you write a rule that should hold for any input ("every row fits on some page"). The test runner then makes up inputs and checks the rule against each one. When an input breaks the rule, Blood keeps looking for a smaller one that also breaks it. A failure with 1 row is easier to debug than one with 535.
+An ordinary test, like "25 rows need one page", checks only a case you thought of. In a property test you write a rule that should hold for any input ("every row fits on some page"). The test runner then makes up inputs and checks the rule against each one.
+
+When an input breaks the rule, Blood keeps looking for a smaller one that also breaks it. A failure with 1 row is easier to debug than one with 535.
 
 ## A test with generated input
 
@@ -80,13 +82,27 @@ prop "a line costs at least its unit price" (l: Line) where l.qty > 0 {
 }
 ```
 
-A parameter can be any type you can draw. A `where` clause skips the cases that don't fit, but keep it loose: a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts. `@trials(n)` sets the number of cases, and `blood test --trials N` overrides it for one run. `@seed(n)` fixes the seed. Unlike a tape test, a `prop` runs as native code by default. A failing case then prints its seed and a `rerun` line with `--seeds`, but it isn't shrunk. Run it with `--engine vm` to shrink the case and get a `bt1_` token for `--replay`.
+A parameter can be any type you can draw. A `where` clause skips the cases that don't fit, but keep it loose: a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts.
+
+- `@trials(n)` sets the number of cases. `blood test --trials N` overrides it for one run.
+- `@seed(n)` fixes the seed.
+
+Unlike a tape test, a `prop` runs as native code by default. A failing case then prints its seed and a `rerun` line with `--seeds`, but it isn't shrunk. Run it with `--engine vm` to shrink the case and get a `bt1_` token for `--replay`.
 
 When one draw depends on another, use a `test` with a tape instead, as the vault example does.
 
 ## Throwing a case away
 
-`t.reject()` marks the current case as rejected, and `t.assume(cond)` does the same when `cond` is false. In a `prop`, `std.Gen.reject()` does it for the tape you can't see. None of them stops the test. `blood test` skips a rejected case only when the test then returns cleanly. If a rejected case goes on to fail an `assert`, return an error or trap, the test fails as usual and Blood reports that case like any other failure, with its replay token. So return right after you reject:
+Each of these calls marks the current case as rejected:
+
+- `t.reject()` always does.
+- `t.assume(cond)` does when `cond` is false.
+- In a `prop`, `std.Gen.reject()` does it for the tape you can't see.
+
+> [!WARNING]
+> None of them stops the test. `blood test` skips a rejected case only when the test then returns cleanly. If a rejected case goes on to fail an `assert`, return an error or trap, the test fails as usual. Blood reports that case like any other failure, with its replay token.
+
+So return right after you reject:
 
 ```blood
 pub fn half(n: u64) -> u64 { n / 2 }
@@ -137,7 +153,9 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
 }
 ```
 
-If you delete the `if v.locked { return }` line, `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when the vault was locked and 81 at the end. Blood 0.0.21 shrank that to three actions (deposit 1, lock, withdraw 1) and printed:
+If you delete the `if v.locked { return }` line, `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23.
+
+The balance was 104 when the vault was locked and 81 at the end. Blood 0.0.21 shrank that to three actions (deposit 1, lock, withdraw 1) and printed:
 
 ```text
 fail cases=6 seed=5: assertion_failed: 81 < 104

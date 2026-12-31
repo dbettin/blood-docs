@@ -3,7 +3,15 @@ title: JSON
 description: Read and write JSON whose shape you don't fix in a type, from a small owned tree to streaming readers, a chunk framer and a streaming writer.
 ---
 
-When the JSON has a fixed shape, put `@derive(std.Json)` on a type and use `std.json.decode` and `std.json.encode`. [Derive](derive) covers that. This page covers the rest of `std.json`: JSON you only know part of, JSON too big to turn into a tree, and JSON that arrives or leaves in pieces. Every reader here is strict RFC 8259 and fails with `std.json.Bad`, which says at which byte it stopped and what it expected there.
+When the JSON has a fixed shape, put `@derive(std.Json)` on a type and use `std.json.decode` and `std.json.encode`. [Derive](derive) covers that.
+
+The rest of `std.json` handles JSON that doesn't fit that pattern:
+
+- JSON you only know part of
+- JSON too big to turn into a tree
+- JSON that arrives or leaves in pieces
+
+Every reader here is strict RFC 8259. It fails with `std.json.Bad`, which says at which byte it stopped and what it expected there.
 
 ## Choosing an entry point
 

@@ -1,0 +1,171 @@
+namespace server
+
+priv fn entry(t: str, s: str, u: str, x: str) -> Entry {
+    Entry { t: t.clone(), s: s.clone(), u: u.clone(), x: x.clone() }
+}
+
+priv fn page_of(slug: str, markdown: str) -> Page {
+    Page { slug: slug.clone(), title: first_heading(markdown), summary: "", markdown: markdown.clone(), text: bloodroot.agent_markdown(markdown) }
+}
+
+priv const STD_MD: str = "# std/sys\n\n## std/sys/fs.blood\n\n<div class=\"ref-item\" id=\"std-sys-Fs-read\"><a class=\"ref-name\" href=\"#std-sys-Fs-read\">std.sys.Fs.read</a></div>\n\n```blood\npub fn std.sys.Fs.read(path: str) -> Vec<u8>\n```\n\nReads the file.\n\n<div class=\"ref-item\" id=\"std-sys-Fs-read_text_os\"><a class=\"ref-name\" href=\"#std-sys-Fs-read_text_os\">std.sys.Fs.read_text_os</a></div>\n\n```blood\npub fn std.sys.Fs.read_text_os(path: std.path.OsPath) -> str\n```\n\nReads text.\n\n## std/sys/env.blood\n"
+
+/// The hits alone.
+priv fn search(docs: Docs, query: str, limit: u64) -> Vec<Hit> { search_all(docs, query, limit).0 }
+
+priv fn sample() -> Docs {
+    Docs {
+        pages: [page_of("effects", "# Effects\n\nServices.\n"), page_of("first-project", "# Your first project\n"), page_of("std-sys", STD_MD)],
+        sections: [],
+        entries: [
+            entry("Layers in depth", "Effects and errors", "layers.html", "A layer implements the effects of a service."),
+            entry(" Effects in tests", "Testing", "testing.html#effects-in-tests", "Swap a service with provide."),
+            entry("effects", "blood guide", "blood-guide.html#effects", "blood guide effects card"),
+            entry("Effects", "Effects and errors", "effects.html", "Functions say which services they use."),
+            entry("Your first project", "Start", "first-project.html", "Make a package &amp; run it&#39;s test."),
+            entry("std.sys.Fs.read", "Standard library", "std-sys.html#std-sys-Fs-read", ""),
+            entry("std.sys.Fs.read_text_os", "Standard library", "std-sys.html#std-sys-Fs-read_text_os", ""),
+            entry("std.sys.Show_for_Fs", "Standard library", "std-sys.html#std-sys-Show_for_Fs", "impl std.Show for std.sys.Fs"),
+            entry("std/sys", "Standard library", "std-sys.html", "The services: files, read and write."),
+        ],
+        llms: "",
+    }
+}
+
+test "search ranks title matches above excerpt matches" {
+    let hits = search(sample(), "effects", 10)
+    // The page titled exactly "Effects" first, then the heading with the same title, then a
+    // title that contains the word, and the excerpt-only match last.
+    assert hits.len() == 4
+    assert hits[0].url == "/effects.html" && hits[0].page == "effects"
+    assert hits[1].url == "/blood-guide.html#effects"
+    assert hits[2].title == "Effects in tests" && hits[2].page == "testing"
+    assert hits[3].title == "Layers in depth"
+}
+
+test "search wants every word, honours the limit and decodes entities" {
+    let docs = sample()
+    assert search(docs, "effects tests", 10).len() == 1
+    // With no entry that has every word, the ones with the most of them come back, marked.
+    let (some, every_word) = search_all(docs, "effects nonsense", 10)
+    assert !every_word && some.len() == 4 && some[0].page == "effects"
+    assert search_all(docs, "effects", 10).1
+    assert search(docs, "   ", 10).is_empty()
+    assert search(docs, "effects", 2).len() == 2
+    assert search(docs, "effects", 0).len() == 1
+    let first = search(docs, "FIRST project", 5)
+    assert first[0].excerpt == "Make a package & run it's test."
+    // A full std name beats a page that only mentions it.
+    let read = search(docs, "Fs.read", 5)
+    assert read[0].title == "std.sys.Fs.read"
+}
+
+test "page_slug accepts known slugs in three spellings" {
+    let docs = sample()
+    for name in ["effects", "effects.md", "effects.html", "/effects.html", "effects.html#the-idea", " effects "] {
+        assert page_slug(docs, name) == .Some("effects")
+    }
+    assert page_slug(docs, "first-project.md") == .Some("first-project")
+}
+
+test "page_slug rejects unknown pages and paths" {
+    let docs = sample()
+    for name in ["", "nope", "Effects", "../effects", "effects/../effects", "./effects.md", "..", "/etc/passwd", "dist/effects.md", "effects.txt", "effects.md.md", "effects\u{0}", "llms.txt", "assets/search.json"] {
+        assert page_slug(docs, name).is_none()
+    }
+}
+
+test "parse_llms keeps sections and page links only" {
+    let llms = "# Blood\n\n> intro\n\n## Start\n\n- [Introduction](introduction.md): What Blood is.\n- [Install](install.md): Install it.\n\n## Optional\n\n- [llms-full.txt](llms-full.txt): everything\n- [Repo](https://example.com/x.md): outside\n"
+    let sections = parse_llms(llms)
+    assert sections.len() == 2
+    assert sections[0].name == "Start" && sections[0].pages.len() == 2
+    assert sections[0].pages[1].slug == "install" && sections[0].pages[1].title == "Install" && sections[0].pages[1].summary == "Install it."
+    assert sections[1].name == "Optional" && sections[1].pages.is_empty()
+}
+
+test "lookup_std finds items by full and partial name" {
+    let docs = sample()
+    let read = std_matches(docs, "Fs.read")
+    assert read.len() == 2 && docs.entries[read[0]].t == "std.sys.Fs.read"
+    assert std_matches(docs, "sys.fs.read_text_os").len() == 1
+    assert std_matches(docs, "").is_empty()
+    let text = lookup_std(docs, "std.sys.Fs.read")
+    assert text.starts_with("## std.sys.Fs.read\n")
+    assert text.contains("pub fn std.sys.Fs.read(path: str) -> Vec<u8>")
+    assert text.contains("Reads the file.")
+    // Each item stops at the next one.
+    let first = bloodroot.item_section(STD_MD, "std-sys-Fs-read") ?? ""
+    assert !first.contains("read_text_os") && first.ends_with("Reads the file.")
+    let last = bloodroot.item_section(STD_MD, "std-sys-Fs-read_text_os") ?? ""
+    assert last.ends_with("Reads text.")
+    // An implementation has no section, so it is listed with its signature.
+    assert lookup_std(docs, "Show_for_Fs").contains("`impl std.Show for std.sys.Fs`")
+    assert lookup_std(docs, "nothing_like_this").is_empty()
+}
+
+test "port_of prefers PORT and refuses bad ports" {
+    assert port_of(.None, "") == .Some(DEFAULT_PORT)
+    assert port_of(.None, "30710") == .Some(30710)
+    assert port_of(.Some("9000"), "30710") == .Some(9000)
+    assert port_of(.None, "70000").is_none()
+    assert port_of(.None, "0").is_none()
+    assert port_of(.None, "x").is_none()
+}
+
+test "moves_of reads old=new pairs and skips broken ones" {
+    let moves = moves_of(" play.example.com = lab.example.com ,broken, =x.example.com,y.example.com=")
+    assert moves.len() == 1
+    assert moves[0].0 == "play.example.com" && moves[0].1 == "lab.example.com"
+}
+
+test "search drops the words of a question and matches plurals" {
+    let docs = sample()
+    assert terms_of("How do I read a file?") == ["read", "file"]
+    // A query of nothing but small words keeps them.
+    assert terms_of("how to") == ["how", "to"]
+    // "projects" finds "Your first project".
+    let hits = search(docs, "how do I make projects", 5)
+    assert hits.len() == 1 && hits[0].page == "first-project"
+    // A hit on a heading says which section to read.
+    let tests = search(docs, "effects tests", 5)
+    assert tests[0].page == "testing" && tests[0].section == "effects-in-tests"
+}
+
+test "an excerpt is cut between words around the match" {
+    let long = "${"word ".repeat(100)}the needle is here ${"tail ".repeat(100)}"
+    let x = excerpt_of(long, ["needle"])
+    assert x.starts_with("…word ") && x.ends_with("…")
+    assert x.contains("the needle is here")
+    assert x.len() < EXCERPT + 20
+    assert excerpt_of("short text", ["x"]) == "short text"
+    // Without a match it starts at the start.
+    assert excerpt_of(long, ["absent"]).starts_with("word word")
+}
+
+test "page_section returns a heading's part of a page or one std item" {
+    let md = "# Effects\n\nIntro.\n\n## Declaring needs\n\nNeeds text.\n\n```blood\n## not a heading\n```\n\n### A detail\n\nDetail.\n\n## Swap a service\n\nSwap text.\n"
+    let part = page_section(md, "declaring-needs") ?? ""
+    assert part.starts_with("## Declaring needs\n") && part.contains("## not a heading") && part.contains("Detail.")
+    assert !part.contains("Swap text.")
+    assert (page_section(md, "#swap-a-service") ?? "").ends_with("Swap text.\n")
+    assert page_section(md, "nowhere").is_none()
+    let item = page_section(STD_MD, "std-sys-Fs-read") ?? ""
+    assert item.contains("pub fn std.sys.Fs.read(path: str)") && !item.contains("read_text_os")
+    assert bloodroot.agent_markdown(item).starts_with("### `std.sys.Fs.read`\n")
+}
+
+test "view_source finds a page in the spellings a link uses" {
+    let docs = sample()
+    docs.sources = [
+        SourcePage { page: "home", title: "Home page", url: "", files: [SourceRef { label: "Home page", path: "home.html" }] },
+        SourcePage { page: "tour", title: "A tour of Blood", url: "tour/", files: [] },
+        SourcePage { page: "packages/package", title: "Vials: package", url: "https://vials.blooddocs.dev/", files: [] },
+    ]
+    for name in ["", "/", "home", "index.html"] { assert (source_page(docs, name) ?? docs.sources[1]).page == "home" }
+    for name in ["tour", "/tour/", "tour.html#3"] { assert (source_page(docs, name) ?? docs.sources[0]).page == "tour" }
+    assert source_page(docs, "packages/package") is .Some(_)
+    assert source_page(docs, "effects") is .None
+    let md = sources_markdown(docs.sources[0])
+    assert md.contains("- Home page: `home.html` (https://github.com/dbettin/blood-docs/blob/main/home.html)")
+}

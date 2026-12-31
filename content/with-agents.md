@@ -30,7 +30,9 @@ The **Copy for agent** menu on each page copies the page as Markdown, copies a s
 
 ## Connect over MCP
 
-Agents can also search these docs, read the tour and run Blood programs through the [MCP](https://modelcontextprotocol.io) server at `/mcp`. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), a community project that's also unaffiliated with the Blood team. [MCP server](mcp) has the setup for Amp, Claude Code, Cursor, VS Code and Codex, and every tool the server has. The [package index](packages/) has a server of its own at `/packages/mcp`.
+Agents can also search these docs, read the tour and run Blood programs through the [MCP](https://modelcontextprotocol.io) server at `/mcp`. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), a community project that's also unaffiliated with the Blood team.
+
+[MCP server](mcp) has the setup for Amp, Claude Code, Cursor, VS Code and Codex, and every tool the server has. [Vials](https://vials.blooddocs.dev/), the Blood package browser, has a server of its own at `https://vials.blooddocs.dev/mcp`.
 
 ## Edit, test, check
 
@@ -85,8 +87,10 @@ These commands work offline and always match the installed compiler. The [blood 
 
 ## Effects and capabilities
 
-A function without a `needs` list can't reach the network or the disk, and an agent editing pure parsing code can see that from the signature. A test can swap any service in that list for an in-memory one with `provide`; the agent never builds mocks. Package [capabilities](capabilities) limit each dependency to what your manifest grants, including any dependency an agent adds.
+- A function without a `needs` list can't reach the network or the disk. An agent editing pure parsing code can see that from the signature.
+- A test can swap any service in that list for an in-memory one with `provide`. The agent never builds mocks.
+- Package [capabilities](capabilities) limit each dependency to what your manifest grants, including any dependency an agent adds.
 
 ## Build agent tools in Blood
 
-[`bloody-mcp`](https://github.com/dbettin/bloody-mcp) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. You write a server by implementing the `bloody_mcp.Handler` service in a layer, the piece of code that `provide` installs. Its tools then declare `needs` like any other Blood function, which lets a test provide fakes.
+[`bloody-mcp`](https://github.com/dbettin/bloody-mcp) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. You write a server by implementing the `bloody.Handler` service in a layer, the piece of code that `provide` installs. Its tools then declare `needs` like any other Blood function, which lets a test provide fakes.

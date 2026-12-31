@@ -1,4 +1,4 @@
-/* The package site's own parts, on top of the docs site's site.css. */
+/* Vials' own parts, on top of the docs site's site.css. */
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
@@ -132,7 +132,7 @@
 .src-view .code code { background: none; border: 0; padding: 0; font: inherit; }
 
 .foot-about .scanned { margin: -8px 0 20px; font-size: 13px; color: var(--ink-3); }
-.foot-about .scanned time { color: var(--ink-2); border-bottom: 1px dotted var(--line-2); cursor: help; }
+.foot-about .scanned time { color: var(--ink-2); cursor: help; }
 
 /* Scoring page: score and rating side by side, and the score's parts as one bar. */
 .two-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 22px 0 8px; }
@@ -154,9 +154,24 @@
 .parts-key small { color: var(--ink-2); font-weight: 600; }
 .parts figcaption { font-size: 12.5px; color: var(--ink-2); }
 :is(.prose .content, .score-lines) td:first-child { white-space: nowrap; font-weight: 500; color: var(--ink); }
-:is(.prose .content, .score-lines) td:nth-child(2) { font: 500 15px/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--red-ink); text-align: right; }
-:is(.prose .content, .score-lines) th:nth-child(2) { text-align: right; }
+:is(.page-scoring .content, .score-lines) td:nth-child(2) { font: 500 15px/1.4 var(--sans); font-variant-numeric: tabular-nums; color: var(--red-ink); text-align: right; }
+:is(.page-scoring .content, .score-lines) th:nth-child(2) { text-align: right; }
 @media (max-width: 640px) { .two-nums { grid-template-columns: minmax(0, 1fr); } .part b { font-size: 11px; } }
 
 /* On a phone the bar has room for the package's name but not for the way to it, which the logo is too. */
 @media (max-width: 480px) { .ref-page .crumbs a { display: none; } }
+
+/* The vial in the top bar, where Hemo-chan stands on the docs: the Lab's collection tube. Its blood
+   rises once as the page opens. */
+.brand-vial { position: absolute; left: -7px; bottom: -6px; width: 14px; height: 32px; overflow: visible; }
+.brand-vial .vial-red { fill: var(--red); }
+.brand-vial .vial-glass { fill: none; stroke: var(--ink-2); stroke-width: 1.3; stroke-linejoin: round; }
+.brand-vial .vial-fill { transform-box: fill-box; transform-origin: 50% 100%; animation: vial-up 1.6s cubic-bezier(.3, .6, .3, 1) .5s both; }
+@keyframes vial-up { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .brand-vial .vial-fill { animation: none; } }
+
+/* Every package, A to Z: names in columns, each with its repository after it when that differs. */
+.az { columns: 18em; column-gap: 28px; padding: 0; list-style: none; }
+.az li { break-inside: avoid; padding: 2px 0; overflow-wrap: anywhere; }
+.az span { color: var(--ink-3); font-size: 12.5px; }
+.az-link { margin-top: 28px; color: var(--ink-3); font-size: 13.5px; }

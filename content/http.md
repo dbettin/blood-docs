@@ -119,7 +119,17 @@ A parameter with no attribute comes from the path when the path names it. Otherw
 | `@http.raw_body(raw)` | The body bytes as sent. Can go with `body` or `form`, for example to check a webhook signature before decoding |
 | `@http.request(req)` | The whole `http.Request`, for anything the others don't cover |
 
-`@http.Api(prefix: "/api")` on the service puts every path under `/api`. To describe the service in its OpenAPI document, use `@http.Api(description: "...")`. An enum parameter derives `http.ParamValue`. Its values are written in lower case, unless `@http.ParamValue(name: "...")` gives a variant another name. In a struct that derives `http.Query`, use `@http.Query(name: "...")` to rename a key, or `@http.Query(last_wins: true)` to keep the last value when a key repeats:
+Other attributes go on the service, an enum or a query struct:
+
+| Attribute | What it does |
+|---|---|
+| `@http.Api(prefix: "/api")` | Puts every path of the service under `/api`. |
+| `@http.Api(description: "...")` | Describes the service in its OpenAPI document. |
+| `@http.ParamValue(name: "...")` | Gives an enum variant another name. Without it, values are written in lower case. |
+| `@http.Query(name: "...")` | Renames a key in a struct that derives `http.Query`. |
+| `@http.Query(last_wins: true)` | Keeps the last value when a key repeats. |
+
+An enum parameter derives `http.ParamValue`:
 
 ```blood
 @derive(Copy, Eq, Show, std.Json, http.ParamValue)
@@ -205,7 +215,21 @@ Each error in a handler's `fails` list turns into a response status. The failure
 
 `Notes.Http.contract().openapi()` returns the API's OpenAPI 3.1 document as JSON text, ready to serve from a route of your own. Everything else in this section works below `http.Api`.
 
-`http.App` answers each request with one buffered response. For streams, upgrades and middleware, write an `http.Exchange` layer instead. Its `handle` returns an `http.Outcome`: `.Reply(response)`, `.Sse { .. }` for an event stream, `.Upgrade { .. }` for a protocol switch, `.Pull { .. }` for a body you write in pieces, or `.Abort`. Its other hooks have defaults. `check_head` sees each request before its body is read, `on_send` sees every response head before it goes out, and `on_close` runs when an exchange ends. `http.Exchange.FromApp` turns an `http.App` into an `Exchange`.
+`http.App` returns one buffered response for each request. For streams, upgrades and middleware, write an `http.Exchange` layer instead. `http.Exchange.FromApp` turns an `http.App` into an `Exchange`.
+
+An `Exchange`'s `handle` returns an `http.Outcome`:
+
+- `.Reply(response)`
+- `.Sse { .. }` for an event stream
+- `.Upgrade { .. }` for a protocol switch
+- `.Pull { .. }` for a body you write in pieces
+- `.Abort`
+
+Its other hooks have defaults:
+
+- `check_head` sees each request before its body is read.
+- `on_send` sees every response head before it goes out.
+- `on_close` runs when an exchange ends.
 
 A middleware layer wraps the `Exchange` under it. It overrides the hooks it needs, and a trailing `..` passes every other hook to the layer underneath. `http.TestServer` runs an `Exchange` in memory, the way `http.call` runs an `App`:
 
@@ -327,7 +351,15 @@ The handshake uses `std.crypto`, unaudited like the TLS, even over plain `ws://`
 
 ### Cookies and forms
 
-`http.Cookie.sign` signs a value with a keyed BLAKE3 tag, and `verify` gives the value back only when the tag matches your secret. `Cookie.format` writes a `Set-Cookie` value. By default it adds `HttpOnly`, `Secure`, `SameSite=Lax` and `Path=/`, and it returns `.None` for a name or value containing `;`, CR or LF instead of writing a header someone could inject into. `Cookie.get` reads one cookie from a `Cookie` header, and `http.Form.parse` decodes an `application/x-www-form-urlencoded` body:
+| Function | What it does |
+|---|---|
+| `http.Cookie.sign` | Signs a value with a keyed BLAKE3 tag. |
+| `verify` | Returns the value only when the tag matches your secret. |
+| `Cookie.format` | Writes a `Set-Cookie` value. By default it adds `HttpOnly`, `Secure`, `SameSite=Lax` and `Path=/`. |
+| `Cookie.get` | Reads one cookie from a `Cookie` header. |
+| `http.Form.parse` | Decodes an `application/x-www-form-urlencoded` body. |
+
+`Cookie.format` returns `.None` for a name or value containing `;`, CR or LF, instead of writing a header someone could inject into. This test signs a session cookie and parses a form:
 
 ```blood
 test "a signed session cookie and a form" {
@@ -399,7 +431,14 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict, tls.Error, tls.Server
 }
 ```
 
-This needs `blood pkg add tls` as well. Since 0.0.28 two `tls.Tls` layers can serve: `tls.Unaudited` and `tls.awslc.Sys, tls.awslc.Live`, which does the TLS in [AWS-LC](security#using-aws-lc-instead). `tls.Server` is linear, so the `catch` closes it when binding fails. The handle is shareable: pass `handle.share()` to another task to read `port()`, call `shutdown()`, or `wait()` for the end. Bind port `0` and `handle.port()` tells you the port the system picked. `server.run()` serves plain HTTP the same way.
+This needs `blood pkg add tls` as well. Since 0.0.28 two `tls.Tls` layers can serve:
+
+- `tls.Unaudited`
+- `tls.awslc.Sys, tls.awslc.Live`, which does the TLS in [AWS-LC](security#using-aws-lc-instead)
+
+`tls.Server` is linear, so the `catch` closes it when binding fails. `server.run()` serves plain HTTP the same way.
+
+The handle is shareable. Pass `handle.share()` to another task to read `port()`, call `shutdown()`, or `wait()` for the end. If you bind port `0`, `handle.port()` returns the port the system picked.
 
 `run_tls` speaks HTTP/1.1 only. For HTTP/2, set `alpn: ["h2", "http/1.1"]` and accept each connection with `http.accept_tls(fd, server, config, deadline)`. It returns `.Http2 { peer }`, an `H2Socket` you answer streams on, or `.Http1 { peer }` for a client without `h2`. `H2Socket.accept` serves HTTP/2 without TLS to clients that know to expect it. Both are a lower level than `BoundServer`: you run the accept loop yourself.
 
@@ -470,7 +509,15 @@ test "limits and 100-continue" {
 }
 ```
 
-The server runs every connection on one thread, so slow work such as a database call or password hashing would stall the others. Move it to a worker pool: register the route with `b.add_with_plan(method, path, id, .Worker { max_bytes: .None })`, implement `http.WorkerHandler`, create an `http.WorkerPool` with `WorkerPool.new(http.WorkerConfig { .. })`, fork `pool.run()` in a [scope](structured-concurrency), and provide `http.WorkerLane.FromPool(pool)` around the server. When the pool already has `offload.max_in_flight` requests (64 by default), the next one gets `503 Service Unavailable` with `Retry-After: 1` at once instead of waiting. `WorkerPool.new` fails with `WorkerLimitExceeded` when you ask for more workers than `WorkerPool.max_workers()`.
+The server runs every connection on one thread, so slow work such as a database call or password hashing would stall the others. Move that work to a worker pool:
+
+1. Register the route with `b.add_with_plan(method, path, id, .Worker { max_bytes: .None })`.
+2. Implement `http.WorkerHandler`.
+3. Create an `http.WorkerPool` with `WorkerPool.new(http.WorkerConfig { .. })`.
+4. Fork `pool.run()` in a [scope](structured-concurrency).
+5. Provide `http.WorkerLane.FromPool(pool)` around the server.
+
+When the pool already has `offload.max_in_flight` requests (64 by default), the next one gets `503 Service Unavailable` with `Retry-After: 1` at once instead of waiting. `WorkerPool.new` fails with `WorkerLimitExceeded` when you ask for more workers than `WorkerPool.max_workers()`.
 
 To shed your own work the same way, use an `http.OffloadGate`. `http.Overloaded` answers `503` as a failure in a handler, like the errors in [Error status codes](#error-status-codes):
 
@@ -504,7 +551,16 @@ test "a repository is read from the response" {
 }
 ```
 
-`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool, and a `tls.Tls` layer for HTTPS: `provide { tls.Unaudited, http.Client.Host } { ... }`. Since 0.0.27 the client does its TLS through whichever layer you provide, and without one `blood check` refuses the program with `missing_provider`. Provide it once at `main` or in a test, not around one helper: `tls.Unaudited` keeps its connections per `provide` block, so a wrapped helper compiles and then fails to connect. [Security](security#using-aws-lc-instead) lists the layers. The client handles HTTP/1.1 and HTTP/2, redirects and retries (`execute_with_redirects`, `execute_with_retry`), streaming and server-sent events. By default it refuses plain `http://` and private addresses; a config setting allows each one. It tries a host's IPv4 addresses first, then its IPv6 ones. The HTTP/2 client and `http.ClientFetch` connect over IPv4 only.
+`main` provides `http.Client.Host`, which brings DNS, sockets, certificates and a task pool. For HTTPS it also provides a `tls.Tls` layer: `provide { tls.Unaudited, http.Client.Host } { ... }`. [Security](security#using-aws-lc-instead) lists the TLS layers.
+
+> [!WARNING]
+> Provide the TLS layer once, at `main` or in a test, not around one helper. `tls.Unaudited` keeps its connections per `provide` block, so a wrapped helper compiles and then fails to connect. Since 0.0.27 a program with no TLS layer fails `blood check` with `missing_provider`.
+
+The client speaks HTTP/1.1 and HTTP/2. It follows redirects and retries (`execute_with_redirects`, `execute_with_retry`), and it streams bodies and server-sent events.
+
+- It refuses plain `http://` and private addresses by default. A config setting allows each one.
+- It tries a host's IPv4 addresses first, then its IPv6 ones.
+- The HTTP/2 client and `http.ClientFetch` connect over IPv4 only.
 
 Timeouts and size limits go on the request: `.with_timeout(http.ClientTimeout { total_ms: 5_000 })` and `.with_max_response_bytes(n)`. A response body is capped at 8 MiB unless you change it. `http.Client.execute_all(reqs, max_in_flight)` sends many requests and returns one result per request, in order. To send one request at a time without a task pool, provide `std.sys.Host`, `http.DnsLookup` and `http.ClientFetch(http.ClientFetchConfig.default())` instead of `http.Client.Host`.
 
@@ -545,7 +601,14 @@ For server-sent events, WebSockets, cookies, forms, HTML pages and serving HTTPS
 
 To read requests and build responses yourself, write an `http.App` layer. Its `routes` function gives each path a number. Given a request, `handle` returns the response for that number. `main` provides it like any other layer: `provide { std.sys.Host, Site } { http.serve(8080)? }`.
 
-`http.serve_file`, new in 0.0.21, serves files from a directory. It sets `Content-Type`, `ETag` and `Last-Modified`, and it responds to `If-None-Match` with 304 and to `Range` with 206. It never lists a directory. Paths that leave the root are refused, including encoded ones such as `..%2F`. Since 0.0.27 it also answers 404 for any path with a segment that starts with a dot, such as `/.env`. Set `dotfiles: .WellKnown` in `http.FileOptions` to serve `/.well-known/`, or `.Allow` for all of them:
+`http.serve_file`, new in 0.0.21, serves files from a directory:
+
+- It sets `Content-Type`, `ETag` and `Last-Modified`.
+- It responds to `If-None-Match` with 304 and to `Range` with 206.
+- It never lists a directory.
+- It refuses paths that leave the root, including encoded ones such as `..%2F`.
+
+Since 0.0.27 it also returns 404 for any path with a segment that starts with a dot, such as `/.env`. Set `dotfiles: .WellKnown` in `http.FileOptions` to serve `/.well-known/`, or `.Allow` for all of them:
 
 ```blood
 layer Site: http.App needs { std.sys.Fs } {
@@ -580,7 +643,15 @@ test "routes and files" {
 }
 ```
 
-`/assets/*path` matches everything after `/assets/`. In the test, `http.call` sends each request to the app without a socket. By default `serve_file` buffers files up to 16 MiB; you change that with `max_buffered_bytes` in `http.FileOptions`, which also sets the index file, `Cache-Control` and whether to follow symlinks that stay inside the root. Serve only a directory that untrusted users can't write to: a directory swapped for a symlink while a request runs can still lead outside the root.
+`/assets/*path` matches everything after `/assets/`. In the test, `http.call` sends each request to the app without a socket.
+
+By default `serve_file` buffers files up to 16 MiB. Change that with `max_buffered_bytes` in `http.FileOptions`. The same options also set:
+
+- the index file
+- `Cache-Control`
+- whether to follow symlinks that stay inside the root
+
+Serve only a directory that untrusted users can't write to. A directory swapped for a symlink while a request runs can still lead outside the root.
 
 ## Adding the packages
 

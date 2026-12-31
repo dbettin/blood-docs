@@ -1,5 +1,0 @@
-namespace apidocs
-
-test "api-docs.txt lists repositories, and nothing that could leave GitHub's owner/repo" {
-    assert api_repos("# a comment\ndbettin/bloody-mcp\n\n  me/thing  # mine\ndbettin/bloody-mcp\n../etc\na/b/c\nme/.git\nme/x;rm\n") == ["dbettin/bloody-mcp", "me/thing"]
-}

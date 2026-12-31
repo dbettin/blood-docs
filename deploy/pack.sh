@@ -4,12 +4,12 @@
 set -eu
 out=${1:-deploy.tar.xz}; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 mkdir "$dir/bin" "$dir/site"
-for p in docsbuild docsgen docsmcp docsrelease docsverify; do
+for p in render extract server upgrade doctest; do
   blood build "$p.main" -o "$dir/bin/$p"; strip "$dir/bin/$p"
 done
-# apps/, pkg/ and the package site's own pages go along because View source shows them, and
-# blood.json because the sidebar and the Reference page list the packages in it. The pages link the names of items in Blood's own packages, which come from the
-# package site's reference.
+# apps/, pkg/ and Vials' own pages go along because View source shows them, and
+# blood.json because the sidebar and the Reference page list the packages in it. The pages link the names of items in Blood's own packages, which come from
+# Vials' reference.
 { git ls-files | grep -v -E '^(packages|deploy|\.github)/|^(workspace\.blood|package\.lock)$'; git ls-files packages/assets/pkgs.js packages/content packages/data/blood.json packages/home.html; echo packages/gen/pkg/index.json; } | tar c -T - | tar x -C "$dir/site"
 tar -C "$dir" -c bin site | xz -9e -T0 > "$out"
 ls -l "$out"

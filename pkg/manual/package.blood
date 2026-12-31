@@ -1,0 +1,10 @@
+/// `manual`: what the docs tools share: the sidebar, the changelog's data, and which programs the
+/// Lab can run. Pure: no capabilities.
+Package {
+    name: "manual"
+    src: "."
+    caps: []
+    deps: [
+        Dep { name: "bloodroot.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/text" }, caps: [] }
+    ]
+}

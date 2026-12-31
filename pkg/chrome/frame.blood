@@ -1,0 +1,477 @@
+namespace chrome
+
+// The frame around every page of the docs and Vials, the package browser, built with blood-web's views:
+// head, top bar, sidebar, footer and search dialog. web.build hashes the files in `Assets`; the
+// rest of assets/ keeps its plain names because the page scripts load runner.js and search.json
+// by those names.
+
+/// What the frame needs to know about a page. The docs and Vials use the same one, so
+/// a reader stays on one site. The defaults are the docs' own addresses, relative to the page.
+pub struct Shell {
+    pub title: str
+    pub description: str
+    /// The sidebar entry this page belongs to: a docs slug, or a sidebar link such as `manual.PACKAGES_URL`.
+    pub current: str
+    pub version: str
+    pub body_class: str = ""
+    /// The page's Markdown twin, or "".
+    pub md: str = ""
+    /// A JSON twin of the page's data, or "", and its title.
+    pub json: str = ""
+    pub json_title: str = ""
+    /// The page's one public address, for search engines and link previews, or "" for none.
+    pub url: str = ""
+    /// The site's name in link previews.
+    pub site_name: str = "Blood docs"
+    /// The word after the logo in the top bar, and the site's name and tagline in the footer.
+    pub brand: str = "docs"
+    pub foot_name: str = "Unofficial Blood docs"
+    pub tagline: str = ""
+    /// An SVG the top bar draws where Hemo-chan stands, such as Vials' vial, or "" for Hemo-chan.
+    pub mark: str = ""
+    /// What the address of a docs page starts with: "" on the docs, the docs' address on Vials.
+    pub docs: str = ""
+    /// What the address of a package page starts with.
+    pub packages: str = manual.PACKAGES_URL
+    pub llms: str = "llms.txt"
+    /// More HTML for the footer's first column.
+    pub foot: str = ""
+    /// Where the footer's Report an issue link opens a new issue.
+    pub issues: str = "https://github.com/dbettin/blood-docs/issues/new"
+    pub search_label: str = "Search"
+    pub search_hint: str = "Search: effects, race, csv, @derive…"
+    /// The files behind the page, for the View source dialog; none hides its button.
+    pub sources: Vec<SourceFile> = []
+}
+
+/// The picture a link to any page shows in a preview, such as on X, Slack or Discord.
+pub const SOCIAL_IMAGE: str = "https://blooddocs.dev/assets/social.png"
+
+/// The address of `to`, a docs page or a part of Vials, on the page `s`.
+priv fn at(s: Shell, to: str) -> str {
+    if to.starts_with(manual.PACKAGES_URL) { return "${s.packages}${to[manual.PACKAGES_URL.len()..to.len()]}" }
+    if to.starts_with("https://") { to.clone() } else { "${s.docs}$to" }
+}
+
+/// The page's files, as web.build returned them.
+pub struct Assets {
+    /// The folder the fonts and favicon are in, such as `/assets/`.
+    pub dir: str
+    pub css: Vec<str>
+    pub scripts: Vec<str>
+    /// Where Vials sits under its host, for pkgs.js; "" on the docs and at the root of Vials' own host.
+    pub base: str = ""
+    /// Hemo-chan's still, her script and her rig, by their hashed names.
+    pub hemo_mark: str
+    pub hemo_js: str
+    pub hemo_wasm: str
+}
+
+// The search button's magnifier and the theme button's sun.
+priv const SEARCH_ICON: str = r##"<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>"##
+priv const SUN_ICON: str = r##"<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>"##
+/// The X on the phone sidebar's close button.
+priv const CLOSE_ICON: str = r##"<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>"##
+/// The View source button's angle brackets.
+priv const CODE_ICON: str = r##"<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M7 5.5 2.5 10 7 14.5M13 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
+/// The Report an issue button's open-issue circle.
+priv const ISSUE_ICON: str = r##"<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path fill="currentColor" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"/></svg>"##
+priv const GITHUB_ICON: str = r##"<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>"##
+
+// Sets the theme before the page paints: the one the reader picked with a theme button, else
+// their system's, which it follows when it changes until they pick one. The frame's buttons are
+// wired by site.js, the Lab's and tour's by stage.js, and Vials' by pkgs.js.
+priv const THEME_JS: str = "<script>{const r=document.documentElement;r.classList.add('js');const p=()=>{try{return localStorage.getItem('theme')}catch(e){return null}},m=matchMedia('(prefers-color-scheme: light)'),sys=()=>m.matches?'light':'dark';r.dataset.theme=p()||sys();m.addEventListener('change',()=>{if(p())return;const t=r.dataset.theme=sys();for(const b of document.querySelectorAll('.theme-btn'))b.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' theme')})}</script>"
+// `window.BloodHemo(slot)` puts Hemo-chan in `slot`. The top bar calls it once the page is idle,
+// and the home page's hero and the tour call it too, so hemo.js and hemo.wasm load once and by
+// their hashed names.
+priv const HEMO_JS: str = "<script type=\"module\">let m;window.BloodHemo=(slot)=>(m||=import('{{JS}}')).then((h)=>h.mount(slot,'{{WASM}}'));(window.requestIdleCallback||setTimeout)(()=>window.BloodHemo(document.querySelector('.brand-hemo')).catch(()=>{}))</script>"
+// A Report an issue link (`a[data-issue]`) opens a new issue with the page's address in it, taken
+// when the reader presses the link, so the Lab's program comes along. An address too long for
+// GitHub's form loses its `#` part.
+priv const ISSUE_JS: str = r##"<script>{const at=(a)=>{const u=location.href.length>2000?location.origin+location.pathname:location.href;a.href=a.dataset.issue+'?body='+encodeURIComponent('Page: '+u+'\n\n')};for(const t of['pointerdown','focusin'])addEventListener(t,(e)=>{const a=e.target.closest&&e.target.closest('a[data-issue]');if(a)at(a)},true)}</script>"##
+priv const SIDEBAR_JS: str = r##"<script>(()=>{const s=document.querySelector('.sidebar'),cs=[...s.querySelectorAll('.nav-group [aria-current]')],fs=[...s.querySelectorAll('.nav-fold details')],nm=f=>f.firstElementChild.textContent;let y=null;try{y=sessionStorage.getItem('nav-y');const o=JSON.parse(sessionStorage.getItem('nav-open')||'[]');fs.forEach(f=>{if(o.includes(nm(f)))f.open=true})}catch{}
+if(y!==null)s.scrollTop=+y
+const b=s.getBoundingClientRect(),seen=c=>{const r=c.getBoundingClientRect();return r.top>=b.top&&r.bottom<=b.bottom}
+if(cs.length&&!cs.some(seen))s.scrollTop=cs[0].offsetTop-s.clientHeight/2
+const m=document.querySelector('.menu-btn'),k=document.body.classList
+const shut=f=>{k.remove('nav-open');m.setAttribute('aria-expanded','false');m.setAttribute('aria-label','Open navigation');if(f)m.focus()}
+m.addEventListener('click',()=>{if(k.contains('nav-open'))return shut();k.add('nav-open');m.setAttribute('aria-expanded','true');m.setAttribute('aria-label','Close navigation');(s.querySelector('[aria-current]')||s.querySelector('a'))?.focus({preventScroll:true})})
+s.querySelector('.nav-close').addEventListener('click',()=>shut(true))
+document.addEventListener('click',e=>{if(k.contains('nav-open')&&!e.target.closest('.sidebar,.menu-btn'))shut()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&k.contains('nav-open'))shut(s.contains(document.activeElement))})
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('nav-y',s.scrollTop);if(fs.length)sessionStorage.setItem('nav-open',JSON.stringify(fs.filter(f=>f.open).map(nm)))}catch{}})})()</script>"##
+
+priv fn raw(mut v: web.View<()>, html: str) {
+    v.html(web.Html.trusted(html))
+}
+
+/// Whether `slug` is a full-window app, which the top bar and the sidebar open in a new tab.
+priv fn is_app(slug: str) -> bool { slug == "tour" || slug == "playground" }
+
+/// Makes the link being written open in a new tab.
+priv fn new_tab(mut v: web.View<()>) { v.attr("target", "_blank"); v.attr("rel", "noopener") }
+
+/// The arrow after the label of a link that opens in a new tab, and the same in words for screen readers.
+priv fn new_tab_mark(mut v: web.View<()>) {
+    v.span { v => v.class("ext"); v.attr("aria-hidden", "true"); v.text("↗") }
+    v.span { v => v.class("sr-only"); v.text(" (opens in a new tab)") }
+}
+
+/// The links of the top bar, also shown at the top of the sidebar on phones.
+priv fn top_links(mut v: web.View<()>, s: Shell) {
+    let links: [(str, str)] = [("reference.html", "Reference"), (manual.PACKAGES_URL, "Vials"), (manual.LAB_URL, "Lab"), ("mcp.html", "MCP")]
+    for (to, label) in links {
+        v.link(at(s, to)) { v =>
+            // The MCP link stays in the top bar on small screens, where the others move to the sidebar.
+            if to == "mcp.html" { v.class("top-mcp"); v.attr("title", "Connect an agent to these docs over MCP") }
+            if to == manual.page_href(s.current) || (to == manual.PACKAGES_URL && s.current.starts_with(to)) { v.attr("aria-current", "page") }
+            let app = to == manual.LAB_URL || is_app(to.replace(".html", ""))
+            if app { new_tab(mut v) }
+            v.text(label)
+            if app { new_tab_mark(mut v) }
+        }
+    }
+}
+
+/// One sidebar list. Each of `groups` starts at the page it names and runs to the next group:
+/// a small heading that folds its pages away, open only when one of them is the current page. A
+/// page that starts with `PACKAGES_URL` is a package page, shown by its name.
+priv fn nav_list(mut v: web.View<()>, s: Shell, pages: [str], titles: Map<str, str>, groups: [(str, str)]) {
+    let i: u64 = 0
+    while i < pages.len() {
+        let label = ""
+        for g in groups { if g.0 == pages[i] { label = g.1.clone() } }
+        if label == "" {
+            nav_item(mut v, s, pages[i], titles)
+            i += 1
+            continue
+        }
+        let end = i + 1
+        while end < pages.len() && !groups.any({ g => g.0 == pages[end] }) { end += 1 }
+        let here = false
+        for slug in pages[i..end] { if slug == s.current { here = true } }
+        v.li { v =>
+            v.class("nav-fold")
+            v.el("details") { v =>
+                if here { v.attr("open", "") }
+                v.el("summary") { v => v.class("nav-sub"); v.text(label) }
+                v.ul { v => for slug in pages[i..end] { nav_item(mut v, s, slug, titles) } }
+            }
+        }
+        i = end
+    }
+}
+
+/// One page of a sidebar list.
+priv fn nav_item(mut v: web.View<()>, s: Shell, slug: str, titles: Map<str, str>) {
+    if slug.starts_with(manual.PACKAGES_URL) {
+        let name = slug[(slug.rfind("/") ?? 0) + 1..slug.len()].clone().replace(".html", "")
+        v.li { v => v.link(at(s, slug)) { v => if slug == s.current { v.attr("aria-current", "page") }; v.text(name) } }
+        return
+    }
+    let .Some(title) = titles.lookup(slug) else { return }
+    v.li { v =>
+        v.link(at(s, manual.page_href(slug))) { v =>
+            if slug == s.current { v.attr("aria-current", "page") }
+            let label = manual.nav_label(slug, title)
+            if label != title { v.attr("title", title) }
+            if is_app(slug) { new_tab(mut v) }
+            v.text(label)
+            if is_app(slug) { new_tab_mark(mut v) }
+        }
+    }
+}
+
+// Shows one shelf of the Reference sidebar at a time, the one with the current page or the one
+// the reader last picked, and filters all of them by name. Without scripts every shelf shows.
+priv const SHELVES_JS: str = r##"<script>(()=>{const w=document.currentScript.previousElementSibling,bs=[...w.querySelectorAll('.nav-tabs button')],sh=[...w.querySelectorAll('.nav-shelf')],q=w.querySelector('.nav-filter input'),st=w.querySelector('.nav-filter [role=status]')
+let i=sh.findIndex(s=>s.querySelector('[aria-current]'));if(i<0){try{i=+(sessionStorage.getItem('nav-shelf')||0)}catch{i=0}}if(!sh[i])i=0
+w.classList.add('on');w.querySelector('.nav-filter').hidden=false;w.querySelector('.nav-tabs').hidden=false
+const show=()=>{const t=q.value.toLowerCase().trim();let n=0;w.classList.toggle('filtering',!!t);sh.forEach((s,k)=>{let m=0;for(const li of s.querySelectorAll('li')){const ok=!t||li.textContent.toLowerCase().includes(t);li.hidden=!ok;if(ok)m++}s.hidden=t?!m:k!==i;if(t)n+=m});bs.forEach((b,k)=>b.setAttribute('aria-pressed',String(!t&&k===i)));st.textContent=t?(n?n+' found':'None found'):''}
+bs.forEach((b,k)=>b.addEventListener('click',()=>{i=k;q.value='';try{sessionStorage.setItem('nav-shelf',k)}catch{};show()}));q.addEventListener('input',show);show()})()</script>"##
+
+/// The sidebar of a module or package page: a way back to the docs, the Reference page, a button
+/// for each of `sec`'s shelves, a link to the package search for community packages, a filter,
+/// then each shelf's pages A to Z.
+priv fn shelf_nav(mut v: web.View<()>, s: Shell, sec: manual.Section, titles: Map<str, str>) {
+    v.div { v =>
+        v.class("nav-group nav-switch")
+        v.link(at(s, "index.html")) { v => v.class("nav-back"); v.text("← Docs") }
+        v.div { v => v.class("nav-title"); raw(mut v, section_icon(sec.title)); v.link(at(s, "reference.html")) { v => v.text("Reference") } }
+        v.div(web.Attrs { hidden: true }) { v =>
+            v.class("nav-tabs"); v.attr("role", "group"); v.attr("aria-label", "Show")
+            for (lib, pages) in sec.shelves {
+                v.el("button") { v =>
+                    v.attr("type", "button"); v.attr("aria-pressed", "false"); v.attr("title", "$lib: ${pages.len()}")
+                    v.text(if lib == "Standard library" { "std" } else if lib == "First-party packages" { "First-party" } else { lib.clone() })
+                }
+            }
+            v.link(at(s, manual.PACKAGES_URL)) { v => v.text("Search community →") }
+        }
+        v.div(web.Attrs { hidden: true }) { v =>
+            v.class("nav-filter")
+            v.el("input") { v => v.attr("type", "search"); v.attr("placeholder", "Filter by name"); v.attr("aria-label", "Filter modules and packages by name"); v.attr("autocomplete", "off"); v.attr("spellcheck", "false") }
+            v.span { v => v.attr("role", "status"); v.class("nav-found") }
+        }
+        for (lib, pages) in sec.shelves {
+            v.div { v =>
+                v.class("nav-shelf")
+                v.div { v => v.class("nav-sub nav-shelf-head"); v.text(lib) }
+                v.ul { v => v.class("nav-grid"); nav_list(mut v, s, pages, titles, []) }
+            }
+        }
+    }
+    raw(mut v, SHELVES_JS)
+}
+
+/// The sidebar: each section's pages, with its links after the first page. A page on a section's
+/// shelves gets that section's `shelf_nav` instead.
+priv fn side_nav(mut v: web.View<()>, s: Shell, nav: [manual.Section], titles: Map<str, str>) {
+    v.aside { v =>
+        v.class("sidebar")
+        v.attr("id", "site-nav")
+        v.attr("aria-label", "Docs")
+        // Phones only: the drawer's own way out, beside the top bar's menu button.
+        v.el("button") { v => v.class("nav-close"); v.attr("type", "button"); v.attr("aria-label", "Close navigation"); raw(mut v, CLOSE_ICON) }
+        v.nav { v =>
+            v.div { v => v.class("side-links"); top_links(mut v, s) }
+            for sec in nav {
+                if sec.shelves.any({ shelf => shelf.1.contains(s.current) }) { return shelf_nav(mut v, s, sec, titles) }
+            }
+            for sec in nav {
+                if !sec.in_sidebar { continue }
+                v.div { v =>
+                    v.class("nav-group")
+                    v.div { v => v.class("nav-title"); raw(mut v, section_icon(sec.title)); v.text(sec.title) }
+                    let shelved: Set<str> = Set.new()
+                    for (_, pages) in sec.shelves { for p in pages { let _ = shelved.insert(p.clone()) } }
+                    let pages: Vec<str> = []
+                    for slug in sec.pages { if !shelved.contains(slug) { pages.push(slug.clone()) } }
+                    v.ul { v =>
+                        // The section's links go after its first page, outside any group.
+                        if sec.links.is_empty() {
+                            nav_list(mut v, s, pages, titles, sec.groups)
+                        } else {
+                            nav_list(mut v, s, pages[0..1], titles, sec.groups)
+                            for (url, label) in sec.links {
+                                v.li { v => v.link(at(s, url)) { v => if url == s.current { v.attr("aria-current", "page") }; v.text(label) } }
+                            }
+                            nav_list(mut v, s, pages[1..pages.len()], titles, sec.groups)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn top_bar(mut v: web.View<()>, s: Shell, hemo_mark: str, logo: str) {
+    v.header { v =>
+        v.class("topbar")
+        v.el("button") { v =>
+            v.class("menu-btn"); v.attr("type", "button"); v.attr("aria-label", "Open navigation"); v.attr("aria-expanded", "false"); v.attr("aria-controls", "site-nav")
+            for _ in 0..3 { v.span { _v => () } }
+        }
+        v.link("${s.docs}index.html") { v =>
+            v.class("brand"); v.attr("aria-label", "Blood docs home")
+            // Hemo-chan, the blood drop character from Blood's website, stands where the logo's
+            // drop is; site.css hides the drop here. The still shows until her rig is running.
+            v.span { v =>
+                v.class("brand-mark")
+                if s.mark != "" { raw(mut v, s.mark) } else {
+                    v.span { v =>
+                        v.class("brand-hemo"); v.attr("title", "Hemo-chan, a character from Blood's website")
+                        v.el("img") { v => v.attr("src", hemo_mark); v.attr("alt", ""); v.attr("width", "54"); v.attr("height", "54") }
+                    }
+                }
+                raw(mut v, logo)
+            }
+            v.span { v => v.class("brand-docs"); v.text(s.brand) }
+        }
+        v.span { v => v.class("unofficial"); v.attr("title", "Not affiliated with the Blood language project"); v.text("unofficial") }
+        v.el("button") { v =>
+            v.class("search-btn"); v.attr("type", "button"); v.attr("aria-label", s.search_label)
+            raw(mut v, SEARCH_ICON)
+            v.span { v => v.text(s.search_label) }
+            v.el("kbd") { v => v.text("/") }
+        }
+        v.nav { v =>
+            v.class("top-links"); v.attr("aria-label", "Site")
+            v.link("${s.docs}changes.html") { v => v.class("version"); v.attr("title", "What changed in each release"); v.text("v${s.version}") }
+            top_links(mut v, s)
+            if !s.sources.is_empty() {
+                v.el("button") { v => v.class("src-btn"); v.attr("type", "button"); v.attr("aria-label", "View source"); v.attr("title", "View source"); v.attr("aria-haspopup", "dialog"); raw(mut v, CODE_ICON) }
+            }
+            v.el("button") { v => v.class("theme-btn"); v.attr("type", "button"); v.attr("aria-label", "Switch light or dark theme"); raw(mut v, SUN_ICON) }
+        }
+    }
+}
+
+priv fn foot_links(mut v: web.View<()>, label: str, links: [(str, str)]) {
+    v.nav { v =>
+        v.attr("aria-label", label)
+        v.h2 { v => v.text(label) }
+        for (href, text) in links {
+            v.link(href) { v =>
+                if href.starts_with("https://") { v.attr("target", "_blank"); v.attr("rel", "noopener") }
+                v.text(text)
+            }
+        }
+    }
+}
+
+priv fn foot_nav(mut v: web.View<()>, s: Shell) {
+    let d = s.docs
+    let p = s.packages
+    v.footer { v =>
+        v.class("site-foot")
+        v.div { v =>
+            v.class("foot-in")
+            v.div { v =>
+                v.class("foot-about")
+                v.p { v =>
+                    v.el("b") { v => v.text(s.foot_name) }
+                    v.text(if s.tagline == "" { " made by " } else { ", ${s.tagline}, made by " })
+                    v.link("https://x.com/dbettin") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.attr("title", "Dave Bettin on X"); v.text("@dbettin") }
+                    v.text(". Not affiliated with or endorsed by the Blood language project or Anomaly. ")
+                    v.link("${d}about.html") { v => v.text("About this site") }
+                }
+                raw(mut v, s.foot)
+                v.div { v =>
+                    v.class("foot-btns")
+                    v.link("https://github.com/dbettin/blood-docs") { v =>
+                        v.class("foot-src"); v.attr("target", "_blank"); v.attr("rel", "noopener")
+                        raw(mut v, GITHUB_ICON)
+                        v.text("Site source")
+                    }
+                    v.link(s.issues) { v =>
+                        v.class("foot-src"); v.attr("data-issue", s.issues); v.attr("target", "_blank"); v.attr("rel", "noopener")
+                        raw(mut v, ISSUE_ICON)
+                        v.text("Report an issue")
+                    }
+                }
+                v.p { v =>
+                    v.class("foot-credit"); v.text("Rendered with ")
+                    v.link("https://github.com/anomalyco/blood-web") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("blood-web") }
+                }
+                v.link("https://bloodroot.blooddocs.dev") { v => v.class("foot-made"); raw(mut v, bloodroot.BADGE) }
+            }
+            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), (manual.TOUR_URL, "Tour"), (manual.LAB_URL, "Lab"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Vials")])
+            foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
+            foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub"), ("${d}about.html#community", "Community")])
+        }
+    }
+}
+
+priv fn search_box(mut v: web.View<()>, s: Shell) {
+    v.div(web.Attrs { hidden: true }) { v =>
+        v.class("search")
+        v.div { v =>
+            v.class("search-panel"); v.attr("role", "dialog"); v.attr("aria-modal", "true"); v.attr("aria-label", "Search")
+            // A combobox over a listbox: the arrow keys move through the results while typing goes on.
+            v.el("input") { v =>
+                v.attr("type", "search"); v.attr("placeholder", s.search_hint); v.attr("aria-label", s.search_label); v.attr("autocomplete", "off"); v.attr("spellcheck", "false")
+                v.attr("role", "combobox"); v.attr("aria-expanded", "false"); v.attr("aria-controls", "search-results"); v.attr("aria-autocomplete", "list")
+            }
+            v.el("ol") { v => v.class("search-results"); v.attr("id", "search-results"); v.attr("role", "listbox"); v.attr("aria-label", "Results") }
+            v.p(web.Attrs { hidden: true }) { v => v.class("search-note") }
+            v.p { v => v.class("sr-only"); v.attr("role", "status") }
+            v.div { v =>
+                v.class("search-hint")
+                for (key, what) in [("↑", ""), ("↓", " move "), ("↵", " open "), ("esc", " close")] {
+                    v.el("kbd") { v => v.text(key) }
+                    if what != "" { v.text(what) }
+                }
+            }
+        }
+    }
+}
+
+/// A `<link rel="alternate">` to `href`, of type `mime`, titled `title` unless it is empty.
+priv fn alternate(href: str, mime: str, title: str) -> web.Head.Tag {
+    let t = web.Head.Tag.attr(web.Head.Tag.link("alternate", href), "type", mime)
+    if title == "" { t } else { web.Head.Tag.attr(move t, "title", title) }
+}
+
+/// The whole HTML page: the `<head>` every page shares, then what `body` draws. blood-web
+/// writes a bare `<body>`, so the page's class goes in here.
+priv fn page(s: Shell, a: Assets, body: (mut web.View<()>) -> ()) -> str {
+    let more: Vec<web.Head.Tag> = [web.Head.Tag.meta("generator", "Unofficial Blood docs, not affiliated with the Blood language project")]
+    more.push(alternate(s.llms, "text/plain", "llms.txt"))
+    if s.md != "" { more.push(alternate(s.md, "text/markdown", "")) }
+    if s.json != "" { more.push(alternate(s.json, "application/json", s.json_title)) }
+    for js in a.scripts { more.push(web.Head.Tag.script(js)) }
+    let styles: Vec<str> = []
+    for css in a.css { styles.push(css.clone()) }
+    let head = web.Head {
+        title: s.title,
+        description: s.description,
+        canonical: s.url,
+        color_scheme: "dark light",
+        social: web.Social { card: .LargeImage, site: "@dbettin", site_name: s.site_name.clone(), image: SOCIAL_IMAGE, image_width: 1200u32, image_height: 630u32, image_alt: "Blood docs: a stupidly fast, memory-safe language with typed effects and built-in verification" },
+        icons: web.Icons { svg: "${a.dir}favicon.svg" },
+        styles: move styles,
+        preload_fonts: ["${a.dir}fonts/openmono-kinky-400.woff2", "${a.dir}fonts/openmono-cond-500.woff2"],
+        more: move more,
+    }
+    let html = web.render_page(head, body).html
+    if s.body_class == "" { return html }
+    let at = html.find("</head><body>") catch { NotFound => return html }
+    let cut = at + 12
+    "${html[0..cut]} class=\"${bloodroot.text.esc(s.body_class)}\"${html[cut..html.len()]}"
+}
+
+/// A page with no top bar, sidebar or footer, for a page that draws its own, such as the tour.
+/// It still sets the theme before painting, `window.BloodHemo` loads Hemo-chan, and the page's
+/// files go in for its own View source button.
+pub fn bare(s: Shell, a: Assets, body: (mut web.View<()>) -> ()) -> str {
+    page(s, a) { v =>
+        raw(mut v, THEME_JS)
+        raw(mut v, ISSUE_JS)
+        raw(mut v, HEMO_JS.replace("{{JS}}", a.hemo_js).replace("{{WASM}}", a.hemo_wasm))
+        body(mut v)
+        raw(mut v, source_script(s.sources))
+    }
+}
+
+/// A whole page for web.build's `Site.add_html`: the frame around what `body` draws.
+pub fn frame(s: Shell, a: Assets, logo: str, nav: [manual.Section], titles: Map<str, str>, body: (mut web.View<()>) -> ()) -> str {
+    page(s, a) { v => framed(mut v, s, a, logo, nav, titles, body) }
+}
+
+priv fn framed(mut v: web.View<()>, s: Shell, a: Assets, logo: str, nav: [manual.Section], titles: Map<str, str>, body: (mut web.View<()>) -> ()) {
+    raw(mut v, THEME_JS)
+    raw(mut v, ISSUE_JS)
+    // blood-web writes a bare <body>, so a script sets its data-base.
+    if a.base != "" { raw(mut v, "<script>document.body.dataset.base='${a.base}'</script>") }
+    v.link("#main") { v => v.class("skip"); v.text("Skip to content") }
+    top_bar(mut v, s, a.hemo_mark, logo)
+    raw(mut v, HEMO_JS.replace("{{JS}}", a.hemo_js).replace("{{WASM}}", a.hemo_wasm))
+    v.div { v =>
+        v.class("layout")
+        side_nav(mut v, s, nav, titles)
+        // On a phone it dims the page behind the open sidebar. A tap on it closes the sidebar
+        // and can't follow a link underneath.
+        v.div { v => v.class("nav-scrim"); v.attr("aria-hidden", "true") }
+        raw(mut v, SIDEBAR_JS)
+        body(mut v)
+    }
+    foot_nav(mut v, s)
+    search_box(mut v, s)
+    raw(mut v, source_script(s.sources))
+}
+
+/// The table of contents beside an article, or an empty one with fewer than two entries.
+pub fn toc(mut v: web.View<()>, entries: [bloodroot.text.TocEntry]) {
+    v.nav { v =>
+        v.class("toc")
+        if entries.len() > 1 {
+            v.attr("aria-label", "On this page")
+            v.div { v => v.class("toc-title"); v.text("On this page") }
+            v.ul { v =>
+                for t in entries { v.li { v => v.class("d${t.depth}"); v.link("#${t.id}") { v => raw(mut v, bloodroot.text.strip_links(t.html)) } } }
+            }
+        }
+    }
+}

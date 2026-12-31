@@ -1875,7 +1875,7 @@ fn ex_a_Dns() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, st
         }
         let r = try { "${std.sys.Dns.resolve("nope.internal")?.len()} addresses" } catch {
             std.sys.DnsError.NotFound { host } => "not found: $host",
-            _ => "other error",
+            e => "other error: $e",
         }
         std.sys.Stdio.write_out("$r\n")?
     }
@@ -2382,7 +2382,7 @@ fn ex_a_Dns_resolve() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malfo
         // Lookups ignore ASCII case.
         let addrs = std.sys.Dns.resolve("API.Example.COM")?
         std.sys.Stdio.write_out("${addrs.len()} addresses: ${addrs[0]}, ${addrs[1]}\n")?
-        let r = try { std.sys.Dns.resolve("bad host")?.len(); "ok" } catch { std.sys.DnsError.InvalidHost { host } => "invalid: \"$host\"", _ => "other" }
+        let r = try { std.sys.Dns.resolve("bad host")?.len(); "ok" } catch { std.sys.DnsError.InvalidHost { host } => "invalid: \"$host\"", e => "other: $e" }
         std.sys.Stdio.write_out("$r\n")?
     }
 }
@@ -2967,7 +2967,7 @@ fn ex_a_Dns_Memory() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malfor
         std.sys.DnsTable.set("cache.local", ["10.9.8.7"])
         std.sys.DnsTable.set_error("flaky.local", .TemporaryFailure { host: "flaky.local" })
         std.sys.Stdio.write_out("${std.sys.Dns.resolve("cache.local")?[0]}\n")?
-        let r = try { std.sys.Dns.resolve("flaky.local")?.len(); "ok" } catch { std.sys.DnsError.TemporaryFailure { .. } => "temporary failure, retry later", _ => "other" }
+        let r = try { std.sys.Dns.resolve("flaky.local")?.len(); "ok" } catch { std.sys.DnsError.TemporaryFailure { .. } => "temporary failure, retry later", e => "other: $e" }
         std.sys.Stdio.write_out("$r\n")?
     }
 }
@@ -3443,10 +3443,10 @@ fn ex_a_DnsTable() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malforme
         std.sys.DnsTable.set("a.test", ["192.0.2.1"])
         std.sys.DnsTable.set("b.test", ["192.0.2.2"])
         std.sys.DnsTable.remove("a.test")
-        let a = try { std.sys.Dns.resolve("a.test")?.len() } catch { _ => 0 }
+        let a = (std.sys.Dns.resolve("a.test") ?? []).len()
         std.sys.Stdio.write_out("a.test: $a, b.test: ${std.sys.DnsTable.lookup("b.test")?[0]}\n")?
         std.sys.DnsTable.clear()
-        let b = try { std.sys.Dns.resolve("b.test")?.len() } catch { _ => 0 }
+        let b = (std.sys.Dns.resolve("b.test") ?? []).len()
         std.sys.Stdio.write_out("after clear, b.test: $b\n")?
     }
 }
@@ -3494,7 +3494,7 @@ fn ex_a_AtomicFile_write_all() needs { std.sys.Stdio } fails { std.sys.IoError, 
     provide { std.sys.MemFs } {
         let f = std.sys.AtomicFile.create("/report.txt", 420)?
         // Write in chunks; on a failure the caller still owns f and aborts it.
-        let ok = try { for line in ["a\n", "b\n", "c\n"] { f.write_all(line)? }; true } catch { _ => false }
+        let ok = try { for line in ["a\n", "b\n", "c\n"] { f.write_all(line)? }; true } catch { std.sys.IoError { .. } => false }
         if ok { f.commit()? } else { f.abort() }
         std.sys.Stdio.write_out(std.sys.Fs.read_text("/report.txt")?)?
     }
@@ -3568,7 +3568,7 @@ fn ex_a_DnsError() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malforme
             let why = try { std.sys.Dns.resolve(host)?; "ok" } catch {
                 std.sys.DnsError.InvalidHost { .. } => "invalid host name",
                 std.sys.DnsError.NotFound { .. } => "no such host",
-                _ => "other",
+                e => "other: $e",
             }
             std.sys.Stdio.write_out("\"$host\": $why\n")?
         }
@@ -4265,7 +4265,7 @@ fn ex_b_Signals_TestControl() needs { std.sys.Stdio } fails { std.sys.IoError, s
         let w: std.sys.SignalWatcher = std.sys.Signals.open([std.sys.Signal.Term, std.sys.Signal.Hup])?
         // Signals.Test.inject goes through Signals.TestControl.
         std.sys.Signals.Test.inject(std.sys.Signal.Hup)
-        let got: Option<std.sys.Signal> = try { std.sys.Signals.try_recv(w)? } catch { _ => Option.None }
+        let got: Option<std.sys.Signal> = std.sys.Signals.try_recv(w) ?? .None
         let watching: bool = std.sys.Signals.Test.is_watching(std.sys.Signal.Term)
         w.close()?
         std.sys.Stdio.write_out("received Hup: ${got == Option.Some(std.sys.Signal.Hup)}, watching Term: $watching\n")?
@@ -4372,7 +4372,7 @@ fn ex_b_win_build_env_block() needs { std.sys.Stdio } fails { std.sys.IoError, s
     let block: Vec<u16> = std.sys.win_build_env_block(entries)
     // Sorted as "A=1\0b=2\0\0", one UTF-16 unit per character here.
     let shown: str = ""
-    for u in block { if u == 0u16 { shown.push("\\0") } else { std.text.push_byte(mut shown, u.to_u8()) } }
+    for u in block { if u == 0u16 { shown.push("\\0") } else if u < 128u16 { std.text.push_byte(mut shown, u.to_u8()) } else { shown.push("?") } }
     std.sys.Stdio.write_out("${block.len()} units: $shown\n")?
     std.sys.Stdio.write_out("empty block: ${std.sys.win_build_env_block(Vec.new()).len()} units\n")?
 }
@@ -4545,7 +4545,7 @@ fn ex_b_DnsTable_set_error() needs { std.sys.Stdio } fails { std.sys.IoError, st
         std.sys.Stdio.write_out("example.test -> ${std.sys.Dns.resolve("example.test")?[0]}\n")?
         let r: str = try { std.sys.Dns.resolve("flaky.test")?[0].clone() } catch {
             std.sys.DnsError.TemporaryFailure { host } => "temporary failure for $host",
-            _ => "other error",
+            e => "other error: $e",
         }
         std.sys.Stdio.write_out("flaky.test -> $r\n")?
     }
@@ -4599,7 +4599,7 @@ fn ex_b_win_build_command_line() needs { std.sys.Stdio } fails { std.sys.IoError
 fn ex_b_to_win32_wide_path() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError } {
     let w: Vec<u16> = std.sys.to_win32_wide_path("C:/data/a.txt")
     let shown: str = ""
-    for u in w { if u == 0u16 { shown.push("\\0") } else { std.text.push_byte(mut shown, u.to_u8()) } }
+    for u in w { if u == 0u16 { shown.push("\\0") } else if u < 128u16 { std.text.push_byte(mut shown, u.to_u8()) } else { shown.push("?") } }
     std.sys.Stdio.write_out("${w.len()} units: $shown\n")?
     // A long absolute path gets the \\?\ prefix.
     let long: str = "C:\\"
@@ -4679,7 +4679,10 @@ fn ex_b_os_path_vkey() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malf
     // A non-UTF-8 byte becomes \x01 followed by two hex digits.
     let k: str = std.sys.os_path_vkey(std.path.OsPath.from_bytes(b"/raw-\xff"))?
     let shown: str = ""
-    for i in 0..k.len { if k.byte(i) == 1u8 { shown.push("\\x01") } else { std.text.push_byte(mut shown, k.byte(i)) } }
+    for i in 0..k.len() {
+        let b = k.byte(i)
+        if b == 1u8 { shown.push("\\x01") } else if b < 128 { std.text.push_byte(mut shown, b) } else { shown.push("?") }
+    }
     std.sys.Stdio.write_out("$shown\n")?
     let r: str = try { std.sys.os_path_vkey(std.path.OsPath.from_bytes(b"/a\x00b"))? } catch { e => "${e.kind}" }
     std.sys.Stdio.write_out("embedded NUL: $r\n")?
@@ -4880,7 +4883,7 @@ fn ex_b_AtomicFile_temp_path() needs { std.sys.Stdio } fails { std.sys.IoError, 
         std.sys.Fs.make_dir_all("/out")?
         let f: std.sys.AtomicFile = std.sys.AtomicFile.create("/out/data.bin", 0o644u32)?
         let tmp: std.path.OsPath = f.temp_path()
-        let exists: bool = try { std.sys.Fs.exists_os(tmp.clone())? } catch { _ => false }
+        let exists: bool = std.sys.Fs.exists_os(tmp.clone()) ?? false
         f.abort()
         // The temp file sits beside the target, in the same directory.
         std.sys.Stdio.write_out("temp in /out: ${std.bytes.starts_with(tmp.view_of(), b"/out/")}, existed: $exists\n")?
@@ -4912,7 +4915,7 @@ fn ex_b_AtomicCommitError() needs { std.sys.Stdio } fails { std.sys.IoError, std
         let r: str = try { f.commit_durable_staged(std.os.SyncMode.Ordered)?; "committed" } catch {
             std.sys.AtomicCommitError.Rename { error } => "Rename stage: ${error.kind}",
             std.sys.AtomicCommitError.SyncDir { .. } => "SyncDir stage",
-            _ => "Sync or Close stage",
+            std.sys.AtomicCommitError.Sync { .. } | std.sys.AtomicCommitError.Close { .. } => "Sync or Close stage",
         }
         std.sys.Stdio.write_out("$r\n")?
         std.sys.Stdio.write_out("entries left in /out: ${std.sys.Fs.list("/out")?.len()}\n")?
@@ -5061,7 +5064,7 @@ fn ex_b_mmap_shm_rw_fd() needs { std.sys.Stdio } fails { std.sys.IoError, std.Ma
         let r: str = try { let m: std.SharedReadWriteMap = std.sys.mmap_shm_rw_fd(fd)?; std.SharedReadWriteMap.close(move m)?; "mapped" } catch {
             std.sys.IoError { kind: std.sys.IoKind.Other { code }, .. } => "ENOSYS: ${code == std.os.ENOSYS}",
             std.sys.IoError { kind, .. } => "${kind}",
-            _ => "other error",
+            std.os.Errno { .. } => "unmap failed",
         }
         std.sys.Stdio.write_out("$r\n")?
     }

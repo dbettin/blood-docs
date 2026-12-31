@@ -122,7 +122,9 @@ So `std.bytes.load_u32_le` is verb, representation, encoding, and `std.Vec.sort_
 
 ### Strict twins and optional setters
 
-Some functions fail closed: on bad input they return something harmless and carry on. `html.attr` drops an `onclick` attribute rather than render it. When callers also need to hear about the problem, add a twin with the `_strict` suffix that declares `fails`. Don't name it `try_*` or `*_checked`, and don't add a `_strict` name when there's no lenient default beside it.
+Some functions fail closed: on bad input they return something harmless and carry on. `html.attr` drops an `onclick` attribute rather than render it.
+
+When callers also need to hear about the problem, add a twin with the `_strict` suffix that declares `fails`. Don't name it `try_*` or `*_checked`. Don't add a `_strict` name when there's no lenient default beside it.
 
 A setter that should do nothing when its value is `.None` ends in `_if_some`:
 
@@ -171,7 +173,16 @@ Don't invent `Provider`, `Backend` or `*Service` names. Group layers with a comp
 
 Mark what you export `pub` and what you hide `priv`, on items and fields. Today an unmarked item is public. Sibling files in the same package and namespace can call each other's private free functions by short name, but a private method stays in its file.
 
-Sometimes a helper has to be `pub` without being part of your API: child namespaces of your package share it, or code your `@derive` generates calls it from the user's package. By convention, such helpers go in `namespace <pkg>.internal`, in a plain `internal/` folder of the package, and carry no stability promise. Blood 0.0.26 doesn't enforce this: another package can still call them, so the name is the only warning. Don't call another package's `.internal` functions. This is separate from an `internal/` folder holding its own `package.blood`, which [Package format](package-format#files) covers and which Blood does enforce.
+Sometimes a helper has to be `pub` without being part of your API:
+
+- child namespaces of your package share it
+- code your `@derive` generates calls it from the user's package
+
+By convention, such helpers go in `namespace <pkg>.internal`, in a plain `internal/` folder of the package. They carry no stability promise.
+
+Blood 0.0.26 doesn't enforce this: another package can still call them, so the name is the only warning. Don't call another package's `.internal` functions.
+
+This is separate from an `internal/` folder holding its own `package.blood`, which [Package format](package-format#files) covers and which Blood does enforce.
 
 ## Builder-style APIs
 

@@ -106,9 +106,21 @@ Package {
 
 `symbols` takes exact names or names ending in `*`. The Objective-C selectors and classes you call go in the same list (`"count"`, `"NSString"`). Add `"_Block_copy"` if you use `@objc_block`, and `"@indirect"` if you call through a function pointer; no `*` pattern covers that one. A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 
-`Link` compiles C sources into your program (`c_sources`, `include_dirs`, `c_flags`) or links installed libraries (`libs: ["z"]`, `lib_dirs`, `frameworks`, `ld_flags`). Put platform-specific settings under `macos`, `linux` or `windows` instead of `common`. If the linker can't find an installed library on macOS or Linux, set `LIBRARY_PATH` to its folder when you build. A shared library also has to be found when the program runs, for example through `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS).
+`Link` does two jobs:
 
-A package you fetch can't call C at all unless you set `allow_ffi: true` on its `Dep` or, for a package deeper in the tree, on a [`Grant`](capabilities) in the root manifest. That includes packages that only wrap one that calls C, such as `ui.app`. The flag lets native code run with all of your program's rights. Read the package's `ffi.symbols` before you set it, and list the callbacks it registers in `allow_callbacks`. With `allow_ffi` on a direct dependency, your `main` or a test can `provide` its service without an `ffi` field of its own.
+- It compiles C sources into your program, with `c_sources`, `include_dirs` and `c_flags`.
+- It links installed libraries, with `libs: ["z"]`, `lib_dirs`, `frameworks` and `ld_flags`.
+
+Put platform-specific settings under `macos`, `linux` or `windows` instead of `common`.
+
+If the linker can't find an installed library on macOS or Linux, set `LIBRARY_PATH` to its folder when you build. A shared library also has to be found when the program runs. `LD_LIBRARY_PATH` is one way to do that, or `DYLD_LIBRARY_PATH` on macOS.
+
+A package you fetch can't call C at all unless you set `allow_ffi: true`. Set it on the package's `Dep`. For a package deeper in the tree, set it on a [`Grant`](capabilities) in the root manifest. That includes packages that only wrap one that calls C, such as `ui.app`.
+
+> [!WARNING]
+> `allow_ffi` lets native code run with all of your program's rights. Read the package's `ffi.symbols` before you set it, and list the callbacks it registers in `allow_callbacks`.
+
+With `allow_ffi` on a direct dependency, your `main` or a test can `provide` its service without an `ffi` field of its own.
 
 ## How Blood types map to C
 
@@ -129,7 +141,10 @@ A package you fetch can't call C at all unless you set `allow_ffi: true` on its 
 
 Structs and tagged enums cross only when they're flat and marked `@repr(C)`. `CStr.from_str` and `CStr.from_bytes` copy a Blood string into a `std.mem.Arena` and fail with `std.Malformed` if it holds a NUL byte.
 
-Blood has raw pointers too (`std.ffi.Ptr`, `MutPtr`). Reading or writing through one, stepping it, or making one from an address needs the `std.Unsafe` service, and only a local package that declares `ffi` can provide that. (`raw`, `null` and `is_null` work without it.) `std.ffi.CSize` converts with `from_u64` and `to_u64`. A C function pointer is `std.ffi.CFn<F>`, and `CFn.null()` fills an empty slot in a `@repr(C)` table.
+Blood has raw pointers too (`std.ffi.Ptr`, `MutPtr`). Reading or writing through one, stepping it, or making one from an address needs the `std.Unsafe` service. Only a local package that declares `ffi` can provide that. `raw`, `null` and `is_null` work without it.
+
+- `std.ffi.CSize` converts with `from_u64` and `to_u64`.
+- A C function pointer is `std.ffi.CFn<F>`. `CFn.null()` fills an empty slot in a `@repr(C)` table.
 
 ### Structs by value
 
@@ -159,7 +174,11 @@ extern service Geo {
 }
 ```
 
-Without `@ptr`, a slice passes a pointer and a length, and `Option<[T]>` is refused. Handles (`Ptr<T>`, `MutPtr<T>`, `CFn<F>`) use `Option` the same way. The exception is a field of a `@repr(C)` struct: a tagged `Option` can't cross into C there, so use the null handle. When C passes `NULL` as an argument to an [`@export` function](#exporting-blood-to-c), the parameter's type decides what happens.
+Without `@ptr`, a slice passes a pointer and a length, and `Option<[T]>` is refused.
+
+Handles (`Ptr<T>`, `MutPtr<T>`, `CFn<F>`) use `Option` the same way. The exception is a field of a `@repr(C)` struct. A tagged `Option` can't cross into C there, so use the null handle.
+
+When C passes `NULL` as an argument to an [`@export` function](#exporting-blood-to-c), the parameter's type decides what happens.
 
 ## Exporting Blood to C
 
@@ -191,13 +210,33 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 blood build mylib --emit staticlib --target ios-arm64 -o libmylib.a
 ```
 
-The header declares every `@export`, the `@repr(C)` types they use, and five runtime functions a C program may call: `blood_thread_enter`, `blood_thread_leave`, `blood_last_trap_code`, `blood_last_trap_msg` and `blood_cdylib_last_trap`. Any thread can call an export, several at once, without registering first. Blood keeps some memory for each calling thread and frees it when the thread ends. To free it earlier, call `blood_thread_leave()` between two calls, never in a callback. `--rt-prefix NAME` renames the five to `NAME_thread_enter` and so on, so two Blood libraries can share one process.
+The header declares every `@export` and the `@repr(C)` types they use. It also declares the runtime functions a C program may call:
 
-For a complete C program, see [`examples/c-host`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/c-host). It links a Blood static library and calls it from four threads. It also shows Blood filling a buffer that C owns, a callback with a context pointer, and a trap check after each call. Its README lists the rules for the C side, such as the linker flags and how to put two Blood libraries in one program.
+- `blood_thread_enter`
+- `blood_thread_leave`
+- `blood_last_trap_code`
+- `blood_last_trap_msg`
+- `blood_cdylib_last_trap`
+
+`--rt-prefix NAME` renames these to `NAME_thread_enter` and so on. That lets two Blood libraries share one process.
+
+Any thread can call an export, several at once, without registering first. Blood keeps some memory for each calling thread and frees it when the thread ends. To free it earlier, call `blood_thread_leave()` between two calls, never in a callback.
+
+For a complete C program, see [`examples/c-host`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/c-host). It links a Blood static library and calls it from four threads. It also shows:
+
+- Blood filling a buffer that C owns
+- a callback with a context pointer
+- a trap check after each call
+
+Its README lists the rules for the C side, such as the linker flags and how to put two Blood libraries in one program.
 
 ### When an export traps
 
-A trap is what Blood calls a bug that stops the program, such as dividing by zero. A trap inside an export doesn't crash the C program. In a native `cdylib` or `staticlib`, the export returns zero and records the trap for the calling thread. Call `blood_last_trap_code()` right after the call, on the same thread: it returns 0 if the call succeeded. `blood_last_trap_msg()` describes the trap. A WebAssembly module traps with `unreachable` instead, which JavaScript sees as an exception.
+A trap is what Blood calls a bug that stops the program, such as dividing by zero. A trap inside an export doesn't crash the C program.
+
+In a native `cdylib` or `staticlib`, the export returns zero and records the trap for the calling thread. Call `blood_last_trap_code()` right after the call, on the same thread. It returns 0 if the call succeeded. `blood_last_trap_msg()` describes the trap.
+
+A WebAssembly module traps with `unreachable` instead, which JavaScript sees as an exception.
 
 This library builds with blood 0.0.21 from a package that has `symbols: ["ml_*"]`:
 
@@ -261,7 +300,9 @@ test "trap codes C sees" {
 
 ### Keeping Blood state in C
 
-C libraries often keep a `void *` or an integer handle for the caller between calls. `std.hot` gives you that kind of handle for Blood data. `box_new` moves a value into a slot and returns a `u64` you can hand to C. The `try_` functions check the handle and return `.None` or `false` for a stale, freed or mistyped one instead of trapping:
+C libraries often keep a `void *` or an integer handle for the caller between calls. `std.hot` gives you that kind of handle for Blood data.
+
+`box_new` moves a value into a slot and returns a `u64` you can hand to C. The `try_` functions check the handle and return `.None` or `false` for a stale, freed or mistyped one instead of trapping:
 
 ```blood
 struct Counter { hits: u64 }
@@ -300,7 +341,17 @@ test "the C declaration names every field" {
 
 ## Objective-C and Apple frameworks
 
-Three attributes call into Objective-C. `@objc` calls a method and `@objc_super` calls the superclass's method; `@objc_class` gets a class. The `objc` package wraps the runtime with handle types such as `objc.Id` and `objc.Retained`. To define a handle type of your own, write a `@repr(transparent) struct Obj { priv raw: u64 }` (the field is `priv`) or a `u64` enum with one `priv` variant. Blood's own `ui` package uses `objc` for its macOS and iOS windows.
+These attributes call into Objective-C:
+
+| Attribute | What it does |
+|---|---|
+| `@objc` | Calls a method. |
+| `@objc_super` | Calls the superclass's method. |
+| `@objc_class` | Gets a class. |
+
+The `objc` package wraps the runtime with handle types such as `objc.Id` and `objc.Retained`. Blood's own `ui` package uses `objc` for its macOS and iOS windows.
+
+To define a handle type of your own, write a `@repr(transparent) struct Obj { priv raw: u64 }` (the field is `priv`). A `u64` enum with one `priv` variant works too.
 
 `@objc_block` turns a Blood closure into an Objective-C block. This example from the `objc` package's README runs a closure on an `NSOperationQueue` worker thread:
 
@@ -374,4 +425,12 @@ They are 64-bit Darwin heap blocks, so `@objc_block` works on macOS and the Appl
 
 ## Java (JNI)
 
-If Android or a JVM calls your Blood code, use the `jni` package. It binds the JNI 1.6 `JNIEnv*` function table in Blood itself, with no C sources. Every wrapper checks for null references before it reads the table. It needs `std.Unsafe`, so only your own package that declares `ffi` can provide it. Depend on it with `Dep { name: "jni", allow_ffi: true }`. Since 0.0.21 it also reads and writes object fields (`get_int_field`, `set_int_field`, `set_boolean_field`, `get_object_field`), reads static int fields, and creates object arrays.
+If Android or a JVM calls your Blood code, use the `jni` package. It binds the JNI 1.6 `JNIEnv*` function table in Blood itself, with no C sources. Every wrapper checks for null references before it reads the table.
+
+The package needs `std.Unsafe`, so only your own package that declares `ffi` can provide it. Depend on it with `Dep { name: "jni", allow_ffi: true }`.
+
+Since 0.0.21 it can also work with fields and arrays:
+
+- read and write object fields (`get_int_field`, `set_int_field`, `set_boolean_field`, `get_object_field`)
+- read static int fields
+- create object arrays

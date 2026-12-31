@@ -1,0 +1,10 @@
+/// `scout`: gathers Vials' data into data/. `blood run -- blood ROOT CHECKOUT` or
+/// `blood run -- community ROOT CACHE`. It runs `git` and `gh`, and never compiles or runs the
+/// packages it reads.
+Package {
+    name: "scout"
+    src: "."
+    deps: [
+        Dep { name: "listing" }
+    ]
+}

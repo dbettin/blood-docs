@@ -77,7 +77,14 @@ test "vectors and maps" {
 
 `Map` and `Set` hash without a random seed. That keeps them fast and their behavior the same on every run, but they [aren't safe against keys an attacker chooses](types#securemap).
 
-`std.SlotMap` is new in 0.0.21. Use it for things you add and remove while other code holds on to them, such as connections or timers. `insert` returns a `SlotMap.Key<T>`, and looking one up takes two array reads with no hashing. Each key also carries a generation. Once you `remove` a value, its old key finds nothing, even after a new value reuses the slot. If you need to pass a key as a number (for a poll token or a timer payload), `key.raw()` turns it into one `u64` and `SlotMap.Key.from_raw` turns it back. Raw numbers are easy to guess. Check one that comes from a peer like any other input: having it doesn't mean the peer may use that slot. When you never remove anything, use `std.arena.Arena` instead.
+`std.SlotMap` is new in 0.0.21. Use it for things you add and remove while other code holds on to them, such as connections or timers. When you never remove anything, use `std.arena.Arena` instead.
+
+`insert` returns a `SlotMap.Key<T>`, and looking one up takes two array reads with no hashing. Each key also carries a generation. Once you `remove` a value, its old key finds nothing, even after a new value reuses the slot.
+
+If you need to pass a key as a number (for a poll token or a timer payload), `key.raw()` turns it into one `u64`. `SlotMap.Key.from_raw` turns it back.
+
+> [!WARNING]
+> Raw numbers are easy to guess. Check one that comes from a peer like any other input: having it doesn't mean the peer may use that slot.
 
 ```blood
 test "slot map keys go stale" {
@@ -131,7 +138,22 @@ Each also has [test layers](testing#test-layers), versions for tests that keep e
 
 ## CPU feature detection
 
-`std.cpu`, new in 0.0.21, tells you whether the machine your program is running on supports AVX-512 or AES instructions, so you can pick a faster code path. `has_avx512_v4()` checks for the x86-64-v4 base. `has_avx512_vnni()`, `has_avx512_vbmi()`, `has_avx512_vbmi2()` and `has_avx512_bitalg()` check for the extensions. `has_aes()` checks for AES-NI, and `has_vaes()` for 256-bit VAES, which doesn't need AVX-512; check `has_avx512_v4() && has_vaes()` for the 512-bit form. Each returns `false` wherever the code can't run safely. That means other architectures, macOS x86-64, builds that target a baseline CPU or turn the feature off, the VM and the direct native backend. The result depends on the machine, so a `const` initializer can't call these functions, and neither can other compile-time code such as a deriver.
+`std.cpu`, new in 0.0.21, tells you whether the machine your program is running on supports AVX-512 or AES instructions. Use it to pick a faster code path.
+
+| Function | Checks for |
+|---|---|
+| `has_avx512_v4()` | The x86-64-v4 base. |
+| `has_avx512_vnni()`, `has_avx512_vbmi()`, `has_avx512_vbmi2()`, `has_avx512_bitalg()` | The AVX-512 extensions. |
+| `has_aes()` | AES-NI. |
+| `has_vaes()` | 256-bit VAES, which doesn't need AVX-512. For the 512-bit form, check `has_avx512_v4() && has_vaes()`. |
+
+Each returns `false` wherever the code can't run safely:
+
+- on other architectures, and on macOS x86-64
+- in builds that target a baseline CPU or turn the feature off
+- in the VM and the direct native backend
+
+The result depends on the machine, so compile-time code can't call these functions. That includes a `const` initializer and a deriver.
 
 ```blood
 test "the extensions include the base" {

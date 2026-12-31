@@ -64,11 +64,13 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   if (location.hash.startsWith('#tour=')) { location.replace(`tour/#${location.hash.slice(6)}`); return }
 
   S.theme($('play-theme'))
+  // Every Hemo-chan in the Lab wears the lab coat, including the one in the top bar.
+  document.addEventListener('hemo', (e) => e.detail.wear(S.coat))
 
   // Everything stays in this browser. `play` is the program that's open, unsaved edits by key and
   // the last programs a docs page and a shared link sent. `play-saved` is the saved programs, newest
   // first, read again before each change in case another tab changed them. A program from a link,
-  // and one saved from it, can add packages, such as `bloody_mcp`.
+  // and one saved from it, can add packages, such as `bloody`.
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) ?? sessionStorage.getItem(k) ?? 'null') } catch { return null } }
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
   const DOCS = 'From the docs', LINK = 'From a link', NEW = 'New program'

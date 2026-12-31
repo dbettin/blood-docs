@@ -1,4 +1,4 @@
-// The lists on reference pages, on the docs and the package site.
+// The lists on reference pages, on the docs and Vials.
 (() => {
   const $ = (s, el = document) => el.querySelector(s)
   const $$ = (s, el = document) => [...el.querySelectorAll(s)]

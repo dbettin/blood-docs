@@ -46,7 +46,9 @@ Both outputs are copied from blood 0.0.21.
 blood --json check
 ```
 
-The report is one JSON object with `ok` and `diagnostics`. `diagnostics` is a sorted list of the same strings you'd see in the terminal. In each string the code is the word after `rejected`, and a script or an agent can match on it. If `blood` can't find or read the project, it prints `{"ok": false, "error": "no_project", ...}` and exits with status 2.
+The report is one JSON object with `ok` and `diagnostics`. `diagnostics` is a sorted list of the same strings you'd see in the terminal. In each string the code is the word after `rejected`, and a script or an agent can match on it.
+
+If `blood` can't find or read the project, it prints `{"ok": false, "error": "no_project", ...}` and exits with status 2.
 
 `--all-errors` reports every refused definition instead of stopping at the first error in each. A command that's refused before it checks anything, such as one with an unknown flag, prints an `error` code instead; [Exit status and error codes](cli#exit-status-and-error-codes) lists them.
 

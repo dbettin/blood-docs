@@ -19,7 +19,7 @@ blood new hello && cd hello && blood test</pre><button class="copy" type="button
       <div class="tab-panel" data-tab="agent"><pre>Set up Blood from https://github.com/anomalyco/blood and read its skill.</pre><button class="copy" type="button">copy</button></div>
     </div>
     <div class="hero-links">
-      <a class="btn primary" href="tour/">Take the tour →</a>
+      <a class="btn primary" href="https://tour.blooddocs.dev/">Take the tour →</a>
       <a class="btn" href="https://lab.blooddocs.dev/">Lab</a>
       <a class="btn" href="introduction.html">Read the docs</a>
     </div>
@@ -155,7 +155,7 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
       <a class="feature" href="ffi.html"><span class="k">platforms</span><h3>C interop</h3><p>Blood calls C and C calls Blood. A package needs permission for each C function it uses.</p><code class="mini">extern service Libc { … }</code></a>
       <a class="feature" href="native-ui.html"><span class="k">libraries</span><h3>Native UI</h3><p>The <code>ui</code> package draws desktop windows on the GPU, and <code>tui</code> draws in a terminal.</p><code class="mini">ui.app.run("Prefs", 320.0, 200.0, …)</code></a>
       <a class="feature" href="tools.html"><span class="k">tools</span><h3>Tools built in Blood</h3><p>bgrep, bfd, bdu, bjq and bawk stand in for ripgrep, fd, du, jq and awk. They're written in Blood with no <code>unsafe</code> and no C.</p><code class="mini">brew install anomalyco/tap/bgrep</code></a>
-      <a class="feature" href="batteries.html"><span class="k">libraries</span><h3>Bundled libraries</h3><p>Blood's own repository has HTTP, SQL, a SQLite written in Blood and about 85 more packages.</p><code class="mini">blood pkg add http</code></a>
+      <a class="feature" href="batteries.html"><span class="k">libraries</span><h3>Batteries included</h3><p>Blood's own repository has HTTP, SQL, a SQLite written in Blood and about 85 more packages.</p><code class="mini">blood pkg add http</code></a>
       <a class="feature" href="command-line-apps.html"><span class="k">libraries</span><h3>Command-line apps</h3><p>Describe your flags as a struct, and Blood writes the parser and the help text.</p><code class="mini">@derive(cli.Command)</code></a>
     </div>
   </section>
@@ -280,10 +280,10 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
     <div class="features four">
       <a class="feature" href="getting-started.html"><span class="k">1</span><h3>Install</h3><p>One script installs Blood on macOS and Linux. You need Clang 16 or newer.</p></a>
       <a class="feature" href="first-project.html"><span class="k">2</span><h3>Your first project</h3><p>Make a project with <code>blood new</code>, run its tests and build a 100 KB binary.</p></a>
-      <a class="feature" href="tour/"><span class="k">3</span><h3>The tour</h3><p>Each short lesson has a program you can change and run in the browser.</p></a>
+      <a class="feature" href="https://tour.blooddocs.dev/"><span class="k">3</span><h3>The tour</h3><p>Each short lesson has a program you can change and run in the browser.</p></a>
       <a class="feature" href="https://lab.blooddocs.dev/"><span class="k">4</span><h3>Lab</h3><p>Run Blood in your browser before you install anything.</p></a>
       <a class="feature" href="std.html"><span class="k">look up</span><h3>Standard library</h3><p>Every function and type that comes with the compiler, each linked to its source on GitHub.</p></a>
-      <a class="feature" href="packages/"><span class="k">find</span><h3>Package search</h3><p>Search about 3,300 Blood packages and read their source.</p></a>
+      <a class="feature" href="https://vials.blooddocs.dev/"><span class="k">find</span><h3>Vials</h3><p>The Blood package browser. Search about 3,300 packages and read their source.</p></a>
       <a class="feature" href="benchmarks.html"><span class="k">compare</span><h3>Benchmarks</h3><p>Blood timed against ripgrep, jq, simdjson and others, including where it loses.</p></a>
       <a class="feature" href="cli.html"><span class="k">run</span><h3>blood commands</h3><p>What each <code>blood</code> command does, and its flags.</p></a>
     </div>

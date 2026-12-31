@@ -1,7 +1,7 @@
 // View source, on every page with a .src-btn: a dialog with the files that make the page, from
 // the #page-source data the build writes. A file of this repository loads from
-// /source/PATH.html, which the docs build highlights. A package's own files load from the package
-// site's source browser, and its links open inside the dialog. In the Lab and the tour, the
+// /source/PATH.html, which the docs build highlights. A package's own files load from Vials'
+// source browser, and its links open inside the dialog. In the Lab and the tour, the
 // program in the editor comes first. While the dialog is open the page behind is inert, Tab stays
 // inside, Escape closes it and focus goes back to the button. The styles are at the end.
 (() => {
@@ -48,7 +48,7 @@
   const numbered = (n) => Array.from({ length: n }, (_, i) => i + 1).join('\n')
   const countOf = (text) => (text ? text.split('\n').length - (text.endsWith('\n') ? 1 : 0) : 0)
 
-  // A page of the package site's source browser: its file or listing, with what it links to.
+  // A page of Vials' source browser: its file or listing, with what it links to.
   const fromBrowser = (url, html) => {
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const box = $('.src-view', doc) || $('.src-list', doc)

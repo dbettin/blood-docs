@@ -5,6 +5,7 @@
 set -eu
 
 site=${SITE:-https://blooddocs.dev}
+vials=${VIALS:-https://vials.blooddocs.dev}
 repo=${GH_REPO:?set GH_REPO}
 owner=${repo%%/*}
 now=$(date +%s)
@@ -53,10 +54,10 @@ report "The docs writer stopped running" "$ok" "The docs writer runs every 6 hou
 Check that its schedule is still turned on, and start one run by hand. This issue closes after its next report."
 
 # 3. The server rescans GitHub for community packages every hour.
-made=$(curl -fsS --compressed --retry 3 --max-time 60 "$site/packages/" | sed -n 's/.*datetime="\([^"]*\)".*/\1/p' | head -n 1)
+made=$(curl -fsS --compressed --retry 3 --max-time 60 "$vials/" | sed -n 's/.*datetime="\([^"]*\)".*/\1/p' | head -n 1)
 ok=
 if [ -n "$made" ] && [ "$(age "$made")" -lt "$(hours 6)" ]; then ok="the package list was scanned at $made"; fi
-report "The package list stopped refreshing" "$ok" "$site/packages/ was last scanned from GitHub at ${made:-an unknown time}. The server rescans every hour.
+report "The package list stopped refreshing" "$ok" "$vials/ was last scanned from GitHub at ${made:-an unknown time}. The server rescans every hour.
 
 Its log says why it stopped. An expired or revoked GitHub token is the usual cause:
 
@@ -79,8 +80,8 @@ else
 fi
 
 
-# 5. The server writes /disk.json every 15 minutes. The docs and package sites share its disk,
-# and a package scan builds a second copy of the package site before swapping it in.
+# 5. The server writes /disk.json every 15 minutes. The docs and Vials share its disk,
+# and a package scan builds a second copy of Vials before swapping it in.
 gb() { awk -v b="$1" 'BEGIN { printf "%.1f GB", b / 1e9 }'; }
 disk=$(curl -fsS --retry 3 --max-time 60 "$site/disk.json" || true)
 checked=$(printf '%s' "$disk" | jq -r '.checked // empty' 2>/dev/null || true)
@@ -97,7 +98,7 @@ else
   if [ "$left" -ge 1000000000 ]; then
     ok="$(gb "$free") free on the server, $(gb "$left") once a package scan is under way"
   else
-    body="The server has $(gb "$free") free. The next package scan builds a copy of the package site before swapping it in, which leaves $(gb "$left"). Below 1 GB, a scan or a playground build can fail, and both sites share the disk.
+    body="The server has $(gb "$free") free. The next package scan builds a copy of Vials before swapping it in, which leaves $(gb "$left"). Below 1 GB, a scan or a playground build can fail, and both sites share the disk.
 
 See what is using it:
 

@@ -1,0 +1,22 @@
+/// `server`: an MCP server for the built docs, over stdio or Streamable HTTP.
+/// `server stdio [DIST]` or `server http [PORT [DIST]]`; `$PORT` wins over the argument, and
+/// DIST defaults to `dist`. The SDK is pinned to a commit; see sdk.blood.
+Package {
+    name: "server"
+    src: "."
+    entry: "server.main"
+    deps: [
+        Dep { name: "bloodroot.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/text" }, caps: [] }
+        Dep { name: "manual" }
+        Dep { name: "chrome" }
+        Dep { name: "bloodroot", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot" }, caps: [] }
+        Dep { name: "bloodroot.mcp", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/mcp" }, caps: [.Clock, .Fs, .Random, .Scheduler] }
+        Dep { name: "bloody", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "ae66ca89e521eee839b274a2cc8d16a5178e56eb", path: "pkg/bloody" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "ae66ca89e521eee839b274a2cc8d16a5178e56eb", path: "pkg/bloody/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "bloody.stdio", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "ae66ca89e521eee839b274a2cc8d16a5178e56eb", path: "pkg/bloody/stdio" }, caps: [.Clock, .Process, .Random, .Scheduler, .Stdio] }
+        Dep { name: "jsonrpc", source: .Blood }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        // The site talks plain HTTP behind its proxy, so its TLS layer refuses every connection.
+        Dep { name: "tls", source: .Blood, caps: [.Fs] }
+    ]
+}

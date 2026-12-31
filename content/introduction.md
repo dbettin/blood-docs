@@ -3,11 +3,13 @@ title: Introduction
 description: Blood is a general-purpose programming language. It compiles to native code and WebAssembly, and it has no garbage collector.
 ---
 
-Blood is for writing whole programs, from command-line tools to web servers and native apps. Each function's signature lists the services it uses, such as the file system or the clock, so a test can swap in a fake. The compiler checks ownership, and you never write a lifetime. Blood's own repository includes HTTP, SQL and a native UI toolkit. For a good overview with live examples, see [blood-lang.org](https://blood-lang.org).
+Blood is meant to be the one language you write everything in, from a game and its multiplayer server to the website that sells it. Kit Langton, who created it, calls it "a vertically integrated everything language" and says it isn't a systems language. Blood's own repository already includes HTTP, SQL and a native UI toolkit. The plan is for it to include nearly everything a program needs. Then one toolchain upgrade moves the compiler and all of those libraries together.
+
+Each function's signature lists the services it uses, such as the file system or the clock, so a test can swap in a fake. The compiler checks ownership, and you never write a lifetime. For a good overview with live examples, see [blood-lang.org](https://blood-lang.org).
 
 <div class="ed-cards next-cards">
 <a class="ed-card" href="getting-started.html"><b>Getting started</b><p>Install Blood and set up your editor.</p></a>
-<a class="ed-card" href="tour/"><b>Tour</b><p>26 short lessons, each a program you can run.</p></a>
+<a class="ed-card" href="https://tour.blooddocs.dev/"><b>Tour</b><p>26 short lessons, each a program you can run.</p></a>
 <a class="ed-card" href="https://lab.blooddocs.dev/"><b>Lab</b><p>Write and run Blood in the browser, with nothing to install.</p></a>
 <a class="ed-card" href="basics.html"><b>Language</b><p>Syntax, types, functions and control flow.</p></a>
 </div>
@@ -60,4 +62,11 @@ For programs other people wrote, [awesome-blood](https://github.com/hashgraph-on
 
 ## Code on this site
 
-Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood {{VERSION}}. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives. Press **run** on a sample to compile it and run its tests in your browser. Samples marked **run locally** need something the browser doesn't have, such as files or threads.
+The bar above each sample tells you how it was checked and where it runs.
+
+<table class="code-key">
+<tr><td><span class="badge ok">tested</span></td><td>Compiled, with its tests run, on Blood {{VERSION}}.</td></tr>
+<tr><td><span class="badge refused">refused</span></td><td>Wrong on purpose. The badge names the error the compiler gives.</td></tr>
+<tr><td><span class="run">run</span></td><td>Compiles the sample and runs its tests in your browser.</td></tr>
+<tr><td><span class="local">run locally</span></td><td>Needs something the browser doesn't have, such as files or threads.</td></tr>
+</table>

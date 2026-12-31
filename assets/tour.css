@@ -45,6 +45,11 @@
 .lt-body { width: 100%; height: 100%; transform-origin: 50% 88%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 .lt-body canvas { display: block; width: 100%; height: 100%; }
 .lt-mascot.busy .lt-body { animation: lt-wobble .45s ease-in-out infinite; }
+/* In the Lab she spins while the program compiles. With reduced motion she stands still, tilted
+   to one side as if she's thinking, and the status beside "output" says "compiling…". */
+.play-floor .lt-mascot.busy .lt-body { transform-origin: 50% 62%; animation: lt-spin .8s linear infinite; }
+@keyframes lt-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .play-floor .lt-mascot.busy .lt-body { transform: rotate(-12deg); } }
 @keyframes lt-wobble { 0%, 100% { transform: rotate(-9deg) scale(1.03, .97); } 50% { transform: rotate(9deg) scale(.97, 1.03); } }
 .lt-mascot.sad .lt-body { transform: scale(1.12, .78) rotate(-4deg); }
 .lt-splash { position: absolute; left: 50%; bottom: 8px; }
@@ -116,6 +121,7 @@
 .tour-foot { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding: 10px 22px; border-top: 1px solid var(--line); font: 12px/1.5 var(--mono); color: var(--ink-3); }
 .tour-foot p { margin: 0; }
 .tour-foot b { font-weight: 500; color: var(--ink-2); }
+.tour-foot a:hover { color: var(--ink); text-decoration: none; }
 
 /* The playground: program and output side by side, with Hemo-chan on the floor of the output. */
 .play-stage { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); border-top: 0; }
@@ -304,3 +310,9 @@
 @media (prefers-reduced-motion: reduce) {
   .tour *, .tour *::before, .tour *::after { animation: none !important; transition: none !important; }
 }
+
+/* The Lab's key to its output status, in the footer. */
+.lab-key { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 4px; padding: 0; list-style: none; }
+.lab-key :is(.badge, .local) { margin-right: 6px; white-space: nowrap; }
+.lab-key .badge.plain { color: var(--ink-2); background: var(--panel-2); }
+.lab-key .local { color: var(--ink-2); }

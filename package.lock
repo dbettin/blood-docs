@@ -9,33 +9,71 @@ Lock {
       path: "pkg/ansi"
     }
     LockedDep {
-      name: "bloody_mcp"
+      name: "bloodroot"
+      url: "https://github.com/dbettin/blood-root.git"
+      version: "0.1.0"
+      commit: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca"
+      hash: "blake3:0335a78609a520164d92fe1a82ff8dff789703362edcf015074bff28deaea530"
+      path: "pkg/bloodroot"
+      deps: ["bloodroot.text"]
+    }
+    LockedDep {
+      name: "bloodroot.gen"
+      url: "https://github.com/dbettin/blood-root.git"
+      version: "0.1.0"
+      commit: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca"
+      hash: "blake3:9d1061dd6115c63d9e6dfbcfab8ae070f87ec82303f8aaea38eede82de1e48de"
+      path: "pkg/bloodroot/gen"
+      deps: ["bloodroot", "bloodroot.text"]
+      caps: [.Env, .Fs, .Process, .Stdio]
+    }
+    LockedDep {
+      name: "bloodroot.mcp"
+      url: "https://github.com/dbettin/blood-root.git"
+      version: "0.1.0"
+      commit: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca"
+      hash: "blake3:38ad0befb618e4f460870c4336c5a12a1072416d31f53005ed2e4306b6710bc6"
+      path: "pkg/bloodroot/mcp"
+      deps: ["bloodroot", "bloody", "jsonrpc"]
+      caps: [.Clock, .Fs, .Random, .Scheduler]
+    }
+    LockedDep {
+      name: "bloodroot.text"
+      url: "https://github.com/dbettin/blood-root.git"
+      version: "0.1.0"
+      commit: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca"
+      hash: "blake3:cf4efe254b9c901f852dd882744769dd8043acd080571b814c1e05f670ff5061"
+      path: "pkg/bloodroot/text"
+      deps: ["md"]
+    }
+    LockedDep {
+      name: "bloody"
       url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
-      commit: "680cad14304242cf0f7d1fac5a85b4777723e123"
-      hash: "blake3:d63bba4f78a163b12f26f0afa1186baac510cb0af7daedfc5559eb4a092c6bc3"
-      path: "pkg/bloody_mcp"
+      commit: "ae66ca89e521eee839b274a2cc8d16a5178e56eb"
+      hash: "blake3:00cab368c496a01b450981a175950325ad05fa6c0378a1228e9b5e74c7b72092"
+      path: "pkg/bloody"
       deps: ["jsonrpc"]
       caps: [.Clock, .Random, .Scheduler]
     }
     LockedDep {
-      name: "bloody_mcp.http"
+      name: "bloody.http"
       url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
-      commit: "680cad14304242cf0f7d1fac5a85b4777723e123"
-      hash: "blake3:b7a4a6175158eeb54b602cc027f1fd657e6d9e6c3bfee7fac43b8c5c293c5460"
-      path: "pkg/bloody_mcp/http"
-      deps: ["bloody_mcp", "http", "jsonrpc", "tls"]
+      commit: "ae66ca89e521eee839b274a2cc8d16a5178e56eb"
+      hash: "blake3:5f956b171c00b7003147420836f0abfdbed54b654364f124ed05a187aae172d0"
+      path: "pkg/bloody/http"
+      deps: ["bloody", "http", "jsonrpc", "tls"]
       caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
     }
     LockedDep {
-      name: "bloody_mcp.stdio"
+      name: "bloody.stdio"
       url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
-      commit: "680cad14304242cf0f7d1fac5a85b4777723e123"
-      hash: "blake3:a1fffe4bfcf18b58d3da99dfd35cab5610250720946a4806812b3909d0d89629"
-      path: "pkg/bloody_mcp/stdio"
-      deps: ["bloody_mcp", "jsonrpc"]
+      commit: "ae66ca89e521eee839b274a2cc8d16a5178e56eb"
+      hash: "blake3:201ac5631b5948097b5c778f62f59df5c76079d48a5a123954305c6e1d19962f"
+      path: "pkg/bloody/stdio"
+      deps: ["bloody", "jsonrpc"]
       caps: [.Clock, .Process, .Random, .Scheduler, .Stdio]
     }
     LockedDep {
@@ -46,44 +84,6 @@ Lock {
       commit: "c3b7430d145ebedb7248e0b92a86780d14c8c211"
       hash: "blake3:de0fc428625af89c37f78d310a53fb01b6127f76c127a743c362d455c747b00c"
       path: "pkg/csv"
-    }
-    LockedDep {
-      name: "hemopedia"
-      url: "https://github.com/dbettin/hemopedia.git"
-      version: "0.1.0"
-      commit: "a7bdef1359843f23f83bf8635b5426fb955c60dc"
-      hash: "blake3:926400b35d884b376c1a0a5bedeb5a9668ad33bf131b01a26ba81b59031de6de"
-      path: "pkg/hemopedia"
-      deps: ["hemopedia.text"]
-    }
-    LockedDep {
-      name: "hemopedia.gen"
-      url: "https://github.com/dbettin/hemopedia.git"
-      version: "0.1.0"
-      commit: "a7bdef1359843f23f83bf8635b5426fb955c60dc"
-      hash: "blake3:a6708d9093e03c51bf3c1c26f67ea561fed7fbdeb5470dbdf57e97cc6a5db352"
-      path: "pkg/hemopedia/gen"
-      deps: ["hemopedia", "hemopedia.text"]
-      caps: [.Env, .Fs, .Process, .Stdio]
-    }
-    LockedDep {
-      name: "hemopedia.mcp"
-      url: "https://github.com/dbettin/hemopedia.git"
-      version: "0.1.0"
-      commit: "a7bdef1359843f23f83bf8635b5426fb955c60dc"
-      hash: "blake3:046236bfef6287d5d1955cb5d7fcb4457b73ab93cd46297db339b04956cf34c5"
-      path: "pkg/hemopedia/mcp"
-      deps: ["bloody_mcp", "hemopedia", "jsonrpc"]
-      caps: [.Clock, .Fs, .Random, .Scheduler]
-    }
-    LockedDep {
-      name: "hemopedia.text"
-      url: "https://github.com/dbettin/hemopedia.git"
-      version: "0.1.0"
-      commit: "a7bdef1359843f23f83bf8635b5426fb955c60dc"
-      hash: "blake3:4ececbebbc1a926d5ac8ec96cf256c6b9907a42d95fd7487f97ac0ce052b8190"
-      path: "pkg/hemopedia/text"
-      deps: ["md"]
     }
     LockedDep {
       name: "html"

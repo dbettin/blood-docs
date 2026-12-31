@@ -80,7 +80,7 @@ blood --json show --docs shapes.Circle
 
 Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`. `blood --json map --sig --docs` lists every item in its `sigs` array. It keeps only the first sentence of each comment, though. It also skips the operations inside a service and the methods inside a trait; get those from `blood show --sig`.
 
-[`docsgen`](https://github.com/dbettin/blood-docs/tree/main/apps/docsgen) builds the [std](std) pages here this way.
+[`extract`](https://github.com/dbettin/blood-docs/tree/main/apps/extract) builds the [std](std) pages here this way.
 
 Each Blood release also ships `api-sigs.tar.gz`, with every public signature, and `api-diff.txt`, with what changed since the last one. They're on the [release page](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}).
 
@@ -98,6 +98,13 @@ To make one, paste your program into the Lab and press Share, then Copy badge. Y
 
 The link holds the whole program, compressed, after `#z=`. `&n=` is the name the Lab shows. `&run` runs it as the page opens; without it, the Lab waits for the reader to press Run.
 
-A program can also add up to four packages with `&deps=`, separated by commas. It can name Blood's own packages that need no capabilities, such as `csv` or `toml`, and community packages from the [package index](packages/) that the Lab builds, such as `bloody_mcp`. Add `&deps=bloody_mcp` before `&run` yourself. Share keeps it on a program you opened from such a link.
+A program can also add up to four packages with `&deps=`, separated by commas. It can name:
 
-Lab programs can only write to stdout, and they stop after 5 seconds. A server that reads stdin or the network would wait until then and print nothing. Give the badge a `main` that calls your code and prints what it returns. [Bloody MCP's README](https://github.com/dbettin/bloody-mcp#quick-start) does this with its weather server: `main` passes two tool calls to `bloody_mcp.handle` and prints the JSON-RPC results.
+- Blood's own packages that need no capabilities, such as `csv` or `toml`
+- community packages from [Vials](https://vials.blooddocs.dev/) that the Lab builds, such as `bloody`
+
+Add `&deps=bloody` before `&run` yourself. Share keeps it on a program you opened from such a link.
+
+Lab programs can only write to stdout, and they stop after 5 seconds. A server that reads stdin or the network would wait until then and print nothing.
+
+Give the badge a `main` that calls your code and prints what it returns. [Bloody MCP's README](https://github.com/dbettin/bloody-mcp#quick-start) does this with its weather server: `main` passes two tool calls to `bloody.handle` and prints the JSON-RPC results.

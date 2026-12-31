@@ -1,0 +1,132 @@
+namespace render
+
+// The reference pages' lists: a page's own list of what's on it, the link back to that list from
+// anywhere on the page, and the index of every item on a std module page. Only the HTML gets
+// these; the .md copies, the search index and the MCP server read the pages as written.
+
+/// The list on a reference page: the id of its heading and the label of the link back to it.
+pub struct List {
+    pub id: str
+    pub label: str
+}
+
+/// The list on the page `slug`, when it has one.
+pub fn list_of(slug: str) -> Option<List> {
+    if manual.is_module(slug) { return .Some(List { id: "all-items", label: "All items" }) }
+    match slug {
+        "std" => .Some(List { id: "every-module", label: "All modules" }),
+        "reference" => .Some(List { id: "standard-library", label: "Every library" }),
+        "cli" => .Some(List { id: "all-commands", label: "All commands" }),
+        "package-format" => .Some(List { id: "all-fields", label: "All fields" }),
+        "diagnostics" => .Some(List { id: "diagnostic-codes", label: "All codes" }),
+        _ => .None,
+    }
+}
+
+/// `h` with the first table after the heading `id` marked as the page's list.
+priv fn mark_list(html: str, slug: str, id: str) -> str {
+    let h: [u8] = html
+    let open: [u8] = b"<div class=\"table-wrap\">"
+    let heading = bloodroot.text.find_from(h, 0, "<h2 id=\"$id\"")
+    let at = bloodroot.text.find_from(h, heading, open)
+    if at >= h.len() { return html.clone() }
+    // The Reference page is all list: std and first-party packages, by topic.
+    if slug == "reference" { return mark_modules(h, heading, h.len(), "libraries") }
+    if slug == "std" { return mark_modules(h, bloodroot.text.find_from(h, heading, b"<h3"), bloodroot.text.find_from(h, at, b"<h2"), "modules") }
+    let end = bloodroot.text.find_from(h, at, b"</table>")
+    let out = std.bytes.Bytes.with_capacity(h.len() + 4096)
+    out.push_bytes(h[0..at])
+    if slug == "diagnostics" { bloodroot.text.push_filter(mut out, "error codes") }
+    out.push_str(if slug == "diagnostics" { "<div class=\"table-wrap ref-list ref-codes\">" } else { "<div class=\"table-wrap ref-list ref-grid\">" })
+    let i = at + open.len()
+    // Each error code's row gets the code as its id.
+    let row: [u8] = b"<tr><td><a class=\"name\" href=\"diagnostics.html#"
+    while i < end && slug == "diagnostics" {
+        let hit = std.num.min(bloodroot.text.find_from(h, i, row), end)
+        out.push_bytes(h[i..hit])
+        i = hit
+        if hit < end {
+            out.push_str("<tr id=\"${bloodroot.text.upto(h, hit + row.len(), b"\"")}\">")
+            i += 4
+        }
+    }
+    out.push_bytes(h[i..])
+    bloodroot.text.to_text(out)
+}
+
+/// `h` with the tables of std modules in `at..end`, a heading and a table per topic, as one list.
+/// Each module's row gets the id `in-SLUG`, which the link back from its page goes to.
+priv fn mark_modules(h: [u8], at: u64, end: u64, what: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(h.len() + 4096)
+    out.push_bytes(h[0..at])
+    bloodroot.text.push_filter(mut out, what)
+    let list = std.text.from_utf8_lossy(h[at..end]).replace("<div class=\"table-wrap\">", "<div class=\"table-wrap ref-grid\">").replace("<h3 ", "</section><section><h3 ").replace("<h2 ", "</section><section><h2 ")
+    let l: [u8] = list
+    out.push_str("<div class=\"ref-list ref-topics\"><section>")
+    let row: [u8] = b"<tr><td><a href=\"std-"
+    let i: u64 = 0
+    while i < l.len() {
+        let hit = bloodroot.text.find_from(l, i, row)
+        out.push_bytes(l[i..hit])
+        i = hit
+        if hit < l.len() {
+            out.push_str("<tr id=\"in-std-${bloodroot.text.upto(l, hit + row.len(), b".html")}\">")
+            i += 4
+        }
+    }
+    out.push_str("</section></div>")
+    out.push_bytes(h[end..])
+    bloodroot.text.to_text(out).replace("<section></section>", "")
+}
+
+/// How many upgrade sections stay in view on Known bugs and upgrading.
+priv const RECENT_UPGRADES: u64 = 5
+
+/// The page with the upgrade sections after the newest `RECENT_UPGRADES` in a fold, on the page
+/// and in its contents. Each `<h3>` under Upgrading is a release, newest first, so a new release's
+/// section pushes the oldest one in view into the fold.
+pub fn fold_upgrades(move r: bloodroot.text.Rendered) -> bloodroot.text.Rendered {
+    let h: [u8] = r.html
+    let start = bloodroot.text.find_from(h, 0, b"<h2 id=\"upgrading\"")
+    if start >= h.len() { return r }
+    let end = bloodroot.text.find_from(h, start + 1, b"<h2 id=")
+    let cut = start
+    for _ in 0..RECENT_UPGRADES + 1 { cut = bloodroot.text.find_from(h, cut + 1, b"<h3 id=") }
+    if cut >= end { return r }
+    let out = std.bytes.Bytes.with_capacity(h.len() + 256)
+    out.push_bytes(h[0..cut])
+    out.push_str("<details class=\"rel older\" id=\"older-releases\"><summary>Older releases…</summary>\n")
+    out.push_bytes(h[cut..end])
+    out.push_str("</details>\n")
+    out.push_bytes(h[end..])
+    let toc: Vec<bloodroot.text.TocEntry> = []
+    let under = false
+    let n: u64 = 0
+    for t in r.toc {
+        if t.depth == 2 { under = t.id == "upgrading" } else if under { n += 1 }
+        if !under || n <= RECENT_UPGRADES { toc.push(t.clone()) } else if n == RECENT_UPGRADES + 1 {
+            toc.push(bloodroot.text.TocEntry { depth: 3, id: "older-releases", html: "Older releases…" })
+        }
+    }
+    bloodroot.text.Rendered { html: bloodroot.text.to_text(out), toc }
+}
+
+/// A page's HTML and contents with its list in place, if it has one.
+pub fn with_list(slug: str, move r: bloodroot.text.Rendered) -> bloodroot.text.Rendered {
+    if slug == "releases" { return fold_upgrades(move r) }
+    let .Some(list) = list_of(slug) else { return r }
+    if !manual.is_module(slug) { return bloodroot.text.Rendered { html: mark_list(r.html, slug, list.id), toc: r.toc } }
+    let toc: Vec<bloodroot.text.TocEntry> = [bloodroot.text.TocEntry { depth: 2, id: list.id, html: list.label }]
+    toc.append_move(r.toc)
+    bloodroot.text.Rendered { html: bloodroot.page(r.html, bloodroot.Options { prefixes: ["std.${slug[4..slug.len()]}.", "std."], build: "/api/build", assets: "assets/" }), toc }
+}
+
+/// The bar that stays at the top of a reference page: where the page sits, and the way back to its list.
+pub fn push_crumbs(mut out: std.bytes.Bytes, slug: str, section: str, title: str) {
+    out.push_str("<nav class=\"crumbs\" aria-label=\"Breadcrumb\"><span class=\"sec\">$section</span>")
+    if manual.is_module(slug) { out.push_str("<a href=\"std.html#in-$slug\" title=\"All std modules\">std</a>") }
+    out.push_str("<span aria-current=\"page\">")
+    bloodroot.text.push_esc(mut out, manual.nav_label(slug, title))
+    out.push_str("</span></nav>")
+    if list_of(slug) is .Some(list) { out.push_str("<a class=\"act ref-back\" href=\"#${list.id}\">${list.label}</a>") }
+}

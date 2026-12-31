@@ -40,7 +40,7 @@ window.BloodRunner = (() => {
   }
 
   // { ok: true, wasm, ms } or { ok: false, text, refused }. `deps` names the packages the program
-  // adds, comma-separated, such as `bloody_mcp`.
+  // adds, comma-separated, such as `bloody`.
   async function build(source, deps = '') {
     const t0 = performance.now()
     let res

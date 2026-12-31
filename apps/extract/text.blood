@@ -1,0 +1,31 @@
+namespace extract
+
+// String helpers that write what the JavaScript generators write.
+
+/// `s.trimEnd()`.
+pub fn trim_end(s: str) -> str {
+    let b: [u8] = s
+    let z = b.len()
+    while z > 0 && bloodroot.gen.is_space(b[z - 1]) { z -= 1 }
+    std.text.from_utf8_lossy(b[0..z])
+}
+
+/// `s.replace(/\x1b\[[0-9;]*m/g, '')`: terminal colours removed.
+pub fn strip_ansi(s: str) -> str {
+    let b: [u8] = s
+    let out = std.bytes.Bytes.with_capacity(b.len())
+    let i: u64 = 0
+    while i < b.len() {
+        if b[i] == 0x1b && i + 1 < b.len() && b[i + 1] == '[' {
+            let j = i + 2
+            while j < b.len() && ((b[j] >= '0' && b[j] <= '9') || b[j] == ';') { j += 1 }
+            if j < b.len() && b[j] == 'm' {
+                i = j + 1
+                continue
+            }
+        }
+        out.push_byte(b[i])
+        i += 1
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}

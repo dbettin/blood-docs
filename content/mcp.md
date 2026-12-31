@@ -6,7 +6,7 @@ description: An agent connected to this server can look things up in these docs 
 The server and the SDK it's written with are both on GitHub:
 
 <div class="mcp-source">
-<a href="https://github.com/dbettin/blood-docs/tree/main/apps/docsmcp"><b>This server</b><span>dbettin/blood-docs, in apps/docsmcp</span></a>
+<a href="https://github.com/dbettin/blood-docs/tree/main/apps/server"><b>This server</b><span>dbettin/blood-docs, in apps/server</span></a>
 <a href="https://github.com/dbettin/bloody-mcp"><b>Bloody MCP</b><span>dbettin/bloody-mcp, the SDK</span></a>
 </div>
 
@@ -73,7 +73,7 @@ Add `--scope user` to have it in every project.
 
 Cursor was renamed Grok Build in November 2026. In the desktop app, use the install link:
 
-<p class="mcp-install"><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=blood-docs&amp;config=eyJ1cmwiOiJodHRwczovL2Jsb29kLWRvY3MuZXhlLnh5ei9tY3AifQ==">Add to Grok Build</a></p>
+<p class="mcp-install"><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=blood-docs&amp;config=eyJ1cmwiOiJodHRwczovL21jcC5ibG9vZGRvY3MuZGV2L21jcCJ9">Add to Grok Build</a></p>
 
 The app asks before it adds the server. To add it by hand, put this in `~/.cursor/mcp.json`, the folder it kept from Cursor:
 
@@ -126,7 +126,7 @@ Most clients read an `mcpServers` block like this one:
 }
 ```
 
-The server speaks MCP 2026-07-28, where every request stands alone. A client that still opens a session with `initialize` gets an error. To run the server on your own machine, clone the [site's repository](https://github.com/dbettin/blood-docs), build the site, then start `docsmcp stdio dist` as a stdio server. It runs programs too if `wasmtime` is on your `PATH`.
+The server speaks MCP 2026-07-28, where every request stands alone. A client that still opens a session with `initialize` gets an error. To run the server on your own machine, clone the [site's repository](https://github.com/dbettin/blood-docs), build the site, then start `server stdio dist` as a stdio server. It runs programs too if `wasmtime` is on your `PATH`.
 
 To check the setup, give your agent a task that needs the server:
 
@@ -144,7 +144,7 @@ a Blood program that joins three words with commas and run it.
 | `list_pages` | Lists every page by section, with a one-line summary |
 | `lookup_std` | Returns the exact signature and doc comment of a std item, such as `std.sys.Fs.read_text` or just `read_text` |
 | `run_code` | Compiles a program and runs it. Returns stdout, stderr, the exit code, or the compiler's errors with line numbers in the agent's own code |
-| `list_lessons` | Lists the lessons of the [tour](tour/) in order |
+| `list_lessons` | Lists the lessons of the [tour](https://tour.blooddocs.dev/) in order |
 | `read_lesson` | Returns one lesson, by id or number: its text, its program and what the program prints |
 | `run_lesson` | Runs a lesson's program, or the agent's changed version of it, and says whether the output matches the lesson's |
 | `view_source` | Lists the files of this site's repository that make a page and returns the text of any one of them. `{"page": "mcp"}` lists this server's own code |
@@ -162,35 +162,61 @@ Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs:/
 | Output | 64 KB each of stdout and stderr |
 | Program | 32 KB of source |
 | What it can use | `std.sys.Stdio` only: no files, network, clock, threads or C code |
-| Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex`, or community packages the [package index](packages/publish.html#get-an-api-reference) offers for running, such as `bloody_mcp` |
+| Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex`, or community packages [Vials](https://vials.blooddocs.dev/publish.html#get-an-api-reference) offers for running, such as `bloody` |
 
-A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the Lab. Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` says the compiler is busy, and the agent has to try again.
+A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the Lab.
+
+Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` returns a message that the compiler is busy. The agent has to try again.
 
 ## View source
 
-Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the Lab and the tour, the first file is the program in the editor. On a package page, the first is the package's own source. A std module page starts with the std files its items come from, and the HTTP, SQL and gRPC guides start with their package. Those files come from the [package index's source browser](packages/src/std/), which has Blood's standard library next to every package.
+Every page of the site has a View source button, the `</>` beside the theme button. `.` opens it from the keyboard.
 
-`view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/docsmcp/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/docsmcp/sdk.blood.txt](source/apps/docsmcp/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
+It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML. It shows each one highlighted with a link to it on GitHub.
 
-## The package index
+The first file depends on the page:
 
-The [package index](packages/) has its own server at `https://mcp.blooddocs.dev/packages/mcp`, set up the same way. Use it to find a package and read its code before you add it:
+| Page | First file |
+|---|---|
+| The Lab and the tour | The program in the editor. |
+| A package page | The package's own source. |
+| A std module page | The std files its items come from. |
+| The HTTP, SQL and gRPC guides | Their package. |
+
+Those files come from the [source browser in Vials](https://vials.blooddocs.dev/src/std/), which has Blood's standard library next to every package.
+
+`view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/server/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/server/sdk.blood.txt](source/apps/server/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
+
+## Vials
+
+[Vials](https://vials.blooddocs.dev/), the Blood package browser, has its own server at `https://vials.blooddocs.dev/mcp`, set up the same way. Use it to find a package and read its code before you add it:
 
 | Tool | What it does |
 |---|---|
 | `search_packages` | Finds packages by name or description, with each one's score and the command that adds it |
 | `get_package` | Returns a package's page: how to add it, the capabilities it asks for, its score and its README |
-| `list_source` | Lists the files of a package's source at the commit the index read |
+| `list_source` | Lists the files of a package's source at the commit Vials read |
 | `read_source` | Returns one file of a package's source |
 | `search_api` | Finds types, functions and other items in the API reference of the community packages that have one |
 | `lookup_api` | Returns items by full name, or by the end of one such as `Client.call`: signature, doc comment, fields, methods and example |
 | `read_api` | Returns one package's whole API reference |
 
-The API tools cover community packages whose repositories are listed for an API reference. [Publish a package](packages/publish.html#get-an-api-reference) says how to get a repository listed.
+The API tools cover community packages whose repositories are listed for an API reference. [Publish a package](https://vials.blooddocs.dev/publish.html#get-an-api-reference) says how to get a repository listed.
 
 ```sh
-claude mcp add --transport http blood-packages https://mcp.blooddocs.dev/packages/mcp
+claude mcp add --transport http blood-packages https://vials.blooddocs.dev/mcp
 ```
+
+Agents set up with the old address, `https://mcp.blooddocs.dev/packages/mcp`, keep working.
+
+## Docs sites made with Bloodroot
+
+Each docs site [Bloodroot](bloodroot.md) makes here has its own server at `/docs/mcp`, with tools that search that project's guides and API and read its pages and items. Each site's MCP page says how to add it:
+
+| Site | Server |
+|---|---|
+| [Bloody MCP](https://mcp.blooddocs.dev/mcp.html) | `https://mcp.blooddocs.dev/docs/mcp` |
+| [Bloodroot](https://bloodroot.blooddocs.dev/mcp.html) | `https://bloodroot.blooddocs.dev/docs/mcp` |
 
 ## Build your own server
 

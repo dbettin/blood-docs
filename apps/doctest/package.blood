@@ -1,0 +1,12 @@
+/// `doctest`: compiles every Blood code block in content/ and runs its tests.
+/// `blood run doctest.main -- [SLUG]`; writes verified.json in the site root (the nearest of `.`, `..`,
+/// `../..` holding verify-package.blood).
+Package {
+    name: "doctest"
+    src: "."
+    entry: "doctest.main"
+    deps: [
+        Dep { name: "bloodroot.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/text" }, caps: [] }
+        Dep { name: "manual" }
+    ]
+}

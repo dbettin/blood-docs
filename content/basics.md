@@ -140,7 +140,9 @@ test "number literals" {
 
 Integers can be hex (`0x`), octal (`0o`) or binary (`0b`). Any integer suffix from `u8` to `i64` works. Floats take `f32` or `f64`. A literal too big for its type, such as `256u8`, is a compile error.
 
-A character literal such as `'\n'` or `','` is an integer that takes its type from where you use it, so you can compare a `u8` with `','` directly. Since 0.0.21 a character literal can be any Unicode scalar. One outside ASCII needs a `u32`, though: `let c: u32 = 'é'` gives 233, and the same literal in a `u8` is refused with `literal_out_of_range`. There's no `b'x'`.
+A character literal such as `'\n'` or `','` is an integer that takes its type from where you use it, so you can compare a `u8` with `','` directly. There's no `b'x'`.
+
+Since 0.0.21 a character literal can be any Unicode scalar. One outside ASCII needs a `u32`, though. `let c: u32 = 'é'` gives 233, and the same literal in a `u8` is refused with `literal_out_of_range`.
 
 ### Arithmetic is checked
 
@@ -154,7 +156,16 @@ test "checked and wrapping arithmetic" {
 }
 ```
 
-To wrap a single operation, call `wrapping_add` or another `wrapping_` method. To make all arithmetic in a function wrap, put `@overflow(wrap)` on it. `checked_add` fails with `std.Overflow` instead of trapping, and `saturating_add` stops at the limit. `??` binds loosely, so put the `??` expression in parentheses before you compare it, as the test does. `/` truncates toward zero. `%` takes the sign of the left operand.
+| To | Use |
+|---|---|
+| Wrap a single operation | `wrapping_add` or another `wrapping_` method |
+| Make all arithmetic in a function wrap | `@overflow(wrap)` on the function |
+| Fail with `std.Overflow` instead of trapping | `checked_add` |
+| Stop at the limit | `saturating_add` |
+
+`??` binds loosely, so put the `??` expression in parentheses before you compare it, as the test does.
+
+`/` truncates toward zero. `%` takes the sign of the left operand.
 
 ### Conversions
 
@@ -332,7 +343,9 @@ pub struct Account {
 priv fn helper() {}      // only this package sees it
 ```
 
-An item with neither keyword is public today. That will change, so mark new items `pub` or `priv`. Other packages can't construct a struct that has a `priv` field or update it, and they can't read or write that field. (Reading has been refused since 0.0.22.) Files in the same package and namespace can call each other's `priv` functions by their short name.
+An item with neither keyword is public today. That will change, so mark new items `pub` or `priv`.
+
+Other packages can't construct a struct that has a `priv` field or update it, and they can't read or write that field. (Reading has been refused since 0.0.22.) Files in the same package and namespace can call each other's `priv` functions by their short name.
 
 ## Names
 

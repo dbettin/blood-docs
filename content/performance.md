@@ -48,11 +48,23 @@ blood bench --save before       # keep this run
 blood bench --compare before    # and compare a later one against it
 ```
 
-A benchmark can't have `needs`, `fails`, `requires` or type parameters. If any benchmark that `blood bench` selects declares `needs`, it runs none of them: it names the function and exits 1 (with `--json`, the error is `unsupported_service_needs`). When the code you measure uses a service (something it lists in `needs`), provide an in-memory layer, an implementation of that service, inside the benchmark body. To measure the real host services, time them from `main` or a test instead.
+A benchmark can't have `needs`, `fails`, `requires` or type parameters. If any benchmark that `blood bench` selects declares `needs`, it runs none of them. It names the function and exits 1 (with `--json`, the error is `unsupported_service_needs`).
+
+When the code you measure uses a service (something it lists in `needs`), provide an in-memory layer, an implementation of that service, inside the benchmark body. To measure the real host services, time them from `main` or a test instead.
 
 ## Count allocations in a test
 
-Inside a program, `std.perf.now_ns()` reads a fast clock. `std.perf.heap_allocs()`, `heap_bytes()` and `buffer_copies()` count allocations, bytes allocated and buffer copies. They count only the current thread, so in parallel code you read them inside each worker. `x.black_box()` keeps a number or `bool` from being optimized away.
+Inside a program, these functions measure the code:
+
+| Function | What it does |
+|---|---|
+| `std.perf.now_ns()` | Reads a fast clock. |
+| `std.perf.heap_allocs()` | Counts allocations. |
+| `heap_bytes()` | Counts bytes allocated. |
+| `buffer_copies()` | Counts buffer copies. |
+| `x.black_box()` | Keeps a number or `bool` from being optimized away. |
+
+The three counters count only the current thread. In parallel code, read them inside each worker.
 
 To test that a hot path doesn't allocate, run it once to warm it up. Then check that a second run allocates nothing:
 
@@ -117,7 +129,14 @@ llvm-profdata-19 merge -o merged.profdata *.profraw
 blood build app.main --pgo use=merged.profdata -o app
 ```
 
-`--pgo generate=DIR` writes the `.profraw` files to `DIR` instead of the current folder. Blood doesn't ship `llvm-profdata`. Blood compiles through your Clang, so the merge needs the `llvm-profdata` from the same LLVM release as that Clang: `llvm-profdata-19` for `clang-19`, as above. With Apple's Clang on macOS, run `xcrun llvm-profdata merge` instead of Homebrew's. If the versions don't match, `--pgo use=` fails and the error names the `llvm-profdata` to use. Passing an unmerged `.profraw` to `--pgo use=` fails the same way.
+`--pgo generate=DIR` writes the `.profraw` files to `DIR` instead of the current folder.
+
+Blood doesn't ship `llvm-profdata`. Blood compiles through your Clang, so the merge needs the `llvm-profdata` from the same LLVM release as that Clang:
+
+- With `clang-19`, use `llvm-profdata-19`, as above.
+- With Apple's Clang on macOS, run `xcrun llvm-profdata merge` instead of Homebrew's.
+
+If the versions don't match, `--pgo use=` fails and the error names the `llvm-profdata` to use. Passing an unmerged `.profraw` to `--pgo use=` fails the same way.
 
 `blood profile --profdata PATH` shows which functions ran most. It takes a `.profdata` file, a `.profraw` file or a folder of them, and merges raw files itself. It finds an `llvm-profdata` near your Clang or on your `PATH`. To pick a specific one, set `BLOOD_LLVM_BIN` to the folder that holds it, such as `BLOOD_LLVM_BIN=/usr/lib/llvm-19/bin`.
 
@@ -134,7 +153,9 @@ Blood never adds hidden reference counting or copy-on-write. Some calls do clone
 
 Reuse buffers where you can. `v.clear()` keeps the vector's capacity, and `Vec.with_capacity<T>(n)` sizes a new one up front. Build output in a `std.bytes.Bytes` with `push_str`, `push_bytes` and `push_u64`; to copy a run of bytes, call `push_bytes(d[a..b])` once instead of pushing byte by byte.
 
-Avoid `v.remove(0)` in a loop. It shifts the rest of the vector every time. Use a `std.VecDeque` or a cursor, or reverse the vector once and `pop`. Move big buffers instead of cloning them. If you need sorted output, sort once at the end instead of inside the loop.
+- Avoid `v.remove(0)` in a loop. It shifts the rest of the vector every time. Use a `std.VecDeque` or a cursor, or reverse the vector once and `pop`.
+- Move big buffers instead of cloning them.
+- If you need sorted output, sort once at the end instead of inside the loop.
 
 ## Bounds-checked SIMD
 
@@ -163,7 +184,14 @@ Blood has no `unsafe` keyword. To see the bounds checks and traps a hot loop sti
 
 ## SIMD and parallel loops
 
-`std.simd` has fixed-width vectors such as `u8x32` with `load_slice` and `store_slice`. The wide integer lanes include `u32x16`, `u64x2`, `u64x4` and `u64x8`. Each has `splat`, `load`, `load_slice`, `store_slice`, `popcount`, `rotate_left`, `wrapping_add`, `sat_add`, `select` and reductions such as `reduce_add`. An out-of-range `lane`, `load` or `store` traps like any index.
+`std.simd` has fixed-width vectors such as `u8x32` with `load_slice` and `store_slice`. The wide integer lanes include `u32x16`, `u64x2`, `u64x4` and `u64x8`. Each has these operations:
+
+- `splat`, `load`, `load_slice` and `store_slice`
+- `popcount`, `rotate_left`, `wrapping_add` and `sat_add`
+- `select`
+- reductions such as `reduce_add`
+
+An out-of-range `lane`, `load` or `store` traps like any index.
 
 This counts the set bits in a slice of words, four words at a time:
 
@@ -190,7 +218,11 @@ For data-parallel loops, [`std.tasks.par_for_chunks_mut`](parallelism) splits a 
 
 ## Working with raw bits
 
-`std.BitSet` stores its bits as little-endian `u64` words: bit `i` lives in word `i >> 6`, at bit `i & 63`. `words()` borrows those words, so you can hand them to a SIMD loop like `count_bits` above, write them to a file or hash them. `BitSet.from_words` builds a set from words you already have. It trims trailing zero words, and returns `None` when the set would be larger than `std.BitSet.MAX_WORDS` (16,777,216 words).
+`std.BitSet` stores its bits as little-endian `u64` words: bit `i` lives in word `i >> 6`, at bit `i & 63`.
+
+`words()` borrows those words. You can hand them to a SIMD loop like `count_bits` above, write them to a file or hash them.
+
+`BitSet.from_words` builds a set from words you already have. It trims trailing zero words. It returns `None` when the set would be larger than `std.BitSet.MAX_WORDS` (16,777,216 words).
 
 ```blood
 #> fn count_bits(words: [u64]) -> u64 {

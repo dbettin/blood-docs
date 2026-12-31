@@ -1,0 +1,13 @@
+/// `chrome`: what the docs builder and Vials' builder share: the frame around every
+/// page as a blood-web view, and the files behind each page. Pure: no capabilities.
+Package {
+    name: "chrome"
+    src: "."
+    caps: []
+    deps: [
+        Dep { name: "bloodroot", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot" }, caps: [] }
+        Dep { name: "bloodroot.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "1c7ba14c9c3f2ffef0387dafed8c11aca3a1cbca", path: "pkg/bloodroot/text" }, caps: [] }
+        Dep { name: "manual" }
+        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "8c56cafee160479ff97fb72e04dc73f2e72e4ba1", path: "pkg/web" }, caps: [] }
+    ]
+}

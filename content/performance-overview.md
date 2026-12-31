@@ -3,7 +3,12 @@ title: Performance overview
 description: Blood compiles to native code through LLVM, with no garbage collector. In the project's published runs it kept pace with C, and safe Blood beat several C and C++ libraries at their own file formats.
 ---
 
-Small programs ported line for line from C ran within 9% of Clang's `-O3` build in four of five tests, and the runs couldn't tell which side was faster. In the fifth, spectral-norm, C was faster: 329 ms against Blood's 395 ms. Code written the usual way in safe Blood did better against real libraries. It encoded a 4K PNG in 306 ms where libpng took 3.9 seconds, and it parsed a JSON stream 1.4 times as fast as simdjson.
+Small programs ported line for line from C ran within 9% of Clang's `-O3` build in four of five tests. In those four, the runs couldn't tell which side was faster. In the fifth, spectral-norm, C was faster: 329 ms against Blood's 395 ms.
+
+Code written the usual way in safe Blood did better against real libraries:
+
+- It encoded a 4K PNG in 306 ms, where libpng took 3.9 seconds.
+- It parsed a JSON stream 1.4 times as fast as simdjson.
 
 These are the Blood project's own numbers, measured with Blood 0.0.17 and not repeated for 0.0.26. Treat them as a sign of what's possible, and time your own code before you rely on them.
 
@@ -52,7 +57,9 @@ Generic code has no lookup either. The compiler makes a copy of it for each type
 
 Every program carries a small runtime: the allocator, and the pool of OS threads that runs tasks under `std.tasks.PoolTasks`. The pool is as wide as the number of CPUs, and `BLOOD_THREADS` changes that.
 
-A task that waits for a timer or a socket keeps its OS thread until the wait is over. With 1 to 16 CPUs, about 250 tasks can wait at once. Blood has no async runtime yet, so a server with thousands of slow connections needs `http.serve` or `std.sys.Poll`, which watch many sockets from one thread. [No async runtime](missing-features#no-async-runtime) covers the options.
+A task that waits for a timer or a socket keeps its OS thread until the wait is over. With 1 to 16 CPUs, about 250 tasks can wait at once.
+
+Blood has no async runtime yet, so a server with thousands of slow connections needs `http.serve` or `std.sys.Poll`, which watch many sockets from one thread. [No async runtime](missing-features#no-async-runtime) covers the options.
 
 ## Measuring your own code
 
@@ -91,7 +98,14 @@ app.bench_checksum           89706        93043   1.7 MiB
 bench: 1 benchmark (-O3)
 ```
 
-To find the slow lines in a whole program, run `blood profile app.main --lines`. On Linux it needs `perf`, and it tells you how to install it. Once you know where the time goes, try `--lto thin`, which optimizes across packages when the program is linked, and profile-guided optimization, which rebuilds the program using counts from a run on real input. [Build flags](performance#build-flags) has the steps.
+To find the slow lines in a whole program, run `blood profile app.main --lines`. On Linux it needs `perf`, and it tells you how to install it.
+
+Once you know where the time goes, try these:
+
+- `--lto thin` optimizes across packages when the program is linked.
+- Profile-guided optimization rebuilds the program using counts from a run on real input.
+
+[Build flags](performance#build-flags) has the steps.
 
 ## Pages in this section
 

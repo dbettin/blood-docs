@@ -1,0 +1,84 @@
+namespace source
+
+priv fn trees() -> Map<str, Tree> {
+    let m: Map<str, Tree> = Map.new()
+    m.insert("p/csv", Tree { name: "csv", repo: "anomalyco/blood", path: "pkg/csv", rev: "r1" })
+    m.insert("gh/a/b", Tree { name: "b", repo: "a/b", rev: "r2" })
+    m.insert("gh/a/b/pkg/x", Tree { name: "x", repo: "a/b", path: "pkg/x", rev: "r2" })
+    m
+}
+
+test "source paths pick the longest matching package" {
+    let m = trees()
+    assert resolve("/src/p/csv/", "/src/", m) == .Some(("p/csv", ""))
+    assert resolve("/src/p/csv", "/src/", m) == .Some(("p/csv", ""))
+    assert resolve("/src/p/csv/sub/a.blood", "/src/", m) == .Some(("p/csv", "sub/a.blood"))
+    assert resolve("/src/gh/a/b/pkg/x/lib.blood", "/src/", m) == .Some(("gh/a/b/pkg/x", "lib.blood"))
+    assert resolve("/src/gh/a/b/pkg/y.blood", "/src/", m) == .Some(("gh/a/b", "pkg/y.blood"))
+    assert resolve("/src/p/nope/", "/src/", m) is .None
+}
+
+test "source paths can't leave the snapshot or reach dot files" {
+    let m = trees()
+    assert resolve("/src/p/csv/../../etc/passwd", "/src/", m) is .None
+    assert resolve("/src/p/csv/%2e%2e/x", "/src/", m) is .None
+    assert resolve("/src/p/csv/.skipped", "/src/", m) is .None
+    assert resolve("/src/p/csv/a%2F..%2F..%2Fx", "/src/", m) is .None
+    assert resolve("/src/p/csv//a", "/src/", m) is .None
+    assert resolve("/src/p/csv/a%00b", "/src/", m) is .None
+}
+
+test "GitHub links" {
+    let m = trees()
+    let csv = m.lookup("p/csv") ?? Tree { name: "" }
+    assert github_url(csv, "", true) == "https://github.com/anomalyco/blood/tree/r1/pkg/csv"
+    let b = m.lookup("gh/a/b") ?? csv
+    assert github_url(b, "src/a.blood", false) == "https://github.com/a/b/blob/r2/src/a.blood"
+}
+
+test "a tree can sit at the top of the prefix" {
+    let m: Map<str, Tree> = Map.new()
+    m.insert("sdk", Tree { name: "sdk" })
+    assert resolve("/code/sdk/a.blood", "/code/", m) == .Some(("sdk", "a.blood"))
+    assert resolve("/src/sdk/a.blood", "/code/", m) is .None
+}
+
+priv layer Browse(move root: str, move trees: Map<str, Tree>): http.Exchange needs { std.sys.Fs } {
+    fn routes(mut _b: http.RouterBuilder) fails { http.RouteConflict } {}
+    fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        .Reply(respond(root, Options {}, trees, req))
+    }
+}
+
+priv fn status_of(root: str, target: str) -> u16 needs { std.sys.Fs } {
+    let trees: Map<str, Tree> = Map.new()
+    trees.insert("t", Tree { name: "t" })
+    provide { http.SseHub.None, http.WorkerLane.None, http.Ticker.None, http.PipeLane.None, Browse(root.clone(), move trees) } {
+        http.call_exchange(http.TestReq.get(target).header("host", "localhost")).status
+    }
+}
+
+test "symlinks below the root are never followed, but the root may be one" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.new()?
+        defer tmp.close_quiet()
+        let root = tmp.join("root")?
+        let outside = tmp.join("outside")?
+        std.sys.Fs.make_dir_all(std.path.join(root, "t/sub"))?
+        std.sys.Fs.make_dir_all(outside)?
+        std.sys.write_text(std.path.join(root, "t/a.blood"), "fn a() {}\n")?
+        std.sys.write_text(std.path.join(root, "t/sub/b.blood"), "fn b() {}\n")?
+        std.sys.write_text(std.path.join(outside, "s.blood"), "secret\n")?
+        std.sys.Fs.symlink(outside, std.path.join(root, "t/link"))?
+        std.sys.Fs.symlink(std.path.join(outside, "s.blood"), std.path.join(root, "t/f.blood"))?
+        std.sys.Fs.symlink(root, tmp.join("via")?)?
+        assert status_of(root, "/src/t/") == 200
+        assert status_of(root, "/src/t/a.blood") == 200
+        assert status_of(root, "/src/t/sub/b.blood") == 200
+        assert status_of(root, "/src/t/link/") == 404
+        assert status_of(root, "/src/t/link/s.blood") == 404
+        assert status_of(root, "/src/t/link/s.blood?raw") == 404
+        assert status_of(root, "/src/t/f.blood") == 404
+        assert status_of(tmp.join("via")?, "/src/t/sub/b.blood") == 200
+    }
+}

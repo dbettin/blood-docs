@@ -38,12 +38,12 @@ Your package's page can carry an API reference like the one Blood's own packages
 
 The index makes these pages only for repositories listed in [`packages/data/api-docs.txt`](https://github.com/dbettin/blood-docs/blob/main/packages/data/api-docs.txt), because it runs `blood map` on your code to read it. Open a pull request that adds your `owner/repo` to that file. From then on, the hourly run rebuilds the reference at the commit it scanned.
 
-You can see the same pages before that, on your own machine, with the [`hemopedia`](https://hemopedia.blooddocs.dev) command:
+You can see the same pages before that, on your own machine, with the [`bloodroot`](https://bloodroot.blooddocs.dev) command:
 
 ```sh
-git clone https://github.com/dbettin/hemopedia && cd hemopedia
-blood pkg fetch && blood build hemopedia_cli.main -o hemopedia
-./hemopedia ../mylib     # writes ../mylib/docs/api/; open index.html in it
+git clone https://github.com/dbettin/blood-root && cd blood-root
+blood pkg fetch && blood build bloodroot.cli.main -o bloodroot
+./bloodroot ../mylib     # writes ../mylib/docs/api/; open index.html in it
 ```
 
 An example for an item is a function in a file under `examples/api/` whose doc comment is the item's full name:
@@ -57,7 +57,14 @@ fn ex_parse() needs { std.sys.Stdio } fails { std.sys.IoError, mylib.Bad } {
 
 The page shows the function's body under the item, as the body of a `main` with the same `needs` and `fails`. If your repository has no `examples/api/` folder, the index uses one in the docs' repository, `examples/api/OWNER/REPO/`, when someone has written examples there.
 
-Readers can run the examples on the page, and agents can run code that uses your package with `run_code`. The program is compiled to WebAssembly and gets only stdout. That works when your package has no C code and depends only on Blood's own packages that need no capabilities, such as `jsonrpc` or `csv`. Your package itself gets `.Clock`, `.Random` and `.Scheduler`, which compile but reach nothing there. Pages for other packages show the examples without a Run button.
+Readers can run the examples on the page, and agents can run code that uses your package with `run_code`. The program is compiled to WebAssembly and gets only stdout.
+
+Running works when your package:
+
+- has no C code
+- depends only on Blood's own packages that need no capabilities, such as `jsonrpc` or `csv`
+
+Your package itself gets `.Clock`, `.Random` and `.Scheduler`, which compile but reach nothing there. Pages for other packages show the examples without a Run button.
 
 ## Raise your score
 

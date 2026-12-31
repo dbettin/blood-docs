@@ -1,0 +1,15 @@
+/// Programs that run one step of the job by hand. Blood builds no program from a package that
+/// another one depends on, so `catalog` and `scout` can't have a `main` of their own.
+namespace refresh.build
+
+/// `blood run refresh.build.main -- [SITE_ROOT [OUT_DIR]]`
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } {
+    catalog.run(std.os.args())
+}
+
+namespace refresh.gen
+
+/// `blood run refresh.gen.main -- blood ROOT CHECKOUT` or `-- community ROOT CACHE`
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process, std.sys.Clock } {
+    scout.run(std.os.args())
+}

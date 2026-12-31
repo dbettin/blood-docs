@@ -105,7 +105,14 @@ The [Agents](with-agents) section has the rest: how to install the [Blood skill]
 
 ## Editor support
 
-Blood's language server ships with the compiler as `blood lsp`. It marks errors while you type, before you save. Hover over a name and it shows the signature and doc comment. It also jumps to definitions, folds blocks and lists the symbols that editors put in their outline. The extensions in Blood's own repository don't start it yet. Outside Neovim, you need a community extension or your editor's own language server setting.
+Blood's language server ships with the compiler as `blood lsp`.
+
+- It marks errors while you type, before you save.
+- Hover over a name and it shows the signature and doc comment.
+- It jumps to definitions and folds blocks.
+- It lists the symbols that editors put in their outline.
+
+The extensions in Blood's own repository don't start it yet. Outside Neovim, you need a community extension or your editor's own language server setting.
 
 <div class="ed-cards">
 <a class="ed-card" href="#neovim"><span class="ed-head"><span class="ed-icon nvim"></span><b>Neovim</b></span><span class="ed-chip on">Language server</span></a>
@@ -160,7 +167,12 @@ If nothing happens, run `:checkhealth vim.lsp`. When Neovim can't find the compi
 
 This setup was tested with Blood 0.0.26 and Neovim 0.13.0. A type error showed up while the change was still unsaved. Hover, go to definition, the file's symbols and folding also worked.
 
-For highlighting, add the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood). Blood's [Neovim notes](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/nvim/README.md#2-tree-sitter-highlighting-and-folds) have the `nvim-treesitter` lines for both of its branches. Once those are in, `:TSInstall blood` builds the grammar. The mirror still holds the grammar from Blood 0.0.19, so newer syntax such as trailing closures without parentheses and `let assert` can highlight wrongly. For the current grammar, run `npx tree-sitter generate` in `editors/tree-sitter/` of a Blood checkout at v{{VERSION}} and point the same lines at that folder, as the notes show.
+For highlighting, add the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood):
+
+1. Add the `nvim-treesitter` lines from Blood's [Neovim notes](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/nvim/README.md#2-tree-sitter-highlighting-and-folds). The notes have lines for both branches of `nvim-treesitter`.
+2. Run `:TSInstall blood` to build the grammar.
+
+The mirror still holds the grammar from Blood 0.0.19. Newer syntax, such as trailing closures without parentheses and `let assert`, can highlight wrongly. For the current grammar, run `npx tree-sitter generate` in `editors/tree-sitter/` of a Blood checkout at v{{VERSION}}. Then point the same lines at that folder, as the notes show.
 
 #### Indentation and comments with lazy.nvim
 
@@ -250,7 +262,15 @@ blood update           # install the latest release
 blood update --check   # only say whether there is one
 ```
 
-On macOS and Linux, `blood update` looks up the latest version at `anoma.ly/release` and downloads it with `curl` (or `gh`). It checks each archive's SHA-256 sum and never installs a version older than the one you have. `--check` exits 0 when you're current, 1 when there's an update and 2 on an error. Blood never checks for updates on its own. If you set `BLOOD_OFFLINE=1`, it doesn't touch the network at all.
+On macOS and Linux, `blood update` looks up the latest version at `anoma.ly/release` and downloads it with `curl` (or `gh`). It checks each archive's SHA-256 sum. It never installs a version older than the one you have.
+
+`--check` sets the exit code:
+
+- 0 when you're current
+- 1 when there's an update
+- 2 on an error
+
+Blood never checks for updates on its own. If you set `BLOOD_OFFLINE=1`, it doesn't touch the network at all.
 
 Blood sends no usage data. If you set the `BLOOD_CALLS` environment variable, it logs the commands you run to `~/.blood/calls.jsonl` on your machine.
 
@@ -299,11 +319,23 @@ jobs:
       - run: blood test
 ```
 
-The `@v{{VERSION}}` tag picks the action's own code; the compiler version still comes from your pin. If you set `BLOOD_CACHE_DIR`, Blood uses that folder instead of `~/.cache/blood` and keeps packages in its `v1/pkgs`, so cache that path. It has to be outside the checkout. For a private repository or private packages, pass `token: ${{ secrets.GITHUB_TOKEN }}` (or a token that can read them) to the action. It signs `gh` in on the runner, so use it only on runners that are thrown away after the job, as GitHub's own are.
+The `@v{{VERSION}}` tag picks the action's own code. The compiler version still comes from your pin.
+
+If you set `BLOOD_CACHE_DIR`, Blood uses that folder instead of `~/.cache/blood` and keeps packages in its `v1/pkgs`. Cache that path. It has to be outside the checkout.
+
+For a private repository or private packages, pass `token: ${{ secrets.GITHUB_TOKEN }}` (or a token that can read them) to the action.
+
+> [!WARNING]
+> The action signs `gh` in on the runner with that token. Use it only on runners that are thrown away after the job, as GitHub's own are.
 
 Without a terminal, Blood doesn't download a missing pinned compiler: it stops and tells you to run `blood toolchain install`. The action installs the pinned version, so this only matters if you install Blood another way. Set `BLOOD_TOOLCHAIN_AUTO=1` to let Blood download it. `blood pkg fetch --frozen` works only from the cache and never runs `git`.
 
-A fresh clone starts with an empty store, so the first `blood check` in a job rebuilds what the cached objects don't cover. Blood can keep a store in a folder you name with `BLOOD_DB`, a setting Blood plans to remove. If you use it, put it outside the checkout and give each workspace its own folder, because since 0.0.26 a store that belongs to another workspace makes the command exit 2.
+A fresh clone starts with an empty store, so the first `blood check` in a job rebuilds what the cached objects don't cover.
+
+Blood can keep a store in a folder you name with `BLOOD_DB`, a setting Blood plans to remove. If you use it:
+
+- Put it outside the checkout.
+- Give each workspace its own folder. Since 0.0.26 a store that belongs to another workspace makes the command exit 2.
 
 Instead of the action, you can run the install script, as this site's own CI does. It reads the pin from `workspace.blood`:
 

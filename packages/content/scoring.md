@@ -52,8 +52,24 @@ This is mostly an honor system. Someone who wants to can clear their browser sto
 
 ## Where the facts come from
 
-Blood's own packages are read from Blood's repository at the `v0.0.28` tag. Their descriptions, categories and "early" marks come from `pkg/README.md` at that tag. So does the list of unaudited cryptography packages: the ones its warning names, and every package it lists under Cryptography. A package that depends on one of those is marked unaudited too.
+Blood's own packages are read from Blood's repository at the `v0.0.28` tag. `pkg/README.md` at that tag supplies:
 
-To find community packages, the site runs GitHub code searches for `package.blood` files and repository searches for Blood topics and README text. It also reads every GitHub link in three awesome-blood lists, including [the one HOL keeps](https://github.com/hashgraph-online/awesome-blood). Each repository's default branch is cloned and read as text. Forks and archived repositories are left out. So are repositories that hold a copy of Blood, more than 100 packages or more than 200 MB of Blood and Markdown files. Folders of examples, tests, benchmarks, templates, demos, exercises and other practice code are left out too. A program in a subfolder, such as a repository's own tools, isn't listed and doesn't count toward the 100; a program at the root is listed, marked "app".
+- their descriptions, categories and "early" marks
+- the list of unaudited cryptography packages: the ones its warning names, and every package it lists under Cryptography
+
+A package that depends on one of those is marked unaudited too.
+
+Community packages come from two places:
+
+- GitHub code searches for `package.blood` files, and repository searches for Blood topics and README text
+- every GitHub link in three awesome-blood lists, including [the one HOL keeps](https://github.com/hashgraph-online/awesome-blood)
+
+Each repository's default branch is cloned and read as text. These are left out:
+
+- forks and archived repositories
+- repositories that hold a copy of Blood, more than 100 packages, or more than 200 MB of Blood and Markdown files
+- folders of examples, tests, benchmarks, templates, demos, exercises and other practice code
+
+A program in a subfolder, such as a repository's own tools, isn't listed and doesn't count toward the 100. A program at the root is listed, marked "app".
 
 The tools that gather the data and build this site are written in Blood. Their source is next to the site.

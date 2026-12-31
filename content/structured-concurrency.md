@@ -3,7 +3,9 @@ title: Tasks
 description: all, race and fork start tasks inside a block, and the block can't return until every one of them has finished.
 ---
 
-When you start two downloads at once, each one runs as a task. Every task belongs to the block of code that started it, and the block waits for all of them, like a school bus that doesn't leave until every child is back on it. If a task fails, the failure comes back to the code that started it.
+When you start two downloads at once, each one runs as a task. Every task belongs to the block of code that started it. The block waits for all of them, like a school bus that doesn't leave until every child is back on it.
+
+If a task fails, the failure comes back to the code that started it.
 
 ## Running tasks
 
@@ -15,7 +17,12 @@ provide { std.tasks.PoolTasks } {
 }
 ```
 
-`Tasks` has no default layer, so `main` provides one in its body. If `main` lists `Tasks` in its own `needs` instead, the compiler refuses it with `service_wiring`. In a program, provide `std.tasks.PoolTasks`, which runs tasks on a pool of OS threads. In a test, provide `std.tasks.Tasks.Deterministic`, which runs them in the same order every time. [Schedulers](schedulers) covers both, and what changes in the Lab.
+`Tasks` has no default layer, so `main` provides one in its body. If `main` lists `Tasks` in its own `needs` instead, the compiler refuses it with `service_wiring`.
+
+- In a program, provide `std.tasks.PoolTasks`, which runs tasks on a pool of OS threads.
+- In a test, provide `std.tasks.Tasks.Deterministic`, which runs them in the same order every time.
+
+[Schedulers](schedulers) covers both, and what changes in the Lab.
 
 ## all
 
@@ -111,7 +118,9 @@ test "scope and fork" {
 }
 ```
 
-The handle, `Task<T, E>`, is [linear](linear-types): you must use it exactly once, by passing it to `join`, `join_ok` or `cancel`. `Task.join` gives you a `Result<T, E>`. Use `join_ok` for a task that can't fail. `Task.is_finished(t)` tells you whether `join` would return at once. Don't loop on it, because it stays `false` for a task that trapped.
+The handle, `Task<T, E>`, is [linear](linear-types): you must use it exactly once, by passing it to `join`, `join_ok` or `cancel`. `Task.join` gives you a `Result<T, E>`. Use `join_ok` for a task that can't fail.
+
+`Task.is_finished(t)` returns whether `join` would return at once. Don't loop on it, because it stays `false` for a task that trapped.
 
 `Task.id(t)` returns a number for the task without joining it. Inside the task, `std.tasks.job_id()` returns a number for the job that's running. Both are unique while the program runs, so either one can key a log line or a per-task table. They aren't the same number for the same task.
 
@@ -134,7 +143,14 @@ test "every task has its own id" {
 
 ## What a task may capture
 
-A forked task can run on another thread, so the checker limits what it can reach. It can borrow values whose type is `Shareable`, such as an `Atomic`, a `Mutex` or a plain number. It can't take ownership of an outside local unless that local is plain bits, and the compiler refuses it with `worker_violation`. To get data in, pass it through a [`Channel`](channels-sync), or call `x.share()` on a [`Shared<T>`](shared-state#shared) inside the `fork`. The value the task returns must be `Portable`, and any service it uses must be `shareable`.
+A forked task can run on another thread, so the checker limits what it can reach:
+
+- It can borrow values whose type is `Shareable`, such as an `Atomic`, a `Mutex` or a plain number.
+- It can't take ownership of an outside local unless that local is plain bits. The compiler refuses it with `worker_violation`.
+- The value the task returns must be `Portable`.
+- Any service it uses must be `shareable`.
+
+To get data in, pass it through a [`Channel`](channels-sync), or call `x.share()` on a [`Shared<T>`](shared-state#shared) inside the `fork`.
 
 The repository's [`examples/easyracer`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/easyracer) solves all 15 [EasyRacer](https://github.com/jamesward/easyracer) structured-concurrency scenarios with these primitives and `pkg/http`.
 

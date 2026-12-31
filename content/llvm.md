@@ -3,14 +3,24 @@ title: LLVM and Clang
 description: Blood checks your code and turns it into LLVM IR itself. LLVM then optimizes it and writes the machine code, either inside the blood process or through Clang.
 ---
 
-LLVM is the optimizer and code generator that Clang, Rust and Zig also use. Blood's compiler, written in Blood, does everything up to LLVM IR on its own: parsing, type and ownership checks, and lowering to its own checked form, BIR. LLVM takes over from there. It optimizes the IR, writes an object file for your CPU, and a linker joins the objects into a program.
+LLVM is the optimizer and code generator that Clang, Rust and Zig also use.
+
+Blood's compiler, written in Blood, does everything up to LLVM IR on its own:
+
+- parsing
+- type and ownership checks
+- lowering to its own checked form, BIR
+
+LLVM takes over from there. It optimizes the IR and writes an object file for your CPU. A linker then joins the objects into a program.
 
 <figure class="ov" aria-label="Blood checks the code and writes LLVM IR. LLVM turns the IR into object files, and a linker makes the program.">
 <ol class="ov-steps"><li><b>Check</b><code>blood check</code><span>Types, ownership and effects, in Blood</span></li><li><b>Lower</b><code>BIR</code><span>Blood's checked form, which the VM can run</span></li><li><b>Compile</b><code>shard_0.ll</code><span>LLVM IR, compiled by libLLVM or by <code>clang -c</code></span></li><li class="end"><b>Link</b><code>ld.lld</code><span>Your program</span></li></ol>
 <figcaption>Everything up to the IR is Blood's own code. LLVM does the optimizing and the machine code.</figcaption>
 </figure>
 
-The `blood` binary doesn't contain LLVM. When it needs to compile IR, it loads a libLLVM it finds on your system. If there isn't one, it starts `clang` for each shard instead. A shard is one `.ll` file of related functions, and Blood caches the object file for each one, so a rebuild after an edit recompiles only the shards that changed.
+The `blood` binary doesn't contain LLVM. When it needs to compile IR, it loads a libLLVM it finds on your system. If there isn't one, it starts `clang` for each shard instead.
+
+A shard is one `.ll` file of related functions. Blood caches the object file for each one, so a rebuild after an edit recompiles only the shards that changed.
 
 ## Engines
 
@@ -47,7 +57,12 @@ In 0.0.26, each build picks how to compile the IR:
 
 Windows always uses `clang.exe`. Where the table says libLLVM, Blood uses Clang if it finds no libLLVM 18 or newer. LTO and PGO need Clang because LTO links LLVM bitcode rather than object files, and PGO runs inside Clang's own pipeline. An optimized `--emit cdylib` turns on ThinLTO by default.
 
-On Linux, Blood looks for libLLVM 18 to 23 where Debian and Ubuntu put it, such as `/usr/lib/llvm-19/lib/libLLVM.so.19.1`. On Debian, the `libllvm19` package installs it. On a Mac, it looks in Homebrew's `llvm`, because Apple's Command Line Tools don't include libLLVM. Arch and Fedora keep it in `/usr/lib` and `/usr/lib64`, where 0.0.26 doesn't look ([#11185](https://github.com/anomalyco/blood/issues/11185)). Point Blood at it yourself there:
+Blood looks for libLLVM in these places:
+
+- On Linux, it looks for libLLVM 18 to 23 where Debian and Ubuntu put it, such as `/usr/lib/llvm-19/lib/libLLVM.so.19.1`. On Debian, the `libllvm19` package installs it.
+- On a Mac, it looks in Homebrew's `llvm`, because Apple's Command Line Tools don't include libLLVM.
+
+Arch and Fedora keep libLLVM in `/usr/lib` and `/usr/lib64`, where 0.0.26 doesn't look ([#11185](https://github.com/anomalyco/blood/issues/11185)). Point Blood at it yourself there:
 
 ```sh
 BLOOD_LIBLLVM=/usr/lib/libLLVM.so.23.1 blood build
@@ -71,14 +86,22 @@ libllvm trace: 10 tiles, 270 ms wall; summed parse 6 ms, passes 134 ms, codegen 
 
 ## Build times
 
-libLLVM is faster because one process compiles every shard. Nothing is written to disk as `.ll` files, and no `clang` has to start for each shard. These are cold builds of this site's own `docsbuild` tool, with an empty cache each time:
+libLLVM is faster because one process compiles every shard. Nothing is written to disk as `.ll` files, and no `clang` has to start for each shard. These are cold builds of this site's own `render` tool, with an empty cache each time:
 
 | Build | libLLVM | Clang (`BLOOD_RELEASE_CC=clang`, `BLOOD_DEV_CC=clang`) |
 |---|---:|---:|
 | Optimized | 19.5 s, 18.9 s | 44.9 s, 43.1 s |
 | `--dev` | 12.2 s, 12.1 s | 15.7 s, 15.3 s |
 
-We ran them with Blood 0.0.26 on a 4-core Debian 13 machine with Clang 19 and libLLVM 19, alternating libLLVM and Clang runs. A hello world shows where the time goes. Built with Clang, it ran `clang -c` 90 times, and with `--lto thin` 198 times. Built with libLLVM, it ran `clang -c` 0 times. For more measurements, including how a one-line edit to an optimized build can recompile large shards, see [#12125](https://github.com/anomalyco/blood/issues/12125).
+We ran them with Blood 0.0.26 on a 4-core Debian 13 machine with Clang 19 and libLLVM 19, alternating libLLVM and Clang runs.
+
+A hello world shows where the time goes:
+
+- Built with Clang, it ran `clang -c` 90 times.
+- Built with Clang and `--lto thin`, it ran `clang -c` 198 times.
+- Built with libLLVM, it ran `clang -c` 0 times.
+
+For more measurements, including how a one-line edit to an optimized build can recompile large shards, see [#12125](https://github.com/anomalyco/blood/issues/12125).
 
 ## What comes from LLVM
 

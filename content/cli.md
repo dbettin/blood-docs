@@ -33,7 +33,9 @@ Most daily work needs three verbs: `check`, `test` and `build`. The verbs and fl
 
 ## The store
 
-The store is where Blood keeps checked results for each checkout. Each function's results are keyed by everything they depend on. When you edit a file, Blood reads the change from disk and rechecks the functions whose inputs changed. It stops as soon as a result comes out the same as before. [Incremental compilation](incremental) shows this on an example, with timings.
+The store is where Blood keeps checked results for each checkout. Each function's results are keyed by everything they depend on.
+
+When you edit a file, Blood reads the change from disk and rechecks the functions whose inputs changed. It stops as soon as a result comes out the same as before. [Incremental compilation](incremental) shows this on an example, with timings.
 
 Since 0.0.23 the store is outside your project, in `~/.cache/blood/v1/ws/` (`$XDG_CACHE_HOME/blood` if you set that, or `%LOCALAPPDATA%\blood\cache` on Windows). When the cache passes 10 GiB, Blood deletes the oldest files and the stores of Git worktrees that are gone. You can also delete the `.blood/store*` folders older versions left behind.
 
@@ -352,7 +354,17 @@ blood rewrite --to 0.0.28 --from 0.0.27 --apply   # make the changes
 blood rewrite --pass explicit-visibility          # preview one kind of change
 ```
 
-`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` runs the rules that ship with a release. Only 0.0.24, 0.0.26, 0.0.27 and 0.0.28 have any so far. The 0.0.28 rules only print notes. Run `blood pkg update` before it. `blood rewrite --list` names the passes, and [Built-in passes](migrations#built-in-passes) says what each one does. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. [Upgrading to a new release](migrations#upgrading-to-a-new-release) lists what `--to` needs from your checkout. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
+| Flag | What it does |
+|---|---|
+| `--in DIR` | Limits it to one folder. |
+| `--allow-dirty` | Lets it run when Git has uncommitted changes. |
+| `--to` | Runs the rules that ship with a release. Only 0.0.24, 0.0.26, 0.0.27 and 0.0.28 have any so far, and the 0.0.28 rules only print notes. |
+
+Run `blood pkg update` before `--to`. [Upgrading to a new release](migrations#upgrading-to-a-new-release) lists what `--to` needs from your checkout.
+
+`blood rewrite --list` names the passes, and [Built-in passes](migrations#built-in-passes) says what each one does. One of them, `explicit-visibility`, marks every unmarked item `pub`. Look afterwards for any you want `priv`.
+
+To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
 
 ## load
 
@@ -375,7 +387,15 @@ blood pkg search sqlite                 # look through Blood's own packages
 
 Each subcommand and flag is explained in [Using packages](packages#blood-pkg).
 
-`blood pkg update --dry-run` prints what an update would change and writes nothing. Each updated package's line also shows what it may now do that it couldn't before, and what it dropped: `+Net` or `-Fs` for capabilities, `+ffi` for C calls, `+callback:NAME` for callbacks. With `--offline` or `BLOOD_OFFLINE=1` it works from packages already in the cache, and fails if one is missing. If the update needs authority you haven't granted, it prints the lines to paste and exits 3, as `add` does.
+`blood pkg update --dry-run` prints what an update would change and writes nothing. Each updated package's line also shows what it may now do that it couldn't before, and what it dropped:
+
+- `+Net` or `-Fs` for capabilities
+- `+ffi` for C calls
+- `+callback:NAME` for callbacks
+
+With `--offline` or `BLOOD_OFFLINE=1` it works from packages already in the cache, and fails if one is missing.
+
+If the update needs authority you haven't granted, it prints the lines to paste and exits 3, as `add` does.
 
 ## cache
 
@@ -394,7 +414,15 @@ In a [pinned project](packages#compiler-version), `blood` switches to the pinned
 
 ## update
 
-`blood update` installs the latest release. `--check` only looks for one. It exits 0 when you're up to date, 1 when an update is available and 2 on error. `--offline` never touches the network. Blood never checks for updates on its own, and it sends no usage data.
+`blood update` installs the latest release. `--offline` never touches the network.
+
+`--check` only looks for a new release. It exits with one of these codes:
+
+- 0 when you're up to date
+- 1 when an update is available
+- 2 on error
+
+Blood never checks for updates on its own, and it sends no usage data.
 
 `blood update` reads the stable release index at `https://anoma.ly/release` (`BLOOD_RELEASE_URL` overrides it). It installs an archive only when its SHA-256 digests match. If it reports that no stable release is published yet, rerun the [install script](getting-started#install-blood).
 

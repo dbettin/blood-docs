@@ -101,7 +101,9 @@ Blood's `ui` library uses this to run whole apps in the browser through `ui.web`
 
 ## SIMD
 
-WebAssembly builds turn on 128-bit SIMD, bulk memory and sign extension. The SIMD code in `std` uses them for UTF-8 checks, JSON scanning and hashing. For engines without SIMD, set `BLOOD_CPU=generic` (or `BLOOD_CPU=-mno-simd128`, as Blood's guide spells it). With SIMD turned off, wasmtime refused the default build of the WASI program above with "SIMD support is not enabled". Built with either setting, the program ran.
+WebAssembly builds turn on 128-bit SIMD, bulk memory and sign extension. The SIMD code in `std` uses them for UTF-8 checks, JSON scanning and hashing.
+
+For engines without SIMD, set `BLOOD_CPU=generic` (or `BLOOD_CPU=-mno-simd128`, as Blood's guide spells it). With SIMD turned off, wasmtime refused the default build of the WASI program above with "SIMD support is not enabled". Built with either setting, the program ran.
 
 ## Size compared with Rust
 
@@ -113,4 +115,14 @@ Blood's WebAssembly benchmark runs six workloads (two CSV passes, regex, NDJSON,
 | For size | **56,040 B** | 74,777 B |
 | For size, then `wasm-opt -Oz` | **52,093 B** | 71,464 B |
 
-Blood's module is 25% to 27% smaller after compression. Rebuilt with 0.0.21 on Linux (Clang 19, `gzip -9 -n`), the Blood half came to 73,800 bytes for the default build, 64,493 with `--opt z`, and 58,852 after `wasm-opt -Oz` (Binaryen 120). That's 5%, 15% and 13% larger than the table. It's still 14% to 23% below Rust's numbers, which weren't rebuilt. The upstream table doesn't say which flags its "for size" build used, so the last two may not be built the same way. The Blood half uses no `unsafe` code and keeps overflow checks on. The full table is on the [benchmarks](benchmarks#size) page.
+Blood's module is 25% to 27% smaller after compression. The Blood half uses no `unsafe` code and keeps overflow checks on. The full table is on the [benchmarks](benchmarks#size) page.
+
+We rebuilt the Blood half with 0.0.21 on Linux (Clang 19, `gzip -9 -n`):
+
+| Build | Blood gzip | Compared with the table |
+|---|---:|---:|
+| Default | 73,800 B | 5% larger |
+| `--opt z` | 64,493 B | 15% larger |
+| `--opt z`, then `wasm-opt -Oz` (Binaryen 120) | 58,852 B | 13% larger |
+
+That's still 14% to 23% below Rust's numbers, which weren't rebuilt. The upstream table doesn't say which flags its "for size" build used, so the last two may not be built the same way.

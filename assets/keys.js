@@ -1,4 +1,4 @@
-// Keyboard shortcuts on every page: the docs, the package pages, the tour and the Lab.
+// Keyboard shortcuts on every page: the docs, Vials, the tour and the Lab.
 // `?` opens a dialog that lists them, with Hemo-chan, the blood drop character from Blood's
 // website. No key acts while you type in a field or the editor, or while another dialog is open.
 // The search keys, the tour's arrows and the editor's keys belong to site.js, pkgs.js, track.js,
@@ -10,16 +10,16 @@
   const mod = mac ? '⌘' : 'Ctrl'
   const body = document.body
 
-  // Where things are. The docs' logo links to their home; the package pages sit under data-base.
+  // Where things are. The docs' logo links to their home; Vials' pages sit under data-base on its own host.
   const home = new URL($('a.brand')?.getAttribute('href') || '/', location.href)
   const docs = new URL('.', home)
-  const pkgs = body.classList.contains('pk') ? new URL(`${body.dataset.base || ''}/`, location.origin) : new URL('packages/', docs)
+  const pkgs = body.classList.contains('pk') ? new URL(`${body.dataset.base || ''}/`, location.origin) : new URL('https://vials.blooddocs.dev/')
   const at = (p) => new URL(p, docs).href
   const tour = !!$('.tour') && !!$('#learn-src'), play = !!$('#play-src')
-  const here = tour ? 'Tour' : play ? 'Lab' : body.classList.contains('pk') ? 'Packages' : 'Docs'
+  const here = tour ? 'Tour' : play ? 'Lab' : body.classList.contains('pk') ? 'Vials' : 'Docs'
 
   const GO = [['h', 'Home', home.href], ['i', 'Introduction', at('introduction.html')], ['s', 'Standard library', at('std.html')],
-    ['p', 'Packages', pkgs.href], ['t', 'Tour', at('tour/')], ['l', 'Lab', 'https://lab.blooddocs.dev/'], ['g', 'Glossary', at('glossary.html')], ['c', 'Changelog', at('changes.html')]]
+    ['p', 'Vials', pkgs.href], ['t', 'Tour', 'https://tour.blooddocs.dev/'], ['l', 'Lab', 'https://lab.blooddocs.dev/'], ['g', 'Glossary', at('glossary.html')], ['c', 'Changelog', at('changes.html')]]
 
   const theme = () => $('.theme-btn')?.click()
   const pager = (d) => {
@@ -41,8 +41,8 @@
       [k('esc'), 'Close a dialog, the search or a list', '', 'escape'],
     ]],
     ['Search', [
-      [k('/'), 'Search', searchHere ? '' : 'Docs and package pages', '/'],
-      [k(mod, 'K'), 'Search', searchHere ? '' : 'Docs and package pages', 'mod+k'],
+      [k('/'), 'Search', searchHere ? '' : 'Docs and Vials', '/'],
+      [k(mod, 'K'), 'Search', searchHere ? '' : 'Docs and Vials', 'mod+k'],
       [k('↑', '↓'), 'Move through the results', '', 'arrowup|arrowdown'],
       [k('↵'), 'Open the result', '', 'enter'],
     ]],

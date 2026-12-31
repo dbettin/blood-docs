@@ -1,0 +1,561 @@
+namespace render
+
+// The changelog page: one panel per release and one for the development branch, from
+// data/releases.json. assets/changes.js shows one panel at a time; without it they stack.
+
+priv const REPO: str = "https://github.com/anomalyco/blood"
+
+/// Release notes are plain Markdown, so `<` outside code is text there, as in Vec<u8>.
+pub fn escape_tags(notes: str) -> str {
+    let s: [u8] = notes
+    let out = std.bytes.Bytes.with_capacity(s.len() + 64)
+    let code = false
+    for b in s {
+        if b == '`' { code = !code }
+        if b == '<' && !code { out.push_str("&lt;") } else { out.push_byte(b) }
+    }
+    bloodroot.text.to_text(out)
+}
+
+/// The notes without their first heading, which repeats the version.
+priv fn notes_body(notes: str) -> str {
+    let s = notes.trim()
+    if !s.starts_with("# ") { return s }
+    let nl = s.find("\n") catch { NotFound => return "" }
+    s[nl..s.len()].trim()
+}
+
+/// Where each sentence of `text` starts: after `. ` and before a capital or a code span, outside code.
+priv fn sentences(text: str) -> Vec<str> {
+    let s: [u8] = text
+    let out: Vec<str> = []
+    let from: u64 = 0
+    let code = false
+    for i in 0..s.len() {
+        if s[i] == '`' { code = !code }
+        if code || s[i] != '.' || i + 2 >= s.len() || s[i + 1] != ' ' { continue }
+        let next = s[i + 2]
+        if next != '`' && !(next >= 'A' && next <= 'Z') { continue }
+        out.push(std.text.from_utf8_lossy(s[from..i + 1]))
+        from = i + 2
+    }
+    out.push(std.text.from_utf8_lossy(s[from..]))
+    out
+}
+
+priv fn capitalized(text: str) -> str {
+    if text.len() == 0 || text.byte(0) < 'a' || text.byte(0) > 'z' { return text.clone() }
+    "${std.text.upper(text[0..1])}${text[1..text.len()]}"
+}
+
+/// Splits each `- **Label:** one. Two.` item into the label and a nested item per sentence, so the
+/// page can show them side by side. Other lines stay as they are.
+pub fn split_items(notes: str) -> str {
+    let out: Vec<str> = []
+    for line in notes.lines() {
+        let end = if line.starts_with("- **") { line.find(":** ") ?? 0 } else { 0 }
+        if end == 0 {
+            out.push(line.clone())
+            continue
+        }
+        out.push("- ${line[2..end]}**")
+        for one in sentences(line[end + 4..line.len()]) { out.push("  - ${capitalized(one)}") }
+    }
+    std.text.join(out, "\n")
+}
+
+/// Whether `notes` is a release's `UPGRADE.md`, the migration sheet Blood ships in place of
+/// release notes since 0.0.27. Its sections are numbered and written for agents.
+pub fn is_sheet(notes: str) -> bool { notes.trim().starts_with("# Upgrading to") }
+
+/// A heading without its section number: `1. Upgrade commands` and `5.1 TLS` lose `1. ` and `5.1 `.
+pub fn unnumbered(head: str) -> str {
+    let s: [u8] = head
+    let i: u64 = 0
+    while i < s.len() && ((s[i] >= '0' && s[i] <= '9') || s[i] == '.') { i += 1 }
+    if i == 0 || i >= s.len() || s[i] != ' ' { return head.clone() }
+    head[i + 1..head.len()].clone()
+}
+
+/// A sheet heading as link text: no number, code marks or issue numbers.
+priv fn link_text(head: str) -> str {
+    let t = unnumbered(head).replace("`", "")
+    let at = t.find(" (#") ?? t.len()
+    t[0..at].clone()
+}
+
+/// `| ` cell text, with its pipes escaped.
+priv fn cell(text: str) -> str { text.trim().replace("|", "\\|") }
+
+/// The sheet as people read it on the changelog: headings lose their numbers, the opening line
+/// says what the sheet is, `- `sym` — text` items under Removed and Changed become tables, and a
+/// paragraph that only lists symbols becomes a list in a fold. Agents get the sheet unchanged.
+pub fn tidy_sheet(notes: str, version: str) -> str {
+    let out: Vec<str> = []
+    let section = ""
+    let rows = 0u64
+    // "Section 3" in the text names a numbered heading, which loses its number below.
+    let refs: Vec<(str, str)> = []
+    for line in notes.lines() {
+        if !line.starts_with("## ") { continue }
+        let head = line[3..line.len()].clone()
+        let num = head.split(".")[0].clone()
+        if num.len() > 0 && unnumbered(head) != head {
+            let title = unnumbered(head)
+            refs.push(("Section $num", "[${link_text(title)}](#${bloodroot.text.slugify(bloodroot.text.esc(title))})"))
+        }
+    }
+    for raw in notes.lines() {
+        let line = raw.clone()
+        if !raw.starts_with("#") {
+            for (from, to) in refs { line = line.replace(from, to) }
+        }
+        if line.starts_with("#") {
+            let hashes = line.find(" ") ?? 0
+            let head = unnumbered(line[hashes + 1..line.len()].clone())
+            out.push("${line[0..hashes]} $head")
+            section = if head.starts_with("Removed") { "removed" } else if head.starts_with("Changed") { "changed" } else { "" }
+            rows = 0
+            continue
+        }
+        if line.starts_with("Agent-facing migration sheet") {
+            out.push("What to change in your code to move to Blood $version. [`api-diff.txt`]($REPO/releases/download/v$version/api-diff.txt) lists every signature that changed.")
+            continue
+        }
+        let dash = line.find(" — ") ?? 0
+        if section != "" && line.starts_with("- `") && dash > 0 {
+            if rows == 0 {
+                out.push(if section == "removed" { "| Removed | Use instead |" } else { "| Symbol | What changed |" })
+                out.push("|---|---|")
+            }
+            rows += 1
+            let rest = line[dash + " — ".len()..line.len()].trim()
+            let what = if section == "removed" && rest.starts_with("use ") { rest[4..rest.len()].clone() } else { capitalized(rest) }
+            // An issue number after the symbol goes with the description, so the symbol column stays narrow.
+            let sym = line[2..dash].clone()
+            let tick = sym.find("` (") ?? sym.len()
+            let split = tick < sym.len()
+            let note = if split { " ${sym[tick + 2..sym.len()]}" } else { "" }
+            let name = if split { sym[0..tick + 1].clone() } else { sym.clone() }
+            out.push("| ${cell(name)} | ${cell(what)}$note |")
+            continue
+        }
+        if section != "" && line.starts_with("`") && line.contains("`, `") {
+            let names = line.trim().split(", ")
+            let list = std.bytes.Bytes.with_capacity(line.len() * 2)
+            list.push_str("<details class=\"rel-more\"><summary>Show all ${names.len()}</summary><ul class=\"rel-syms\">")
+            for n in names {
+                list.push_str("<li><code>")
+                bloodroot.text.push_esc(mut list, n.replace("`", ""))
+                list.push_str("</code></li>")
+            }
+            list.push_str("</ul></details>")
+            out.push(bloodroot.text.to_text(list))
+            continue
+        }
+        if rows > 0 && line.trim() == "" { rows = 0 }
+        out.push(line.clone())
+    }
+    std.text.join(out, "\n")
+}
+
+/// Links to a release's lists, with how many items each has. A sheet's sections get plain links.
+priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, sheet: bool, std_mods: u64, libs: u64) {
+    let heads: Vec<(str, u64)> = []
+    for line in notes.lines() {
+        if line.starts_with("## ") { heads.push((line[3..line.len()].clone(), 0)) }
+        if line.starts_with("- ") && !heads.is_empty() {
+            let last = heads.len() - 1
+            let (head, n) = heads[last].clone()
+            heads[last] = (head, n + 1)
+        }
+    }
+    out.push_str("<p class=\"rel-jump\">")
+    for (head, n) in heads {
+        if sheet {
+            out.push_str("<a href=\"#$id-${bloodroot.text.slugify(bloodroot.text.esc(head))}\">")
+            bloodroot.text.push_esc(mut out, link_text(head))
+            out.push_str("</a>")
+            continue
+        }
+        if n == 0 { continue }
+        let name = std.text.lower(head)
+        let slug = bloodroot.text.slugify(bloodroot.text.esc(head))
+        out.push_str("<a href=\"#$id-$slug\"><b>$n</b> ")
+        bloodroot.text.push_esc(mut out, name)
+        out.push_str("</a>")
+    }
+    if std_mods > 0 { out.push_str("<a href=\"#$id-std\"><b>$std_mods</b> std ${if std_mods == 1 { "module" } else { "modules" }}</a>") }
+    if libs > 0 { out.push_str("<a href=\"#$id-libraries\"><b>$libs</b> ${if libs == 1 { "library" } else { "libraries" }}</a>") }
+    out.push_str("</p>")
+}
+
+priv fn anchor_of(version: str) -> str { "v${version.replace(".", "-")}" }
+
+priv fn plural(n: u64, one: str, many: str) -> str {
+    if n == 1 { "1 $one" } else { "$n $many" }
+}
+
+priv fn signature(mut out: std.bytes.Bytes, kind: str, sign: str, sig: str) {
+    out.push_str("<span class=\"$kind\">$sign ")
+    bloodroot.text.push_esc(mut out, sig)
+    out.push_str("</span>")
+}
+
+/// What each std module is for, from the list extract writes: `| [std/cpu](std-cpu) | About. | 4 |`.
+pub fn module_abouts(list: str) -> Map<str, str> {
+    let out: Map<str, str> = Map.new()
+    for line in list.lines() {
+        let cells = line.split(" | ")
+        if cells.len() < 3 || !cells[0].starts_with("| [std/") { continue }
+        out.insert(cells[0].replace("| [std/", "").split("]")[0].clone(), cells[1].clone())
+    }
+    out
+}
+
+/// How many names a list shows before the rest go behind a "more" button.
+priv const SHOWN: u64 = 6
+
+/// Std's changes with one entry per module, such as `std/json`, in name order. `cli` and `bind`
+/// ship inside std, so they come from the libraries.
+priv fn std_modules(names: bloodroot.text.Names, abouts: Map<str, str>, r: manual.Release) -> Vec<manual.Library> {
+    let out: Vec<manual.Library> = []
+    for m in r.new_std {
+        let at = slot(mut out, m)
+        out[at].is_new = true
+        out[at].about = abouts.lookup(m) ?? ""
+    }
+    let added: Vec<str> = []
+    for sig in r.added { if manual.name_of(sig) is .Some(n) { added.push(n) } }
+    let removed: Vec<str> = []
+    for sig in r.removed { if manual.name_of(sig) is .Some(n) { removed.push(n) } }
+    for n in manual.tops(added) {
+        let at = slot(mut out, module_of(names, n))
+        out[at].added.push(n.clone())
+    }
+    for c in r.changed {
+        let .Some(n) = manual.name_of(c.after) else { continue }
+        let at = slot(mut out, module_of(names, n))
+        out[at].changed.push(n)
+    }
+    for n in manual.tops(removed) {
+        let at = slot(mut out, module_of(names, n))
+        out[at].removed.push(n.clone())
+    }
+    for l in r.libraries { if in_std(l.name) { out.push(l.clone()) } }
+    out.sort_by { a, b => a.name.cmp(b.name) }
+    out
+}
+
+priv fn in_std(library: str) -> bool { library == "cli" || library == "bind" }
+
+/// Where `name` is in `all`, adding it if it isn't there.
+priv fn slot(mut all: Vec<manual.Library>, name: str) -> u64 {
+    let at = all.len()
+    for i in 0..all.len() { if all[i].name == name { at = i } }
+    if at == all.len() { all.push(manual.Library { name: name.clone() }) }
+    at
+}
+
+/// The module an item is in, from its page. An item that's gone has no page, so its name decides:
+/// `std.url.UrlView` was in `url` and `std.Map.x` in `map`.
+priv fn module_of(names: bloodroot.text.Names, item: str) -> str {
+    let parts = item.split(".")
+    for known in [item.clone(), "std.${parts[1]}"] {
+        let page = (names.items.lookup(known) ?? "").split(".html")[0].clone()
+        if page.starts_with("std-") { return page.replace("std-", "") }
+    }
+    if parts.len() > 2 { std.text.lower(parts[1]) } else { "core" }
+}
+
+priv fn item_link(mut out: std.bytes.Bytes, names: bloodroot.text.Names, item: str) {
+    let url = names.items.lookup(item) ?? ""
+    if url != "" { out.push_str("<a href=\"$url\">") }
+    out.push_str("<code>")
+    bloodroot.text.push_esc(mut out, item)
+    out.push_str("</code>")
+    if url != "" { out.push_str("</a>") }
+}
+
+priv fn name_list(mut out: std.bytes.Bytes, names: bloodroot.text.Names, label: str, items: [str]) {
+    if items.is_empty() { return }
+    out.push_str("<li class=\"rel-items\"><b>$label</b><span>")
+    // A list with one name too many is shorter without the button.
+    let shown = if items.len() <= SHOWN + 1 { items.len() } else { SHOWN }
+    for i in 0..shown {
+        if i > 0 { out.push_byte(' ') }
+        item_link(mut out, names, items[i])
+    }
+    if shown < items.len() {
+        out.push_str(" <details><summary>${items.len() - shown} more</summary>")
+        for i in shown..items.len() {
+            item_link(mut out, names, items[i])
+            out.push_byte(' ')
+        }
+        out.push_str("</details>")
+    }
+    out.push_str("</span></li>")
+}
+
+/// One row per library: its name, and what was added, changed and removed. New ones come first.
+priv fn library_rows(mut out: std.bytes.Bytes, names: bloodroot.text.Names, all: [manual.Library], url_of: manual.Library -> str) {
+    out.push_str("<div class=\"rel-notes rel-libs\"><ul>")
+    for fresh in [true, false] {
+        for l in all {
+            if l.is_new != fresh { continue }
+            let url = url_of(l)
+            out.push_str("<li><strong>")
+            if url != "" { out.push_str("<a href=\"$url\">") }
+            bloodroot.text.push_esc(mut out, l.name)
+            if url != "" { out.push_str("</a>") }
+            if l.is_new { out.push_str(" <span class=\"rel-new\">new</span>") }
+            out.push_str("</strong><ul>")
+            if l.about != "" { out.push_str("<li>${about_html(l)}</li>") }
+            name_list(mut out, names, "Added", l.added)
+            name_list(mut out, names, "Changed", l.changed)
+            name_list(mut out, names, "Removed", l.removed)
+            out.push_str("</ul></li>")
+        }
+    }
+    out.push_str("</ul></div>")
+}
+
+/// A new library's description as a sentence. Blood writes it without a capital or a full stop.
+priv fn about_text(l: manual.Library) -> str {
+    let end = if l.about.ends_with(".") { "" } else { "." }
+    "${capitalized(l.about)}$end${if l.early { " Blood marks it early, so expect bugs and API changes." } else { "" }}"
+}
+
+priv fn about_html(l: manual.Library) -> str {
+    let out = std.bytes.Bytes.new()
+    bloodroot.text.push_esc(mut out, about_text(l))
+    bloodroot.text.to_text(out)
+}
+
+/// Blood's packages that have changes to their API in `r`.
+priv fn packages_of(r: manual.Release) -> Vec<manual.Library> {
+    let out: Vec<manual.Library> = []
+    for l in r.libraries { if !in_std(l.name) { out.push(l.clone()) } }
+    out
+}
+
+priv fn package_url(names: bloodroot.text.Names, name: str) -> str { (names.items.lookup(name) ?? "").split("#")[0].clone() }
+
+priv fn api_changes(mut out: std.bytes.Bytes, names: bloodroot.text.Names, r: manual.Release, mods: [manual.Library], libs: [manual.Library]) {
+    if !r.has_diff { return }
+    let id = anchor_of(r.version)
+    out.push_str("<h2 id=\"$id-std\">Standard library</h2>")
+    if mods.is_empty() {
+        out.push_str("<p>No public item in std changed in ${r.version}.</p>")
+    } else {
+        library_rows(mut out, names, mods, { l =>
+            if l.name == "cli" { "command-line-apps.html" } else if names.modules.contains("std-${l.name}") { "std-${l.name}.html" } else { "" }
+        })
+        if r.added.len() + r.changed.len() + r.removed.len() > 0 {
+            out.push_str("<details class=\"api\"><summary>Signatures in std <span class=\"api-n\"><b class=\"add\">+${r.added.len()}</b> <b class=\"chg\">~${r.changed.len()}</b> <b class=\"del\">−${r.removed.len()}</b></span></summary><pre>")
+            for sig in r.removed { signature(mut out, "del", "-", sig) }
+            for c in r.changed {
+                signature(mut out, "del", "-", c.before)
+                signature(mut out, "add", "+", c.after)
+            }
+            for sig in r.added { signature(mut out, "add", "+", sig) }
+            out.push_str("</pre></details>")
+        }
+    }
+    out.push_str("<h2 id=\"$id-libraries\">Libraries</h2>")
+    if libs.is_empty() {
+        out.push_str("<p>The public API of Blood's own packages is the same as in the release before.</p>")
+    } else {
+        library_rows(mut out, names, libs, { l => package_url(names, l.name) })
+    }
+    if !r.inside.is_empty() {
+        out.push_str("<details class=\"api\"><summary>${plural(r.inside.len(), "package", "packages")} with new code and the same API</summary><p>")
+        for name in r.inside {
+            let url = package_url(names, name)
+            out.push_str(if url == "" { "<code>$name</code> " } else { "<a href=\"$url\"><code>$name</code></a> " })
+        }
+        out.push_str("</p></details>")
+    }
+    out.push_str("<p class=\"api-more\"><a href=\"$REPO/releases/download/v${r.version}/api-diff.txt\">Every signature that changed, as a text file</a></p>")
+}
+
+/// `fix(parser): text (#12)` as its kind and the rest.
+pub fn commit_kind(title: str) -> (str, str) {
+    let colon = title.find(": ") catch { NotFound => return ("other", title.clone()) }
+    let head = title[0..colon].clone()
+    let end = head.find("(") catch { NotFound => head.len() }
+    let scope = if end < head.len() { head[end + 1..head.len()].clone().replace(")", "").replace("!", "") } else { "" }
+    let rest = title[colon + 2..title.len()].clone()
+    let shown = if scope == "" { rest } else { "$scope: $rest" }
+    let kind = match head[0..end] {
+        "feat" => "feat",
+        "fix" => "fix",
+        "perf" => "perf",
+        _ => "other",
+    }
+    (kind, shown)
+}
+
+priv fn commits(mut out: std.bytes.Bytes, u: manual.Unreleased) {
+    let groups = [("feat", "New"), ("fix", "Fixed"), ("perf", "Faster"), ("other", "Everything else")]
+    for g in groups {
+        let rows = std.bytes.Bytes.new()
+        let n: u64 = 0
+        for c in u.commits {
+            let (kind, shown) = commit_kind(c.title)
+            if kind != g.0 { continue }
+            n += 1
+            rows.push_str("<li><a href=\"$REPO/commit/${c.sha}\" target=\"_blank\" rel=\"noopener\">${c.sha[0..std.num.min(c.sha.len(), 7)]}</a> <span>")
+            bloodroot.text.push_esc(mut rows, shown)
+            rows.push_str("</span></li>")
+        }
+        if n == 0 { continue }
+        let open = if g.0 == "other" { "" } else { " open" }
+        out.push_str("<details class=\"commits\"$open><summary>${g.1} <span class=\"api-n\">$n</span></summary><ul>")
+        out.push_bytes(rows.view_of())
+        out.push_str("</ul></details>")
+    }
+}
+
+/// The page's `<main>`.
+pub fn changes_html(site: bloodroot.text.Site, abouts: Map<str, str>, h: manual.History) -> str {
+    let out = std.bytes.Bytes.new()
+    let newest = h.releases[0].version.clone()
+    let u = h.unreleased
+    out.push_str("<main id=\"main\" class=\"content changes-page\">\n  <div class=\"page-head\"><div class=\"eyebrow\">Releases</div></div>\n  <h1>Changelog</h1>\n  <p class=\"lede\">Changelog for the latest release of Blood. We track releases daily. Pick a release to see what changed in the language, the standard library and the packages that come with Blood. These docs match Blood ${site.version}.</p>\n")
+    // news.js shows the switch for its popup. Without the script there is no popup to switch.
+    out.push_str("  <p class=\"news-pref\" hidden><label><input type=\"checkbox\" role=\"switch\" id=\"news-pref\"> Show what's new when a release comes out</label><span class=\"news-pref-note\" aria-live=\"polite\"></span></p>\n")
+    if h.held != "" {
+        out.push_str("  <aside class=\"callout note\"><p>")
+        bloodroot.text.push_esc(mut out, h.held)
+        out.push_str("</p></aside>\n")
+    }
+    out.push_str("  <div class=\"rel-pick\" role=\"tablist\" aria-label=\"Release\">\n    <a role=\"tab\" class=\"rel-dev\" href=\"#next\"><b>Next</b><span>${plural(u.total, "commit", "commits")}</span></a>\n")
+    for r in h.releases {
+        let note = if r.version == newest { "newest" } else if r.version == site.version { "these docs" } else { r.date }
+        out.push_str("    <a role=\"tab\" href=\"#${anchor_of(r.version)}\"><b>${r.version}</b><span>$note</span></a>\n")
+    }
+    out.push_str("  </div>\n  <section class=\"rel-panel\" id=\"next\">\n    <div class=\"rel-head\"><h2>Not released yet</h2><p><code>${u.branch}</code> at <a href=\"$REPO/commit/${u.sha}\" target=\"_blank\" rel=\"noopener\">${u.sha[0..std.num.min(u.sha.len(), 7)]}</a>, ${u.date}</p></div>\n    <p>${plural(u.total, "commit has", "commits have")} landed on Blood's development branch since $newest. The docs don't cover them until they're in a release.</p>")
+    if u.total > u.commits.len() {
+        out.push_str("<p>These are the newest ${u.commits.len()}. <a href=\"$REPO/compare/v$newest...${u.branch}\" target=\"_blank\" rel=\"noopener\">See them all on GitHub<span class=\"ext\">↗</span></a>.</p>")
+    }
+    commits(mut out, u)
+    out.push_str("\n  </section>\n")
+    for r in h.releases {
+        let id = anchor_of(r.version)
+        out.push_str("  <section class=\"rel-panel\" id=\"$id\">\n    <div class=\"rel-head\"><h2>Blood ${r.version}</h2><p>${r.date} · <a href=\"$REPO/releases/tag/v${r.version}\" target=\"_blank\" rel=\"noopener\">Release on GitHub<span class=\"ext\">↗</span></a></p></div>\n    ")
+        let mods = std_modules(site.names, abouts, r)
+        let libs = packages_of(r)
+        let sheet = is_sheet(r.notes)
+        let body = if sheet { tidy_sheet(escape_tags(notes_body(r.notes)), r.version) } else { escape_tags(notes_body(r.notes)) }
+        jump_links(mut out, id, body, sheet, mods.len(), libs.len())
+        out.push_str("<div class=\"rel-notes\">")
+        // Heading ids repeat between releases, so each release gets its own prefix.
+        let notes = bloodroot.text.render(site, bloodroot.text.Doc { slug: "changes" }, split_items(body)).html
+        out.push_str(notes.replace(" id=\"", " id=\"$id-").replace("href=\"#", "href=\"#$id-"))
+        out.push_str("</div>")
+        api_changes(mut out, site.names, r, mods, libs)
+        out.push_str("\n  </section>\n")
+    }
+    out.push_str("  <p class=\"fine\">The notes are the Blood project's own. The command-line tools built in Blood have a <a href=\"changelog.html\">separate changelog</a>.</p>\n</main>\n")
+    bloodroot.text.to_text(out)
+}
+
+/// What the popup on every docs page shows once per release: news.js reads it from whats-new.json.
+/// `summary` is HTML, `docs` the release these docs match, and `url` the release on the changelog.
+@derive(std.Json)
+pub struct WhatsNew { pub version: str, pub date: str, pub title: str, pub summary: str, pub docs: str, pub url: str }
+
+/// The entry for `version` under "Major features by release" on the releases page, written by
+/// hand: the title after its date, and its list as Markdown. Both are "" when it has none yet.
+pub fn feature_summary(releases_md: str, version: str) -> (str, str) {
+    let open = "<summary><b>$version</b> · "
+    let lines: Vec<str> = []
+    for l in releases_md.lines() { lines.push(l.clone()) }
+    for i in 0..lines.len() {
+        if !lines[i].starts_with(open) { continue }
+        let head = lines[i][open.len()..lines[i].len()].clone().replace("</summary>", "")
+        let dot = head.find(" · ") ?? head.len()
+        let title = if dot < head.len() { head[dot + " · ".len()..head.len()].trim().clone() } else { "" }
+        let items: Vec<str> = []
+        for j in i + 1..lines.len() {
+            if lines[j].starts_with("</details>") { break }
+            items.push(lines[j].clone())
+        }
+        return (title, std.text.join(items, "\n").trim().clone())
+    }
+    ("", "")
+}
+
+/// A summary from a release's API diff, for a release the releases page doesn't describe yet.
+/// It names the new std modules and packages, and which packages changed their API.
+pub fn summary_from_diff(abouts: Map<str, str>, r: manual.Release) -> str {
+    let out: Vec<str> = []
+    for m in r.new_std {
+        let about = abouts.lookup(m) ?? ""
+        out.push("- `std.$m` is new.${if about == "" { "" } else { " ${about.trim()}" }}")
+    }
+    let changed: Vec<str> = []
+    for l in packages_of(r) {
+        if l.is_new { out.push("- `${l.name}` is a new package. ${about_text(l)}") } else { changed.push("`${l.name}`") }
+    }
+    if changed.len() == 1 { out.push("- ${changed[0]} changes its public API.") }
+    if changed.len() > 1 { out.push("- ${changed.len()} packages change their public API: ${std.text.join(changed, ", ")}.") }
+    if r.has_diff && r.added.len() + r.changed.len() + r.removed.len() > 0 {
+        out.push("- In std, ${plural(r.added.len(), "signature is", "signatures are")} new, ${r.changed.len()} changed and ${r.removed.len()} removed.")
+    }
+    std.text.join(out, "\n")
+}
+
+/// The popup's data for the newest release.
+pub fn whats_new(site: bloodroot.text.Site, abouts: Map<str, str>, h: manual.History, releases_md: str) -> WhatsNew {
+    let r = h.releases[0]
+    let (title, md) = feature_summary(releases_md, r.version)
+    let list = if md == "" { summary_from_diff(abouts, r) } else { md }
+    let summary = if list == "" { "" } else { bloodroot.text.render(site, bloodroot.text.Doc { slug: "releases" }, list).html }
+    WhatsNew { version: r.version.clone(), date: r.date.clone(), title, summary, docs: site.version.clone(), url: "changes.html#${anchor_of(r.version)}" }
+}
+
+/// One search entry per release, and one for each std module or package that was new in it.
+pub fn changes_entries(site: bloodroot.text.Site, h: manual.History, mut index: Vec<Entry>) {
+    for r in h.releases {
+        let text = bloodroot.text.plain(bloodroot.text.render(site, bloodroot.text.Doc { slug: "changes" }, escape_tags(notes_body(r.notes))).html)
+        index.push(Entry { t: "Blood ${r.version}", s: "Changelog", u: "changes.html#${anchor_of(r.version)}", x: bloodroot.text.slice_units(text, 1200) })
+        for m in r.new_std { index.push(Entry { t: "std/$m, new in ${r.version}", s: "Changelog", u: "changes.html#${anchor_of(r.version)}-std", x: "" }) }
+        for l in packages_of(r) {
+            if l.is_new { index.push(Entry { t: "${l.name}, new in ${r.version}", s: "Changelog", u: "changes.html#${anchor_of(r.version)}-libraries", x: about_text(l) }) }
+        }
+    }
+}
+
+/// A library's changes as one Markdown list item.
+priv fn library_line(l: manual.Library, prefix: str) -> str {
+    let out = "- `$prefix${l.name}`${if l.is_new { " (new)" } else { "" }}:"
+    if l.about != "" { out.push(" ${about_text(l)}") }
+    if !l.added.is_empty() { out.push(" Added `${std.text.join(l.added, "`, `")}`.") }
+    if !l.changed.is_empty() { out.push(" Changed `${std.text.join(l.changed, "`, `")}`.") }
+    if !l.removed.is_empty() { out.push(" Removed `${std.text.join(l.removed, "`, `")}`.") }
+    "$out\n"
+}
+
+/// The page as Markdown: every release's notes, then what changed in std and Blood's packages.
+pub fn changes_markdown(names: bloodroot.text.Names, abouts: Map<str, str>, page: Page, h: manual.History) -> str {
+    let out = "# ${page.title}\n\n> ${page.description}\n\nBlood's own release notes, newest first, with the std modules and packages that changed. `${h.unreleased.branch}` has ${plural(h.unreleased.total, "commit", "commits")} that aren't released yet.\n"
+    for r in h.releases {
+        out.push("\n## Blood ${r.version} (${r.date})\n\n")
+        out.push(notes_body(r.notes).replace("\n## ", "\n### "))
+        out.push("\n")
+        if !r.has_diff { continue }
+        let mods = std_modules(names, abouts, r)
+        out.push("\n### Standard library\n\n")
+        if mods.is_empty() { out.push("No public item changed.\n") }
+        for m in mods { out.push(library_line(m, "std/")) }
+        let libs = packages_of(r)
+        out.push("\n### Libraries\n\n")
+        if libs.is_empty() { out.push("No public item changed in Blood's own packages.\n") }
+        for l in libs { out.push(library_line(l, "")) }
+        if !r.inside.is_empty() { out.push("\nNew code and the same API: ${std.text.join(r.inside, ", ")}.\n") }
+        out.push("\nEvery signature that changed: $REPO/releases/download/v${r.version}/api-diff.txt\n")
+    }
+    out
+}
