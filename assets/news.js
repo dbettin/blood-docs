@@ -138,15 +138,25 @@
       c.stroke()
     }
     if (part < 2) { c.fillStyle = '#8a1a2a'; c.fillRect(-12, -6, 24, 15); c.fillStyle = deep; c.fillRect(-12, 5, 24, 4.5); ribs(-11, 11, 5, 9.5, 1.6, .55); return }
-    const neck = () => { c.beginPath(); c.moveTo(0, 63); c.quadraticCurveTo(50, 75, 100, 63) }
+    // Her arms join her sides at about y 51 to 62, so the sweater covers her shoulders there and
+    // her arms come out through its sleeves. Its neckline runs down beside her cheeks, which span
+    // about y 57 to 65 from x 23 to 34 and 66 to 77, and scoops under her mouth.
+    const neck = () => {
+      c.beginPath(); c.moveTo(-5, 44); c.bezierCurveTo(16, 44, 20, 56, 23, 67.2)
+      c.quadraticCurveTo(50, 72, 77, 67.2); c.bezierCurveTo(80, 56, 84, 44, 105, 44)
+    }
     const shade = c.createLinearGradient(0, 62, 0, 88)
     shade.addColorStop(0, '#a02334'); shade.addColorStop(1, '#741424')
-    neck(); c.lineTo(100, 100); c.lineTo(0, 100); c.fillStyle = shade; c.fill()
+    neck(); c.lineTo(105, 110); c.lineTo(-5, 110); c.closePath(); c.fillStyle = shade; c.fill()
     // Rows of small V stitches.
+    c.save(); c.clip()
     c.strokeStyle = 'rgba(255, 190, 190, .1)'; c.lineWidth = .7; c.beginPath()
-    for (let y = 70, row = 0; y < 92; y += 3.2, row++) for (let x = (row % 2) * 1.6; x < 100; x += 3.2) { c.moveTo(x, y); c.lineTo(x + .8, y + 1.2); c.lineTo(x + 1.6, y) }
+    for (let y = 44.4, row = 0; y < 92; y += 3.2, row++) for (let x = (row % 2) * 1.6; x < 100; x += 3.2) { c.moveTo(x, y); c.lineTo(x + .8, y + 1.2); c.lineTo(x + 1.6, y) }
     c.stroke()
-    c.save(); neck(); c.lineTo(100, 68); c.quadraticCurveTo(50, 80, 0, 68); c.closePath(); c.fillStyle = deep; c.fill(); c.clip(); ribs(0, 100, 60, 82, 2.2, .7); c.restore()
+    // The ribbed collar: a band along the neckline, ribbed across its width by dashes.
+    neck(); c.strokeStyle = deep; c.lineWidth = 10; c.stroke()
+    neck(); c.strokeStyle = '#7a1626'; c.lineWidth = 9.4; c.lineCap = 'butt'; c.setLineDash([.7, 1.5]); c.stroke()
+    c.restore()
     c.font = '800 12.5px ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'
     // A long number is squeezed to fit across her front.
     c.translate(50, 79); c.scale(Math.min(1, 40 / c.measureText(v).width), 1)
