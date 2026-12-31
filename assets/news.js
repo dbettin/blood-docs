@@ -5,10 +5,11 @@
 // turns it back on. Both are kept in localStorage, which each host name keeps apart, so on
 // blooddocs.dev it shows only on blooddocs.dev itself and not on www, the Lab or the tour, which
 // serve the same pages. While it's open the page behind is inert, Tab stays inside, Escape closes
-// it and focus goes back where it was. With reduced motion it fades in instead of dropping. The
-// styles are at the end.
+// it and focus goes back where it was. With reduced motion it fades in instead of dropping. On the
+// changelog Hemo-chan stands by the heading in the newest release's sweater instead. The styles are
+// at the end.
 (() => {
-  if (location.hostname.endsWith('.blooddocs.dev')) return
+  const home = !location.hostname.endsWith('.blooddocs.dev')
   const SEEN = 'news-seen', OFF = 'news-off'
   const get = (k) => { try { return localStorage.getItem(k) } catch { return null } }
   const set = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch {} }
@@ -21,33 +22,53 @@
 
   style()
 
-  // The changelog's switch.
-  const pref = $('#news-pref')
-  if (pref) {
-    const note = $('.news-pref-note')
-    pref.closest('.news-pref').hidden = false
-    pref.checked = get(OFF) !== '1'
-    pref.addEventListener('change', () => {
-      set(OFF, pref.checked ? null : '1')
-      note.textContent = pref.checked ? 'The next release will show when you open the docs.' : "New releases won't show."
+  // The newest release, unless this build's release list is behind its pages and would name a
+  // release older than the docs.
+  const latest = fetch(new URL('whats-new.json', docs), { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((n) => (n?.version && !(n.docs && older(n.version, n.docs)) ? n : null), () => null)
+
+  // The changelog: Hemo-chan stands by the heading in the newest release's sweater, and on the
+  // popup's host the switch turns the popup on and off. The changelog shows the newest release
+  // already, so the popup doesn't.
+  if ($('.changes-page')) {
+    const pref = home && $('#news-pref')
+    if (pref) {
+      const note = $('.news-pref-note')
+      pref.closest('.news-pref').hidden = false
+      pref.checked = get(OFF) !== '1'
+      pref.addEventListener('change', () => {
+        set(OFF, pref.checked ? null : '1')
+        note.textContent = pref.checked ? 'The next release will show when you open the docs.' : "New releases won't show."
+      })
+    }
+    // window.BloodHemo comes from a module script, which has run by DOMContentLoaded.
+    const loaded = new Promise((ok) => (document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ok) : ok()))
+    Promise.all([latest, loaded]).then(([n]) => {
+      const h1 = $('.changes-page h1')
+      if (!n || !h1) return
+      const mark = $('.brand-hemo img')?.getAttribute('src')
+      const slot = document.createElement('div')
+      slot.className = 'news-hemo changes-hemo'; slot.title = 'Hemo-chan'; slot.setAttribute('aria-hidden', 'true')
+      if (mark) slot.innerHTML = `<img src="${esc(mark)}" alt="" width="96" height="96">`
+      h1.before(slot)
+      window.BloodHemo?.(slot).then((h) => h.wear?.(sweater(() => n.version)), () => {})
     })
+    return
   }
 
-  // The changelog already shows the newest release, and a busy reader isn't interrupted.
-  if (get(OFF) === '1' || pref) return
+  // A busy reader isn't interrupted.
+  if (!home || get(OFF) === '1') return
   const busy = () => document.activeElement?.closest?.('input, textarea, select, [contenteditable]') ||
     [...document.querySelectorAll('[aria-modal="true"]')].some((d) => !root?.contains(d) && d.getClientRects().length)
 
   let root, panel, hemo, back, news, asleep = []
-  fetch(new URL('whats-new.json', docs), { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((n) => {
-      // A build whose release list is behind its pages would announce a release older than the docs.
-      if (!n?.version || n.version === get(SEEN) || (n.docs && older(n.version, n.docs))) return
-      news = n
-      // After the page has settled, so the drop lands on a still page. Another tab may have shown it meanwhile.
-      setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!busy() && news.version !== get(SEEN)) open() }), 600)
-    }, () => {})
+  latest.then((n) => {
+    if (!n || n.version === get(SEEN)) return
+    news = n
+    // After the page has settled, so the drop lands on a still page. Another tab may have shown it meanwhile.
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!busy() && news.version !== get(SEEN)) open() }), 600)
+  })
 
   function build() {
     const mark = $('.brand-hemo img')?.getAttribute('src')
@@ -96,7 +117,7 @@
       }
     }
     wearing = still.matches ? news.version : get(SEEN) || ''
-    window.BloodHemo?.($('.news-hemo', root)).then((h) => { hemo = h; h.wear?.(sweater) }, () => {})
+    window.BloodHemo?.($('.news-hemo', root)).then((h) => { hemo = h; h.wear?.(sweater(() => wearing)) }, () => {})
   }
 
   // Hemo-chan wears a sweater with the release's number on it. She arrives in the one from the
@@ -105,8 +126,11 @@
   let wearing = ''
   // A dark red knit sweater: a ribbed collar and cuffs, a faint stitch pattern, and the number in
   // cream with a dark edge.
-  function sweater(c, part) {
-    if (!wearing) return
+  // sweater(now) returns what hemo.js's wear() takes, with the number now() returns, or nothing while
+  // it returns ''.
+  function sweater(now) { return (c, part) => {
+    const v = now()
+    if (!v) return
     const deep = '#5e0f1b'
     const ribs = (x0, x1, y0, y1, step, w) => {
       c.strokeStyle = '#7a1626'; c.lineWidth = w; c.beginPath()
@@ -125,10 +149,10 @@
     c.save(); neck(); c.lineTo(100, 68); c.quadraticCurveTo(50, 80, 0, 68); c.closePath(); c.fillStyle = deep; c.fill(); c.clip(); ribs(0, 100, 60, 82, 2.2, .7); c.restore()
     c.font = '800 12.5px ui-rounded, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'
     // A long number is squeezed to fit across her front.
-    c.translate(50, 79); c.scale(Math.min(1, 40 / c.measureText(wearing).width), 1)
-    c.lineWidth = 2; c.strokeStyle = deep; c.lineJoin = 'round'; c.strokeText(wearing, 0, 0)
-    c.fillStyle = '#fff3e6'; c.fillText(wearing, 0, 0)
-  }
+    c.translate(50, 79); c.scale(Math.min(1, 40 / c.measureText(v).width), 1)
+    c.lineWidth = 2; c.strokeStyle = deep; c.lineJoin = 'round'; c.strokeText(v, 0, 0)
+    c.fillStyle = '#fff3e6'; c.fillText(v, 0, 0)
+  } }
   function change(at) {
     const puffs = [...root.querySelectorAll('.news-puff i')]
     puffs.forEach((p, i) => {
@@ -266,7 +290,9 @@
   .news-body li::before { left: 10px; top: 9px; }
   .news-foot .news-off { flex-basis: 100%; margin: 0; }
   .news-fine { text-align: center; }
+  .changes-hemo { width: 72px; height: 72px; margin: -4px -6px 0 8px; }
 }
+.changes-hemo { float: right; width: 96px; height: 96px; margin: -6px -8px 0 12px; }
 .news-pref { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -4px 0 18px; font-size: 14px; color: var(--ink-2); }
 .news-pref[hidden] { display: none; }
 .news-pref label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
