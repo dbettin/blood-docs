@@ -152,8 +152,10 @@ pub fn load_ids(dist: str) -> Set<str> needs { std.sys.Fs } fails { std.sys.IoEr
     ids
 }
 
-fn not_found(base: str) -> http.Response {
-    http.Response.bytes(404, std.bytes.of_str("<p>Not found. <a href=\"$base/\">Back to Vials</a></p>")).with_content_type("text/html; charset=utf-8")
+/// The site's 404 page, or one line when the build has none.
+fn not_found(dist: str, base: str) -> http.Response needs { std.sys.Fs } {
+    let page = std.sys.Fs.read("$dist/404.html") ?? std.bytes.of_str("<p>Not found. <a href=\"$base/\">Back to Vials</a></p>")
+    http.Response.bytes(404, move page).with_content_type("text/html; charset=utf-8").with_header("cache-control", "no-cache")
 }
 
 /// The request path with `base` taken off, `.None` when it isn't under it. "" when the path is
@@ -173,15 +175,15 @@ priv fn json_reply(status: u16, body: str) -> http.Response {
 /// left a compressed copy and the client takes one, or the not-found page.
 priv fn static_response(dist: str, base: str, target: str, req: http.Request) -> http.Response needs { std.sys.Fs } {
     let accept = req.header("accept") ?? ""
-    let path = site_path(target, accept) catch { std.Malformed { .. } => return not_found(base) }
-    if path.contains("\u{0}") { return not_found(base) }
+    let path = site_path(target, accept) catch { std.Malformed { .. } => return not_found(dist, base) }
+    if path.contains("\u{0}") { return not_found(dist, base) }
     if (req.header("accept-encoding") ?? "").contains("gzip") {
         let packed = std.sys.Fs.read("$dist$path.gz") ?? []
         if !packed.is_empty() {
             return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", manual.cache_control(path))
         }
     }
-    let body = std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found(base) }
+    let body = std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found(dist, base) }
     http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("cache-control", manual.cache_control(path))
 }
 
@@ -207,13 +209,13 @@ pub layer Site(move base: str, move dist: str, move src: str, move view: source.
 
     fn handle(meta: http.RequestMeta, mut req: http.Request, body: http.CompletedBody) -> http.Outcome {
         let full = std.text.from_utf8_lossy(req.path())
-        let .Some(path) = under_base(full, base) else { return .Reply(not_found(base)) }
+        let .Some(path) = under_base(full, base) else { return .Reply(not_found(dist, base)) }
         if path == "" { return .Reply(http.Response.bytes(308, std.bytes.of_str("")).with_header("location", "$base/")) }
         if path == MCP_PATH { return http.Exchange.handle(meta, mut req, body) }
         // The docs' search and View source read these files from another host name.
         if path.starts_with("/src/") { return .Reply(source.respond(src, view, pkgs, req).with_header("access-control-allow-origin", "*")) }
         // The builder's page template isn't a page.
-        if path.starts_with("/_") { return .Reply(not_found(base)) }
+        if path.starts_with("/_") { return .Reply(not_found(dist, base)) }
         if path == "/api/ratings" {
             return .Reply(json_reply(200, std.sync.Shared.with_mutex(book, { b => totals_json(b) })))
         }

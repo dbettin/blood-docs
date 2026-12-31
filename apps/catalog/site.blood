@@ -405,6 +405,9 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
 
     // The server fills this in for source pages.
     ws.add_html("/_shell.html", shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body_class: "wide", base: base.clone(), updated: updated.clone(), sources: chrome.package_sources("src") }, files, logo, nav) { v => raw(mut v, "{{BODY}}") })
+    // The server sends this, with status 404, for any address it has no file for, so every link is rooted.
+    let missing = "<div class=\"page-head\"><div class=\"eyebrow\">404</div></div><h1>Page not found</h1><p class=\"lede\">There's no page at this address. It may have moved, or the link may have a typo.</p><p>Start from <a href=\"$base/\">the Vials home page</a>, <a href=\"$base/all.html\">every package, A to Z</a> or <a href=\"$docs/\">the Blood docs</a>, or press <kbd>/</kbd> to search.</p>"
+    ws.add_html("/404.html", shell(Shell { title: "Page not found · Blood Vials", description: "", current: "", base: base.clone(), updated: updated.clone() }, files, logo, nav) { v => main_html(mut v, missing, []) })
     let n = all.len() + 1
     n += prose_page(mut ws, files, root, dist, base, updated, "scoring", site, logo, nav, score_parts())?
     n += prose_page(mut ws, files, root, dist, base, updated, "publish", site, logo, nav, "")?

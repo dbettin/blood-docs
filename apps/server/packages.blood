@@ -2,8 +2,9 @@
 /// through this one, and moves its old address, /packages/, there.
 namespace server.packages
 
+/// Route IDs share one table with site.blood's ROUTE_BUILD (1), ROUTE_MCP (3) and ROUTE_SITE_MCP (4).
 const ROUTE_POST: u32 = 2
-const ROUTE_RATE: u32 = 4
+const ROUTE_RATE: u32 = 5
 /// Vials' old address on the docs' host names.
 pub const OLD_BASE: str = "/packages"
 /// The package MCP endpoint. Agents set up at `/packages/mcp` keep it, because an MCP client
