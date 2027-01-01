@@ -393,11 +393,38 @@ pub fn verified_json(version: str, at: str, ids: [str], values: [str]) -> str fa
     "${std.json.format_pretty(w.finish())?}\n"
 }
 
+/// The Blood version a `workspace.blood` pins with `toolchain: "X.Y.Z"`, or none.
+pub fn pinned_toolchain(workspace: str) -> Option<str> {
+    let key = "toolchain: \""
+    let at = workspace.find(key) catch { NotFound => return .None }
+    let from = at + key.len()
+    let end = workspace.find_from("\"", from) catch { NotFound => return .None }
+    if end == from { return .None }
+    .Some(workspace[from..end].clone())
+}
+
+/// The compiler to check with: `$BLOOD`, else the installed toolchain `workspace.blood` pins,
+/// else the installer's default. The blocks build in a scratch folder outside the workspace, where
+/// `blood` can't see the pin, so the pin has to be followed here.
+priv fn find_blood(root: str, home: str) -> str needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    if std.sys.Env.var_non_empty("BLOOD") is .Some(b) { return b }
+    let fallback = "$home/.blood/bin/blood"
+    let text = std.sys.Fs.read_text(std.path.join(root, "workspace.blood")) catch {
+        std.sys.IoError { .. } => return fallback,
+        std.Malformed { .. } => return fallback,
+    }
+    let .Some(version) = pinned_toolchain(text) else { return fallback }
+    let pinned = "$home/.blood/toolchains/v$version/blood"
+    if std.sys.Fs.exists(pinned) ?? false { return pinned }
+    say("doctest: Blood $version, which workspace.blood pins, isn't installed; using $fallback")?
+    fallback
+}
+
 priv fn verify(only: str) -> u8 needs { std.sys.Host } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let root = find_root()
     let work = std.sys.Env.var_non_empty("DOCS_VERIFY_DIR") ?? DEFAULT_WORK
     let home = std.sys.Env.var("HOME") ?? "undefined"
-    let blood = std.sys.Env.var_non_empty("BLOOD") ?? "$home/.blood/bin/blood"
+    let blood = find_blood(root, home)?
     let blocks = load_blocks(root, only)?
     let results = Results { ids: [], values: [] }
     let Some(checked_failures) = verify_checked(blocks, work, root, blood, mut results)? else { return 2 }
