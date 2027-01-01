@@ -214,6 +214,60 @@ test "clone" {
 
 A slice such as `s[1..3]` or a `view str` borrows from another string and can't outlive it. To store one in a struct field or a `Vec<str>`, make an owned copy first. [Text and bytes](text-bytes#slicing-text) shows when to call `.clone()` and when `.to_owned()`.
 
+## Compared with Rust
+
+Rust has two string types: `String` owns its text, and `&str` borrows it. Blood's `str` is the owned one, like `String`, and `view str` is the borrowed one, like `&str`. You rarely write `view str`, because a plain `str` parameter already borrows. The caller's string is lent to the function, as a `&str` parameter would be.
+
+| Rust | Blood |
+|---|---|
+| `String` | `str` |
+| `&str` | `view str`, or a plain `str` parameter |
+| `&mut String` | a `mut s: str` parameter |
+| `String` passed by value | a `move s: str` parameter |
+| `"hi"`, a `&'static str` | `"hi"`, an ordinary `str` |
+| `&s[1..3]` | `s[1..3]`, a `view str` |
+| `s.to_string()`, `String::from(s)`, `s.to_owned()` | `s.clone()` on a `str`, `s.to_owned()` on a `view str` |
+| `format!("{a}-{b}")`, `a + &b` | `"$a-$b"` |
+| `s.as_bytes()` | pass `s` where a `[u8]` is wanted |
+| `String::from_utf8(v)` | `Vec.into_str(move v)?` |
+| `s.chars().nth(i)`, no `s[i]` | `s.byte(i)` for a byte, `s.chars()` for characters, no `s[i]` |
+
+A function that returns part of its argument returns a `view str`, as a Rust function returns `&str`. To keep the part after the original is gone, such as in a struct field, make an owned copy with `to_owned()`:
+
+```blood
+pub fn first_word(s: str) -> view str {
+    let end = s.find(" ") ?? s.len()
+    s[0..end]
+}
+
+pub struct Label { text: str }
+
+pub fn exclaim(move s: str) -> str {
+    s.push("!")
+    s
+}
+
+test "borrowed and owned text" {
+    let line = "hello world"
+    let w = first_word(line)
+    assert w == "hello"
+    let label = Label { text: w.to_owned() }
+    assert label.text == "hello"
+    assert exclaim(label.text.clone()) == "hello!"
+}
+```
+
+Putting `s[1..]` in a `str` field without the copy is refused with `view_escapes`. You don't write lifetimes as in Rust: the compiler works out which argument a returned view points into, as [References](references) explains.
+
+A few things work differently:
+
+- A `str` of up to 23 bytes is stored inline with no allocation. Rust's `String` always allocates once it holds any text.
+- `+` doesn't join strings. Interpolate the parts, or `push` them onto a string you own.
+- `s.to_string()` doesn't exist, because text comes from [`Show`](common-traits#show). `"$x"` or `std.text.show(x)` turns any value into a `str`.
+- As in Rust, `s[i]` isn't allowed. Blood refuses it with `type_mismatch`. Use `s.byte(i)` or `s.chars()`.
+
+[Conversions](conversions) covers the other conversions Rust does with `From`, `Into` and `FromStr`.
+
 ## Other text types
 
 | Type | Use it for |

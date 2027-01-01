@@ -53,8 +53,8 @@ pub fn sources_for(slug: str, file: str, body: str, version: str) -> Vec<chrome.
     let frame = f("Frame", "pkg/chrome/frame.blood")
     match slug {
         "" => return [f("Home page", "home.html"), f("Home page demos", "assets/demos.js"), f("Site build", "apps/render/main.blood"), frame, f("Styles", "assets/site.css")],
-        "tour" => return [f("Lessons", "data/tour-lessons.json"), f("Tour page", "pages/tour.html"), f("Tour script", "assets/tour.js"), f("Editor and runner", "assets/runner.js"), f("Compile endpoint", "apps/server/site.blood")],
-        "playground" => return [f("Lab page", "pages/playground.html"), f("Lab script", "assets/play.js"), f("Editor and runner", "assets/runner.js"), f("Compile endpoint", "apps/server/site.blood"), f("Packages it allows", "pkg/manual/play.blood")],
+        "tour" => return [f("Lessons", "data/tour-lessons.json"), f("Tour page", "pages/tour.html"), f("Tour script", "assets/tour.js"), f("Editor and runner", "assets/runner.js"), f("Compile endpoint", "apps/server/play.blood")],
+        "playground" => return [f("Lab page", "pages/playground.html"), f("Lab script", "assets/play.js"), f("Editor and runner", "assets/runner.js"), f("Compile endpoint", "apps/server/play.blood"), f("Packages it allows", "pkg/manual/play.blood")],
         "changes" => return [f("Changelog", "apps/render/changes.blood"), f("Releases", "data/releases.json"), f("Release picker", "assets/changes.js"), f("Release popup", "assets/news.js"), f("Release data", "pkg/manual/history.blood"), frame],
         "benchmarks" => return [f("Benchmarks page", "pages/benchmarks.html"), f("Timings", "data/benchmarks.json"), f("Charts", "assets/bench.js"), frame],
         _ => (),

@@ -251,7 +251,7 @@ test "variant names" {
 
 ## Conversions
 
-Blood has no `From`, `Into` or `TryFrom` traits. Each conversion is a function or method with a name that says what it does:
+Blood has no `From`, `Into` or `TryFrom` traits. Each conversion is a function or method with a name that says what it does. [Conversions](conversions) covers them all, with what to use for each of Rust's conversion traits. The common ones:
 
 | From | To | Call |
 |---|---|---|
@@ -264,7 +264,7 @@ Blood has no `From`, `Into` or `TryFrom` traits. Each conversion is a function o
 | An enum | Text and back | `x.name()` and `T.from_name(s)` |
 | A struct | JSON and back | `@derive(std.Json)`, then `std.json.encode` and `decode` |
 
-Integer conversions keep the low bits and never fail. [Basics](basics#conversions) has the rules. For your own types, write a function such as `Celsius.from_fahrenheit(f)`, or a [constructor](methods#constructors).
+Integer conversions keep the low bits and never fail. For your own types, write a function such as `Celsius.from_fahrenheit(f)`, or your own trait, as [Conversions](conversions#generic-conversions) shows.
 
 ## Other traits
 

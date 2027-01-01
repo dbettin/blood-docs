@@ -1,0 +1,104 @@
+namespace manual
+
+// What the Lab does to a program before and after it builds it, shared by the server's POST
+// /api/build and `extract runnable`: the length limit, the play package's main.blood and the
+// compiler's log with the user's line numbers.
+
+/// The most UTF-16 units a Lab program may have, as the page's JavaScript counts them.
+priv const MAX_PROGRAM: u64 = 32768
+
+/// Why the Lab won't build a program longer than MAX_PROGRAM.
+pub const TOO_LONG: str = "program too long (32 KB max)"
+
+/// The number of UTF-16 units in `s`, which is what the JS limit counts.
+priv fn utf16_len(s: str) -> u64 {
+    let n: u64 = 0
+    for c in s.chars() { n += if c >= 0x10000 { 2 } else { 1 } }
+    n
+}
+
+/// Whether `code` is longer than the Lab takes; the reason is TOO_LONG.
+pub fn is_too_long(code: str) -> bool { utf16_len(code) > MAX_PROGRAM }
+
+priv fn is_name(c: u8) -> bool { bloodroot.text.is_word(c) || c == '.' }
+
+/// The program with its first `namespace` line removed (the play package has its own), as
+/// `/^\s*namespace [\w.]+;?\s*$/m` matches it.
+pub fn strip_namespace(code: str) -> str {
+    let n = code.len()
+    let starts: Vec<u64> = [0]
+    for i in 0..n {
+        if code.byte(i) == '\n' { starts.push(i + 1) }
+    }
+    for s in starts {
+        let j = s
+        while j < n && std.bytes.is_space(code.byte(j)) { j += 1 }
+        if !code[j..n].starts_with("namespace ") { continue }
+        let k = j + 10
+        let name_start = k
+        while k < n && is_name(code.byte(k)) { k += 1 }
+        if k == name_start { continue }
+        if k < n && code.byte(k) == ';' { k += 1 }
+        let e = k
+        let last_nl: Option<u64> = .None
+        while e < n && std.bytes.is_space(code.byte(e)) {
+            if code.byte(e) == '\n' { last_nl = .Some(e) }
+            e += 1
+        }
+        let end = if e == n { n } else if last_nl is .Some(p) { p } else { continue }
+        let out = code[0..s].clone()
+        out.push(code[end..n])
+        return out
+    }
+    code.clone()
+}
+
+/// The play package's `main.blood` for `code`: its own namespace line, two lines the compiler's
+/// log then counts (`clean_log` moves them back), and the program as `playable` makes it.
+pub fn play_main(code: str) -> str {
+    "namespace play\n\n${playable(strip_namespace(code))}"
+}
+
+/// `n - 2`, at least 1, for a run of digits; the digits unchanged if they don't fit a u64.
+priv fn shift_line(digits: str) -> str {
+    let n = std.num.parse_u64(digits) catch {
+        std.Malformed { .. } => return digits.clone(),
+        std.Overflow { .. } => return digits.clone(),
+    }
+    if n < 3 { "1" } else { "${n - 2}" }
+}
+
+/// The compiler's log for a `play_main` file with terminal control sequences removed and line
+/// numbers, `main.blood:N` and a leading `N |`, moved back by the two lines `play_main` adds.
+pub fn clean_log(raw: str) -> str {
+    let stripped = std.bytes.Bytes.with_capacity(raw.len())
+    let pending: ansi.Pending = ansi.Pending.None
+    ansi.strip_into(raw, mut pending, .All, mut stripped)
+    let plain = std.text.from_utf8_lossy(stripped.view_of())
+    let marked = ""
+    let key = "main.blood:"
+    let rest: u64 = 0
+    loop {
+        let at = plain.find_from(key, rest) catch { NotFound => break }
+        let d = at + key.len()
+        let e = d
+        while e < plain.len() && std.text.is_ascii_digit(plain.byte(e)) { e += 1 }
+        marked.push(plain[rest..d])
+        if e > d { marked.push(shift_line(plain[d..e].clone())) }
+        rest = e
+    }
+    marked.push(plain[rest..plain.len()])
+    let lines: Vec<str> = []
+    for line in marked.split("\n") {
+        let j: u64 = 0
+        while j < line.len() && std.bytes.is_space(line.byte(j)) { j += 1 }
+        let e = j
+        while e < line.len() && std.text.is_ascii_digit(line.byte(e)) { e += 1 }
+        if e > j && line[e..line.len()].starts_with(" |") {
+            lines.push("${line[0..j]}${shift_line(line[j..e].clone())}${line[e..line.len()]}")
+        } else {
+            lines.push(line.clone())
+        }
+    }
+    std.text.join(lines, "\n")
+}

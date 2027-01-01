@@ -48,7 +48,7 @@ pub fn load_sites(pairs: [(str, str)]) -> Vec<Site> needs { std.sys.Fs, std.sys.
 
 /// The site with the host name in `host`, a `Host` header that may have a port.
 pub fn site_for(host: str, sites: [Site]) -> Option<Site> {
-    let name = std.text.ascii_lower_str(host.split(":")[0].trim())
+    let name = site.host_key(host)
     for s in sites { if std.text.ascii_lower_str(s.host) == name { return .Some(s.clone()) } }
     .None
 }

@@ -6,5 +6,6 @@ Package {
     caps: []
     deps: [
         Dep { name: "bloodroot.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "c2427c2042d4faa2d19539aecc67bef5706bce39", path: "pkg/bloodroot/text" }, caps: [] }
+        Dep { name: "ansi", source: .Blood }
     ]
 }
