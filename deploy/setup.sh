@@ -135,21 +135,43 @@ OnUnitActiveSec=15min
 [Install]
 WantedBy=timers.target
 U
-# When the live docs move to a new Blood version, email the release notes and the upgrade sheet
-# from the GitHub release. The first run only records the version, so a new machine sends nothing.
-# The exe.dev mail gateway only delivers to the VM's owner and team. FORCE=1 resends the current one.
+# When the live docs move to a new Blood version, email what's new in it: the summary from the
+# releases page, links to the release on the changelog, its upgrade steps and its GitHub release,
+# then the release notes. The changelog shows the upgrade sheet, which is too long for an email.
+# The first run only records the version, so a new machine sends nothing. The exe.dev mail gateway
+# sends plain text only, and only to the VM's owner and team. FORCE=1 resends the current one.
 cat > /usr/local/sbin/blood-docs-email <<'U'
 #!/bin/bash
 set -euo pipefail
 to=daveb@flurrydev.ai; site=https://blooddocs.dev; last=/var/lib/blood-docs-email/version
-v=$(tr -d '[:space:]' < /var/lib/blood-docs/state/dist/version.txt)
+dist=/var/lib/blood-docs/state/dist
+v=$(tr -d '[:space:]' < $dist/version.txt)
 [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no version in the live build: $v" >&2; exit 1; }
 if [ ! -s $last ] && [ -z "${FORCE:-}" ]; then echo "$v" > $last; exit 0; fi
 [ "$(cat $last 2>/dev/null)" != "$v" ] || [ -n "${FORCE:-}" ] || exit 0
 rel=https://github.com/anomalyco/blood/releases
-notes=$(curl -fsS --retry 3 --max-time 60 "https://api.github.com/repos/anomalyco/blood/releases/tags/v$v" | jq -r .body)
-# Older releases have no upgrade sheet.
-upgrade=$(curl -fsSL --retry 3 --max-time 60 "$rel/download/v$v/UPGRADE.md" || echo "This release has no upgrade sheet. The changes page lists what changed.")
+# The notes repeat the version in their first line, and GitHub's [!WARNING] marks show as text.
+notes=$(curl -fsS --retry 3 --max-time 60 "https://api.github.com/repos/anomalyco/blood/releases/tags/v$v" | jq -r .body |
+  sed -e '1{/^# /d}' -e 's/^> \[!\([A-Z]*\)\]$/> \1/' | sed '/./,$!d')
+# whats-new.json holds the release's entry under "Major features by release", as HTML.
+title=""; summary=""
+if [ "$(jq -r .version $dist/whats-new.json 2>/dev/null)" = "$v" ]; then
+  title=$(jq -r .title $dist/whats-new.json)
+  summary=$(jq -r .summary $dist/whats-new.json | sed -e 's#<li>#• #g' -e 's#<[^>]*>##g' \
+    -e "s/&#39;/'/g; s/&quot;/\"/g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g" | sed '/^$/d')
+fi
+id=${v//./-}
+links="The release on the changelog, with its upgrade sheet:
+$site/changes#v$id"
+# The upgrade steps on the releases page are written by hand and can come after the release.
+if grep -q "id=\"to-$id\"" $dist/releases.html 2>/dev/null; then links="$links
+
+How to upgrade:
+$site/releases#to-$id"; fi
+links="$links
+
+The release on GitHub:
+$rel/tag/v$v"
 # Blood's own docs: docs/ holds the guides and site/ is blood-lang.org. The release job keeps a
 # clone with every tag; it belongs to blooddocs, so read it as blooddocs.
 prev=$(cat $last 2>/dev/null || true); theirs="No earlier release to compare with."
@@ -158,43 +180,35 @@ if [ -n "$prev" ] && [ "$prev" != "$v" ]; then
   theirs=$(g diff --stat=100 "v$prev" "v$v" -- docs site ':!site/*.css' && echo && g log --no-merges --format='- %s' "v$prev..v$v" -- docs site ':!site/*.css')
   [ -n "$theirs" ] || theirs="Nothing changed in Blood's docs or on blood-lang.org between $prev and $v."
 fi
-# The email gateway refuses a body over 64 KB, and 0.0.29's upgrade sheet alone is 63 KB. When
-# the email would be longer, cut the upgrade sheet at a line, then the notes, and link to the
-# full text instead.
-max=60000
-trim_to() { # trim_to TEXT BYTES URL: TEXT's first BYTES bytes, ending at a whole line, and a link to the rest
-  if [ "$2" -lt 2000 ]; then printf 'Too long for this email. Read it at %s' "$3"; return; fi
-  printf '%s' "$1" | head -c "$2" | sed '$d'; printf '\n\n[Cut to fit this email. Read the rest at %s]' "$3"
-}
+# The email gateway refuses a body over 64 KB. When the email would be longer, cut the notes at
+# a line and link to the rest.
 size() { local LC_ALL=C; printf '%s' "${#1}"; }
-fixed=$(( $(size "$notes") + $(size "$upgrade") + $(size "$theirs") + 1000 ))
-if [ $fixed -gt $max ]; then
-  over=$(( fixed - max ))
-  if [ $over -lt $(size "$upgrade") ]; then
-    upgrade=$(trim_to "$upgrade" $(( $(size "$upgrade") - over )) "$rel/download/v$v/UPGRADE.md")
-  else
-    over=$(( over - $(size "$upgrade") + 200 ))
-    upgrade=$(trim_to "$upgrade" 0 "$rel/download/v$v/UPGRADE.md")
-    notes=$(trim_to "$notes" $(( $(size "$notes") - over )) "$rel/tag/v$v")
-  fi
+room=$(( 60000 - $(size "$summary") - $(size "$links") - $(size "$theirs") - 1000 ))
+if [ $(size "$notes") -gt $room ]; then
+  if [ $room -lt 2000 ]; then notes="Too long for this email. Read them at $rel/tag/v$v"
+  else notes="$(printf '%s' "$notes" | head -c $room | sed '$d')
+
+[Cut to fit this email. Read the rest at $rel/tag/v$v]"; fi
 fi
-body="The Blood docs now cover Blood $v.
+section() { printf '%s\n%s' "$1" "$(printf '%s' "$1" | sed 's/./─/g')"; }
+body="Blood $v is out, and the docs cover it.${title:+
 
-What changed in the docs: $site/changes
-The release on GitHub: $rel/tag/v$v
+$title}${summary:+
 
-==================== What's new ====================
+$summary}
+
+$links
+
+
+$(section "Release notes")
 
 $notes
 
-==================== How to upgrade ====================
 
-$upgrade
-
-==================== What changed in Blood's own docs and blood-lang.org ====================
+$(section "Changes to Blood's own docs and blood-lang.org")
 
 $theirs"
-r=$(jq -n --arg to "$to" --arg s "Blood $v is out, and the docs cover it" --arg b "$body" '{to: $to, subject: $s, body: $b}' |
+r=$(jq -n --arg to "$to" --arg s "Blood $v${title:+: $title}" --arg b "$body" '{to: $to, subject: $s, body: $b}' |
   curl -sS --retry 3 --max-time 60 -H 'Content-Type: application/json' --data-binary @- http://169.254.169.254/gateway/email/send)
 [ "$(jq -r '.success // false' <<<"$r")" = true ] || { echo "email not sent: $r" >&2; exit 1; }
 echo "$v" > $last; echo "emailed $to about Blood $v"
