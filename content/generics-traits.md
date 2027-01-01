@@ -63,25 +63,7 @@ pub trait Stamped {
 
 ## The standard traits
 
-| Trait | Gives you | Usually |
-|---|---|---|
-| `Eq` | `==` and `!=` | `@derive(Eq)` |
-| `Ord` | `<`, `<=`, `>`, `>=` and `.cmp()` | `@derive(Ord)`. Enums compare by variant first. |
-| `Hash` | Use as a `Map` key or `Set` item | `@derive(Hash)` |
-| `Show` | `"$x"` and `std.text.show(x)` | `@derive(Show)` |
-| `Default` | `std.Default.default()` | `@derive(Default)` |
-| `std.Json` | `std.json.encode` and `decode` | `@derive(std.Json)` |
-
-```blood
-@derive(Eq, Ord, Hash, Show, Default)
-pub struct Version { major: u64, minor: u64 }
-
-test "derived traits" {
-    assert Version { major: 1, minor: 9 } < Version { major: 2, minor: 0 }
-    let v: Version = std.Default.default()
-    assert v.major == 0
-}
-```
+`Eq`, `Ord`, `Hash`, `Show` and `Default` give a type `==`, ordering, use as a `Map` key, printing and a starting value. You usually get them with `@derive`. [Common traits](common-traits) explains each one and when to write it by hand.
 
 If `T` has exactly one bound, you can call a trait operation through the type parameter: `T.default()`. With several bounds the compiler can't tell which trait you mean, and it refuses the call with `type_argument`. In that case name the trait, as `fresh_eq` does:
 

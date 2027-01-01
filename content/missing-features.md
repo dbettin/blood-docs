@@ -123,7 +123,7 @@ There's no `.iter().map().filter()` chain that runs lazily. A struct can't hold 
 
 ## No String type
 
-There's no `String`, `&str` or `Substring`. [`str`](text-bytes) is the owned UTF-8 string, and it stores up to 23 bytes inline without allocating. When you want to look at part of a string, use a `view str`. Build large text or binary data in a `std.bytes.Bytes`.
+There's no `String`, `&str` or `Substring`. [`str`](strings) is the owned UTF-8 string, and it stores up to 23 bytes inline without allocating. When you want to look at part of a string, use a `view str`. Build large text or binary data in a `std.bytes.Bytes`.
 
 ## No async runtime
 
