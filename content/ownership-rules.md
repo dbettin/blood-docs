@@ -388,6 +388,8 @@ A variable is freed at the end of its block. If a view of it is still needed aft
 
 ## Where a view can go
 
+[Views](views) shows how to write each of these.
+
 | Keep it | Allowed | Rule |
 |---|---|---|
 | In a local | Yes, until you change the original | 3 |

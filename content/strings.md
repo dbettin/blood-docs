@@ -227,7 +227,7 @@ You'll write `view str` in three places:
 
 A parameter doesn't need it. A plain `s: str` parameter already borrows the caller's string, and the function can read it but not keep it. Storing `s` in a field is refused with `moved_read_param`. Write `move s: str` to take the string over, or store `s.clone()`.
 
-When a function returns a view of one of two arguments, `from { a }` says which one. The caller's other argument stays free. [Ownership](ownership#where-views-come-from) explains `from`, and [References](references) covers views in struct fields.
+[Views](views) covers views of every type: where to write `view`, returning one, and `from`.
 
 ### Owned copies
 
