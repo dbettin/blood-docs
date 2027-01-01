@@ -7,7 +7,7 @@ description: Early. XZ and LZMA2. 77 public items.
 blood pkg add xz
 ```
 
-This page has the README from [pkg/xz](https://github.com/anomalyco/blood/tree/v0.0.29/pkg/xz) at v0.0.29, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/xz](https://github.com/anomalyco/blood/tree/v0.0.30/pkg/xz) at v0.0.30, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe` XZ stream codec with no capabilities (`caps: []`) and no FFI.
 
@@ -103,13 +103,13 @@ blood lint pkg/xz/
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.30. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="xz-Decoded"><a class="ref-name" href="#xz-Decoded">xz.Decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L61" target="_blank" rel="noopener" title="xz.Decoded on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-Decoded"><a class="ref-name" href="#xz-Decoded">xz.Decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L61" target="_blank" rel="noopener" title="xz.Decoded on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.Decoded { bytes: std.Vec<u8>, consumed: u64, unsupported_check: std.Option<u8> }
@@ -117,7 +117,7 @@ pub struct xz.Decoded { bytes: std.Vec<u8>, consumed: u64, unsupported_check: st
 
 One-shot decoded bytes plus input bytes consumed and the first unsupported check warning.
 
-<div class="ref-item" id="xz-DecodedInto"><a class="ref-name" href="#xz-DecodedInto">xz.DecodedInto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L54" target="_blank" rel="noopener" title="xz.DecodedInto on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-DecodedInto"><a class="ref-name" href="#xz-DecodedInto">xz.DecodedInto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L54" target="_blank" rel="noopener" title="xz.DecodedInto on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.DecodedInto { written: u64, consumed: u64, unsupported_check: std.Option<u8> }
@@ -126,7 +126,7 @@ pub struct xz.DecodedInto { written: u64, consumed: u64, unsupported_check: std.
 Result of decoding onto an existing output buffer: bytes written, input bytes consumed, and
 the first unsupported check ID encountered with `check_policy = .AllowUnsupported`.
 
-<div class="ref-item" id="xz-DecodeResult"><a class="ref-name" href="#xz-DecodeResult">xz.DecodeResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood#L152" target="_blank" rel="noopener" title="xz.DecodeResult on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
+<div class="ref-item" id="xz-DecodeResult"><a class="ref-name" href="#xz-DecodeResult">xz.DecodeResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood#L152" target="_blank" rel="noopener" title="xz.DecodeResult on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.DecodeResult { consumed: u64, written: u64 }
@@ -138,7 +138,7 @@ the output buffer.
 - `consumed: u64`: Bytes of input consumed by this call (end of the decoded stream).
 - `written: u64`: Bytes appended to the caller's output buffer by this call.
 
-<div class="ref-item" id="xz-EncodeOptions"><a class="ref-name" href="#xz-EncodeOptions">xz.EncodeOptions</a><a class="ref-of" href="#of-xz-EncodeOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/encode.blood#L13" target="_blank" rel="noopener" title="xz.EncodeOptions on GitHub">pkg/xz/xz/encode.blood ↗</a></div>
+<div class="ref-item" id="xz-EncodeOptions"><a class="ref-name" href="#xz-EncodeOptions">xz.EncodeOptions</a><a class="ref-of" href="#of-xz-EncodeOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/encode.blood#L13" target="_blank" rel="noopener" title="xz.EncodeOptions on GitHub">pkg/xz/xz/encode.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.EncodeOptions { check: Check }
@@ -150,7 +150,7 @@ Options for the XZ encoder.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="xz-EncodeOptions-default" data-of="xz.EncodeOptions"><a class="ref-name" href="#xz-EncodeOptions-default">xz.EncodeOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/encode.blood#L17" target="_blank" rel="noopener" title="xz.EncodeOptions.default on GitHub">pkg/xz/xz/encode.blood ↗</a></div>
+<div class="ref-item" id="xz-EncodeOptions-default" data-of="xz.EncodeOptions"><a class="ref-name" href="#xz-EncodeOptions-default">xz.EncodeOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/encode.blood#L17" target="_blank" rel="noopener" title="xz.EncodeOptions.default on GitHub">pkg/xz/xz/encode.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.EncodeOptions.default() -> EncodeOptions
@@ -158,7 +158,7 @@ pub fn xz.EncodeOptions.default() -> EncodeOptions
 
 </div>
 
-<div class="ref-item" id="xz-Lzma1Options"><a class="ref-name" href="#xz-Lzma1Options">xz.Lzma1Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood#L161" target="_blank" rel="noopener" title="xz.Lzma1Options on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
+<div class="ref-item" id="xz-Lzma1Options"><a class="ref-name" href="#xz-Lzma1Options">xz.Lzma1Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood#L161" target="_blank" rel="noopener" title="xz.Lzma1Options on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.Lzma1Options { max_out: u64, max_dict: u64, dict_size: u64, lc: u8, lp: u8, pb: u8, uncompressed_size: std.Option<u64>, single_stream: bool }
@@ -172,7 +172,7 @@ Safe limits and stream policy for raw LZMA1 decoding.
 - `uncompressed_size: std.Option<u64>`: Known uncompressed size; `.None` requires an end-of-payload marker.
 - `single_stream: bool`: If true, stop after one stream and ignore trailing input; consumed reports its end.
 
-<div class="ref-item" id="xz-Lzma2Options"><a class="ref-name" href="#xz-Lzma2Options">xz.Lzma2Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood#L180" target="_blank" rel="noopener" title="xz.Lzma2Options on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
+<div class="ref-item" id="xz-Lzma2Options"><a class="ref-name" href="#xz-Lzma2Options">xz.Lzma2Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood#L180" target="_blank" rel="noopener" title="xz.Lzma2Options on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.Lzma2Options { max_out: u64, max_dict: u64, dict_size: u64, single_stream: bool }
@@ -185,7 +185,7 @@ Safe limits and stream policy for raw LZMA2 decoding.
 - `dict_size: u64`: Dictionary size in bytes supplied externally for the raw LZMA2 stream (0 is invalid; checked after 4096-byte minimum and 16-byte rounding against max_dict).
 - `single_stream: bool`: If true, stop after the LZMA2 end marker and ignore trailing input.
 
-<div class="ref-item" id="xz-LzmaOptions"><a class="ref-name" href="#xz-LzmaOptions">xz.LzmaOptions</a><a class="ref-of" href="#of-xz-LzmaOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L46" target="_blank" rel="noopener" title="xz.LzmaOptions on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-LzmaOptions"><a class="ref-name" href="#xz-LzmaOptions">xz.LzmaOptions</a><a class="ref-of" href="#of-xz-LzmaOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L46" target="_blank" rel="noopener" title="xz.LzmaOptions on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.LzmaOptions { dict_size: u64, lc: u64, lp: u64, pb: u64, nice_len: u64, depth: std.Option<u32>, mode: LzmaMode, match_finder: MatchFinder }
@@ -206,7 +206,7 @@ Configurable LZMA1/LZMA2 encoder options; defaults are XZ Utils 5.8.4 preset 6.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="xz-LzmaOptions-validate" data-of="xz.LzmaOptions"><a class="ref-name" href="#xz-LzmaOptions-validate">xz.LzmaOptions.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L67" target="_blank" rel="noopener" title="xz.LzmaOptions.validate on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-LzmaOptions-validate" data-of="xz.LzmaOptions"><a class="ref-name" href="#xz-LzmaOptions-validate">xz.LzmaOptions.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L67" target="_blank" rel="noopener" title="xz.LzmaOptions.validate on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.LzmaOptions.validate(options: LzmaOptions) -> () fails { LzmaOptions.Error }
@@ -216,7 +216,7 @@ Validate every option field in the same ranges XZ Utils 5.8.4 enforces.
 
 </div>
 
-<div class="ref-item" id="xz-Options"><a class="ref-name" href="#xz-Options">xz.Options</a><a class="ref-of" href="#of-xz-Options">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L34" target="_blank" rel="noopener" title="xz.Options on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-Options"><a class="ref-name" href="#xz-Options">xz.Options</a><a class="ref-of" href="#of-xz-Options">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L34" target="_blank" rel="noopener" title="xz.Options on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.Options { max_out: u64, max_dict: u64, max_blocks: u64, max_memusage: std.Option<u64>, single_stream: bool, check_policy: CheckPolicy }
@@ -235,7 +235,7 @@ Hard limits and policy caps for decoding one call.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="xz-Options-default" data-of="xz.Options"><a class="ref-name" href="#xz-Options-default">xz.Options.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L49" target="_blank" rel="noopener" title="xz.Options.default on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-Options-default" data-of="xz.Options"><a class="ref-name" href="#xz-Options-default">xz.Options.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L49" target="_blank" rel="noopener" title="xz.Options.default on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Options.default() -> Options
@@ -243,7 +243,7 @@ pub fn xz.Options.default() -> Options
 
 </div>
 
-<div class="ref-item" id="xz-StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder">xz.StreamDecoder</a><a class="ref-of" href="#of-xz-StreamDecoder">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood#L58" target="_blank" rel="noopener" title="xz.StreamDecoder on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
+<div class="ref-item" id="xz-StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder">xz.StreamDecoder</a><a class="ref-of" href="#of-xz-StreamDecoder">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood#L58" target="_blank" rel="noopener" title="xz.StreamDecoder on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.StreamDecoder
@@ -259,7 +259,7 @@ length. Limits are lifetime limits for this decoder.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="xz-StreamDecoder-consumed" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-consumed">xz.StreamDecoder.consumed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood#L212" target="_blank" rel="noopener" title="xz.StreamDecoder.consumed on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
+<div class="ref-item" id="xz-StreamDecoder-consumed" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-consumed">xz.StreamDecoder.consumed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood#L212" target="_blank" rel="noopener" title="xz.StreamDecoder.consumed on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.StreamDecoder.consumed(d: StreamDecoder) -> u64
@@ -270,7 +270,7 @@ calls; for single_stream, stops at the end of the first stream). Framing and suc
 decoded compressed payloads count when committed; a failed compressed chunk counts only its
 committed framing. Stored payload bytes count as they are consumed.
 
-<div class="ref-item" id="xz-StreamDecoder-feed" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-feed">xz.StreamDecoder.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood#L933" target="_blank" rel="noopener" title="xz.StreamDecoder.feed on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
+<div class="ref-item" id="xz-StreamDecoder-feed" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-feed">xz.StreamDecoder.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood#L933" target="_blank" rel="noopener" title="xz.StreamDecoder.feed on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.StreamDecoder.feed(mut d: StreamDecoder, input: [u8], mut out: Vec<u8>) -> u64 fails { Error }
@@ -284,7 +284,7 @@ mismatching magic byte fails immediately as TrailingData, including across fragm
 A malformed complete compressed chunk or a stored LZMA2 chunk exceeding remaining declared
 block csz fails immediately (Corrupt/SizeMismatch) and restores out to its entry length.
 
-<div class="ref-item" id="xz-StreamDecoder-finish" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-finish">xz.StreamDecoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood#L973" target="_blank" rel="noopener" title="xz.StreamDecoder.finish on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
+<div class="ref-item" id="xz-StreamDecoder-finish" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-finish">xz.StreamDecoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood#L973" target="_blank" rel="noopener" title="xz.StreamDecoder.finish on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.StreamDecoder.finish(move d: StreamDecoder) -> StreamDecoder.Summary fails { Error }
@@ -299,7 +299,7 @@ needed on failure. Rejects truncated streams and misaligned trailing padding
 finishes at the first stream and ignores trailing bytes; a matching incomplete next header
 is Truncated, while a mismatching prefix fails TrailingData.
 
-<div class="ref-item" id="xz-StreamDecoder-is_finished" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-is_finished">xz.StreamDecoder.is_finished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood#L219" target="_blank" rel="noopener" title="xz.StreamDecoder.is_finished on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
+<div class="ref-item" id="xz-StreamDecoder-is_finished" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-is_finished">xz.StreamDecoder.is_finished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood#L219" target="_blank" rel="noopener" title="xz.StreamDecoder.is_finished on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.StreamDecoder.is_finished(d: StreamDecoder) -> bool
@@ -309,7 +309,7 @@ Whether a single_stream decoder has reached the end of its first stream. True on
 first stream footer is parsed; feed then returns 0 without consuming trailing bytes until
 finish consumes the decoder. Multi-stream decoders report false before finish.
 
-<div class="ref-item" id="xz-StreamDecoder-new" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-new">xz.StreamDecoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood#L197" target="_blank" rel="noopener" title="xz.StreamDecoder.new on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
+<div class="ref-item" id="xz-StreamDecoder-new" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-new">xz.StreamDecoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood#L197" target="_blank" rel="noopener" title="xz.StreamDecoder.new on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.StreamDecoder.new(options: Options = Options {}) -> StreamDecoder
@@ -320,7 +320,7 @@ limits plus single_stream and check_policy. Under `.Verify` an unsupported check
 UnsupportedCheck; `.AllowUnsupported` decodes it unverified and counts a warning;
 `.Ignore` skips payload verification and warnings.
 
-<div class="ref-item" id="xz-StreamDecoder-unsupported_warnings" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-unsupported_warnings">xz.StreamDecoder.unsupported_warnings</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood#L204" target="_blank" rel="noopener" title="xz.StreamDecoder.unsupported_warnings on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
+<div class="ref-item" id="xz-StreamDecoder-unsupported_warnings" data-of="xz.StreamDecoder"><a class="ref-name" href="#xz-StreamDecoder-unsupported_warnings">xz.StreamDecoder.unsupported_warnings</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood#L204" target="_blank" rel="noopener" title="xz.StreamDecoder.unsupported_warnings on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.StreamDecoder.unsupported_warnings(d: StreamDecoder) -> UnsupportedWarnings
@@ -332,7 +332,7 @@ recorded and `.Ignore` suppresses both fields.
 
 </div>
 
-<div class="ref-item" id="xz-StreamDecoder-Summary"><a class="ref-name" href="#xz-StreamDecoder-Summary">xz.StreamDecoder.Summary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood#L127" target="_blank" rel="noopener" title="xz.StreamDecoder.Summary on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
+<div class="ref-item" id="xz-StreamDecoder-Summary"><a class="ref-name" href="#xz-StreamDecoder-Summary">xz.StreamDecoder.Summary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood#L127" target="_blank" rel="noopener" title="xz.StreamDecoder.Summary on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.StreamDecoder.Summary { consumed: u64, unsupported_warnings: xz.UnsupportedWarnings }
@@ -341,7 +341,7 @@ pub struct xz.StreamDecoder.Summary { consumed: u64, unsupported_warnings: xz.Un
 Final decoder counters returned by `finish`: input bytes consumed across all streams and
 unsupported-check warnings observed under `CheckPolicy.AllowUnsupported`.
 
-<div class="ref-item" id="xz-Transform"><a class="ref-name" href="#xz-Transform">xz.Transform</a><a class="ref-of" href="#of-xz-Transform">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L305" target="_blank" rel="noopener" title="xz.Transform on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Transform"><a class="ref-name" href="#xz-Transform">xz.Transform</a><a class="ref-of" href="#of-xz-Transform">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L305" target="_blank" rel="noopener" title="xz.Transform on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.Transform
@@ -356,7 +356,7 @@ end-of-stream behavior. State (x86 history, Delta history/position) crosses chun
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="xz-Transform-feed" data-of="xz.Transform"><a class="ref-name" href="#xz-Transform-feed">xz.Transform.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L349" target="_blank" rel="noopener" title="xz.Transform.feed on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Transform-feed" data-of="xz.Transform"><a class="ref-name" href="#xz-Transform-feed">xz.Transform.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L349" target="_blank" rel="noopener" title="xz.Transform.feed on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Transform.feed(mut t: Transform, input: [u8], mut out: Vec<u8>) -> u64
@@ -365,7 +365,7 @@ pub fn xz.Transform.feed(mut t: Transform, input: [u8], mut out: Vec<u8>) -> u64
 Feed one input chunk, appending all newly completed filtered bytes to `out` and returning
 how many bytes were appended. Remaining bytes stay inside the transform for the next chunk.
 
-<div class="ref-item" id="xz-Transform-finish" data-of="xz.Transform"><a class="ref-name" href="#xz-Transform-finish">xz.Transform.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L381" target="_blank" rel="noopener" title="xz.Transform.finish on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Transform-finish" data-of="xz.Transform"><a class="ref-name" href="#xz-Transform-finish">xz.Transform.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L381" target="_blank" rel="noopener" title="xz.Transform.finish on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Transform.finish(move t: Transform, mut out: Vec<u8>) -> u64
@@ -374,7 +374,7 @@ pub fn xz.Transform.finish(move t: Transform, mut out: Vec<u8>) -> u64
 End the stream by appending the unprocessed tail unchanged, as liblzma does at LZMA_FINISH.
 Consumes the transform: finish is terminal and can be called once.
 
-<div class="ref-item" id="xz-Transform-new" data-of="xz.Transform"><a class="ref-name" href="#xz-Transform-new">xz.Transform.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L318" target="_blank" rel="noopener" title="xz.Transform.new on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Transform-new" data-of="xz.Transform"><a class="ref-name" href="#xz-Transform-new">xz.Transform.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L318" target="_blank" rel="noopener" title="xz.Transform.new on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Transform.new(filter: Filter, direction: Transform.Direction) -> Transform fails { Filter.Error }
@@ -382,7 +382,7 @@ pub fn xz.Transform.new(filter: Filter, direction: Transform.Direction) -> Trans
 
 Create streaming transform state for a validated Delta or BCJ filter.
 
-<div class="ref-item" id="xz-Transform-pending" data-of="xz.Transform"><a class="ref-name" href="#xz-Transform-pending">xz.Transform.pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L343" target="_blank" rel="noopener" title="xz.Transform.pending on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Transform-pending" data-of="xz.Transform"><a class="ref-name" href="#xz-Transform-pending">xz.Transform.pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L343" target="_blank" rel="noopener" title="xz.Transform.pending on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Transform.pending(t: Transform) -> u64
@@ -392,7 +392,7 @@ Bytes retained waiting for a complete instruction at the current stream boundary
 
 </div>
 
-<div class="ref-item" id="xz-UnsupportedWarnings"><a class="ref-name" href="#xz-UnsupportedWarnings">xz.UnsupportedWarnings</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood#L119" target="_blank" rel="noopener" title="xz.UnsupportedWarnings on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
+<div class="ref-item" id="xz-UnsupportedWarnings"><a class="ref-name" href="#xz-UnsupportedWarnings">xz.UnsupportedWarnings</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood#L119" target="_blank" rel="noopener" title="xz.UnsupportedWarnings on GitHub">pkg/xz/xz/stream.blood ↗</a></div>
 
 ```blood sig
 pub struct xz.UnsupportedWarnings { count: u64, first_id: std.Option<u8> }
@@ -403,7 +403,7 @@ Result of unsupported-check warnings observed by a decoder.
 
 ## Enums
 
-<div class="ref-item" id="xz-Bcj"><a class="ref-name" href="#xz-Bcj">xz.Bcj</a><a class="ref-of" href="#of-xz-Bcj">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L26" target="_blank" rel="noopener" title="xz.Bcj on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Bcj"><a class="ref-name" href="#xz-Bcj">xz.Bcj</a><a class="ref-of" href="#of-xz-Bcj">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L26" target="_blank" rel="noopener" title="xz.Bcj on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.Bcj { X86, PowerPc, Ia64, Arm, ArmThumb, Sparc, Arm64, RiscV }
@@ -415,7 +415,7 @@ Branch/Call/Jump filter architectures (XZ BCJ filter set).
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="xz-Bcj-id" data-of="xz.Bcj"><a class="ref-name" href="#xz-Bcj-id">xz.Bcj.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L38" target="_blank" rel="noopener" title="xz.Bcj.id on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Bcj-id" data-of="xz.Bcj"><a class="ref-name" href="#xz-Bcj-id">xz.Bcj.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L38" target="_blank" rel="noopener" title="xz.Bcj.id on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Bcj.id(kind: Bcj) -> u64
@@ -425,7 +425,7 @@ XZ filter ID of a BCJ architecture.
 
 </div>
 
-<div class="ref-item" id="xz-Check"><a class="ref-name" href="#xz-Check">xz.Check</a><a class="ref-of" href="#of-xz-Check">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L18" target="_blank" rel="noopener" title="xz.Check on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-Check"><a class="ref-name" href="#xz-Check">xz.Check</a><a class="ref-of" href="#of-xz-Check">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L18" target="_blank" rel="noopener" title="xz.Check on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.Check { None, Crc32, Crc64, Sha256 }
@@ -437,13 +437,13 @@ XZ integrity check type selected by the stream flags.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="xz-Check-id" data-of="xz.Check"><a class="ref-name" href="#xz-Check-id">xz.Check.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L34" target="_blank" rel="noopener" title="xz.Check.id on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-Check-id" data-of="xz.Check"><a class="ref-name" href="#xz-Check-id">xz.Check.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L34" target="_blank" rel="noopener" title="xz.Check.id on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Check.id(check: Check) -> u8
 ```
 
-<div class="ref-item" id="xz-Check-name_for_id" data-of="xz.Check"><a class="ref-name" href="#xz-Check-name_for_id">xz.Check.name_for_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L45" target="_blank" rel="noopener" title="xz.Check.name_for_id on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-Check-name_for_id" data-of="xz.Check"><a class="ref-name" href="#xz-Check-name_for_id">xz.Check.name_for_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L45" target="_blank" rel="noopener" title="xz.Check.name_for_id on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Check.name_for_id(id: u8) -> Option<str>
@@ -452,13 +452,13 @@ pub fn xz.Check.name_for_id(id: u8) -> Option<str>
 XZ Utils display name for a 4-bit Check ID (including reserved Unknown-N ids), or `.None`
 when `id > 15`.
 
-<div class="ref-item" id="xz-Check-size" data-of="xz.Check"><a class="ref-name" href="#xz-Check-size">xz.Check.size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L25" target="_blank" rel="noopener" title="xz.Check.size on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-Check-size" data-of="xz.Check"><a class="ref-name" href="#xz-Check-size">xz.Check.size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L25" target="_blank" rel="noopener" title="xz.Check.size on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Check.size(check: Check) -> u64
 ```
 
-<div class="ref-item" id="xz-Check-size_for_id" data-of="xz.Check"><a class="ref-name" href="#xz-Check-size_for_id">xz.Check.size_for_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L66" target="_blank" rel="noopener" title="xz.Check.size_for_id on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-Check-size_for_id" data-of="xz.Check"><a class="ref-name" href="#xz-Check-size_for_id">xz.Check.size_for_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L66" target="_blank" rel="noopener" title="xz.Check.size_for_id on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Check.size_for_id(id: u8) -> Option<u64>
@@ -468,7 +468,7 @@ XZ Check field size in bytes for a 4-bit Check ID, or `.None` when `id > 15`.
 
 </div>
 
-<div class="ref-item" id="xz-CheckPolicy"><a class="ref-name" href="#xz-CheckPolicy">xz.CheckPolicy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L20" target="_blank" rel="noopener" title="xz.CheckPolicy on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-CheckPolicy"><a class="ref-name" href="#xz-CheckPolicy">xz.CheckPolicy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L20" target="_blank" rel="noopener" title="xz.CheckPolicy on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.CheckPolicy { Verify, AllowUnsupported, Ignore }
@@ -480,7 +480,7 @@ How decoding treats block integrity checks.
 - `AllowUnsupported`: Verify supported checks; decode unsupported check IDs unverified and report the first ID in `unsupported_check` instead of failing.
 - `Ignore`: Skip payload check verification for supported and unsupported check IDs, like `xz --ignore-check`; stream header, block-header, index, and footer checks still apply and no unsupported-check warning is reported.
 
-<div class="ref-item" id="xz-Error"><a class="ref-name" href="#xz-Error">xz.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L93" target="_blank" rel="noopener" title="xz.Error on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-Error"><a class="ref-name" href="#xz-Error">xz.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L93" target="_blank" rel="noopener" title="xz.Error on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.Error { Truncated, BadMagic, BadFooterMagic, UnsupportedCheck, UnsupportedFilter, HeaderChecksumMismatch, BlockHeaderChecksumMismatch, IndexChecksumMismatch, FooterChecksumMismatch, Malformed, Corrupt, DictionaryTooLarge, OutputTooLarge, TooManyBlocks, SizeMismatch, IndexMismatch, FooterMismatch, ChecksumMismatch, TrailingData }
@@ -490,7 +490,7 @@ Why an XZ stream was refused.
 
 - `UnsupportedFilter`: Unsupported filters, coding options, format versions, or reserved flags/padding.
 
-<div class="ref-item" id="xz-Filter"><a class="ref-name" href="#xz-Filter">xz.Filter</a><a class="ref-of" href="#of-xz-Filter">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L114" target="_blank" rel="noopener" title="xz.Filter on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter"><a class="ref-name" href="#xz-Filter">xz.Filter</a><a class="ref-of" href="#of-xz-Filter">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L114" target="_blank" rel="noopener" title="xz.Filter on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.Filter { Delta { distance: u32 }, Bcj { kind: Bcj, start_offset: u32 }, Lzma2 { prop: u8 } }
@@ -503,7 +503,7 @@ transforms; LZMA2 is the final codec boundary and has no built-in transform here
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="xz-Filter-bcj" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-bcj">xz.Filter.bcj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L127" target="_blank" rel="noopener" title="xz.Filter.bcj on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-bcj" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-bcj">xz.Filter.bcj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L127" target="_blank" rel="noopener" title="xz.Filter.bcj on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.bcj(kind: Bcj, start_offset: u32) -> Filter fails { Filter.Error }
@@ -511,7 +511,7 @@ pub fn xz.Filter.bcj(kind: Bcj, start_offset: u32) -> Filter fails { Filter.Erro
 
 Construct a BCJ filter; start offset must be a multiple of the architecture's alignment.
 
-<div class="ref-item" id="xz-Filter-can_be_last" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-can_be_last">xz.Filter.can_be_last</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L192" target="_blank" rel="noopener" title="xz.Filter.can_be_last on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-can_be_last" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-can_be_last">xz.Filter.can_be_last</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L192" target="_blank" rel="noopener" title="xz.Filter.can_be_last on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.can_be_last(filter: Filter) -> bool
@@ -519,7 +519,7 @@ pub fn xz.Filter.can_be_last(filter: Filter) -> bool
 
 Whether a filter may be the last (size-changing) filter in an XZ chain.
 
-<div class="ref-item" id="xz-Filter-can_be_non_last" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-can_be_non_last">xz.Filter.can_be_non_last</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L197" target="_blank" rel="noopener" title="xz.Filter.can_be_non_last on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-can_be_non_last" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-can_be_non_last">xz.Filter.can_be_non_last</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L197" target="_blank" rel="noopener" title="xz.Filter.can_be_non_last on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.can_be_non_last(filter: Filter) -> bool
@@ -527,7 +527,7 @@ pub fn xz.Filter.can_be_non_last(filter: Filter) -> bool
 
 Whether a filter may appear before the final filter in an XZ chain.
 
-<div class="ref-item" id="xz-Filter-changes_size" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-changes_size">xz.Filter.changes_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L184" target="_blank" rel="noopener" title="xz.Filter.changes_size on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-changes_size" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-changes_size">xz.Filter.changes_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L184" target="_blank" rel="noopener" title="xz.Filter.changes_size on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.changes_size(filter: Filter) -> bool
@@ -535,7 +535,7 @@ pub fn xz.Filter.changes_size(filter: Filter) -> bool
 
 Whether a filter changes data size (only LZMA2 among XZ filters here).
 
-<div class="ref-item" id="xz-Filter-delta" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-delta">xz.Filter.delta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L121" target="_blank" rel="noopener" title="xz.Filter.delta on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-delta" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-delta">xz.Filter.delta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L121" target="_blank" rel="noopener" title="xz.Filter.delta on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.delta(distance: u32) -> Filter fails { Filter.Error }
@@ -543,7 +543,7 @@ pub fn xz.Filter.delta(distance: u32) -> Filter fails { Filter.Error }
 
 Construct a Delta filter with distance 1..=256.
 
-<div class="ref-item" id="xz-Filter-forward" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-forward">xz.Filter.forward</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L392" target="_blank" rel="noopener" title="xz.Filter.forward on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-forward" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-forward">xz.Filter.forward</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L392" target="_blank" rel="noopener" title="xz.Filter.forward on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.forward(filter: Filter, input: [u8]) -> Vec<u8> fails { Filter.Error }
@@ -551,7 +551,7 @@ pub fn xz.Filter.forward(filter: Filter, input: [u8]) -> Vec<u8> fails { Filter.
 
 Forward-transform a whole buffer with one Delta/BCJ filter (LZMA2 has no transform here).
 
-<div class="ref-item" id="xz-Filter-id" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-id">xz.Filter.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L156" target="_blank" rel="noopener" title="xz.Filter.id on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-id" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-id">xz.Filter.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L156" target="_blank" rel="noopener" title="xz.Filter.id on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.id(filter: Filter) -> u64
@@ -559,7 +559,7 @@ pub fn xz.Filter.id(filter: Filter) -> u64
 
 XZ filter ID of a filter (a VLI value in block headers).
 
-<div class="ref-item" id="xz-Filter-lzma2" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-lzma2">xz.Filter.lzma2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L134" target="_blank" rel="noopener" title="xz.Filter.lzma2 on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-lzma2" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-lzma2">xz.Filter.lzma2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L134" target="_blank" rel="noopener" title="xz.Filter.lzma2 on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.lzma2(prop: u8) -> Filter fails { Filter.Error }
@@ -567,7 +567,7 @@ pub fn xz.Filter.lzma2(prop: u8) -> Filter fails { Filter.Error }
 
 Construct an LZMA2 filter with its one-byte dictionary property.
 
-<div class="ref-item" id="xz-Filter-reverse" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-reverse">xz.Filter.reverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L397" target="_blank" rel="noopener" title="xz.Filter.reverse on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-reverse" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-reverse">xz.Filter.reverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L397" target="_blank" rel="noopener" title="xz.Filter.reverse on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.reverse(filter: Filter, input: [u8]) -> Vec<u8> fails { Filter.Error }
@@ -575,7 +575,7 @@ pub fn xz.Filter.reverse(filter: Filter, input: [u8]) -> Vec<u8> fails { Filter.
 
 Reverse-transform a whole buffer with one Delta/BCJ filter, inverting `Filter.forward`.
 
-<div class="ref-item" id="xz-Filter-validate" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-validate">xz.Filter.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L140" target="_blank" rel="noopener" title="xz.Filter.validate on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-validate" data-of="xz.Filter"><a class="ref-name" href="#xz-Filter-validate">xz.Filter.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L140" target="_blank" rel="noopener" title="xz.Filter.validate on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.Filter.validate(filter: Filter) -> () fails { Filter.Error }
@@ -585,7 +585,7 @@ Validate a filter's options (also catches directly constructed invalid enum valu
 
 </div>
 
-<div class="ref-item" id="xz-Filter-Error"><a class="ref-name" href="#xz-Filter-Error">xz.Filter.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L80" target="_blank" rel="noopener" title="xz.Filter.Error on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Filter-Error"><a class="ref-name" href="#xz-Filter-Error">xz.Filter.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L80" target="_blank" rel="noopener" title="xz.Filter.Error on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.Filter.Error { UnknownFilter, InvalidProps, InvalidDistance, MisalignedStart, NoTransform, EmptyChain, TooManyFilters, FilterCannotBeLast, FilterCannotBeNonLast, TooManySizeChanging }
@@ -593,7 +593,7 @@ pub enum xz.Filter.Error { UnknownFilter, InvalidProps, InvalidDistance, Misalig
 
 Why a filter, its properties, or a filter chain was refused.
 
-<div class="ref-item" id="xz-LzmaMode"><a class="ref-name" href="#xz-LzmaMode">xz.LzmaMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L15" target="_blank" rel="noopener" title="xz.LzmaMode on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-LzmaMode"><a class="ref-name" href="#xz-LzmaMode">xz.LzmaMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L15" target="_blank" rel="noopener" title="xz.LzmaMode on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.LzmaMode { Fast, Normal }
@@ -601,7 +601,7 @@ pub enum xz.LzmaMode { Fast, Normal }
 
 LZMA compression mode.
 
-<div class="ref-item" id="xz-LzmaOptions-Error"><a class="ref-name" href="#xz-LzmaOptions-Error">xz.LzmaOptions.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L32" target="_blank" rel="noopener" title="xz.LzmaOptions.Error on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-LzmaOptions-Error"><a class="ref-name" href="#xz-LzmaOptions-Error">xz.LzmaOptions.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L32" target="_blank" rel="noopener" title="xz.LzmaOptions.Error on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.LzmaOptions.Error { InvalidPreset, InvalidDictionary, InvalidLc, InvalidLp, InvalidPb, InvalidLcLpSum, InvalidNiceLen, InvalidDepth, InputTooLarge }
@@ -609,7 +609,7 @@ pub enum xz.LzmaOptions.Error { InvalidPreset, InvalidDictionary, InvalidLc, Inv
 
 Why configurable LZMA options, a preset, or a raw encode input was refused.
 
-<div class="ref-item" id="xz-MatchFinder"><a class="ref-name" href="#xz-MatchFinder">xz.MatchFinder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L22" target="_blank" rel="noopener" title="xz.MatchFinder on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-MatchFinder"><a class="ref-name" href="#xz-MatchFinder">xz.MatchFinder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L22" target="_blank" rel="noopener" title="xz.MatchFinder on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.MatchFinder { Hc3, Hc4, Bt2, Bt3, Bt4 }
@@ -617,7 +617,7 @@ pub enum xz.MatchFinder { Hc3, Hc4, Bt2, Bt3, Bt4 }
 
 LZMA match finder kind.
 
-<div class="ref-item" id="xz-PresetMode"><a class="ref-name" href="#xz-PresetMode">xz.PresetMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L8" target="_blank" rel="noopener" title="xz.PresetMode on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-PresetMode"><a class="ref-name" href="#xz-PresetMode">xz.PresetMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L8" target="_blank" rel="noopener" title="xz.PresetMode on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.PresetMode { Normal, Extreme }
@@ -625,7 +625,7 @@ pub enum xz.PresetMode { Normal, Extreme }
 
 LZMA preset mode: normal or extreme.
 
-<div class="ref-item" id="xz-Transform-Direction"><a class="ref-name" href="#xz-Transform-Direction">xz.Transform.Direction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L296" target="_blank" rel="noopener" title="xz.Transform.Direction on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-Transform-Direction"><a class="ref-name" href="#xz-Transform-Direction">xz.Transform.Direction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L296" target="_blank" rel="noopener" title="xz.Transform.Direction on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub enum xz.Transform.Direction { Forward, Reverse }
@@ -636,7 +636,7 @@ Transform direction: forward encodes relative addresses/deltas, reverse decodes 
 
 ## Functions
 
-<div class="ref-item" id="xz-compress"><a class="ref-name" href="#xz-compress">xz.compress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/encode.blood#L20" target="_blank" rel="noopener" title="xz.compress on GitHub">pkg/xz/xz/encode.blood ↗</a></div>
+<div class="ref-item" id="xz-compress"><a class="ref-name" href="#xz-compress">xz.compress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/encode.blood#L20" target="_blank" rel="noopener" title="xz.compress on GitHub">pkg/xz/xz/encode.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.compress(input: [u8]) -> Vec<u8>
@@ -644,7 +644,7 @@ pub fn xz.compress(input: [u8]) -> Vec<u8>
 
 Encode `input` as an XZ stream with the default CRC64 check.
 
-<div class="ref-item" id="xz-compress_with"><a class="ref-name" href="#xz-compress_with">xz.compress_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/encode.blood#L26" target="_blank" rel="noopener" title="xz.compress_with on GitHub">pkg/xz/xz/encode.blood ↗</a></div>
+<div class="ref-item" id="xz-compress_with"><a class="ref-name" href="#xz-compress_with">xz.compress_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/encode.blood#L26" target="_blank" rel="noopener" title="xz.compress_with on GitHub">pkg/xz/xz/encode.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.compress_with(input: [u8], options: EncodeOptions) -> Vec<u8>
@@ -653,13 +653,13 @@ pub fn xz.compress_with(input: [u8], options: EncodeOptions) -> Vec<u8>
 Encode `input` as an XZ stream with LZMA2 chunks and the selected integrity check; falls back
 to stored chunks when the compressed candidate is not smaller.
 
-<div class="ref-item" id="xz-crc32"><a class="ref-name" href="#xz-crc32">xz.crc32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L317" target="_blank" rel="noopener" title="xz.crc32 on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-crc32"><a class="ref-name" href="#xz-crc32">xz.crc32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L317" target="_blank" rel="noopener" title="xz.crc32 on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.crc32(data: [u8]) -> u32
 ```
 
-<div class="ref-item" id="xz-crc64"><a class="ref-name" href="#xz-crc64">xz.crc64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L313" target="_blank" rel="noopener" title="xz.crc64 on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-crc64"><a class="ref-name" href="#xz-crc64">xz.crc64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L313" target="_blank" rel="noopener" title="xz.crc64 on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.crc64(data: [u8]) -> u64
@@ -667,7 +667,7 @@ pub fn xz.crc64(data: [u8]) -> u64
 
 CRC-64/XZ of `data`.
 
-<div class="ref-item" id="xz-crc64_from"><a class="ref-name" href="#xz-crc64_from">xz.crc64_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L299" target="_blank" rel="noopener" title="xz.crc64_from on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-crc64_from"><a class="ref-name" href="#xz-crc64_from">xz.crc64_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L299" target="_blank" rel="noopener" title="xz.crc64_from on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.crc64_from(crc: u64, data: [u8]) -> u64
@@ -675,7 +675,7 @@ pub fn xz.crc64_from(crc: u64, data: [u8]) -> u64
 
 Continues a finalized CRC-64/XZ over `data` from `crc` (`crc64(d) == crc64_from(0u64, d)`).
 
-<div class="ref-item" id="xz-decode_lzma1_raw"><a class="ref-name" href="#xz-decode_lzma1_raw">xz.decode_lzma1_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood#L1052" target="_blank" rel="noopener" title="xz.decode_lzma1_raw on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
+<div class="ref-item" id="xz-decode_lzma1_raw"><a class="ref-name" href="#xz-decode_lzma1_raw">xz.decode_lzma1_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood#L1052" target="_blank" rel="noopener" title="xz.decode_lzma1_raw on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.decode_lzma1_raw(input: [u8], options: Lzma1Options = Lzma1Options {}) -> Vec<u8> fails { Error }
@@ -683,7 +683,7 @@ pub fn xz.decode_lzma1_raw(input: [u8], options: Lzma1Options = Lzma1Options {})
 
 Decodes one raw LZMA1 stream into a fresh Vec.
 
-<div class="ref-item" id="xz-decode_lzma1_raw_into"><a class="ref-name" href="#xz-decode_lzma1_raw_into">xz.decode_lzma1_raw_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood#L1037" target="_blank" rel="noopener" title="xz.decode_lzma1_raw_into on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
+<div class="ref-item" id="xz-decode_lzma1_raw_into"><a class="ref-name" href="#xz-decode_lzma1_raw_into">xz.decode_lzma1_raw_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood#L1037" target="_blank" rel="noopener" title="xz.decode_lzma1_raw_into on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.decode_lzma1_raw_into(input: [u8], mut out: Vec<u8>, options: Lzma1Options = Lzma1Options {}) -> DecodeResult fails { Error }
@@ -694,7 +694,7 @@ is restored to its prior contents. Options supply properties, dictionary size, o
 known uncompressed size, safe limits, and single-stream/trailing policy. The dictionary
 cap is checked after liblzma's 4096-byte minimum and 16-byte rounding.
 
-<div class="ref-item" id="xz-decode_lzma2_raw"><a class="ref-name" href="#xz-decode_lzma2_raw">xz.decode_lzma2_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood#L1073" target="_blank" rel="noopener" title="xz.decode_lzma2_raw on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
+<div class="ref-item" id="xz-decode_lzma2_raw"><a class="ref-name" href="#xz-decode_lzma2_raw">xz.decode_lzma2_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood#L1073" target="_blank" rel="noopener" title="xz.decode_lzma2_raw on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.decode_lzma2_raw(input: [u8], options: Lzma2Options = Lzma2Options {}) -> Vec<u8> fails { Error }
@@ -702,7 +702,7 @@ pub fn xz.decode_lzma2_raw(input: [u8], options: Lzma2Options = Lzma2Options {})
 
 Decodes one raw LZMA2 stream into a fresh Vec.
 
-<div class="ref-item" id="xz-decode_lzma2_raw_into"><a class="ref-name" href="#xz-decode_lzma2_raw_into">xz.decode_lzma2_raw_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood#L1061" target="_blank" rel="noopener" title="xz.decode_lzma2_raw_into on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
+<div class="ref-item" id="xz-decode_lzma2_raw_into"><a class="ref-name" href="#xz-decode_lzma2_raw_into">xz.decode_lzma2_raw_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood#L1061" target="_blank" rel="noopener" title="xz.decode_lzma2_raw_into on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.decode_lzma2_raw_into(input: [u8], mut out: Vec<u8>, options: Lzma2Options = Lzma2Options {}) -> DecodeResult fails { Error }
@@ -712,7 +712,7 @@ Decodes one raw LZMA2 stream onto the end of out. Options supply the external di
 size, safe limits, and single-stream/trailing policy. On failure out is restored. The
 dictionary cap is checked after liblzma's 4096-byte minimum and 16-byte rounding.
 
-<div class="ref-item" id="xz-decompress"><a class="ref-name" href="#xz-decompress">xz.decompress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L166" target="_blank" rel="noopener" title="xz.decompress on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-decompress"><a class="ref-name" href="#xz-decompress">xz.decompress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L166" target="_blank" rel="noopener" title="xz.decompress on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.decompress(input: [u8], max_out: u64) -> Vec<u8> fails { Error }
@@ -721,7 +721,7 @@ pub fn xz.decompress(input: [u8], max_out: u64) -> Vec<u8> fails { Error }
 Decode one XZ stream (or concatenated XZ streams) with a hard `max_out` byte cap.
 `max_out` bounds only the bytes appended by this call (`0` admits only empty output).
 
-<div class="ref-item" id="xz-decompress_consumed"><a class="ref-name" href="#xz-decompress_consumed">xz.decompress_consumed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L190" target="_blank" rel="noopener" title="xz.decompress_consumed on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-decompress_consumed"><a class="ref-name" href="#xz-decompress_consumed">xz.decompress_consumed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L190" target="_blank" rel="noopener" title="xz.decompress_consumed on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.decompress_consumed(input: [u8], options: Options = Options {}) -> Decoded fails { Error }
@@ -730,7 +730,7 @@ pub fn xz.decompress_consumed(input: [u8], options: Options = Options {}) -> Dec
 Decode one XZ stream (or concatenated streams) with defaulted options, reporting consumed
 input bytes and unsupported-check warning.
 
-<div class="ref-item" id="xz-decompress_consumed_into"><a class="ref-name" href="#xz-decompress_consumed_into">xz.decompress_consumed_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L199" target="_blank" rel="noopener" title="xz.decompress_consumed_into on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-decompress_consumed_into"><a class="ref-name" href="#xz-decompress_consumed_into">xz.decompress_consumed_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L199" target="_blank" rel="noopener" title="xz.decompress_consumed_into on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.decompress_consumed_into(input: [u8], mut out: Vec<u8>, options: Options = Options {}) -> DecodedInto fails { Error }
@@ -740,7 +740,7 @@ Decode onto the end of `out`, returning written/consumed counts and any unsuppor
 warning. On failure `out` is restored to its prior contents. `unsupported_check` is the first
 stream check ID that `check_policy = .AllowUnsupported` cannot verify.
 
-<div class="ref-item" id="xz-decompress_into"><a class="ref-name" href="#xz-decompress_into">xz.decompress_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L183" target="_blank" rel="noopener" title="xz.decompress_into on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-decompress_into"><a class="ref-name" href="#xz-decompress_into">xz.decompress_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L183" target="_blank" rel="noopener" title="xz.decompress_into on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.decompress_into(input: [u8], options: Options, mut out: Vec<u8>) -> u64 fails { Error }
@@ -751,7 +751,7 @@ Unsupported check IDs fail with `UnsupportedCheck` unless `options.check_policy`
 `.AllowUnsupported` or `.Ignore`.
 On failure `out` is restored to its prior contents.
 
-<div class="ref-item" id="xz-decompress_with"><a class="ref-name" href="#xz-decompress_with">xz.decompress_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood#L173" target="_blank" rel="noopener" title="xz.decompress_with on GitHub">pkg/xz/xz.blood ↗</a></div>
+<div class="ref-item" id="xz-decompress_with"><a class="ref-name" href="#xz-decompress_with">xz.decompress_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood#L173" target="_blank" rel="noopener" title="xz.decompress_with on GitHub">pkg/xz/xz.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.decompress_with(input: [u8], options: Options) -> Vec<u8> fails { Error }
@@ -761,7 +761,7 @@ Decode one XZ stream (or concatenated streams) with explicit limits and policies
 Unsupported check IDs fail with `UnsupportedCheck` unless `options.check_policy` is
 `.AllowUnsupported` or `.Ignore`; use `decompress_consumed` for consumed counts and warnings.
 
-<div class="ref-item" id="xz-encode_lzma_alone"><a class="ref-name" href="#xz-encode_lzma_alone">xz.encode_lzma_alone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L161" target="_blank" rel="noopener" title="xz.encode_lzma_alone on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-encode_lzma_alone"><a class="ref-name" href="#xz-encode_lzma_alone">xz.encode_lzma_alone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L161" target="_blank" rel="noopener" title="xz.encode_lzma_alone on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.encode_lzma_alone(input: [u8], options: LzmaOptions = LzmaOptions {}) -> Vec<u8> fails { LzmaOptions.Error }
@@ -769,7 +769,7 @@ pub fn xz.encode_lzma_alone(input: [u8], options: LzmaOptions = LzmaOptions {}) 
 
 Encode an LZMA_Alone (.lzma) stream with unknown uncompressed size and end marker.
 
-<div class="ref-item" id="xz-encode_lzma1_raw"><a class="ref-name" href="#xz-encode_lzma1_raw">xz.encode_lzma1_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L152" target="_blank" rel="noopener" title="xz.encode_lzma1_raw on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-encode_lzma1_raw"><a class="ref-name" href="#xz-encode_lzma1_raw">xz.encode_lzma1_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L152" target="_blank" rel="noopener" title="xz.encode_lzma1_raw on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.encode_lzma1_raw(input: [u8], options: LzmaOptions = LzmaOptions {}) -> Vec<u8> fails { LzmaOptions.Error }
@@ -777,7 +777,7 @@ pub fn xz.encode_lzma1_raw(input: [u8], options: LzmaOptions = LzmaOptions {}) -
 
 Encode a raw LZMA1 stream with the end-of-payload marker.
 
-<div class="ref-item" id="xz-encode_lzma2_raw"><a class="ref-name" href="#xz-encode_lzma2_raw">xz.encode_lzma2_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L143" target="_blank" rel="noopener" title="xz.encode_lzma2_raw on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-encode_lzma2_raw"><a class="ref-name" href="#xz-encode_lzma2_raw">xz.encode_lzma2_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L143" target="_blank" rel="noopener" title="xz.encode_lzma2_raw on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.encode_lzma2_raw(input: [u8], options: LzmaOptions = LzmaOptions {}) -> Vec<u8> fails { LzmaOptions.Error }
@@ -785,7 +785,7 @@ pub fn xz.encode_lzma2_raw(input: [u8], options: LzmaOptions = LzmaOptions {}) -
 
 Encode a raw LZMA2 stream (chunk stream ending with the 0x00 end marker).
 
-<div class="ref-item" id="xz-lzma2_dict_prop"><a class="ref-name" href="#xz-lzma2_dict_prop">xz.lzma2_dict_prop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood#L72" target="_blank" rel="noopener" title="xz.lzma2_dict_prop on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
+<div class="ref-item" id="xz-lzma2_dict_prop"><a class="ref-name" href="#xz-lzma2_dict_prop">xz.lzma2_dict_prop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood#L72" target="_blank" rel="noopener" title="xz.lzma2_dict_prop on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.lzma2_dict_prop(dict_size: u64) -> u8 fails { Error }
@@ -793,7 +793,7 @@ pub fn xz.lzma2_dict_prop(dict_size: u64) -> u8 fails { Error }
 
 Dictionary property byte for a supported dictionary size (power-of-two/1.5x form).
 
-<div class="ref-item" id="xz-lzma2_dict_size"><a class="ref-name" href="#xz-lzma2_dict_size">xz.lzma2_dict_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood#L55" target="_blank" rel="noopener" title="xz.lzma2_dict_size on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
+<div class="ref-item" id="xz-lzma2_dict_size"><a class="ref-name" href="#xz-lzma2_dict_size">xz.lzma2_dict_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood#L55" target="_blank" rel="noopener" title="xz.lzma2_dict_size on GitHub">pkg/xz/xz/lzma2.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.lzma2_dict_size(prop: u8) -> u64 fails { Error }
@@ -801,7 +801,7 @@ pub fn xz.lzma2_dict_size(prop: u8) -> u64 fails { Error }
 
 Decoded dictionary size from the one-byte LZMA2 filter property.
 
-<div class="ref-item" id="xz-preset"><a class="ref-name" href="#xz-preset">xz.preset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood#L81" target="_blank" rel="noopener" title="xz.preset on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
+<div class="ref-item" id="xz-preset"><a class="ref-name" href="#xz-preset">xz.preset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood#L81" target="_blank" rel="noopener" title="xz.preset on GitHub">pkg/xz/xz/preset.blood ↗</a></div>
 
 ```blood sig
 pub fn xz.preset(level: u64, mode: PresetMode = .Normal) -> LzmaOptions fails { LzmaOptions.Error }
@@ -812,7 +812,7 @@ XZ Utils 5.8.4 preset table: level 0..9, with .Extreme selecting extreme presets
 
 ## Constants
 
-<div class="ref-item" id="xz-DEFAULT_MAX_BLOCKS"><a class="ref-name" href="#xz-DEFAULT_MAX_BLOCKS">xz.DEFAULT_MAX_BLOCKS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L14" target="_blank" rel="noopener" title="xz.DEFAULT_MAX_BLOCKS on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-DEFAULT_MAX_BLOCKS"><a class="ref-name" href="#xz-DEFAULT_MAX_BLOCKS">xz.DEFAULT_MAX_BLOCKS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L14" target="_blank" rel="noopener" title="xz.DEFAULT_MAX_BLOCKS on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub const xz.DEFAULT_MAX_BLOCKS: u64
@@ -820,7 +820,7 @@ pub const xz.DEFAULT_MAX_BLOCKS: u64
 
 Default hard cap on the number of blocks in one call.
 
-<div class="ref-item" id="xz-DEFAULT_MAX_DICT"><a class="ref-name" href="#xz-DEFAULT_MAX_DICT">xz.DEFAULT_MAX_DICT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L11" target="_blank" rel="noopener" title="xz.DEFAULT_MAX_DICT on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-DEFAULT_MAX_DICT"><a class="ref-name" href="#xz-DEFAULT_MAX_DICT">xz.DEFAULT_MAX_DICT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L11" target="_blank" rel="noopener" title="xz.DEFAULT_MAX_DICT on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub const xz.DEFAULT_MAX_DICT: u64
@@ -828,7 +828,7 @@ pub const xz.DEFAULT_MAX_DICT: u64
 
 Default hard cap on an XZ LZMA2 dictionary size (64 MiB; `xz -9` uses 64 MiB, default 8 MiB).
 
-<div class="ref-item" id="xz-DEFAULT_MAX_OUT"><a class="ref-name" href="#xz-DEFAULT_MAX_OUT">xz.DEFAULT_MAX_OUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood#L8" target="_blank" rel="noopener" title="xz.DEFAULT_MAX_OUT on GitHub">pkg/xz/xz/check.blood ↗</a></div>
+<div class="ref-item" id="xz-DEFAULT_MAX_OUT"><a class="ref-name" href="#xz-DEFAULT_MAX_OUT">xz.DEFAULT_MAX_OUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood#L8" target="_blank" rel="noopener" title="xz.DEFAULT_MAX_OUT on GitHub">pkg/xz/xz/check.blood ↗</a></div>
 
 ```blood sig
 pub const xz.DEFAULT_MAX_OUT: u64
@@ -836,7 +836,7 @@ pub const xz.DEFAULT_MAX_OUT: u64
 
 Default hard cap on decoded bytes (64 MiB), matching `std.compress` and `pkg/brotli`.
 
-<div class="ref-item" id="xz-FILTER_DELTA"><a class="ref-name" href="#xz-FILTER_DELTA">xz.FILTER_DELTA</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L6" target="_blank" rel="noopener" title="xz.FILTER_DELTA on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-FILTER_DELTA"><a class="ref-name" href="#xz-FILTER_DELTA">xz.FILTER_DELTA</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L6" target="_blank" rel="noopener" title="xz.FILTER_DELTA on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub const xz.FILTER_DELTA: u64
@@ -844,13 +844,13 @@ pub const xz.FILTER_DELTA: u64
 
 XZ filter IDs (XZ File Format, section 5.3).
 
-<div class="ref-item" id="xz-FILTER_LZMA2"><a class="ref-name" href="#xz-FILTER_LZMA2">xz.FILTER_LZMA2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L15" target="_blank" rel="noopener" title="xz.FILTER_LZMA2 on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-FILTER_LZMA2"><a class="ref-name" href="#xz-FILTER_LZMA2">xz.FILTER_LZMA2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L15" target="_blank" rel="noopener" title="xz.FILTER_LZMA2 on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub const xz.FILTER_LZMA2: u64
 ```
 
-<div class="ref-item" id="xz-MAX_FILTERS"><a class="ref-name" href="#xz-MAX_FILTERS">xz.MAX_FILTERS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood#L18" target="_blank" rel="noopener" title="xz.MAX_FILTERS on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
+<div class="ref-item" id="xz-MAX_FILTERS"><a class="ref-name" href="#xz-MAX_FILTERS">xz.MAX_FILTERS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood#L18" target="_blank" rel="noopener" title="xz.MAX_FILTERS on GitHub">pkg/xz/xz/filters.blood ↗</a></div>
 
 ```blood sig
 pub const xz.MAX_FILTERS: u64
@@ -868,10 +868,10 @@ Maximum filters in one XZ filter chain.
 
 | File | Items |
 |---|---|
-| [pkg/xz/xz.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz.blood) | 10 |
-| [pkg/xz/xz/check.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/check.blood) | 12 |
-| [pkg/xz/xz/encode.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/encode.blood) | 4 |
-| [pkg/xz/xz/filters.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/filters.blood) | 23 |
-| [pkg/xz/xz/lzma2.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/lzma2.blood) | 9 |
-| [pkg/xz/xz/preset.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/preset.blood) | 10 |
-| [pkg/xz/xz/stream.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/xz/xz/stream.blood) | 9 |
+| [pkg/xz/xz.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz.blood) | 10 |
+| [pkg/xz/xz/check.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/check.blood) | 12 |
+| [pkg/xz/xz/encode.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/encode.blood) | 4 |
+| [pkg/xz/xz/filters.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/filters.blood) | 23 |
+| [pkg/xz/xz/lzma2.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/lzma2.blood) | 9 |
+| [pkg/xz/xz/preset.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/preset.blood) | 10 |
+| [pkg/xz/xz/stream.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/xz/xz/stream.blood) | 9 |

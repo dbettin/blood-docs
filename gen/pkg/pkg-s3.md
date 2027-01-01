@@ -7,7 +7,7 @@ description: Early. AWS SigV4 request signing. 11 public items.
 blood pkg add s3.sigv4
 ```
 
-This page has the README from [pkg/s3](https://github.com/anomalyco/blood/tree/v0.0.29/pkg/s3) at v0.0.29, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/s3](https://github.com/anomalyco/blood/tree/v0.0.30/pkg/s3) at v0.0.30, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 > [!WARNING]
 > **The Blood `pkg/s3/sigv4` package is early pre-alpha and unaudited. Do not use it in production.** APIs will change.
@@ -72,13 +72,13 @@ let signed = provide { crypto.Unaudited } {
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.30. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="s3-sigv4-Credentials"><a class="ref-name" href="#s3-sigv4-Credentials">s3.sigv4.Credentials</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L45" target="_blank" rel="noopener" title="s3.sigv4.Credentials on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-Credentials"><a class="ref-name" href="#s3-sigv4-Credentials">s3.sigv4.Credentials</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L45" target="_blank" rel="noopener" title="s3.sigv4.Credentials on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct s3.sigv4.Credentials { access_key_id: str, secret_access_key: std.Redacted<str>, session_token: std.Option<std.Redacted<str>> }
@@ -87,7 +87,7 @@ pub struct s3.sigv4.Credentials { access_key_id: str, secret_access_key: std.Red
 Signing credentials. `secret_access_key` and `session_token` use `std.Redacted` so `Show`
 prints `"<REDACTED>"` and `Eq` is intentionally omitted.
 
-<div class="ref-item" id="s3-sigv4-Error"><a class="ref-name" href="#s3-sigv4-Error">s3.sigv4.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L126" target="_blank" rel="noopener" title="s3.sigv4.Error on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-Error"><a class="ref-name" href="#s3-sigv4-Error">s3.sigv4.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L126" target="_blank" rel="noopener" title="s3.sigv4.Error on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct s3.sigv4.Error { kind: s3.sigv4.Error.Kind, message: str }
@@ -95,7 +95,7 @@ pub struct s3.sigv4.Error { kind: s3.sigv4.Error.Kind, message: str }
 
 Signing or validation failure. Messages never echo secrets, session tokens, or signatures.
 
-<div class="ref-item" id="s3-sigv4-Scope"><a class="ref-name" href="#s3-sigv4-Scope">s3.sigv4.Scope</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L53" target="_blank" rel="noopener" title="s3.sigv4.Scope on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-Scope"><a class="ref-name" href="#s3-sigv4-Scope">s3.sigv4.Scope</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L53" target="_blank" rel="noopener" title="s3.sigv4.Scope on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct s3.sigv4.Scope { region_name: str, service_name: str }
@@ -103,7 +103,7 @@ pub struct s3.sigv4.Scope { region_name: str, service_name: str }
 
 Credential scope region and service name (for example `us-east-1` and `s3`).
 
-<div class="ref-item" id="s3-sigv4-SignedHeaders"><a class="ref-name" href="#s3-sigv4-SignedHeaders">s3.sigv4.SignedHeaders</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L90" target="_blank" rel="noopener" title="s3.sigv4.SignedHeaders on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-SignedHeaders"><a class="ref-name" href="#s3-sigv4-SignedHeaders">s3.sigv4.SignedHeaders</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L90" target="_blank" rel="noopener" title="s3.sigv4.SignedHeaders on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct s3.sigv4.SignedHeaders { authorization: str, amz_date: str, content_sha256: str, security_token: std.Option<std.Redacted<str>> }
@@ -115,7 +115,7 @@ credentials and signatures do not leak into logs.
 - `amz_date: str`: UTC timestamp formatted as `YYYYMMDD'T'HHMMSS'Z'`.
 - `content_sha256: str`: 64-character lowercase SHA-256 hex digest or `"UNSIGNED-PAYLOAD"`.
 
-<div class="ref-item" id="s3-sigv4-SignInput"><a class="ref-name" href="#s3-sigv4-SignInput">s3.sigv4.SignInput</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L79" target="_blank" rel="noopener" title="s3.sigv4.SignInput on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-SignInput"><a class="ref-name" href="#s3-sigv4-SignInput">s3.sigv4.SignInput</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L79" target="_blank" rel="noopener" title="s3.sigv4.SignInput on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct s3.sigv4.SignInput { method: str, path: str, query: std.Vec<(str, str)>, headers: std.Vec<(str, str)>, payload: PayloadHash, timestamp: std.time.Timestamp }
@@ -127,7 +127,7 @@ include a single non-empty `host` header.
 
 ## Enums
 
-<div class="ref-item" id="s3-sigv4-Error-Kind"><a class="ref-name" href="#s3-sigv4-Error-Kind">s3.sigv4.Error.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L113" target="_blank" rel="noopener" title="s3.sigv4.Error.Kind on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-Error-Kind"><a class="ref-name" href="#s3-sigv4-Error-Kind">s3.sigv4.Error.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L113" target="_blank" rel="noopener" title="s3.sigv4.Error.Kind on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub enum s3.sigv4.Error.Kind { InvalidCredentials, InvalidScope, InvalidMethod, InvalidHeader, InvalidUrl, InvalidExpiry, InvalidTimestamp, Crypto }
@@ -135,7 +135,7 @@ pub enum s3.sigv4.Error.Kind { InvalidCredentials, InvalidScope, InvalidMethod, 
 
 Failure category returned by `sign` and `presign_url`.
 
-<div class="ref-item" id="s3-sigv4-PathEncoding"><a class="ref-name" href="#s3-sigv4-PathEncoding">s3.sigv4.PathEncoding</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L60" target="_blank" rel="noopener" title="s3.sigv4.PathEncoding on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-PathEncoding"><a class="ref-name" href="#s3-sigv4-PathEncoding">s3.sigv4.PathEncoding</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L60" target="_blank" rel="noopener" title="s3.sigv4.PathEncoding on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub enum s3.sigv4.PathEncoding { Single, Double }
@@ -146,7 +146,7 @@ Canonical URI normalization and percent-encoding mode.
 - `Single`: Encode each raw segment once without collapsing `//` or resolving dot-segments (S3).
 - `Double`: Collapse `//`, resolve `.`/`..`, and encode each segment twice for the canonical request.
 
-<div class="ref-item" id="s3-sigv4-PayloadHash"><a class="ref-name" href="#s3-sigv4-PayloadHash">s3.sigv4.PayloadHash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L69" target="_blank" rel="noopener" title="s3.sigv4.PayloadHash on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-PayloadHash"><a class="ref-name" href="#s3-sigv4-PayloadHash">s3.sigv4.PayloadHash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L69" target="_blank" rel="noopener" title="s3.sigv4.PayloadHash on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub enum s3.sigv4.PayloadHash { Sha256 ([u8; 32]), Unsigned }
@@ -160,7 +160,7 @@ Payload digest included in the canonical request and `x-amz-content-sha256`.
 
 ## Functions
 
-<div class="ref-item" id="s3-sigv4-hash_payload"><a class="ref-name" href="#s3-sigv4-hash_payload">s3.sigv4.hash_payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L183" target="_blank" rel="noopener" title="s3.sigv4.hash_payload on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-hash_payload"><a class="ref-name" href="#s3-sigv4-hash_payload">s3.sigv4.hash_payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L183" target="_blank" rel="noopener" title="s3.sigv4.hash_payload on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn s3.sigv4.hash_payload(body: [u8]) -> PayloadHash
@@ -168,7 +168,7 @@ pub fn s3.sigv4.hash_payload(body: [u8]) -> PayloadHash
 
 Computes the unkeyed SHA-256 `PayloadHash` of `body`.
 
-<div class="ref-item" id="s3-sigv4-presign_url"><a class="ref-name" href="#s3-sigv4-presign_url">s3.sigv4.presign_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L253" target="_blank" rel="noopener" title="s3.sigv4.presign_url on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-presign_url"><a class="ref-name" href="#s3-sigv4-presign_url">s3.sigv4.presign_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L253" target="_blank" rel="noopener" title="s3.sigv4.presign_url on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn s3.sigv4.presign_url(credentials: Credentials, scope: Scope, endpoint: str, input: SignInput, expires: std.time.Duration, path_encoding: PathEncoding = .Single) -> str needs { crypto.Crypto } fails { Error }
@@ -191,7 +191,7 @@ matching `x-amz-content-sha256` header is included in `input.headers`. `path_enc
 to `.Single`, which keeps `.` and `..` literal in the URL; pass `.Double` for most non-S3
 services.
 
-<div class="ref-item" id="s3-sigv4-sign"><a class="ref-name" href="#s3-sigv4-sign">s3.sigv4.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood#L193" target="_blank" rel="noopener" title="s3.sigv4.sign on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
+<div class="ref-item" id="s3-sigv4-sign"><a class="ref-name" href="#s3-sigv4-sign">s3.sigv4.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood#L193" target="_blank" rel="noopener" title="s3.sigv4.sign on GitHub">pkg/s3/sigv4/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn s3.sigv4.sign(credentials: Credentials, scope: Scope, input: SignInput, path_encoding: PathEncoding = .Single) -> SignedHeaders needs { crypto.Crypto } fails { Error }
@@ -214,4 +214,4 @@ from the returned `SignedHeaders`.
 
 | File | Items |
 |---|---|
-| [pkg/s3/sigv4/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/s3/sigv4/lib.blood) | 11 |
+| [pkg/s3/sigv4/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/s3/sigv4/lib.blood) | 11 |

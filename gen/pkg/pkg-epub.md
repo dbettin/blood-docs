@@ -7,7 +7,7 @@ description: Early. EPUB container reading and writing. 16 public items.
 blood pkg add epub
 ```
 
-This page has the README from [pkg/epub](https://github.com/anomalyco/blood/tree/v0.0.29/pkg/epub) at v0.0.29, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/epub](https://github.com/anomalyco/blood/tree/v0.0.30/pkg/epub) at v0.0.30, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood bounded EPUB container reader and deterministic writer over [`pkg/zip`](pkg-zip) and
 [`pkg/xml`](pkg-xml) (`caps: []`, zero FFI, no I/O). HTML parsing, XHTML generation and
@@ -197,13 +197,13 @@ malformed/missing container and OPF cases, error variants and configurable limit
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.30. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="epub-Book"><a class="ref-name" href="#epub-Book">epub.Book</a><a class="ref-of" href="#of-epub-Book">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L105" target="_blank" rel="noopener" title="epub.Book on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Book"><a class="ref-name" href="#epub-Book">epub.Book</a><a class="ref-of" href="#of-epub-Book">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L105" target="_blank" rel="noopener" title="epub.Book on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub struct epub.Book
@@ -216,7 +216,7 @@ spine chapter bytes; construct with `Book.open`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="epub-Book-chapters" data-of="epub.Book"><a class="ref-name" href="#epub-Book-chapters">epub.Book.chapters</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L171" target="_blank" rel="noopener" title="epub.Book.chapters on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Book-chapters" data-of="epub.Book"><a class="ref-name" href="#epub-Book-chapters">epub.Book.chapters</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L171" target="_blank" rel="noopener" title="epub.Book.chapters on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub fn epub.Book.chapters(book: Book) -> [Chapter] from { book }
@@ -224,7 +224,7 @@ pub fn epub.Book.chapters(book: Book) -> [Chapter] from { book }
 
 XHTML spine chapters in spine order, each carrying its validated bytes.
 
-<div class="ref-item" id="epub-Book-manifest" data-of="epub.Book"><a class="ref-name" href="#epub-Book-manifest">epub.Book.manifest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L168" target="_blank" rel="noopener" title="epub.Book.manifest on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Book-manifest" data-of="epub.Book"><a class="ref-name" href="#epub-Book-manifest">epub.Book.manifest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L168" target="_blank" rel="noopener" title="epub.Book.manifest on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub fn epub.Book.manifest(book: Book) -> [ManifestItem] from { book }
@@ -232,7 +232,7 @@ pub fn epub.Book.manifest(book: Book) -> [ManifestItem] from { book }
 
 Manifest items in OPF document order.
 
-<div class="ref-item" id="epub-Book-metadata" data-of="epub.Book"><a class="ref-name" href="#epub-Book-metadata">epub.Book.metadata</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L165" target="_blank" rel="noopener" title="epub.Book.metadata on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Book-metadata" data-of="epub.Book"><a class="ref-name" href="#epub-Book-metadata">epub.Book.metadata</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L165" target="_blank" rel="noopener" title="epub.Book.metadata on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub fn epub.Book.metadata(book: Book) -> view Metadata from { book }
@@ -240,7 +240,7 @@ pub fn epub.Book.metadata(book: Book) -> view Metadata from { book }
 
 Package metadata borrowed from the book.
 
-<div class="ref-item" id="epub-Book-open" data-of="epub.Book"><a class="ref-name" href="#epub-Book-open">epub.Book.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L117" target="_blank" rel="noopener" title="epub.Book.open on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Book-open" data-of="epub.Book"><a class="ref-name" href="#epub-Book-open">epub.Book.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L117" target="_blank" rel="noopener" title="epub.Book.open on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub fn epub.Book.open(data: [u8], options: Options = Options {}) -> Book fails { Error }
@@ -250,7 +250,7 @@ Open an EPUB archive with optional limits (defaults from `Options`). Validates t
 container mimetype, rootfile, OPF metadata/manifest/spine and every linear XHTML spine
 chapter in spine order.
 
-<div class="ref-item" id="epub-Book-package_path" data-of="epub.Book"><a class="ref-name" href="#epub-Book-package_path">epub.Book.package_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L174" target="_blank" rel="noopener" title="epub.Book.package_path on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Book-package_path" data-of="epub.Book"><a class="ref-name" href="#epub-Book-package_path">epub.Book.package_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L174" target="_blank" rel="noopener" title="epub.Book.package_path on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub fn epub.Book.package_path(book: Book) -> view str from { book }
@@ -258,7 +258,7 @@ pub fn epub.Book.package_path(book: Book) -> view str from { book }
 
 The archive path of the OPF package document, borrowed from the book.
 
-<div class="ref-item" id="epub-Book-read_resource" data-of="epub.Book"><a class="ref-name" href="#epub-Book-read_resource">epub.Book.read_resource</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L182" target="_blank" rel="noopener" title="epub.Book.read_resource on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Book-read_resource" data-of="epub.Book"><a class="ref-name" href="#epub-Book-read_resource">epub.Book.read_resource</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L182" target="_blank" rel="noopener" title="epub.Book.read_resource on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub fn epub.Book.read_resource(book: Book, path: str) -> Vec<u8> fails { Error }
@@ -273,7 +273,7 @@ absolute, Windows-volume-prefixed, backslash- or NUL-containing, traversal and o
 
 </div>
 
-<div class="ref-item" id="epub-Chapter"><a class="ref-name" href="#epub-Chapter">epub.Chapter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L95" target="_blank" rel="noopener" title="epub.Chapter on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Chapter"><a class="ref-name" href="#epub-Chapter">epub.Chapter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L95" target="_blank" rel="noopener" title="epub.Chapter on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub struct epub.Chapter { id: str, href: str, media_type: str, path: str, bytes: std.Vec<u8> }
@@ -282,7 +282,7 @@ pub struct epub.Chapter { id: str, href: str, media_type: str, path: str, bytes:
 One XHTML spine chapter in spine order with its validated uncompressed bytes. `path` is the
 resolved container-root-relative ZIP entry path from the manifest item.
 
-<div class="ref-item" id="epub-Chapter-Input"><a class="ref-name" href="#epub-Chapter-Input">epub.Chapter.Input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L196" target="_blank" rel="noopener" title="epub.Chapter.Input on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Chapter-Input"><a class="ref-name" href="#epub-Chapter-Input">epub.Chapter.Input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L196" target="_blank" rel="noopener" title="epub.Chapter.Input on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub struct epub.Chapter.Input { title: view str, xhtml: [u8] }
@@ -293,7 +293,7 @@ Caller-supplied borrowed XHTML chapter for `encode`. `title` labels the navigati
 the title and XHTML backing buffers alive for the duration of `encode`, and bind views to
 locals before pushing into a growable `Vec<Chapter.Input>`.
 
-<div class="ref-item" id="epub-ManifestItem"><a class="ref-name" href="#epub-ManifestItem">epub.ManifestItem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L85" target="_blank" rel="noopener" title="epub.ManifestItem on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-ManifestItem"><a class="ref-name" href="#epub-ManifestItem">epub.ManifestItem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L85" target="_blank" rel="noopener" title="epub.ManifestItem on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub struct epub.ManifestItem { id: str, href: str, media_type: str, path: str, properties: str }
@@ -304,7 +304,7 @@ fragment); `path` is the percent-decoded href (query/fragment stripped, resolved
 OPF package directory and normalized) as a container-root-relative ZIP entry path, for example
 `OEBPS/Text/ch1.xhtml`.
 
-<div class="ref-item" id="epub-Metadata"><a class="ref-name" href="#epub-Metadata">epub.Metadata</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L71" target="_blank" rel="noopener" title="epub.Metadata on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Metadata"><a class="ref-name" href="#epub-Metadata">epub.Metadata</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L71" target="_blank" rel="noopener" title="epub.Metadata on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub struct epub.Metadata { identifier: str, title: str, language: str, creators: std.Vec<str>, publisher: str, date: str, description: str }
@@ -316,7 +316,7 @@ Repeated `dc:creator` values are appended in document order; each remaining scal
 keeps its first non-empty decoded value (empty or whitespace-only elements are ignored), so a
 main `dc:title` is not replaced by a later subtitle.
 
-<div class="ref-item" id="epub-Options"><a class="ref-name" href="#epub-Options">epub.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L34" target="_blank" rel="noopener" title="epub.Options on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Options"><a class="ref-name" href="#epub-Options">epub.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L34" target="_blank" rel="noopener" title="epub.Options on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub struct epub.Options { max_entries: u64, max_archive_bytes: u64, max_entry_bytes: u64, max_inflated_bytes: u64, max_inflate_bytes: u64, max_manifest_items: u64, max_spine_items: u64, max_spine_bytes: u64, max_metadata_bytes: u64, max_manifest_path_bytes: u64 }
@@ -330,7 +330,7 @@ defaults, with additional package and spine bounds.
 
 ## Enums
 
-<div class="ref-item" id="epub-Error"><a class="ref-name" href="#epub-Error">epub.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L49" target="_blank" rel="noopener" title="epub.Error on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-Error"><a class="ref-name" href="#epub-Error">epub.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L49" target="_blank" rel="noopener" title="epub.Error on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub enum epub.Error { Zip (zip.Error), Xml (xml.Error), InvalidMimetype, MissingRootfile, InvalidPath, DuplicateManifestId, TooManyManifestItems, TooManySpineItems, EmptySpine, MissingManifestItem, DuplicateSpinePath, SpineTooLarge, MetadataTooLarge, ManifestPathTooLarge }
@@ -341,7 +341,7 @@ Why an EPUB container or package was refused.
 
 ## Functions
 
-<div class="ref-item" id="epub-encode"><a class="ref-name" href="#epub-encode">epub.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L207" target="_blank" rel="noopener" title="epub.encode on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-encode"><a class="ref-name" href="#epub-encode">epub.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L207" target="_blank" rel="noopener" title="epub.encode on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub fn epub.encode(metadata: Metadata, chapters: [Chapter.Input]) -> Vec<u8> fails { Error }
@@ -357,7 +357,7 @@ chapters are accepted.
 
 ## Constants
 
-<div class="ref-item" id="epub-CONTAINER_PATH"><a class="ref-name" href="#epub-CONTAINER_PATH">epub.CONTAINER_PATH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L17" target="_blank" rel="noopener" title="epub.CONTAINER_PATH on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-CONTAINER_PATH"><a class="ref-name" href="#epub-CONTAINER_PATH">epub.CONTAINER_PATH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L17" target="_blank" rel="noopener" title="epub.CONTAINER_PATH on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub const epub.CONTAINER_PATH: str
@@ -365,7 +365,7 @@ pub const epub.CONTAINER_PATH: str
 
 Standard EPUB container manifest path.
 
-<div class="ref-item" id="epub-MIMETYPE"><a class="ref-name" href="#epub-MIMETYPE">epub.MIMETYPE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood#L15" target="_blank" rel="noopener" title="epub.MIMETYPE on GitHub">pkg/epub/epub.blood ↗</a></div>
+<div class="ref-item" id="epub-MIMETYPE"><a class="ref-name" href="#epub-MIMETYPE">epub.MIMETYPE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood#L15" target="_blank" rel="noopener" title="epub.MIMETYPE on GitHub">pkg/epub/epub.blood ↗</a></div>
 
 ```blood sig
 pub const epub.MIMETYPE: str
@@ -383,4 +383,4 @@ Required EPUB container media type.
 
 | File | Items |
 |---|---|
-| [pkg/epub/epub.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/epub/epub.blood) | 16 |
+| [pkg/epub/epub.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/epub/epub.blood) | 16 |

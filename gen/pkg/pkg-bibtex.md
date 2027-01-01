@@ -7,7 +7,7 @@ description: Early. BibTeX database reader. 6 public items.
 blood pkg add bibtex
 ```
 
-This page has the README from [pkg/bibtex](https://github.com/anomalyco/blood/tree/v0.0.29/pkg/bibtex) at v0.0.29, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/bibtex](https://github.com/anomalyco/blood/tree/v0.0.30/pkg/bibtex) at v0.0.30, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood BibTeX database reader with structured entries and typed errors
 (`caps: []`, no FFI, no dependencies).
@@ -81,13 +81,13 @@ blood test pkg/bibtex/
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.30. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="bibtex-Entry"><a class="ref-name" href="#bibtex-Entry">bibtex.Entry</a><a class="ref-of" href="#of-bibtex-Entry">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/bibtex/bibtex.blood#L24" target="_blank" rel="noopener" title="bibtex.Entry on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
+<div class="ref-item" id="bibtex-Entry"><a class="ref-name" href="#bibtex-Entry">bibtex.Entry</a><a class="ref-of" href="#of-bibtex-Entry">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bibtex/bibtex.blood#L24" target="_blank" rel="noopener" title="bibtex.Entry on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
 
 ```blood sig
 pub struct bibtex.Entry { key: str, kind: str, fields: std.Vec<Field> }
@@ -101,7 +101,7 @@ type; `key` keeps source bytes and stops only at ASCII whitespace or
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bibtex-Entry-get" data-of="bibtex.Entry"><a class="ref-name" href="#bibtex-Entry-get">bibtex.Entry.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/bibtex/bibtex.blood#L69" target="_blank" rel="noopener" title="bibtex.Entry.get on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
+<div class="ref-item" id="bibtex-Entry-get" data-of="bibtex.Entry"><a class="ref-name" href="#bibtex-Entry-get">bibtex.Entry.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bibtex/bibtex.blood#L69" target="_blank" rel="noopener" title="bibtex.Entry.get on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
 
 ```blood sig
 pub fn bibtex.Entry.get(entry: Entry, name: str) -> Option<view str> from { entry }
@@ -113,7 +113,7 @@ borrows from `entry`.
 
 </div>
 
-<div class="ref-item" id="bibtex-Error"><a class="ref-name" href="#bibtex-Error">bibtex.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/bibtex/bibtex.blood#L48" target="_blank" rel="noopener" title="bibtex.Error on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
+<div class="ref-item" id="bibtex-Error"><a class="ref-name" href="#bibtex-Error">bibtex.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bibtex/bibtex.blood#L48" target="_blank" rel="noopener" title="bibtex.Error on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
 
 ```blood sig
 pub struct bibtex.Error { kind: bibtex.Error.Kind, at: u64 }
@@ -122,7 +122,7 @@ pub struct bibtex.Error { kind: bibtex.Error.Kind, at: u64 }
 A typed parse failure. `at` is the zero-based byte offset where the
 malformed construct starts (or the end of input for `UnexpectedEnd`).
 
-<div class="ref-item" id="bibtex-Field"><a class="ref-name" href="#bibtex-Field">bibtex.Field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/bibtex/bibtex.blood#L15" target="_blank" rel="noopener" title="bibtex.Field on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
+<div class="ref-item" id="bibtex-Field"><a class="ref-name" href="#bibtex-Field">bibtex.Field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bibtex/bibtex.blood#L15" target="_blank" rel="noopener" title="bibtex.Field on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
 
 ```blood sig
 pub struct bibtex.Field { name: str, value: str }
@@ -140,7 +140,7 @@ between parts.
 
 ## Enums
 
-<div class="ref-item" id="bibtex-Error-Kind"><a class="ref-name" href="#bibtex-Error-Kind">bibtex.Error.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/bibtex/bibtex.blood#L32" target="_blank" rel="noopener" title="bibtex.Error.Kind on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
+<div class="ref-item" id="bibtex-Error-Kind"><a class="ref-name" href="#bibtex-Error-Kind">bibtex.Error.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bibtex/bibtex.blood#L32" target="_blank" rel="noopener" title="bibtex.Error.Kind on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
 
 ```blood sig
 pub enum bibtex.Error.Kind { MissingEntryType, MissingEntryBody, UnclosedGroup, EmptyKey, MissingFieldName, MissingEquals, MissingValue, UnterminatedValue, EmptyValue, UnexpectedEnd }
@@ -151,7 +151,7 @@ Why `parse` rejected its input.
 
 ## Functions
 
-<div class="ref-item" id="bibtex-parse"><a class="ref-name" href="#bibtex-parse">bibtex.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/pkg/bibtex/bibtex.blood#L260" target="_blank" rel="noopener" title="bibtex.parse on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
+<div class="ref-item" id="bibtex-parse"><a class="ref-name" href="#bibtex-parse">bibtex.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bibtex/bibtex.blood#L260" target="_blank" rel="noopener" title="bibtex.parse on GitHub">pkg/bibtex/bibtex.blood ↗</a></div>
 
 ```blood sig
 pub fn bibtex.parse(src: str) -> Vec<Entry> fails { Error }
@@ -178,4 +178,4 @@ strip outer delimiters, while `#` joins keep the raw source span.
 
 | File | Items |
 |---|---|
-| [pkg/bibtex/bibtex.blood](https://github.com/anomalyco/blood/blob/v0.0.29/pkg/bibtex/bibtex.blood) | 6 |
+| [pkg/bibtex/bibtex.blood](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/bibtex/bibtex.blood) | 6 |
