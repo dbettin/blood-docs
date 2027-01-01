@@ -401,10 +401,18 @@ priv fn verify(only: str) -> u8 needs { std.sys.Host } fails { std.sys.IoError, 
     if failures > 0 { 1 } else { 0 }
 }
 
-/// Verifies the blocks of every page, or of the page whose slug is `args[0]`. Returns the exit
-/// status: 0 when all pass, 1 when some fail, 2 when `blood` itself could not run them.
-pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
-    let only = if args.len() > 0 { args[0].clone() } else { "" }
+/// Compiles and tests the docs' code blocks, and writes verified.json.
+@derive(cli.Command)
+@cli.Command(name: "doctest", after_help: "Exits 0 when every block passes, 1 when some fail, and 2 when blood itself could not run them.")
+pub struct Args {
+    @cli.Command(positional: true, value_name: "PAGE", help: "Only the page with this slug, such as basics")
+    pub page: Option<str>
+}
+
+/// Verifies the blocks of every page, or of `args.page`. Returns the exit status: 0 when all
+/// pass, 1 when some fail, 2 when `blood` itself could not run them.
+pub fn run(args: Args) -> u8 needs { std.sys.Host } {
+    let only = args.page.clone() ?? ""
     try { verify(only)? } catch {
         std.sys.IoError { kind, path } => {
             std.sys.Stdio.eprintln("doctest: ${std.text.show(kind)}: $path")
@@ -422,5 +430,8 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
 }
 
 pub fn main() -> u8 {
-    provide { std.sys.Host } { run(std.os.args()) }
+    provide { std.sys.Host } {
+        let args = cli.try_parse_env_as<Args>("doctest", "") catch { u => return cli.report(u) }
+        run(args)
+    }
 }
