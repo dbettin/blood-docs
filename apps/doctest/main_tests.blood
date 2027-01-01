@@ -2,6 +2,12 @@ namespace doctest
 
 const SAMPLE: str = "query-v2 test scope=workspace\ndocs.basics.x75e81ed41e.adds (depth 0, Direct) vm\n  pass\ndocs.basics.x8d22ff6de3.counts (depth 0, Direct) vm\n  fail assertion failed at basics_8d22ff6de3.blood:4:5\nrefused docs.tour.xbf39b9a22a.rows\nfail listed=0 picked=3 executed=3 passed=1 failed=1 skipped=0 refused=1 cached=0\n"
 
+test "the pinned toolchain is the version workspace.blood names" {
+    assert pinned_toolchain("Workspace {\n    members: [\"pkg/**\"]\n    toolchain: \"0.0.30\"\n}\n") == .Some("0.0.30")
+    assert pinned_toolchain("Workspace {\n    members: [\"pkg/**\"]\n}\n") == .None
+    assert pinned_toolchain("Workspace { toolchain: \"\" }") == .None
+}
+
 test "a passing block has no test failures" {
     let lines = SAMPLE.split("\n")
     assert test_failures(lines, "docs.basics.x75e81ed41e", "basics_75e81ed41e.blood").is_empty()
