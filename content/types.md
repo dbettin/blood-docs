@@ -215,7 +215,7 @@ test "conversions wrap" {
 }
 ```
 
-Converting a float works differently: a value that doesn't fit stops at the integer type's smallest or largest value, and NaN becomes 0.
+Converting a float works differently: a value that doesn't fit stops at the integer type's smallest or largest value, and NaN becomes 0. [Conversions](conversions) covers the rest, including what Blood uses instead of Rust's `From` and `TryFrom`.
 
 ## Box
 
