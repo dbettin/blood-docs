@@ -68,7 +68,7 @@ pub fn nav() -> Vec<Section> {
                 "basics", "keywords", "operators",
                 "control-flow", "if", "patterns", "while", "loop", "for", "iterators", "comprehensions", "break-continue", "early-return", "defer",
                 "functions", "parameters", "methods", "closures", "function-types", "generic-functions", "function-effects", "function-attributes",
-                "common-types", "types", "text-bytes", "unicode", "generics-traits", "refinement-contracts", "types-linear",
+                "common-types", "types", "strings", "text-bytes", "unicode", "generics-traits", "common-traits", "refinement-contracts", "types-linear",
                 "derive", "comptime",
             ]
             groups: [("basics", "Basics"), ("control-flow", "Control flow"), ("functions", "Functions"), ("common-types", "Types"), ("derive", "Compile time")]
@@ -306,8 +306,10 @@ pub fn nav_label(slug: str, title: str) -> str {
         "function-effects" => "Effects in signatures",
         "function-attributes" => "Attributes",
         "generics-traits" => "Generics and traits",
+        "common-traits" => "Common traits",
         "refinement-contracts" => "Refinements",
-        "text-bytes" => "Text",
+        "strings" => "Strings",
+        "text-bytes" => "Text and bytes",
         "unicode" => "Unicode",
         "layers" => "Layers",
         "ownership-rules" => "Rules",
