@@ -3,13 +3,13 @@ title: std/fs_ops
 description: TempFile and directory walks with reports.
 ---
 
-`std/fs_ops` has 12 public items in blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/fs_ops` has 12 public items in blood 0.0.30. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="std-fs_ops-TempFile"><a class="ref-name" href="#std-fs_ops-TempFile">std.fs_ops.TempFile</a><a class="ref-of" href="#of-std-fs_ops-TempFile">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L206" target="_blank" rel="noopener" title="std.fs_ops.TempFile on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-TempFile"><a class="ref-name" href="#std-fs_ops-TempFile">std.fs_ops.TempFile</a><a class="ref-of" href="#of-std-fs_ops-TempFile">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L206" target="_blank" rel="noopener" title="std.fs_ops.TempFile on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub linear struct std.fs_ops.TempFile
@@ -24,7 +24,7 @@ unlink) is a check error, and double-close / write-after-close cannot compile.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-fs_ops-TempFile-close" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-close">std.fs_ops.TempFile.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L264" target="_blank" rel="noopener" title="std.fs_ops.TempFile.close on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-TempFile-close" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-close">std.fs_ops.TempFile.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L264" target="_blank" rel="noopener" title="std.fs_ops.TempFile.close on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.fs_ops.TempFile.close(move t: std.fs_ops.TempFile) needs { std.sys.Fs } fails { std.sys.IoError }
@@ -34,7 +34,7 @@ Consumes the temp file, closing its descriptor via `std.sys.Fs.close` and keepin
 `path` for the owner to read or remove; any close error propagates as `std.sys.IoError`. Because
 `TempFile` is `linear`, double-close and write-after-close cannot compile.
 
-<div class="ref-item" id="std-fs_ops-TempFile-create" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-create">std.fs_ops.TempFile.create</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L226" target="_blank" rel="noopener" title="std.fs_ops.TempFile.create on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-TempFile-create" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-create">std.fs_ops.TempFile.create</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L226" target="_blank" rel="noopener" title="std.fs_ops.TempFile.create on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.fs_ops.TempFile.create(prefix: str) -> std.fs_ops.TempFile needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError }
@@ -47,7 +47,7 @@ POSIX), seeded via `std.sys.Fs.temp_seed`. `prefix` must be a single leaf name (
 NUL, `.`, or `..`), else fails `std.sys.IoError` with kind `Invalid`; exhausting 64 seeded
 attempts fails `std.sys.IoError` with kind `Exists`.
 
-<div class="ref-item" id="std-fs_ops-TempFile-path" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-path">std.fs_ops.TempFile.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L252" target="_blank" rel="noopener" title="std.fs_ops.TempFile.path on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-TempFile-path" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-path">std.fs_ops.TempFile.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L252" target="_blank" rel="noopener" title="std.fs_ops.TempFile.path on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.fs_ops.TempFile.path(t: std.fs_ops.TempFile) -> str
@@ -55,7 +55,7 @@ pub fn std.fs_ops.TempFile.path(t: std.fs_ops.TempFile) -> str
 
 The path of the file this temp file created.
 
-<div class="ref-item" id="std-fs_ops-TempFile-remove" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-remove">std.fs_ops.TempFile.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L271" target="_blank" rel="noopener" title="std.fs_ops.TempFile.remove on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-TempFile-remove" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-remove">std.fs_ops.TempFile.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L271" target="_blank" rel="noopener" title="std.fs_ops.TempFile.remove on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.fs_ops.TempFile.remove(move t: std.fs_ops.TempFile) needs { std.sys.Fs }
@@ -64,7 +64,7 @@ pub fn std.fs_ops.TempFile.remove(move t: std.fs_ops.TempFile) needs { std.sys.F
 Consumes the temp file, closing its descriptor and unlinking `path` via `std.sys.Fs`; close and
 remove failures are swallowed so cleanup never leaves the `linear` value unconsumed.
 
-<div class="ref-item" id="std-fs_ops-TempFile-write_all" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-write_all">std.fs_ops.TempFile.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L257" target="_blank" rel="noopener" title="std.fs_ops.TempFile.write_all on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-TempFile-write_all" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-write_all">std.fs_ops.TempFile.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L257" target="_blank" rel="noopener" title="std.fs_ops.TempFile.write_all on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.fs_ops.TempFile.write_all(t: std.fs_ops.TempFile, bytes: [u8]) needs { std.sys.Fs } fails { std.sys.IoError }
@@ -74,7 +74,7 @@ Appends `bytes` to the temp file's descriptor via `std.sys.Fs.write_all`, failin
 
 </div>
 
-<div class="ref-item" id="std-fs_ops-WalkEntry"><a class="ref-name" href="#std-fs_ops-WalkEntry">std.fs_ops.WalkEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L40" target="_blank" rel="noopener" title="std.fs_ops.WalkEntry on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-WalkEntry"><a class="ref-name" href="#std-fs_ops-WalkEntry">std.fs_ops.WalkEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L40" target="_blank" rel="noopener" title="std.fs_ops.WalkEntry on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub struct std.fs_ops.WalkEntry { path: str, is_dir: bool, depth: u32 }
@@ -85,7 +85,7 @@ whether it is a directory (`is_dir`), and how many components below the start it
 (`depth`, 1 for a direct child). A symbolic link is an entry, never a directory to enter, so
 a tree holding a link back to itself still walks once.
 
-<div class="ref-item" id="std-fs_ops-WalkReport"><a class="ref-name" href="#std-fs_ops-WalkReport">std.fs_ops.WalkReport</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L49" target="_blank" rel="noopener" title="std.fs_ops.WalkReport on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-WalkReport"><a class="ref-name" href="#std-fs_ops-WalkReport">std.fs_ops.WalkReport</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L49" target="_blank" rel="noopener" title="std.fs_ops.WalkReport on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub struct std.fs_ops.WalkReport { entries: std.Vec<WalkEntry>, skipped: std.Vec<str> }
@@ -98,7 +98,7 @@ therefore did not descend into. `skipped` is empty for a walk that read everythi
 
 ## Functions
 
-<div class="ref-item" id="std-fs_ops-ensure_parent"><a class="ref-name" href="#std-fs_ops-ensure_parent">std.fs_ops.ensure_parent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L10" target="_blank" rel="noopener" title="std.fs_ops.ensure_parent on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-ensure_parent"><a class="ref-name" href="#std-fs_ops-ensure_parent">std.fs_ops.ensure_parent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L10" target="_blank" rel="noopener" title="std.fs_ops.ensure_parent on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.fs_ops.ensure_parent(path: str) needs { std.os.Libc } fails { std.os.Errno }
@@ -109,7 +109,7 @@ already-existing real directory with a single `lstat`. Rejects paths containing 
 with `EINVAL`. Paths with no parent to create (`"file.txt"`, `"./file.txt"`, `"/"`, `""`,
 `"C:\\top.txt"`, `"C:\\"`) are a no-op.
 
-<div class="ref-item" id="std-fs_ops-walk_dir"><a class="ref-name" href="#std-fs_ops-walk_dir">std.fs_ops.walk_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L137" target="_blank" rel="noopener" title="std.fs_ops.walk_dir on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-walk_dir"><a class="ref-name" href="#std-fs_ops-walk_dir">std.fs_ops.walk_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L137" target="_blank" rel="noopener" title="std.fs_ops.walk_dir on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.fs_ops.walk_dir(root: str) -> Vec<std.fs_ops.WalkEntry> needs { std.sys.Fs } fails { std.sys.IoError }
@@ -125,7 +125,7 @@ Symbolic links are listed and never followed. A `root` that cannot be listed fai
 `IoError`; a child directory the walk cannot list is skipped, and
 [`std.fs_ops.walk_dir_report`](std-fs_ops.html#std-fs_ops-walk_dir_report) names the ones it was.
 
-<div class="ref-item" id="std-fs_ops-walk_dir_report"><a class="ref-name" href="#std-fs_ops-walk_dir_report">std.fs_ops.walk_dir_report</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L145" target="_blank" rel="noopener" title="std.fs_ops.walk_dir_report on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-walk_dir_report"><a class="ref-name" href="#std-fs_ops-walk_dir_report">std.fs_ops.walk_dir_report</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L145" target="_blank" rel="noopener" title="std.fs_ops.walk_dir_report on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.fs_ops.walk_dir_report(root: str) -> std.fs_ops.WalkReport needs { std.sys.Fs } fails { std.sys.IoError }
@@ -135,7 +135,7 @@ pub fn std.fs_ops.walk_dir_report(root: str) -> std.fs_ops.WalkReport needs { st
 walk of a whole tree names the parts it never saw instead of guessing why entries are
 missing. A `root` that cannot be listed still fails `IoError`.
 
-<div class="ref-item" id="std-fs_ops-write_atomic"><a class="ref-name" href="#std-fs_ops-write_atomic">std.fs_ops.write_atomic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood#L32" target="_blank" rel="noopener" title="std.fs_ops.write_atomic on GitHub">std/fs_ops.blood ↗</a></div>
+<div class="ref-item" id="std-fs_ops-write_atomic"><a class="ref-name" href="#std-fs_ops-write_atomic">std.fs_ops.write_atomic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood#L32" target="_blank" rel="noopener" title="std.fs_ops.write_atomic on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.fs_ops.write_atomic(path: str, bytes: [u8]) needs { std.os.Libc } fails { std.os.Errno }
@@ -149,4 +149,4 @@ Atomically writes `bytes` to `path` via a sibling `O_EXCL` temp file, flush, and
 
 | File | Items |
 |---|---|
-| [std/fs_ops.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/fs_ops.blood) | 12 |
+| [std/fs_ops.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/fs_ops.blood) | 12 |

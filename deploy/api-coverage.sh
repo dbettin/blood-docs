@@ -5,7 +5,7 @@
 # mentioned on a written page. The changelog and the generated reference don't count: a release
 # isn't documented until each change is on the page a reader would look for it.
 #
-# An item counts as mentioned when a page under content/ or packages/content/ (other than
+# An item counts as mentioned when a page under content/ (other than
 # releases.md and changelog.md) names it in full, such as `tls.awslc.Live`, or by its last two
 # parts, such as `Server.with_session`. An item left out on purpose goes in
 # data/api-coverage-skip.txt with the reason, one per line: `ui.engine.WHEEL_NOTCH  # engine
@@ -32,7 +32,7 @@ awk '
     }
   }' "$diff_file" | sort -u > "$tmp/items"
 
-find content packages/content -name '*.md' ! -name releases.md ! -name changelog.md \
+find content -name '*.md' ! -name releases.md ! -name changelog.md \
   -exec cat {} + > "$tmp/pages"
 
 missing=0; total=0

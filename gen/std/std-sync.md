@@ -3,19 +3,19 @@ title: std/sync
 description: Shared, Mutex, Channel, atomics and other synchronization.
 ---
 
-`std/sync` has 166 public items in blood 0.0.29. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/sync` has 166 public items in blood 0.0.30. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="std-Pinned"><a class="ref-name" href="#std-Pinned">std.Pinned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/pinned.blood#L9" target="_blank" rel="noopener" title="std.Pinned on GitHub">std/sync/pinned.blood ↗</a></div>
+<div class="ref-item" id="std-Pinned"><a class="ref-name" href="#std-Pinned">std.Pinned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/pinned.blood#L9" target="_blank" rel="noopener" title="std.Pinned on GitHub">std/sync/pinned.blood ↗</a></div>
 
 ```blood sig
 pub struct std.Pinned
 ```
 
-<div class="ref-item" id="std-sync-Atomic"><a class="ref-name" href="#std-sync-Atomic">std.sync.Atomic</a><a class="ref-of" href="#of-std-sync-Atomic">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L15" target="_blank" rel="noopener" title="std.sync.Atomic on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic"><a class="ref-name" href="#std-sync-Atomic">std.sync.Atomic</a><a class="ref-of" href="#of-std-sync-Atomic">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L15" target="_blank" rel="noopener" title="std.sync.Atomic on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.Atomic<T>
@@ -32,7 +32,7 @@ refused. Affine, not `linear`: a scalar cell owns nothing, so one (or a
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-Atomic-compare_exchange" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-compare_exchange">std.sync.Atomic.compare_exchange</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L24" target="_blank" rel="noopener" title="std.sync.Atomic.compare_exchange on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-compare_exchange" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-compare_exchange">std.sync.Atomic.compare_exchange</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L24" target="_blank" rel="noopener" title="std.sync.Atomic.compare_exchange on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.compare_exchange<T: std.Copy>(a: Atomic<T>, expected: T, desired: T, ok: Ordering, fail_order: Ordering) -> (T, bool)
@@ -41,55 +41,55 @@ pub fn std.sync.Atomic.compare_exchange<T: std.Copy>(a: Atomic<T>, expected: T, 
 Stores `desired` if the value is still `expected`. Returns the value it found and whether it
 stored.
 
-<div class="ref-item" id="std-sync-Atomic-fetch_add" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-fetch_add">std.sync.Atomic.fetch_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L25" target="_blank" rel="noopener" title="std.sync.Atomic.fetch_add on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-fetch_add" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-fetch_add">std.sync.Atomic.fetch_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L25" target="_blank" rel="noopener" title="std.sync.Atomic.fetch_add on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.fetch_add<T: std.Copy>(a: Atomic<T>, val: T, order: Ordering) -> T
 ```
 
-<div class="ref-item" id="std-sync-Atomic-fetch_and" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-fetch_and">std.sync.Atomic.fetch_and</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L27" target="_blank" rel="noopener" title="std.sync.Atomic.fetch_and on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-fetch_and" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-fetch_and">std.sync.Atomic.fetch_and</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L27" target="_blank" rel="noopener" title="std.sync.Atomic.fetch_and on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.fetch_and<T: std.Copy>(a: Atomic<T>, val: T, order: Ordering) -> T
 ```
 
-<div class="ref-item" id="std-sync-Atomic-fetch_or" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-fetch_or">std.sync.Atomic.fetch_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L28" target="_blank" rel="noopener" title="std.sync.Atomic.fetch_or on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-fetch_or" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-fetch_or">std.sync.Atomic.fetch_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L28" target="_blank" rel="noopener" title="std.sync.Atomic.fetch_or on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.fetch_or<T: std.Copy>(a: Atomic<T>, val: T, order: Ordering) -> T
 ```
 
-<div class="ref-item" id="std-sync-Atomic-fetch_sub" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-fetch_sub">std.sync.Atomic.fetch_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L26" target="_blank" rel="noopener" title="std.sync.Atomic.fetch_sub on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-fetch_sub" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-fetch_sub">std.sync.Atomic.fetch_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L26" target="_blank" rel="noopener" title="std.sync.Atomic.fetch_sub on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.fetch_sub<T: std.Copy>(a: Atomic<T>, val: T, order: Ordering) -> T
 ```
 
-<div class="ref-item" id="std-sync-Atomic-into_inner" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-into_inner">std.sync.Atomic.into_inner</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L18" target="_blank" rel="noopener" title="std.sync.Atomic.into_inner on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-into_inner" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-into_inner">std.sync.Atomic.into_inner</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L18" target="_blank" rel="noopener" title="std.sync.Atomic.into_inner on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.into_inner<T: std.Copy>(move a: Atomic<T>) -> T
 ```
 
-<div class="ref-item" id="std-sync-Atomic-load" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-load">std.sync.Atomic.load</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L19" target="_blank" rel="noopener" title="std.sync.Atomic.load on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-load" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-load">std.sync.Atomic.load</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L19" target="_blank" rel="noopener" title="std.sync.Atomic.load on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.load<T: std.Copy>(a: Atomic<T>, order: Ordering) -> T
 ```
 
-<div class="ref-item" id="std-sync-Atomic-new" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-new">std.sync.Atomic.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L17" target="_blank" rel="noopener" title="std.sync.Atomic.new on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-new" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-new">std.sync.Atomic.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L17" target="_blank" rel="noopener" title="std.sync.Atomic.new on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.new<T: std.Copy>(move v: T) -> Atomic<T>
 ```
 
-<div class="ref-item" id="std-sync-Atomic-store" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-store">std.sync.Atomic.store</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L20" target="_blank" rel="noopener" title="std.sync.Atomic.store on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-store" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-store">std.sync.Atomic.store</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L20" target="_blank" rel="noopener" title="std.sync.Atomic.store on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.store<T: std.Copy>(a: Atomic<T>, val: T, order: Ordering)
 ```
 
-<div class="ref-item" id="std-sync-Atomic-swap" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-swap">std.sync.Atomic.swap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L21" target="_blank" rel="noopener" title="std.sync.Atomic.swap on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Atomic-swap" data-of="std.sync.Atomic"><a class="ref-name" href="#std-sync-Atomic-swap">std.sync.Atomic.swap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L21" target="_blank" rel="noopener" title="std.sync.Atomic.swap on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Atomic.swap<T: std.Copy>(a: Atomic<T>, val: T, order: Ordering) -> T
@@ -97,7 +97,7 @@ pub fn std.sync.Atomic.swap<T: std.Copy>(a: Atomic<T>, val: T, order: Ordering) 
 
 </div>
 
-<div class="ref-item" id="std-sync-Barrier"><a class="ref-name" href="#std-sync-Barrier">std.sync.Barrier</a><a class="ref-of" href="#of-std-sync-Barrier">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/barrier.blood#L44" target="_blank" rel="noopener" title="std.sync.Barrier on GitHub">std/sync/barrier.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Barrier"><a class="ref-name" href="#std-sync-Barrier">std.sync.Barrier</a><a class="ref-of" href="#of-std-sync-Barrier">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/barrier.blood#L44" target="_blank" rel="noopener" title="std.sync.Barrier on GitHub">std/sync/barrier.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.Barrier
@@ -109,7 +109,7 @@ Reusable generation-based barrier for `parties` cooperating tasks.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-Barrier-new" data-of="std.sync.Barrier"><a class="ref-name" href="#std-sync-Barrier-new">std.sync.Barrier.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/barrier.blood#L59" target="_blank" rel="noopener" title="std.sync.Barrier.new on GitHub">std/sync/barrier.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Barrier-new" data-of="std.sync.Barrier"><a class="ref-name" href="#std-sync-Barrier-new">std.sync.Barrier.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/barrier.blood#L59" target="_blank" rel="noopener" title="std.sync.Barrier.new on GitHub">std/sync/barrier.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Barrier.new(parties: u64) -> Barrier requires parties > 0u64
@@ -117,7 +117,7 @@ pub fn std.sync.Barrier.new(parties: u64) -> Barrier requires parties > 0u64
 
 Creates a `Barrier` synchronizing `parties` callers per generation. Traps when `parties == 0`.
 
-<div class="ref-item" id="std-sync-Barrier-parties" data-of="std.sync.Barrier"><a class="ref-name" href="#std-sync-Barrier-parties">std.sync.Barrier.parties</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/barrier.blood#L72" target="_blank" rel="noopener" title="std.sync.Barrier.parties on GitHub">std/sync/barrier.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Barrier-parties" data-of="std.sync.Barrier"><a class="ref-name" href="#std-sync-Barrier-parties">std.sync.Barrier.parties</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/barrier.blood#L72" target="_blank" rel="noopener" title="std.sync.Barrier.parties on GitHub">std/sync/barrier.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Barrier.parties(b: Barrier) -> u64
@@ -125,7 +125,7 @@ pub fn std.sync.Barrier.parties(b: Barrier) -> u64
 
 Returns the number of callers required to complete each generation.
 
-<div class="ref-item" id="std-sync-Barrier-wait" data-of="std.sync.Barrier"><a class="ref-name" href="#std-sync-Barrier-wait">std.sync.Barrier.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/barrier.blood#L155" target="_blank" rel="noopener" title="std.sync.Barrier.wait on GitHub">std/sync/barrier.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Barrier-wait" data-of="std.sync.Barrier"><a class="ref-name" href="#std-sync-Barrier-wait">std.sync.Barrier.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/barrier.blood#L155" target="_blank" rel="noopener" title="std.sync.Barrier.wait on GitHub">std/sync/barrier.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Barrier.wait(b: Barrier) -> bool
@@ -141,7 +141,7 @@ is poisoned.
 
 </div>
 
-<div class="ref-item" id="std-sync-CachePadded"><a class="ref-name" href="#std-sync-CachePadded">std.sync.CachePadded</a><a class="ref-of" href="#of-std-sync-CachePadded">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/cache_padded.blood#L17" target="_blank" rel="noopener" title="std.sync.CachePadded on GitHub">std/sync/cache_padded.blood ↗</a></div>
+<div class="ref-item" id="std-sync-CachePadded"><a class="ref-name" href="#std-sync-CachePadded">std.sync.CachePadded</a><a class="ref-of" href="#of-std-sync-CachePadded">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/cache_padded.blood#L17" target="_blank" rel="noopener" title="std.sync.CachePadded on GitHub">std/sync/cache_padded.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.CachePadded<T> { value: T }
@@ -158,13 +158,13 @@ starts on a line boundary.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-CachePadded-into_inner" data-of="std.sync.CachePadded"><a class="ref-name" href="#std-sync-CachePadded-into_inner">std.sync.CachePadded.into_inner</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/cache_padded.blood#L21" target="_blank" rel="noopener" title="std.sync.CachePadded.into_inner on GitHub">std/sync/cache_padded.blood ↗</a></div>
+<div class="ref-item" id="std-sync-CachePadded-into_inner" data-of="std.sync.CachePadded"><a class="ref-name" href="#std-sync-CachePadded-into_inner">std.sync.CachePadded.into_inner</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/cache_padded.blood#L21" target="_blank" rel="noopener" title="std.sync.CachePadded.into_inner on GitHub">std/sync/cache_padded.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.CachePadded.into_inner<T: ?Discard>(move p: CachePadded<T>) -> T
 ```
 
-<div class="ref-item" id="std-sync-CachePadded-new" data-of="std.sync.CachePadded"><a class="ref-name" href="#std-sync-CachePadded-new">std.sync.CachePadded.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/cache_padded.blood#L19" target="_blank" rel="noopener" title="std.sync.CachePadded.new on GitHub">std/sync/cache_padded.blood ↗</a></div>
+<div class="ref-item" id="std-sync-CachePadded-new" data-of="std.sync.CachePadded"><a class="ref-name" href="#std-sync-CachePadded-new">std.sync.CachePadded.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/cache_padded.blood#L19" target="_blank" rel="noopener" title="std.sync.CachePadded.new on GitHub">std/sync/cache_padded.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.CachePadded.new<T: ?Discard>(move value: T) -> CachePadded<T>
@@ -172,7 +172,7 @@ pub fn std.sync.CachePadded.new<T: ?Discard>(move value: T) -> CachePadded<T>
 
 </div>
 
-<div class="ref-item" id="std-sync-Channel"><a class="ref-name" href="#std-sync-Channel">std.sync.Channel</a><a class="ref-of" href="#of-std-sync-Channel">17 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L183" target="_blank" rel="noopener" title="std.sync.Channel on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel"><a class="ref-name" href="#std-sync-Channel">std.sync.Channel</a><a class="ref-of" href="#of-std-sync-Channel">17 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L183" target="_blank" rel="noopener" title="std.sync.Channel on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub linear struct std.sync.Channel<T>
@@ -184,13 +184,13 @@ Owned thread-safe bounded (`cap > 0`) or growable (`cap == 0`) MPMC channel (one
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-Channel-close" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-close">std.sync.Channel.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2518" target="_blank" rel="noopener" title="std.sync.Channel.close on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-close" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-close">std.sync.Channel.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2518" target="_blank" rel="noopener" title="std.sync.Channel.close on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.close<T: ?Discard + std.Portable>(ch: Channel<T>)
 ```
 
-<div class="ref-item" id="std-sync-Channel-close_drain" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-close_drain">std.sync.Channel.close_drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2593" target="_blank" rel="noopener" title="std.sync.Channel.close_drain on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-close_drain" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-close_drain">std.sync.Channel.close_drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2593" target="_blank" rel="noopener" title="std.sync.Channel.close_drain on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.close_drain<T: ?Discard + std.Portable>(move ch: Channel<T>, drop_item: |move T| -> () from { drop_item })
@@ -199,7 +199,7 @@ pub fn std.sync.Channel.close_drain<T: ?Discard + std.Portable>(move ch: Channel
 Closes `ch`, atomically drains every buffered item in FIFO order, and consumes each item with
 `drop_item` so `linear` resources (`std.os.Fd`, `sqlite.Db`, reply slots) never leak on teardown.
 
-<div class="ref-item" id="std-sync-Channel-drain" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-drain">std.sync.Channel.drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2534" target="_blank" rel="noopener" title="std.sync.Channel.drain on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-drain" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-drain">std.sync.Channel.drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2534" target="_blank" rel="noopener" title="std.sync.Channel.drain on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.drain<T: ?Discard + std.Portable>(ch: Channel<T>, mut out: std.Vec<T>) -> u64
@@ -207,7 +207,7 @@ pub fn std.sync.Channel.drain<T: ?Discard + std.Portable>(ch: Channel<T>, mut ou
 
 Moves every queued item to the end of `out`, oldest first, and returns how many it moved.
 
-<div class="ref-item" id="std-sync-Channel-into_vec" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-into_vec">std.sync.Channel.into_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2569" target="_blank" rel="noopener" title="std.sync.Channel.into_vec on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-into_vec" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-into_vec">std.sync.Channel.into_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2569" target="_blank" rel="noopener" title="std.sync.Channel.into_vec on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.into_vec<T: ?Discard + std.Portable>(move ch: Channel<T>) -> std.Vec<T>
@@ -216,25 +216,25 @@ pub fn std.sync.Channel.into_vec<T: ?Discard + std.Portable>(move ch: Channel<T>
 Consumes the receiver: drains the queue under the lock, closes it (live sinks then get `Closed`) and
 drops the channel's reference; the block is freed by whichever of the channel and its sinks goes last.
 
-<div class="ref-item" id="std-sync-Channel-is_closed" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-is_closed">std.sync.Channel.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2536" target="_blank" rel="noopener" title="std.sync.Channel.is_closed on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-is_closed" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-is_closed">std.sync.Channel.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2536" target="_blank" rel="noopener" title="std.sync.Channel.is_closed on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.is_closed<T: ?Discard + std.Portable>(ch: Channel<T>) -> bool
 ```
 
-<div class="ref-item" id="std-sync-Channel-len" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-len">std.sync.Channel.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2535" target="_blank" rel="noopener" title="std.sync.Channel.len on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-len" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-len">std.sync.Channel.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2535" target="_blank" rel="noopener" title="std.sync.Channel.len on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.len<T: ?Discard + std.Portable>(ch: Channel<T>) -> u64
 ```
 
-<div class="ref-item" id="std-sync-Channel-new" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-new">std.sync.Channel.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L388" target="_blank" rel="noopener" title="std.sync.Channel.new on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-new" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-new">std.sync.Channel.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L388" target="_blank" rel="noopener" title="std.sync.Channel.new on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.new<T: ?Discard + std.Portable>(cap: u64) -> Channel<T>
 ```
 
-<div class="ref-item" id="std-sync-Channel-recv" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-recv">std.sync.Channel.recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2523" target="_blank" rel="noopener" title="std.sync.Channel.recv on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-recv" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-recv">std.sync.Channel.recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2523" target="_blank" rel="noopener" title="std.sync.Channel.recv on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.recv<T: ?Discard + std.Portable>(ch: Channel<T>) -> T fails { ChannelClosed }
@@ -244,7 +244,7 @@ Takes the next item, waiting for one. Fails `ChannelClosed` once `ch` is empty a
 while the calling task's scope is or gets cancelled (`Channel.is_closed` then still answers `false`).
 Inside a `defer` a native `recv` or `send` waits on, whatever the scope says.
 
-<div class="ref-item" id="std-sync-Channel-recv_timeout" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-recv_timeout">std.sync.Channel.recv_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2532" target="_blank" rel="noopener" title="std.sync.Channel.recv_timeout on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-recv_timeout" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-recv_timeout">std.sync.Channel.recv_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2532" target="_blank" rel="noopener" title="std.sync.Channel.recv_timeout on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.recv_timeout<T: ?Discard + std.Portable>(ch: Channel<T>, timeout_ns: u64) -> std.Result<T, RecvTimeoutError>
@@ -259,7 +259,7 @@ lost ring tickets); acquiring the queue mutex on an unringed or demoted channel 
 On native targets, if the monotonic clock fails (`0`), stalls, or steps backward, completed host
 park slices still drain the timeout so the wait cannot hang.
 
-<div class="ref-item" id="std-sync-Channel-release" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-release">std.sync.Channel.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2604" target="_blank" rel="noopener" title="std.sync.Channel.release on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-release" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-release">std.sync.Channel.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2604" target="_blank" rel="noopener" title="std.sync.Channel.release on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.release<T: std.Portable>(move ch: Channel<T>)
@@ -269,7 +269,7 @@ Closes `ch`, atomically drains every buffered item in FIFO order, and drops them
 allocating a buffer when the queue is empty; live sinks then receive `SendError.Closed`.
 For linear (`?Discard`) payloads, use `Channel.close_drain` or `Channel.into_vec`.
 
-<div class="ref-item" id="std-sync-Channel-send" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-send">std.sync.Channel.send</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2517" target="_blank" rel="noopener" title="std.sync.Channel.send on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-send" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-send">std.sync.Channel.send</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2517" target="_blank" rel="noopener" title="std.sync.Channel.send on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.send<T: ?Discard + std.Portable>(ch: Channel<T>, move item: T) -> std.Result<(), SendError<T>>
@@ -278,7 +278,7 @@ pub fn std.sync.Channel.send<T: ?Discard + std.Portable>(ch: Channel<T>, move it
 Waits for room, then queues `item`. Returns the item in `SendError.Closed` if `ch` is closed, or if
 there is no room and the calling task's scope is or gets cancelled.
 
-<div class="ref-item" id="std-sync-Channel-sink" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-sink">std.sync.Channel.sink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L427" target="_blank" rel="noopener" title="std.sync.Channel.sink on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-sink" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-sink">std.sync.Channel.sink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L427" target="_blank" rel="noopener" title="std.sync.Channel.sink on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.sink<T: ?Discard + std.Portable>(ch: Channel<T>) -> Sink<T>
@@ -290,31 +290,31 @@ the last live `Sink` atomically closes the channel and wakes parked receivers an
 On an already-closed channel, returns a handle for draining buffered items without reviving
 `senders` or re-firing close.
 
-<div class="ref-item" id="std-sync-Channel-try_recv" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-try_recv">std.sync.Channel.try_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2519" target="_blank" rel="noopener" title="std.sync.Channel.try_recv on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-try_recv" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-try_recv">std.sync.Channel.try_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2519" target="_blank" rel="noopener" title="std.sync.Channel.try_recv on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.try_recv<T: ?Discard + std.Portable>(ch: Channel<T>) -> std.Result<T, TryRecvError>
 ```
 
-<div class="ref-item" id="std-sync-Channel-try_send" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-try_send">std.sync.Channel.try_send</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2514" target="_blank" rel="noopener" title="std.sync.Channel.try_send on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-try_send" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-try_send">std.sync.Channel.try_send</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2514" target="_blank" rel="noopener" title="std.sync.Channel.try_send on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.try_send<T: ?Discard + std.Portable>(ch: Channel<T>, move item: T) -> std.Result<(), SendError<T>>
 ```
 
-<div class="ref-item" id="std-sync-Channel-unbounded" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-unbounded">std.sync.Channel.unbounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L420" target="_blank" rel="noopener" title="std.sync.Channel.unbounded on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-unbounded" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-unbounded">std.sync.Channel.unbounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L420" target="_blank" rel="noopener" title="std.sync.Channel.unbounded on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.unbounded<T: ?Discard + std.Portable>() -> Channel<T>
 ```
 
-<div class="ref-item" id="std-sync-Channel-wake_count" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-wake_count">std.sync.Channel.wake_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2539" target="_blank" rel="noopener" title="std.sync.Channel.wake_count on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-wake_count" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-wake_count">std.sync.Channel.wake_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2539" target="_blank" rel="noopener" title="std.sync.Channel.wake_count on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.wake_count<T: ?Discard + std.Portable>(ch: Channel<T>) -> u32
 ```
 
-<div class="ref-item" id="std-sync-Channel-with_receiver" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-with_receiver">std.sync.Channel.with_receiver</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2547" target="_blank" rel="noopener" title="std.sync.Channel.with_receiver on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Channel-with_receiver" data-of="std.sync.Channel"><a class="ref-name" href="#std-sync-Channel-with_receiver">std.sync.Channel.with_receiver</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2547" target="_blank" rel="noopener" title="std.sync.Channel.with_receiver on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Channel.with_receiver<T: ?Discard + std.Portable, R: ?Discard>(ch: Channel<T>, body: |Receiver<T>| -> R from { body }) -> R
@@ -328,13 +328,13 @@ Items still queued then stay for the owning `Channel` to drain (`Channel.close_d
 
 </div>
 
-<div class="ref-item" id="std-sync-ChannelClosed"><a class="ref-name" href="#std-sync-ChannelClosed">std.sync.ChannelClosed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L25" target="_blank" rel="noopener" title="std.sync.ChannelClosed on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-ChannelClosed"><a class="ref-name" href="#std-sync-ChannelClosed">std.sync.ChannelClosed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L25" target="_blank" rel="noopener" title="std.sync.ChannelClosed on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.ChannelClosed
 ```
 
-<div class="ref-item" id="std-sync-ChanSource"><a class="ref-name" href="#std-sync-ChanSource">std.sync.ChanSource</a><a class="ref-of" href="#of-std-sync-ChanSource">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L76" target="_blank" rel="noopener" title="std.sync.ChanSource on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-ChanSource"><a class="ref-name" href="#std-sync-ChanSource">std.sync.ChanSource</a><a class="ref-of" href="#of-std-sync-ChanSource">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L76" target="_blank" rel="noopener" title="std.sync.ChanSource on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub linear struct std.sync.ChanSource<T>
@@ -348,7 +348,7 @@ hands back any item a wait moved into it.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-ChanSource-source" data-of="std.sync.ChanSource"><a class="ref-name" href="#std-sync-ChanSource-source">std.sync.ChanSource.source</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L318" target="_blank" rel="noopener" title="std.sync.ChanSource.source on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-ChanSource-source" data-of="std.sync.ChanSource"><a class="ref-name" href="#std-sync-ChanSource-source">std.sync.ChanSource.source</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L318" target="_blank" rel="noopener" title="std.sync.ChanSource.source on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.ChanSource.source<T: ?Discard + std.Portable>(c: ChanSource<T>) -> WaitSource
@@ -358,7 +358,7 @@ The handle to pass to `wait_any` for this channel.
 
 </div>
 
-<div class="ref-item" id="std-sync-InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal">std.sync.InboxSignal</a><a class="ref-of" href="#of-std-sync-InboxSignal">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L85" target="_blank" rel="noopener" title="std.sync.InboxSignal on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal">std.sync.InboxSignal</a><a class="ref-of" href="#of-std-sync-InboxSignal">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L85" target="_blank" rel="noopener" title="std.sync.InboxSignal on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.InboxSignal
@@ -373,7 +373,7 @@ inbox the slot has since removed (or closed) is a no-op.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-InboxSignal-is_closed" data-of="std.sync.InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal-is_closed">std.sync.InboxSignal.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L234" target="_blank" rel="noopener" title="std.sync.InboxSignal.is_closed on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-InboxSignal-is_closed" data-of="std.sync.InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal-is_closed">std.sync.InboxSignal.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L234" target="_blank" rel="noopener" title="std.sync.InboxSignal.is_closed on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.InboxSignal.is_closed(sig: InboxSignal) -> bool
@@ -381,7 +381,7 @@ pub fn std.sync.InboxSignal.is_closed(sig: InboxSignal) -> bool
 
 Whether the inbox behind `sig` has been removed from its slot (or the slot closed).
 
-<div class="ref-item" id="std-sync-InboxSignal-release" data-of="std.sync.InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal-release">std.sync.InboxSignal.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L239" target="_blank" rel="noopener" title="std.sync.InboxSignal.release on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-InboxSignal-release" data-of="std.sync.InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal-release">std.sync.InboxSignal.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L239" target="_blank" rel="noopener" title="std.sync.InboxSignal.release on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.InboxSignal.release(move sig: InboxSignal)
@@ -389,7 +389,7 @@ pub fn std.sync.InboxSignal.release(move sig: InboxSignal)
 
 Spends this handle; the inbox cell is freed once the slot and every handle let go of it.
 
-<div class="ref-item" id="std-sync-InboxSignal-share" data-of="std.sync.InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal-share">std.sync.InboxSignal.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L231" target="_blank" rel="noopener" title="std.sync.InboxSignal.share on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-InboxSignal-share" data-of="std.sync.InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal-share">std.sync.InboxSignal.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L231" target="_blank" rel="noopener" title="std.sync.InboxSignal.share on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.InboxSignal.share(sig: InboxSignal) -> InboxSignal
@@ -397,7 +397,7 @@ pub fn std.sync.InboxSignal.share(sig: InboxSignal) -> InboxSignal
 
 Another handle on the same inbox (one more cell reference).
 
-<div class="ref-item" id="std-sync-InboxSignal-signal" data-of="std.sync.InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal-signal">std.sync.InboxSignal.signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L206" target="_blank" rel="noopener" title="std.sync.InboxSignal.signal on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-InboxSignal-signal" data-of="std.sync.InboxSignal"><a class="ref-name" href="#std-sync-InboxSignal-signal">std.sync.InboxSignal.signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L206" target="_blank" rel="noopener" title="std.sync.InboxSignal.signal on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.InboxSignal.signal(sig: InboxSignal) -> bool
@@ -410,7 +410,7 @@ gone). Thread-safe and allocation-free.
 
 </div>
 
-<div class="ref-item" id="std-sync-IoSlot"><a class="ref-name" href="#std-sync-IoSlot">std.sync.IoSlot</a><a class="ref-of" href="#of-std-sync-IoSlot">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L50" target="_blank" rel="noopener" title="std.sync.IoSlot on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot"><a class="ref-name" href="#std-sync-IoSlot">std.sync.IoSlot</a><a class="ref-of" href="#of-std-sync-IoSlot">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L50" target="_blank" rel="noopener" title="std.sync.IoSlot on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub linear struct std.sync.IoSlot
@@ -422,7 +422,7 @@ A slot's sources, the queue and timers behind them, and its waiter words. See th
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-IoSlot-chan" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-chan">std.sync.IoSlot.chan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L292" target="_blank" rel="noopener" title="std.sync.IoSlot.chan on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-chan" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-chan">std.sync.IoSlot.chan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L292" target="_blank" rel="noopener" title="std.sync.IoSlot.chan on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.chan<T: ?Discard + std.Portable>(mut s: IoSlot, rx: Receiver<T>) -> ChanSource<T>
@@ -433,7 +433,7 @@ The source holds its own receiver reference (`rx.share()`), so the channel block
 registration even if the caller releases `rx`. A wait that wins on it may move the next item
 into the source's slot; take items with `IoSlot.chan_recv`.
 
-<div class="ref-item" id="std-sync-IoSlot-chan_recv" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-chan_recv">std.sync.IoSlot.chan_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L322" target="_blank" rel="noopener" title="std.sync.IoSlot.chan_recv on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-chan_recv" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-chan_recv">std.sync.IoSlot.chan_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L322" target="_blank" rel="noopener" title="std.sync.IoSlot.chan_recv on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.chan_recv<T: ?Discard + std.Portable>(mut s: IoSlot, c: ChanSource<T>) -> Result<T, TryRecvError>
@@ -442,7 +442,7 @@ pub fn std.sync.IoSlot.chan_recv<T: ?Discard + std.Portable>(mut s: IoSlot, c: C
 Takes the next item: the one a wait moved into the source, else `try_recv` on the channel.
 `c` must come from `s` (traps otherwise).
 
-<div class="ref-item" id="std-sync-IoSlot-close" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-close">std.sync.IoSlot.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L379" target="_blank" rel="noopener" title="std.sync.IoSlot.close on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-close" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-close">std.sync.IoSlot.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L379" target="_blank" rel="noopener" title="std.sync.IoSlot.close on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.close(move s: IoSlot) needs { std.sys.Poll } fails { std.sys.IoError }
@@ -452,7 +452,7 @@ Unbinds the slot, closes every inbox (their signals become no-ops) and the readi
 frees the slot. Every `ChanSource` must be spent with `IoSlot.remove_chan` first (traps
 otherwise, since only it can hand back an item a wait moved into the source).
 
-<div class="ref-item" id="std-sync-IoSlot-contains" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-contains">std.sync.IoSlot.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L120" target="_blank" rel="noopener" title="std.sync.IoSlot.contains on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-contains" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-contains">std.sync.IoSlot.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L120" target="_blank" rel="noopener" title="std.sync.IoSlot.contains on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.contains(s: IoSlot, src: WaitSource) -> bool
@@ -460,7 +460,7 @@ pub fn std.sync.IoSlot.contains(s: IoSlot, src: WaitSource) -> bool
 
 Whether `src` names a source `s` still holds (minted here and not removed since).
 
-<div class="ref-item" id="std-sync-IoSlot-inbox" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-inbox">std.sync.IoSlot.inbox</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L171" target="_blank" rel="noopener" title="std.sync.IoSlot.inbox on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-inbox" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-inbox">std.sync.IoSlot.inbox</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L171" target="_blank" rel="noopener" title="std.sync.IoSlot.inbox on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.inbox(mut s: IoSlot) -> WaitSource
@@ -469,7 +469,7 @@ pub fn std.sync.IoSlot.inbox(mut s: IoSlot) -> WaitSource
 An inbox: ready once something fires it through an `InboxSignal` (`IoSlot.inbox_signal`),
 consumed when a wait or turn reports it.
 
-<div class="ref-item" id="std-sync-IoSlot-inbox_signal" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-inbox_signal">std.sync.IoSlot.inbox_signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L188" target="_blank" rel="noopener" title="std.sync.IoSlot.inbox_signal on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-inbox_signal" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-inbox_signal">std.sync.IoSlot.inbox_signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L188" target="_blank" rel="noopener" title="std.sync.IoSlot.inbox_signal on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.inbox_signal(s: IoSlot, src: WaitSource) -> Option<InboxSignal>
@@ -477,7 +477,7 @@ pub fn std.sync.IoSlot.inbox_signal(s: IoSlot, src: WaitSource) -> Option<InboxS
 
 A new `InboxSignal` for inbox `src`, or `None` if `src` is not an inbox `s` holds.
 
-<div class="ref-item" id="std-sync-IoSlot-io" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-io">std.sync.IoSlot.io</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L124" target="_blank" rel="noopener" title="std.sync.IoSlot.io on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-io" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-io">std.sync.IoSlot.io</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L124" target="_blank" rel="noopener" title="std.sync.IoSlot.io on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.io(mut s: IoSlot, fd: std.os.BorrowedFd, interest: std.sys.Interest) -> WaitSource needs { std.sys.Poll } fails { std.sys.IoError }
@@ -486,7 +486,7 @@ pub fn std.sync.IoSlot.io(mut s: IoSlot, fd: std.os.BorrowedFd, interest: std.sy
 Watches borrowed descriptor `fd` for `interest`, opening the slot's readiness queue on first use. Remove the source
 before closing `fd`.
 
-<div class="ref-item" id="std-sync-IoSlot-is_bound" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-is_bound">std.sync.IoSlot.is_bound</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L416" target="_blank" rel="noopener" title="std.sync.IoSlot.is_bound on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-is_bound" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-is_bound">std.sync.IoSlot.is_bound</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L416" target="_blank" rel="noopener" title="std.sync.IoSlot.is_bound on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.is_bound(s: IoSlot) -> bool
@@ -494,7 +494,7 @@ pub fn std.sync.IoSlot.is_bound(s: IoSlot) -> bool
 
 Whether `s` is bound to a pool worker.
 
-<div class="ref-item" id="std-sync-IoSlot-len" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-len">std.sync.IoSlot.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L117" target="_blank" rel="noopener" title="std.sync.IoSlot.len on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-len" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-len">std.sync.IoSlot.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L117" target="_blank" rel="noopener" title="std.sync.IoSlot.len on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.len(s: IoSlot) -> u64
@@ -502,7 +502,7 @@ pub fn std.sync.IoSlot.len(s: IoSlot) -> u64
 
 How many sources `s` holds.
 
-<div class="ref-item" id="std-sync-IoSlot-new" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-new">std.sync.IoSlot.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L103" target="_blank" rel="noopener" title="std.sync.IoSlot.new on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-new" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-new">std.sync.IoSlot.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L103" target="_blank" rel="noopener" title="std.sync.IoSlot.new on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.new() -> IoSlot
@@ -510,7 +510,7 @@ pub fn std.sync.IoSlot.new() -> IoSlot
 
 An empty slot: no source, no readiness queue, no heap beyond its two waiter words.
 
-<div class="ref-item" id="std-sync-IoSlot-remove" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-remove">std.sync.IoSlot.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L359" target="_blank" rel="noopener" title="std.sync.IoSlot.remove on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-remove" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-remove">std.sync.IoSlot.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L359" target="_blank" rel="noopener" title="std.sync.IoSlot.remove on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.remove(mut s: IoSlot, src: WaitSource) -> bool needs { std.sys.Poll } fails { std.sys.IoError }
@@ -520,7 +520,7 @@ Stops watching `src` and frees its row (bumping its generation): deregisters a d
 cancels a timer, and closes an inbox (its `InboxSignal`s become no-ops). `false` for a handle
 `s` does not hold and for a channel source, which `IoSlot.remove_chan` spends instead.
 
-<div class="ref-item" id="std-sync-IoSlot-remove_chan" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-remove_chan">std.sync.IoSlot.remove_chan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L333" target="_blank" rel="noopener" title="std.sync.IoSlot.remove_chan on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-remove_chan" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-remove_chan">std.sync.IoSlot.remove_chan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L333" target="_blank" rel="noopener" title="std.sync.IoSlot.remove_chan on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.remove_chan<T: ?Discard + std.Portable>(mut s: IoSlot, move c: ChanSource<T>) -> Option<T>
@@ -529,7 +529,7 @@ pub fn std.sync.IoSlot.remove_chan<T: ?Discard + std.Portable>(mut s: IoSlot, mo
 Stops watching the channel and spends `c` (and its receiver reference), handing back the item a
 wait had moved into it, if any. `c` must come from `s` (traps otherwise).
 
-<div class="ref-item" id="std-sync-IoSlot-set_timer" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-set_timer">std.sync.IoSlot.set_timer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L153" target="_blank" rel="noopener" title="std.sync.IoSlot.set_timer on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-set_timer" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-set_timer">std.sync.IoSlot.set_timer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L153" target="_blank" rel="noopener" title="std.sync.IoSlot.set_timer on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.set_timer(mut s: IoSlot, src: WaitSource, at_ns: u64) -> bool
@@ -537,7 +537,7 @@ pub fn std.sync.IoSlot.set_timer(mut s: IoSlot, src: WaitSource, at_ns: u64) -> 
 
 Moves timer `src` to `at_ns`; `false` (and nothing changed) if `src` is not a timer `s` holds.
 
-<div class="ref-item" id="std-sync-IoSlot-timer" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-timer">std.sync.IoSlot.timer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L146" target="_blank" rel="noopener" title="std.sync.IoSlot.timer on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-timer" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-timer">std.sync.IoSlot.timer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L146" target="_blank" rel="noopener" title="std.sync.IoSlot.timer on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.timer(mut s: IoSlot, at_ns: u64) -> WaitSource
@@ -546,7 +546,7 @@ pub fn std.sync.IoSlot.timer(mut s: IoSlot, at_ns: u64) -> WaitSource
 A deadline at `at_ns` on `wait_clock_ns`: ready from then on (`wait_any` reports it until it is
 moved or removed; `turn` reports it once).
 
-<div class="ref-item" id="std-sync-IoSlot-turn" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-turn">std.sync.IoSlot.turn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L427" target="_blank" rel="noopener" title="std.sync.IoSlot.turn on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-turn" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-turn">std.sync.IoSlot.turn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L427" target="_blank" rel="noopener" title="std.sync.IoSlot.turn on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.turn(mut s: IoSlot, mut out: Vec<WaitSource>) -> u64 needs { std.sys.Poll } fails { std.sys.IoError }
@@ -562,7 +562,7 @@ sources `out` holds. A timer is reported once per arming, an inbox once per sign
 and a ready channel on every turn they are ready. A queued source a `wait_any` reports first
 is dropped from the backlog.
 
-<div class="ref-item" id="std-sync-IoSlot-unbind" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-unbind">std.sync.IoSlot.unbind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood#L407" target="_blank" rel="noopener" title="std.sync.IoSlot.unbind on GitHub">std/sync/io_slot.blood ↗</a></div>
+<div class="ref-item" id="std-sync-IoSlot-unbind" data-of="std.sync.IoSlot"><a class="ref-name" href="#std-sync-IoSlot-unbind">std.sync.IoSlot.unbind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood#L407" target="_blank" rel="noopener" title="std.sync.IoSlot.unbind on GitHub">std/sync/io_slot.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.IoSlot.unbind(mut s: IoSlot)
@@ -572,7 +572,7 @@ Clears the pool binding (and with it the slot's `ready` and `parked` bits). A no
 
 </div>
 
-<div class="ref-item" id="std-sync-Latch"><a class="ref-name" href="#std-sync-Latch">std.sync.Latch</a><a class="ref-of" href="#of-std-sync-Latch">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood#L27" target="_blank" rel="noopener" title="std.sync.Latch on GitHub">std/sync/latch.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Latch"><a class="ref-name" href="#std-sync-Latch">std.sync.Latch</a><a class="ref-of" href="#of-std-sync-Latch">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood#L27" target="_blank" rel="noopener" title="std.sync.Latch on GitHub">std/sync/latch.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.Latch
@@ -584,7 +584,7 @@ Single-use countdown synchronization latch.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-Latch-arrive_and_wait" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-arrive_and_wait">std.sync.Latch.arrive_and_wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood#L196" target="_blank" rel="noopener" title="std.sync.Latch.arrive_and_wait on GitHub">std/sync/latch.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Latch-arrive_and_wait" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-arrive_and_wait">std.sync.Latch.arrive_and_wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood#L196" target="_blank" rel="noopener" title="std.sync.Latch.arrive_and_wait on GitHub">std/sync/latch.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Latch.arrive_and_wait(l: Latch)
@@ -592,7 +592,7 @@ pub fn std.sync.Latch.arrive_and_wait(l: Latch)
 
 Decrements the latch count by `1` (saturating at `0`) and blocks until the count reaches `0`.
 
-<div class="ref-item" id="std-sync-Latch-count" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-count">std.sync.Latch.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood#L71" target="_blank" rel="noopener" title="std.sync.Latch.count on GitHub">std/sync/latch.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Latch-count" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-count">std.sync.Latch.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood#L71" target="_blank" rel="noopener" title="std.sync.Latch.count on GitHub">std/sync/latch.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Latch.count(l: Latch) -> u64
@@ -600,7 +600,7 @@ pub fn std.sync.Latch.count(l: Latch) -> u64
 
 Returns the current remaining count (`Acquire` ordering). Traps if the latch was poisoned.
 
-<div class="ref-item" id="std-sync-Latch-count_down" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-count_down">std.sync.Latch.count_down</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood#L89" target="_blank" rel="noopener" title="std.sync.Latch.count_down on GitHub">std/sync/latch.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Latch-count_down" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-count_down">std.sync.Latch.count_down</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood#L89" target="_blank" rel="noopener" title="std.sync.Latch.count_down on GitHub">std/sync/latch.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Latch.count_down(l: Latch)
@@ -608,7 +608,7 @@ pub fn std.sync.Latch.count_down(l: Latch)
 
 Decrements the latch count by `1`, saturating at `0`, and wakes all waiters when it reaches `0`.
 
-<div class="ref-item" id="std-sync-Latch-count_down_by" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-count_down_by">std.sync.Latch.count_down_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood#L95" target="_blank" rel="noopener" title="std.sync.Latch.count_down_by on GitHub">std/sync/latch.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Latch-count_down_by" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-count_down_by">std.sync.Latch.count_down_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood#L95" target="_blank" rel="noopener" title="std.sync.Latch.count_down_by on GitHub">std/sync/latch.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Latch.count_down_by(l: Latch, n: u64)
@@ -617,7 +617,7 @@ pub fn std.sync.Latch.count_down_by(l: Latch, n: u64)
 Decrements the latch count by `n`, saturating at `0` (`n == 0` is a no-op), and wakes all
 waiters on the single transition that reaches `0`. Traps if the latch was poisoned.
 
-<div class="ref-item" id="std-sync-Latch-new" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-new">std.sync.Latch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood#L60" target="_blank" rel="noopener" title="std.sync.Latch.new on GitHub">std/sync/latch.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Latch-new" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-new">std.sync.Latch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood#L60" target="_blank" rel="noopener" title="std.sync.Latch.new on GitHub">std/sync/latch.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Latch.new(count: u64) -> Latch
@@ -625,7 +625,7 @@ pub fn std.sync.Latch.new(count: u64) -> Latch
 
 Creates a `Latch` initialized with `count`. A latch created with `0` starts already released.
 
-<div class="ref-item" id="std-sync-Latch-try_wait" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-try_wait">std.sync.Latch.try_wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood#L80" target="_blank" rel="noopener" title="std.sync.Latch.try_wait on GitHub">std/sync/latch.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Latch-try_wait" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-try_wait">std.sync.Latch.try_wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood#L80" target="_blank" rel="noopener" title="std.sync.Latch.try_wait on GitHub">std/sync/latch.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Latch.try_wait(l: Latch) -> bool
@@ -633,7 +633,7 @@ pub fn std.sync.Latch.try_wait(l: Latch) -> bool
 
 Returns `true` once the latch's count has reached `0`, without blocking. Traps if poisoned.
 
-<div class="ref-item" id="std-sync-Latch-wait" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-wait">std.sync.Latch.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood#L152" target="_blank" rel="noopener" title="std.sync.Latch.wait on GitHub">std/sync/latch.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Latch-wait" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-wait">std.sync.Latch.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood#L152" target="_blank" rel="noopener" title="std.sync.Latch.wait on GitHub">std/sync/latch.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Latch.wait(l: Latch)
@@ -641,7 +641,7 @@ pub fn std.sync.Latch.wait(l: Latch)
 
 Blocks until the latch count reaches `0`. Returns immediately if already `0`. Traps if poisoned.
 
-<div class="ref-item" id="std-sync-Latch-wait_timeout" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-wait_timeout">std.sync.Latch.wait_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood#L160" target="_blank" rel="noopener" title="std.sync.Latch.wait_timeout on GitHub">std/sync/latch.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Latch-wait_timeout" data-of="std.sync.Latch"><a class="ref-name" href="#std-sync-Latch-wait_timeout">std.sync.Latch.wait_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood#L160" target="_blank" rel="noopener" title="std.sync.Latch.wait_timeout on GitHub">std/sync/latch.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Latch.wait_timeout(l: Latch, timeout: std.time.Duration) -> bool
@@ -653,7 +653,7 @@ Blocks up to `timeout` until the latch count reaches `0`, returning `true` if re
 
 </div>
 
-<div class="ref-item" id="std-sync-Mutex"><a class="ref-name" href="#std-sync-Mutex">std.sync.Mutex</a><a class="ref-of" href="#of-std-sync-Mutex">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L76" target="_blank" rel="noopener" title="std.sync.Mutex on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Mutex"><a class="ref-name" href="#std-sync-Mutex">std.sync.Mutex</a><a class="ref-of" href="#of-std-sync-Mutex">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L76" target="_blank" rel="noopener" title="std.sync.Mutex on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub linear struct std.sync.Mutex<T>
@@ -665,13 +665,13 @@ Inline, movable mutual-exclusion lock (`linear`, 0 heap allocs; `Portable + Shar
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-Mutex-into_inner" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-into_inner">std.sync.Mutex.into_inner</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L94" target="_blank" rel="noopener" title="std.sync.Mutex.into_inner on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Mutex-into_inner" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-into_inner">std.sync.Mutex.into_inner</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L94" target="_blank" rel="noopener" title="std.sync.Mutex.into_inner on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Mutex.into_inner<T: ?Discard + std.Portable>(move m: Mutex<T>) -> T
 ```
 
-<div class="ref-item" id="std-sync-Mutex-is_held_by_current_task" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-is_held_by_current_task">std.sync.Mutex.is_held_by_current_task</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L152" target="_blank" rel="noopener" title="std.sync.Mutex.is_held_by_current_task on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Mutex-is_held_by_current_task" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-is_held_by_current_task">std.sync.Mutex.is_held_by_current_task</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L152" target="_blank" rel="noopener" title="std.sync.Mutex.is_held_by_current_task on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Mutex.is_held_by_current_task<T: ?Discard + std.Portable>(m: Mutex<T>) -> bool
@@ -679,7 +679,7 @@ pub fn std.sync.Mutex.is_held_by_current_task<T: ?Discard + std.Portable>(m: Mut
 
 True when the calling task (currently the calling OS thread; see `mutex_self_tid`) holds `m` (the predicate `mutex_lock_slow_inner` traps on).
 
-<div class="ref-item" id="std-sync-Mutex-is_locked" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-is_locked">std.sync.Mutex.is_locked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L113" target="_blank" rel="noopener" title="std.sync.Mutex.is_locked on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Mutex-is_locked" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-is_locked">std.sync.Mutex.is_locked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L113" target="_blank" rel="noopener" title="std.sync.Mutex.is_locked on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Mutex.is_locked<T: ?Discard + std.Portable>(m: Mutex<T>) -> bool
@@ -688,19 +688,19 @@ pub fn std.sync.Mutex.is_locked<T: ?Discard + std.Portable>(m: Mutex<T>) -> bool
 True while a live holder owns the cell (`MUTEX_LOCKED` or `MUTEX_LOCKED_CONTENDED`). A
 poisoned cell is not held: it is `Mutex.is_poisoned`.
 
-<div class="ref-item" id="std-sync-Mutex-is_poisoned" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-is_poisoned">std.sync.Mutex.is_poisoned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L135" target="_blank" rel="noopener" title="std.sync.Mutex.is_poisoned on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Mutex-is_poisoned" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-is_poisoned">std.sync.Mutex.is_poisoned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L135" target="_blank" rel="noopener" title="std.sync.Mutex.is_poisoned on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Mutex.is_poisoned<T: ?Discard + std.Portable>(m: Mutex<T>) -> bool
 ```
 
-<div class="ref-item" id="std-sync-Mutex-new" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-new">std.sync.Mutex.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L93" target="_blank" rel="noopener" title="std.sync.Mutex.new on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Mutex-new" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-new">std.sync.Mutex.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L93" target="_blank" rel="noopener" title="std.sync.Mutex.new on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Mutex.new<T: ?Discard + std.Portable>(move value: T) -> Mutex<T>
 ```
 
-<div class="ref-item" id="std-sync-Mutex-try_with" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-try_with">std.sync.Mutex.try_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L637" target="_blank" rel="noopener" title="std.sync.Mutex.try_with on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Mutex-try_with" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-try_with">std.sync.Mutex.try_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L637" target="_blank" rel="noopener" title="std.sync.Mutex.try_with on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Mutex.try_with<T: ?Discard + std.Portable, R: ?Discard>(m: view Mutex<T>, body: (mut T) -> R from { body } fails E) -> Option<R> fails E
@@ -708,7 +708,7 @@ pub fn std.sync.Mutex.try_with<T: ?Discard + std.Portable, R: ?Discard>(m: view 
 
 `Mutex.with` without the wait: `.None` when somebody holds the lock. Traps when it is poisoned.
 
-<div class="ref-item" id="std-sync-Mutex-with" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-with">std.sync.Mutex.with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L623" target="_blank" rel="noopener" title="std.sync.Mutex.with on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Mutex-with" data-of="std.sync.Mutex"><a class="ref-name" href="#std-sync-Mutex-with">std.sync.Mutex.with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L623" target="_blank" rel="noopener" title="std.sync.Mutex.with on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Mutex.with<T: ?Discard + std.Portable, R: ?Discard>(m: view Mutex<T>, body: (mut T) -> R from { body } fails E) -> R fails E
@@ -719,7 +719,7 @@ the lock let go. A trap that an enclosing `@export` frame catches poisons the lo
 
 </div>
 
-<div class="ref-item" id="std-sync-Receiver"><a class="ref-name" href="#std-sync-Receiver">std.sync.Receiver</a><a class="ref-of" href="#of-std-sync-Receiver">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L191" target="_blank" rel="noopener" title="std.sync.Receiver on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Receiver"><a class="ref-name" href="#std-sync-Receiver">std.sync.Receiver</a><a class="ref-of" href="#of-std-sync-Receiver">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L191" target="_blank" rel="noopener" title="std.sync.Receiver on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub linear struct std.sync.Receiver<T>
@@ -733,25 +733,25 @@ owning `Channel<T>`, which keeps the single exact final drain of `linear` payloa
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-Receiver-is_closed" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-is_closed">std.sync.Receiver.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2565" target="_blank" rel="noopener" title="std.sync.Receiver.is_closed on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Receiver-is_closed" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-is_closed">std.sync.Receiver.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2565" target="_blank" rel="noopener" title="std.sync.Receiver.is_closed on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Receiver.is_closed<T: ?Discard + std.Portable>(r: Receiver<T>) -> bool
 ```
 
-<div class="ref-item" id="std-sync-Receiver-len" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-len">std.sync.Receiver.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2564" target="_blank" rel="noopener" title="std.sync.Receiver.len on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Receiver-len" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-len">std.sync.Receiver.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2564" target="_blank" rel="noopener" title="std.sync.Receiver.len on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Receiver.len<T: ?Discard + std.Portable>(r: Receiver<T>) -> u64
 ```
 
-<div class="ref-item" id="std-sync-Receiver-recv" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-recv">std.sync.Receiver.recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2561" target="_blank" rel="noopener" title="std.sync.Receiver.recv on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Receiver-recv" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-recv">std.sync.Receiver.recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2561" target="_blank" rel="noopener" title="std.sync.Receiver.recv on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Receiver.recv<T: ?Discard + std.Portable>(r: Receiver<T>) -> T fails { ChannelClosed }
 ```
 
-<div class="ref-item" id="std-sync-Receiver-recv_timeout" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-recv_timeout">std.sync.Receiver.recv_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2563" target="_blank" rel="noopener" title="std.sync.Receiver.recv_timeout on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Receiver-recv_timeout" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-recv_timeout">std.sync.Receiver.recv_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2563" target="_blank" rel="noopener" title="std.sync.Receiver.recv_timeout on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Receiver.recv_timeout<T: ?Discard + std.Portable>(r: Receiver<T>, timeout_ns: u64) -> std.Result<T, RecvTimeoutError>
@@ -759,7 +759,7 @@ pub fn std.sync.Receiver.recv_timeout<T: ?Discard + std.Portable>(r: Receiver<T>
 
 Waits up to `timeout_ns` nanoseconds for the next item (see `Channel.recv_timeout`).
 
-<div class="ref-item" id="std-sync-Receiver-release" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-release">std.sync.Receiver.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2555" target="_blank" rel="noopener" title="std.sync.Receiver.release on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Receiver-release" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-release">std.sync.Receiver.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2555" target="_blank" rel="noopener" title="std.sync.Receiver.release on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Receiver.release<T: ?Discard + std.Portable>(move r: Receiver<T>)
@@ -767,7 +767,7 @@ pub fn std.sync.Receiver.release<T: ?Discard + std.Portable>(move r: Receiver<T>
 
 Drops this consumer handle; the last live open-epoch `Receiver` closes the channel.
 
-<div class="ref-item" id="std-sync-Receiver-share" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-share">std.sync.Receiver.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2553" target="_blank" rel="noopener" title="std.sync.Receiver.share on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Receiver-share" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-share">std.sync.Receiver.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2553" target="_blank" rel="noopener" title="std.sync.Receiver.share on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Receiver.share<T: ?Discard + std.Portable>(r: Receiver<T>) -> Receiver<T>
@@ -775,7 +775,7 @@ pub fn std.sync.Receiver.share<T: ?Discard + std.Portable>(r: Receiver<T>) -> Re
 
 Mints another consumer handle on the same channel (one more block reference).
 
-<div class="ref-item" id="std-sync-Receiver-try_recv" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-try_recv">std.sync.Receiver.try_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2560" target="_blank" rel="noopener" title="std.sync.Receiver.try_recv on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Receiver-try_recv" data-of="std.sync.Receiver"><a class="ref-name" href="#std-sync-Receiver-try_recv">std.sync.Receiver.try_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2560" target="_blank" rel="noopener" title="std.sync.Receiver.try_recv on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Receiver.try_recv<T: ?Discard + std.Portable>(r: Receiver<T>) -> std.Result<T, TryRecvError>
@@ -783,7 +783,7 @@ pub fn std.sync.Receiver.try_recv<T: ?Discard + std.Portable>(r: Receiver<T>) ->
 
 </div>
 
-<div class="ref-item" id="std-sync-Semaphore"><a class="ref-name" href="#std-sync-Semaphore">std.sync.Semaphore</a><a class="ref-of" href="#of-std-sync-Semaphore">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L54" target="_blank" rel="noopener" title="std.sync.Semaphore on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore"><a class="ref-name" href="#std-sync-Semaphore">std.sync.Semaphore</a><a class="ref-of" href="#of-std-sync-Semaphore">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L54" target="_blank" rel="noopener" title="std.sync.Semaphore on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.Semaphore
@@ -795,7 +795,7 @@ Unfair counting and weighted semaphore tracking available `u64` permits inline.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-Semaphore-acquire" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-acquire">std.sync.Semaphore.acquire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L271" target="_blank" rel="noopener" title="std.sync.Semaphore.acquire on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore-acquire" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-acquire">std.sync.Semaphore.acquire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L271" target="_blank" rel="noopener" title="std.sync.Semaphore.acquire on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Semaphore.acquire(s: Semaphore, n: u64)
@@ -810,7 +810,7 @@ on the BIR VM for cooperating callers. Raw acquisitions are not
 guarded across caller traps; use `Semaphore.with_permit` inside trap-recoverable `@export`
 boundaries.
 
-<div class="ref-item" id="std-sync-Semaphore-acquire_timeout" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-acquire_timeout">std.sync.Semaphore.acquire_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L285" target="_blank" rel="noopener" title="std.sync.Semaphore.acquire_timeout on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore-acquire_timeout" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-acquire_timeout">std.sync.Semaphore.acquire_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L285" target="_blank" rel="noopener" title="std.sync.Semaphore.acquire_timeout on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Semaphore.acquire_timeout(s: Semaphore, n: u64, timeout: std.time.Duration) -> bool
@@ -826,7 +826,7 @@ wakeup and does not need to emit a synthetic wake on timeout. Raw acquisitions a
 across caller traps; use `Semaphore.with_permit` or `Semaphore.try_with_permit` inside
 trap-recoverable `@export` boundaries.
 
-<div class="ref-item" id="std-sync-Semaphore-available_permits" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-available_permits">std.sync.Semaphore.available_permits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L82" target="_blank" rel="noopener" title="std.sync.Semaphore.available_permits on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore-available_permits" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-available_permits">std.sync.Semaphore.available_permits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L82" target="_blank" rel="noopener" title="std.sync.Semaphore.available_permits on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Semaphore.available_permits(s: Semaphore) -> u64
@@ -834,7 +834,7 @@ pub fn std.sync.Semaphore.available_permits(s: Semaphore) -> u64
 
 Returns the number of currently available permits (`Acquire` ordering). Traps if poisoned.
 
-<div class="ref-item" id="std-sync-Semaphore-new" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-new">std.sync.Semaphore.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L70" target="_blank" rel="noopener" title="std.sync.Semaphore.new on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore-new" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-new">std.sync.Semaphore.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L70" target="_blank" rel="noopener" title="std.sync.Semaphore.new on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Semaphore.new(permits: u64) -> Semaphore
@@ -842,7 +842,7 @@ pub fn std.sync.Semaphore.new(permits: u64) -> Semaphore
 
 Creates a `Semaphore` holding `permits` initially available permits (zero heap allocations).
 
-<div class="ref-item" id="std-sync-Semaphore-release" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-release">std.sync.Semaphore.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L311" target="_blank" rel="noopener" title="std.sync.Semaphore.release on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore-release" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-release">std.sync.Semaphore.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L311" target="_blank" rel="noopener" title="std.sync.Semaphore.release on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Semaphore.release(s: Semaphore, n: u64)
@@ -856,7 +856,7 @@ poisoning the semaphore on a standalone call. Always wakes all parked waiters on
 (skipping the syscall when no waiter is registered) so a concurrently arriving weighted waiter
 (`n > 1`) cannot steal a single-waiter wake and strand smaller waiters with permits available.
 
-<div class="ref-item" id="std-sync-Semaphore-try_acquire" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-try_acquire">std.sync.Semaphore.try_acquire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L127" target="_blank" rel="noopener" title="std.sync.Semaphore.try_acquire on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore-try_acquire" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-try_acquire">std.sync.Semaphore.try_acquire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L127" target="_blank" rel="noopener" title="std.sync.Semaphore.try_acquire on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Semaphore.try_acquire(s: Semaphore, n: u64) -> bool
@@ -869,7 +869,7 @@ Purely lock-free: never parks even if another thread is descheduled mid-`release
 mid-`acquire`. Raw acquisitions are not guarded across caller traps; use
 `Semaphore.try_with_permit` inside trap-recoverable `@export` boundaries.
 
-<div class="ref-item" id="std-sync-Semaphore-try_acquire_one" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-try_acquire_one">std.sync.Semaphore.try_acquire_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L136" target="_blank" rel="noopener" title="std.sync.Semaphore.try_acquire_one on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore-try_acquire_one" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-try_acquire_one">std.sync.Semaphore.try_acquire_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L136" target="_blank" rel="noopener" title="std.sync.Semaphore.try_acquire_one on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Semaphore.try_acquire_one(s: Semaphore) -> bool
@@ -877,7 +877,7 @@ pub fn std.sync.Semaphore.try_acquire_one(s: Semaphore) -> bool
 
 Attempts to acquire a single permit without blocking.
 
-<div class="ref-item" id="std-sync-Semaphore-try_with_permit" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-try_with_permit">std.sync.Semaphore.try_with_permit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L382" target="_blank" rel="noopener" title="std.sync.Semaphore.try_with_permit on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore-try_with_permit" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-try_with_permit">std.sync.Semaphore.try_with_permit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L382" target="_blank" rel="noopener" title="std.sync.Semaphore.try_with_permit on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Semaphore.try_with_permit<R: ?Discard>(s: view Semaphore, n: u64, body: || -> R from { body } fails E) -> Option<R> fails E
@@ -888,7 +888,7 @@ immediately available, otherwise runs `body` inline and releases `n` permits on 
 exit (or poisons the semaphore and wakes parked waiters if a trap unwinds past `body` across
 an `@export` boundary).
 
-<div class="ref-item" id="std-sync-Semaphore-with_permit" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-with_permit">std.sync.Semaphore.with_permit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood#L353" target="_blank" rel="noopener" title="std.sync.Semaphore.with_permit on GitHub">std/sync/semaphore.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Semaphore-with_permit" data-of="std.sync.Semaphore"><a class="ref-name" href="#std-sync-Semaphore-with_permit">std.sync.Semaphore.with_permit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood#L353" target="_blank" rel="noopener" title="std.sync.Semaphore.with_permit on GitHub">std/sync/semaphore.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Semaphore.with_permit<R: ?Discard>(s: view Semaphore, n: u64, body: || -> R from { body } fails E) -> R fails E
@@ -901,7 +901,7 @@ semaphore and wakes all parked waiters so no sibling blocks forever on a leaked 
 
 </div>
 
-<div class="ref-item" id="std-sync-Shared"><a class="ref-name" href="#std-sync-Shared">std.sync.Shared</a><a class="ref-of" href="#of-std-sync-Shared">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L135" target="_blank" rel="noopener" title="std.sync.Shared on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared"><a class="ref-name" href="#std-sync-Shared">std.sync.Shared</a><a class="ref-of" href="#of-std-sync-Shared">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L135" target="_blank" rel="noopener" title="std.sync.Shared on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub linear struct std.sync.Shared<T>
@@ -913,13 +913,13 @@ Explicit atomic-RC handle (`linear`: `.copy()` refused; raw `ptr` is `priv` per 
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-Shared-new" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-new">std.sync.Shared.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L137" target="_blank" rel="noopener" title="std.sync.Shared.new on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-new" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-new">std.sync.Shared.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L137" target="_blank" rel="noopener" title="std.sync.Shared.new on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.new<T: ?Discard + std.Portable + std.Shareable>(move value: T) -> Shared<T>
 ```
 
-<div class="ref-item" id="std-sync-Shared-new_atomic" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-new_atomic">std.sync.Shared.new_atomic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L381" target="_blank" rel="noopener" title="std.sync.Shared.new_atomic on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-new_atomic" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-new_atomic">std.sync.Shared.new_atomic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L381" target="_blank" rel="noopener" title="std.sync.Shared.new_atomic on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.new_atomic<T: std.Copy + std.Portable + std.Shareable>(init: T) -> Shared<Atomic<T>>
@@ -928,7 +928,7 @@ pub fn std.sync.Shared.new_atomic<T: std.Copy + std.Portable + std.Shareable>(in
 Allocates a refcounted atomic box (`{ count: u64, [pad], Atomic<T> }`) for any supported
 atomic width (`u8`/`i8`/`u16`/`i16`/`u32`/`i32`/`u64`/`i64`/`bool`).
 
-<div class="ref-item" id="std-sync-Shared-new_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-new_mutex">std.sync.Shared.new_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L231" target="_blank" rel="noopener" title="std.sync.Shared.new_mutex on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-new_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-new_mutex">std.sync.Shared.new_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L231" target="_blank" rel="noopener" title="std.sync.Shared.new_mutex on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.new_mutex<T: ?Discard + std.Portable>(move value: T) -> Shared<Mutex<T>>
@@ -936,13 +936,13 @@ pub fn std.sync.Shared.new_mutex<T: ?Discard + std.Portable>(move value: T) -> S
 
 Specialized `Shared<Mutex<T>>` surface (`T: ?Discard + std.Portable`).
 
-<div class="ref-item" id="std-sync-Shared-release" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release">std.sync.Shared.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L181" target="_blank" rel="noopener" title="std.sync.Shared.release on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-release" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release">std.sync.Shared.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L181" target="_blank" rel="noopener" title="std.sync.Shared.release on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.release<T: std.Portable + std.Shareable>(move s: Shared<T>)
 ```
 
-<div class="ref-item" id="std-sync-Shared-release_atomic" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release_atomic">std.sync.Shared.release_atomic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L394" target="_blank" rel="noopener" title="std.sync.Shared.release_atomic on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-release_atomic" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release_atomic">std.sync.Shared.release_atomic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L394" target="_blank" rel="noopener" title="std.sync.Shared.release_atomic on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.release_atomic<T: std.Copy + std.Portable + std.Shareable>(move s: Shared<Atomic<T>>)
@@ -950,7 +950,7 @@ pub fn std.sync.Shared.release_atomic<T: std.Copy + std.Portable + std.Shareable
 
 Releases one reference to a `Shared<Atomic<T>>`, freeing the box on the last reference (`1 -> 0`).
 
-<div class="ref-item" id="std-sync-Shared-release_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release_mutex">std.sync.Shared.release_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L337" target="_blank" rel="noopener" title="std.sync.Shared.release_mutex on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-release_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release_mutex">std.sync.Shared.release_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L337" target="_blank" rel="noopener" title="std.sync.Shared.release_mutex on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.release_mutex<T: std.Portable>(move s: Shared<Mutex<T>>)
@@ -960,7 +960,7 @@ Releases one reference to `s`; on the last reference (`1 -> 0`), reclaims a pois
 without reading or dropping `T`, traps if a live lock is still held, and otherwise unwraps `T`,
 drops it, and frees the box. For linear `T` (`?Discard`), use `Shared.release_mutex_with`.
 
-<div class="ref-item" id="std-sync-Shared-release_mutex_with" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release_mutex_with">std.sync.Shared.release_mutex_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L348" target="_blank" rel="noopener" title="std.sync.Shared.release_mutex_with on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-release_mutex_with" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release_mutex_with">std.sync.Shared.release_mutex_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L348" target="_blank" rel="noopener" title="std.sync.Shared.release_mutex_with on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.release_mutex_with<T: ?Discard + std.Portable>(move s: Shared<Mutex<T>>, drop_value: |move T| -> () from { drop_value })
@@ -971,7 +971,7 @@ reading `T` or calling `drop_value` when the mutex is poisoned, traps if a live 
 held, and otherwise unwraps `T`, frees the box, and passes `move val` to `drop_value` so linear
 payloads (`?Discard`) are explicitly disposed.
 
-<div class="ref-item" id="std-sync-Shared-release_with" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release_with">std.sync.Shared.release_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L194" target="_blank" rel="noopener" title="std.sync.Shared.release_with on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-release_with" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-release_with">std.sync.Shared.release_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L194" target="_blank" rel="noopener" title="std.sync.Shared.release_with on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.release_with<T: ?Discard + std.Portable + std.Shareable>(move s: Shared<T>, drop_value: |move T| -> () from { drop_value })
@@ -981,25 +981,25 @@ Releases one reference to `s`; on the last reference (`1 -> 0`), loads the owned
 the `Shared` box, and passes `move val` to `drop_value` so linear payloads (`?Discard`) are
 explicitly disposed.
 
-<div class="ref-item" id="std-sync-Shared-share" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-share">std.sync.Shared.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L146" target="_blank" rel="noopener" title="std.sync.Shared.share on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-share" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-share">std.sync.Shared.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L146" target="_blank" rel="noopener" title="std.sync.Shared.share on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.share<T: ?Discard + std.Portable + std.Shareable>(s: Shared<T>) -> Shared<T>
 ```
 
-<div class="ref-item" id="std-sync-Shared-strong_count" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-strong_count">std.sync.Shared.strong_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L151" target="_blank" rel="noopener" title="std.sync.Shared.strong_count on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-strong_count" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-strong_count">std.sync.Shared.strong_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L151" target="_blank" rel="noopener" title="std.sync.Shared.strong_count on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.strong_count<T: ?Discard + std.Portable + std.Shareable>(s: Shared<T>) -> u64
 ```
 
-<div class="ref-item" id="std-sync-Shared-try_unwrap" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-try_unwrap">std.sync.Shared.try_unwrap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L170" target="_blank" rel="noopener" title="std.sync.Shared.try_unwrap on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-try_unwrap" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-try_unwrap">std.sync.Shared.try_unwrap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L170" target="_blank" rel="noopener" title="std.sync.Shared.try_unwrap on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.try_unwrap<T: ?Discard + std.Portable + std.Shareable>(move s: Shared<T>) -> Result<T, Shared<T>>
 ```
 
-<div class="ref-item" id="std-sync-Shared-try_unwrap_atomic" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-try_unwrap_atomic">std.sync.Shared.try_unwrap_atomic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L387" target="_blank" rel="noopener" title="std.sync.Shared.try_unwrap_atomic on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-try_unwrap_atomic" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-try_unwrap_atomic">std.sync.Shared.try_unwrap_atomic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L387" target="_blank" rel="noopener" title="std.sync.Shared.try_unwrap_atomic on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.try_unwrap_atomic<T: std.Copy + std.Portable + std.Shareable>(move s: Shared<Atomic<T>>) -> Result<T, Shared<Atomic<T>>>
@@ -1008,13 +1008,13 @@ pub fn std.sync.Shared.try_unwrap_atomic<T: std.Copy + std.Portable + std.Sharea
 Claims the sole reference to a `Shared<Atomic<T>>`, unwrapping the inner `T` on success or
 returning the handle intact when other references still exist.
 
-<div class="ref-item" id="std-sync-Shared-try_unwrap_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-try_unwrap_mutex">std.sync.Shared.try_unwrap_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L292" target="_blank" rel="noopener" title="std.sync.Shared.try_unwrap_mutex on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-try_unwrap_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-try_unwrap_mutex">std.sync.Shared.try_unwrap_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L292" target="_blank" rel="noopener" title="std.sync.Shared.try_unwrap_mutex on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.try_unwrap_mutex<T: ?Discard + std.Portable>(move s: Shared<Mutex<T>>) -> Result<T, Shared<Mutex<T>>>
 ```
 
-<div class="ref-item" id="std-sync-Shared-try_with_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-try_with_mutex">std.sync.Shared.try_with_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L259" target="_blank" rel="noopener" title="std.sync.Shared.try_with_mutex on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-try_with_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-try_with_mutex">std.sync.Shared.try_with_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L259" target="_blank" rel="noopener" title="std.sync.Shared.try_with_mutex on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.try_with_mutex<T: ?Discard + std.Portable, R: ?Discard>(s: view Shared<Mutex<T>>, f: |mut T| -> R from { f } fails E) -> Option<R> fails E
@@ -1024,7 +1024,7 @@ Non-blocking inline variant of `Shared.with_mutex`: returns `None` immediately w
 runs `f` inline (forwarding `fails`) with guaranteed
 write-back and unlock on every exit.
 
-<div class="ref-item" id="std-sync-Shared-with" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-with">std.sync.Shared.with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L158" target="_blank" rel="noopener" title="std.sync.Shared.with on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-with" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-with">std.sync.Shared.with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L158" target="_blank" rel="noopener" title="std.sync.Shared.with on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.with<T: ?Discard + std.Portable + std.Shareable, R: ?Discard>(s: Shared<T>, f: |T| -> R from { f }) -> R
@@ -1033,7 +1033,7 @@ pub fn std.sync.Shared.with<T: ?Discard + std.Portable + std.Shareable, R: ?Disc
 Borrows `T` in place for `f` (zero copies, zero COW, `T` stays at its heap address).
 `from { f }` rejects views borrowed from `T` escaping the closure at check time.
 
-<div class="ref-item" id="std-sync-Shared-with_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-with_mutex">std.sync.Shared.with_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood#L242" target="_blank" rel="noopener" title="std.sync.Shared.with_mutex on GitHub">std/sync/shared.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Shared-with_mutex" data-of="std.sync.Shared"><a class="ref-name" href="#std-sync-Shared-with_mutex">std.sync.Shared.with_mutex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood#L242" target="_blank" rel="noopener" title="std.sync.Shared.with_mutex on GitHub">std/sync/shared.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Shared.with_mutex<T: ?Discard + std.Portable, R: ?Discard>(s: view Shared<Mutex<T>>, f: |mut T| -> R from { f } fails E) -> R fails E
@@ -1044,7 +1044,7 @@ unlocked on every exit, so a failing closure cannot leave a stale value or a hel
 
 </div>
 
-<div class="ref-item" id="std-sync-SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight">std.sync.SingleFlight</a><a class="ref-of" href="#of-std-sync-SingleFlight">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/flight.blood#L53" target="_blank" rel="noopener" title="std.sync.SingleFlight on GitHub">std/sync/flight.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight">std.sync.SingleFlight</a><a class="ref-of" href="#of-std-sync-SingleFlight">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/flight.blood#L53" target="_blank" rel="noopener" title="std.sync.SingleFlight on GitHub">std/sync/flight.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.SingleFlight<K, V, E>
@@ -1056,7 +1056,7 @@ Coalesces concurrent calls for the same key `K` into one run that produces a `V`
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-SingleFlight-forget" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-forget">std.sync.SingleFlight.forget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/flight.blood#L82" target="_blank" rel="noopener" title="std.sync.SingleFlight.forget on GitHub">std/sync/flight.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SingleFlight-forget" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-forget">std.sync.SingleFlight.forget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/flight.blood#L82" target="_blank" rel="noopener" title="std.sync.SingleFlight.forget on GitHub">std/sync/flight.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.SingleFlight.forget<K: std.Eq + std.Hash + std.Portable + std.Shareable, V: std.Portable + std.Shareable, E: std.Portable + std.Shareable>(sf: SingleFlight<K, V, E>, key: K) -> bool
@@ -1065,7 +1065,7 @@ pub fn std.sync.SingleFlight.forget<K: std.Eq + std.Hash + std.Portable + std.Sh
 Lets the next call for `key` start afresh, also while an earlier one is at work: that one goes on for
 whoever waits for it. Returns whether it took one off the table.
 
-<div class="ref-item" id="std-sync-SingleFlight-in_flight" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-in_flight">std.sync.SingleFlight.in_flight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/flight.blood#L76" target="_blank" rel="noopener" title="std.sync.SingleFlight.in_flight on GitHub">std/sync/flight.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SingleFlight-in_flight" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-in_flight">std.sync.SingleFlight.in_flight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/flight.blood#L76" target="_blank" rel="noopener" title="std.sync.SingleFlight.in_flight on GitHub">std/sync/flight.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.SingleFlight.in_flight<K, V, E>(sf: SingleFlight<K, V, E>) -> u64
@@ -1074,7 +1074,7 @@ pub fn std.sync.SingleFlight.in_flight<K, V, E>(sf: SingleFlight<K, V, E>) -> u6
 How many keys are being worked on, without the runs that `SingleFlight.forget` took off. A run that was
 lost to a trap counts until that or the next call for its key.
 
-<div class="ref-item" id="std-sync-SingleFlight-new" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-new">std.sync.SingleFlight.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/flight.blood#L59" target="_blank" rel="noopener" title="std.sync.SingleFlight.new on GitHub">std/sync/flight.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SingleFlight-new" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-new">std.sync.SingleFlight.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/flight.blood#L59" target="_blank" rel="noopener" title="std.sync.SingleFlight.new on GitHub">std/sync/flight.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.SingleFlight.new<K: std.Eq + std.Hash + std.Portable + std.Shareable, V: std.Portable + std.Shareable, E: std.Portable + std.Shareable>() -> SingleFlight<K, V, E>
@@ -1082,7 +1082,7 @@ pub fn std.sync.SingleFlight.new<K: std.Eq + std.Hash + std.Portable + std.Share
 
 An empty table.
 
-<div class="ref-item" id="std-sync-SingleFlight-release" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-release">std.sync.SingleFlight.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/flight.blood#L69" target="_blank" rel="noopener" title="std.sync.SingleFlight.release on GitHub">std/sync/flight.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SingleFlight-release" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-release">std.sync.SingleFlight.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/flight.blood#L69" target="_blank" rel="noopener" title="std.sync.SingleFlight.release on GitHub">std/sync/flight.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.SingleFlight.release<K, V, E>(move sf: SingleFlight<K, V, E>)
@@ -1090,7 +1090,7 @@ pub fn std.sync.SingleFlight.release<K, V, E>(move sf: SingleFlight<K, V, E>)
 
 Gives one handle back. The last one frees the table.
 
-<div class="ref-item" id="std-sync-SingleFlight-run_cloned" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-run_cloned">std.sync.SingleFlight.run_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/flight.blood#L123" target="_blank" rel="noopener" title="std.sync.SingleFlight.run_cloned on GitHub">std/sync/flight.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SingleFlight-run_cloned" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-run_cloned">std.sync.SingleFlight.run_cloned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/flight.blood#L123" target="_blank" rel="noopener" title="std.sync.SingleFlight.run_cloned on GitHub">std/sync/flight.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.SingleFlight.run_cloned<K: std.Eq + std.Hash + std.Portable + std.Shareable, V: std.Clone + std.Portable + std.Shareable, E: std.Clone + std.Portable + std.Shareable>(sf: SingleFlight<K, V, E>, move key: K, work: () -> Result<V, E>) -> Result<V, E> fails { std.tasks.Cancelled }
@@ -1098,7 +1098,7 @@ pub fn std.sync.SingleFlight.run_cloned<K: std.Eq + std.Hash + std.Portable + st
 
 `SingleFlight.run_shared` for values that clone: everyone gets one of their own.
 
-<div class="ref-item" id="std-sync-SingleFlight-run_shared" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-run_shared">std.sync.SingleFlight.run_shared</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/flight.blood#L102" target="_blank" rel="noopener" title="std.sync.SingleFlight.run_shared on GitHub">std/sync/flight.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SingleFlight-run_shared" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-run_shared">std.sync.SingleFlight.run_shared</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/flight.blood#L102" target="_blank" rel="noopener" title="std.sync.SingleFlight.run_shared on GitHub">std/sync/flight.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.SingleFlight.run_shared<K: std.Eq + std.Hash + std.Portable + std.Shareable, V: std.Portable + std.Shareable, E: std.Portable + std.Shareable>(sf: SingleFlight<K, V, E>, move key: K, work: () -> Result<V, E>) -> Result<Shared<V>, Shared<E>> fails { std.tasks.Cancelled }
@@ -1109,7 +1109,7 @@ value or error, to give back with `Shared.release`: nothing is cloned.
 
 `Result` rather than `fails { E }`, because a `fails` row names only concrete errors.
 
-<div class="ref-item" id="std-sync-SingleFlight-share" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-share">std.sync.SingleFlight.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/flight.blood#L64" target="_blank" rel="noopener" title="std.sync.SingleFlight.share on GitHub">std/sync/flight.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SingleFlight-share" data-of="std.sync.SingleFlight"><a class="ref-name" href="#std-sync-SingleFlight-share">std.sync.SingleFlight.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/flight.blood#L64" target="_blank" rel="noopener" title="std.sync.SingleFlight.share on GitHub">std/sync/flight.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.SingleFlight.share<K, V, E>(sf: SingleFlight<K, V, E>) -> SingleFlight<K, V, E>
@@ -1119,7 +1119,7 @@ One more handle on the same table.
 
 </div>
 
-<div class="ref-item" id="std-sync-Sink"><a class="ref-name" href="#std-sync-Sink">std.sync.Sink</a><a class="ref-of" href="#of-std-sync-Sink">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L186" target="_blank" rel="noopener" title="std.sync.Sink on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Sink"><a class="ref-name" href="#std-sync-Sink">std.sync.Sink</a><a class="ref-of" href="#of-std-sync-Sink">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L186" target="_blank" rel="noopener" title="std.sync.Sink on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub linear struct std.sync.Sink<T>
@@ -1131,31 +1131,31 @@ Producer handle owning one block reference (`share` / `release`); usable across 
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-Sink-close" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-close">std.sync.Sink.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2502" target="_blank" rel="noopener" title="std.sync.Sink.close on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Sink-close" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-close">std.sync.Sink.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2502" target="_blank" rel="noopener" title="std.sync.Sink.close on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Sink.close<T: ?Discard + std.Portable>(s: Sink<T>)
 ```
 
-<div class="ref-item" id="std-sync-Sink-release" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-release">std.sync.Sink.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L433" target="_blank" rel="noopener" title="std.sync.Sink.release on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Sink-release" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-release">std.sync.Sink.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L433" target="_blank" rel="noopener" title="std.sync.Sink.release on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Sink.release<T: ?Discard + std.Portable>(move s: Sink<T>)
 ```
 
-<div class="ref-item" id="std-sync-Sink-send" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-send">std.sync.Sink.send</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2501" target="_blank" rel="noopener" title="std.sync.Sink.send on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Sink-send" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-send">std.sync.Sink.send</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2501" target="_blank" rel="noopener" title="std.sync.Sink.send on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Sink.send<T: ?Discard + std.Portable>(s: Sink<T>, move item: T) -> std.Result<(), SendError<T>>
 ```
 
-<div class="ref-item" id="std-sync-Sink-share" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-share">std.sync.Sink.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L428" target="_blank" rel="noopener" title="std.sync.Sink.share on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Sink-share" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-share">std.sync.Sink.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L428" target="_blank" rel="noopener" title="std.sync.Sink.share on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Sink.share<T: ?Discard + std.Portable>(s: Sink<T>) -> Sink<T>
 ```
 
-<div class="ref-item" id="std-sync-Sink-try_send" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-try_send">std.sync.Sink.try_send</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L2500" target="_blank" rel="noopener" title="std.sync.Sink.try_send on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Sink-try_send" data-of="std.sync.Sink"><a class="ref-name" href="#std-sync-Sink-try_send">std.sync.Sink.try_send</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L2500" target="_blank" rel="noopener" title="std.sync.Sink.try_send on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.Sink.try_send<T: ?Discard + std.Portable>(s: Sink<T>, move item: T) -> std.Result<(), SendError<T>>
@@ -1163,7 +1163,7 @@ pub fn std.sync.Sink.try_send<T: ?Discard + std.Portable>(s: Sink<T>, move item:
 
 </div>
 
-<div class="ref-item" id="std-sync-SinkRaw"><a class="ref-name" href="#std-sync-SinkRaw">std.sync.SinkRaw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L31" target="_blank" rel="noopener" title="std.sync.SinkRaw on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SinkRaw"><a class="ref-name" href="#std-sync-SinkRaw">std.sync.SinkRaw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L31" target="_blank" rel="noopener" title="std.sync.SinkRaw on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.SinkRaw
@@ -1172,7 +1172,7 @@ pub struct std.sync.SinkRaw
 Opaque `@repr(C, nopad)` channel-block handle for passing a `Sink<T>` reference across FFI boundaries.
 `priv` (Law S1/S4: `Realm.User` cannot forge a block address).
 
-<div class="ref-item" id="std-sync-WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag">std.sync.WaitFlag</a><a class="ref-of" href="#of-std-sync-WaitFlag">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_flag.blood#L19" target="_blank" rel="noopener" title="std.sync.WaitFlag on GitHub">std/sync/wait_flag.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag">std.sync.WaitFlag</a><a class="ref-of" href="#of-std-sync-WaitFlag">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_flag.blood#L19" target="_blank" rel="noopener" title="std.sync.WaitFlag on GitHub">std/sync/wait_flag.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.WaitFlag
@@ -1182,7 +1182,7 @@ pub struct std.sync.WaitFlag
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-WaitFlag-close" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-close">std.sync.WaitFlag.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_flag.blood#L61" target="_blank" rel="noopener" title="std.sync.WaitFlag.close on GitHub">std/sync/wait_flag.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitFlag-close" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-close">std.sync.WaitFlag.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_flag.blood#L61" target="_blank" rel="noopener" title="std.sync.WaitFlag.close on GitHub">std/sync/wait_flag.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.WaitFlag.close(move f: WaitFlag)
@@ -1190,7 +1190,7 @@ pub fn std.sync.WaitFlag.close(move f: WaitFlag)
 
 Consumes `f` once no sibling thread holds a borrow of it.
 
-<div class="ref-item" id="std-sync-WaitFlag-is_set" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-is_set">std.sync.WaitFlag.is_set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_flag.blood#L84" target="_blank" rel="noopener" title="std.sync.WaitFlag.is_set on GitHub">std/sync/wait_flag.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitFlag-is_set" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-is_set">std.sync.WaitFlag.is_set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_flag.blood#L84" target="_blank" rel="noopener" title="std.sync.WaitFlag.is_set on GitHub">std/sync/wait_flag.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.WaitFlag.is_set(f: WaitFlag) -> bool
@@ -1198,7 +1198,7 @@ pub fn std.sync.WaitFlag.is_set(f: WaitFlag) -> bool
 
 Returns `true` once `WaitFlag.notify_all` has been called on `f`.
 
-<div class="ref-item" id="std-sync-WaitFlag-new" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-new">std.sync.WaitFlag.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_flag.blood#L51" target="_blank" rel="noopener" title="std.sync.WaitFlag.new on GitHub">std/sync/wait_flag.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitFlag-new" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-new">std.sync.WaitFlag.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_flag.blood#L51" target="_blank" rel="noopener" title="std.sync.WaitFlag.new on GitHub">std/sync/wait_flag.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.WaitFlag.new() -> WaitFlag
@@ -1206,7 +1206,7 @@ pub fn std.sync.WaitFlag.new() -> WaitFlag
 
 Creates an unset `WaitFlag` (`is_set() == false`) using zero heap bytes and zero FDs.
 
-<div class="ref-item" id="std-sync-WaitFlag-notify_all" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-notify_all">std.sync.WaitFlag.notify_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_flag.blood#L71" target="_blank" rel="noopener" title="std.sync.WaitFlag.notify_all on GitHub">std/sync/wait_flag.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitFlag-notify_all" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-notify_all">std.sync.WaitFlag.notify_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_flag.blood#L71" target="_blank" rel="noopener" title="std.sync.WaitFlag.notify_all on GitHub">std/sync/wait_flag.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.WaitFlag.notify_all(f: WaitFlag)
@@ -1215,7 +1215,7 @@ pub fn std.sync.WaitFlag.notify_all(f: WaitFlag)
 Marks `f` set (`Release`/`SeqCst`) and wakes every thread parked in `WaitFlag.wait_timeout` or
 `WaitFlag.wait_cancel`.
 
-<div class="ref-item" id="std-sync-WaitFlag-wait_cancel" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-wait_cancel">std.sync.WaitFlag.wait_cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_flag.blood#L134" target="_blank" rel="noopener" title="std.sync.WaitFlag.wait_cancel on GitHub">std/sync/wait_flag.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitFlag-wait_cancel" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-wait_cancel">std.sync.WaitFlag.wait_cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_flag.blood#L134" target="_blank" rel="noopener" title="std.sync.WaitFlag.wait_cancel on GitHub">std/sync/wait_flag.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.WaitFlag.wait_cancel(f: WaitFlag, timeout_ns: Option<u64>) -> bool
@@ -1230,7 +1230,7 @@ inside a `defer` (which masks cancellation), only the flag or the timeout ends t
 zero file descriptors and zero heap bytes natively. On WASM, which cannot block, an unset flag
 answers `false` at once.
 
-<div class="ref-item" id="std-sync-WaitFlag-wait_timeout" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-wait_timeout">std.sync.WaitFlag.wait_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_flag.blood#L94" target="_blank" rel="noopener" title="std.sync.WaitFlag.wait_timeout on GitHub">std/sync/wait_flag.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitFlag-wait_timeout" data-of="std.sync.WaitFlag"><a class="ref-name" href="#std-sync-WaitFlag-wait_timeout">std.sync.WaitFlag.wait_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_flag.blood#L94" target="_blank" rel="noopener" title="std.sync.WaitFlag.wait_timeout on GitHub">std/sync/wait_flag.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.WaitFlag.wait_timeout(f: WaitFlag, timeout_ns: u64) -> bool
@@ -1245,7 +1245,7 @@ Cancelling the caller's scope does not end the wait; see `WaitFlag.wait_cancel`.
 
 </div>
 
-<div class="ref-item" id="std-sync-WaitSource"><a class="ref-name" href="#std-sync-WaitSource">std.sync.WaitSource</a><a class="ref-of" href="#of-std-sync-WaitSource">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_any.blood#L37" target="_blank" rel="noopener" title="std.sync.WaitSource on GitHub">std/sync/wait_any.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitSource"><a class="ref-name" href="#std-sync-WaitSource">std.sync.WaitSource</a><a class="ref-of" href="#of-std-sync-WaitSource">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_any.blood#L37" target="_blank" rel="noopener" title="std.sync.WaitSource on GitHub">std/sync/wait_any.blood ↗</a></div>
 
 ```blood sig
 pub struct std.sync.WaitSource
@@ -1262,7 +1262,7 @@ something only to the slot that minted it (each slot seeds its generations diffe
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-sync-WaitSource-is_valid" data-of="std.sync.WaitSource"><a class="ref-name" href="#std-sync-WaitSource-is_valid">std.sync.WaitSource.is_valid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_any.blood#L117" target="_blank" rel="noopener" title="std.sync.WaitSource.is_valid on GitHub">std/sync/wait_any.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitSource-is_valid" data-of="std.sync.WaitSource"><a class="ref-name" href="#std-sync-WaitSource-is_valid">std.sync.WaitSource.is_valid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_any.blood#L117" target="_blank" rel="noopener" title="std.sync.WaitSource.is_valid on GitHub">std/sync/wait_any.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.WaitSource.is_valid(src: WaitSource) -> bool
@@ -1270,7 +1270,7 @@ pub fn std.sync.WaitSource.is_valid(src: WaitSource) -> bool
 
 Whether `src` was minted by an `IoSlot` (it may since have been removed; the slot decides).
 
-<div class="ref-item" id="std-sync-WaitSource-kind" data-of="std.sync.WaitSource"><a class="ref-name" href="#std-sync-WaitSource-kind">std.sync.WaitSource.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_any.blood#L119" target="_blank" rel="noopener" title="std.sync.WaitSource.kind on GitHub">std/sync/wait_any.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitSource-kind" data-of="std.sync.WaitSource"><a class="ref-name" href="#std-sync-WaitSource-kind">std.sync.WaitSource.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_any.blood#L119" target="_blank" rel="noopener" title="std.sync.WaitSource.kind on GitHub">std/sync/wait_any.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.WaitSource.kind(src: WaitSource) -> WaitKind
@@ -1278,7 +1278,7 @@ pub fn std.sync.WaitSource.kind(src: WaitSource) -> WaitKind
 
 What `src` watches. The handle that names no source reads as `Io`; check `WaitSource.is_valid`.
 
-<div class="ref-item" id="std-sync-WaitSource-none" data-of="std.sync.WaitSource"><a class="ref-name" href="#std-sync-WaitSource-none">std.sync.WaitSource.none</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_any.blood#L115" target="_blank" rel="noopener" title="std.sync.WaitSource.none on GitHub">std/sync/wait_any.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitSource-none" data-of="std.sync.WaitSource"><a class="ref-name" href="#std-sync-WaitSource-none">std.sync.WaitSource.none</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_any.blood#L115" target="_blank" rel="noopener" title="std.sync.WaitSource.none on GitHub">std/sync/wait_any.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.WaitSource.none() -> WaitSource
@@ -1291,31 +1291,31 @@ The handle that names no source.
 
 ## Enums
 
-<div class="ref-item" id="std-sync-Ordering"><a class="ref-name" href="#std-sync-Ordering">std.sync.Ordering</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L5" target="_blank" rel="noopener" title="std.sync.Ordering on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-Ordering"><a class="ref-name" href="#std-sync-Ordering">std.sync.Ordering</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L5" target="_blank" rel="noopener" title="std.sync.Ordering on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub enum std.sync.Ordering { Relaxed, Acquire, Release, AcqRel, SeqCst }
 ```
 
-<div class="ref-item" id="std-sync-RecvTimeoutError"><a class="ref-name" href="#std-sync-RecvTimeoutError">std.sync.RecvTimeoutError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L24" target="_blank" rel="noopener" title="std.sync.RecvTimeoutError on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-RecvTimeoutError"><a class="ref-name" href="#std-sync-RecvTimeoutError">std.sync.RecvTimeoutError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L24" target="_blank" rel="noopener" title="std.sync.RecvTimeoutError on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub enum std.sync.RecvTimeoutError { Timeout, Closed }
 ```
 
-<div class="ref-item" id="std-sync-SendError"><a class="ref-name" href="#std-sync-SendError">std.sync.SendError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L22" target="_blank" rel="noopener" title="std.sync.SendError on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-SendError"><a class="ref-name" href="#std-sync-SendError">std.sync.SendError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L22" target="_blank" rel="noopener" title="std.sync.SendError on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub enum std.sync.SendError<T> { Full { item: T }, Closed { item: T } }
 ```
 
-<div class="ref-item" id="std-sync-TryRecvError"><a class="ref-name" href="#std-sync-TryRecvError">std.sync.TryRecvError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood#L23" target="_blank" rel="noopener" title="std.sync.TryRecvError on GitHub">std/sync/channel.blood ↗</a></div>
+<div class="ref-item" id="std-sync-TryRecvError"><a class="ref-name" href="#std-sync-TryRecvError">std.sync.TryRecvError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood#L23" target="_blank" rel="noopener" title="std.sync.TryRecvError on GitHub">std/sync/channel.blood ↗</a></div>
 
 ```blood sig
 pub enum std.sync.TryRecvError { Empty, Closed }
 ```
 
-<div class="ref-item" id="std-sync-WaitKind"><a class="ref-name" href="#std-sync-WaitKind">std.sync.WaitKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_any.blood#L29" target="_blank" rel="noopener" title="std.sync.WaitKind on GitHub">std/sync/wait_any.blood ↗</a></div>
+<div class="ref-item" id="std-sync-WaitKind"><a class="ref-name" href="#std-sync-WaitKind">std.sync.WaitKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_any.blood#L29" target="_blank" rel="noopener" title="std.sync.WaitKind on GitHub">std/sync/wait_any.blood ↗</a></div>
 
 ```blood sig
 pub enum std.sync.WaitKind { Io, Timer, Inbox, Chan }
@@ -1326,13 +1326,13 @@ What a `WaitSource` watches.
 
 ## Functions
 
-<div class="ref-item" id="std-sync-fence"><a class="ref-name" href="#std-sync-fence">std.sync.fence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L29" target="_blank" rel="noopener" title="std.sync.fence on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-fence"><a class="ref-name" href="#std-sync-fence">std.sync.fence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L29" target="_blank" rel="noopener" title="std.sync.fence on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.fence(order: Ordering)
 ```
 
-<div class="ref-item" id="std-sync-latch_process_seed"><a class="ref-name" href="#std-sync-latch_process_seed">std.sync.latch_process_seed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L39" target="_blank" rel="noopener" title="std.sync.latch_process_seed on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-latch_process_seed"><a class="ref-name" href="#std-sync-latch_process_seed">std.sync.latch_process_seed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L39" target="_blank" rel="noopener" title="std.sync.latch_process_seed on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.latch_process_seed(initial: u64) -> u64
@@ -1341,7 +1341,7 @@ pub fn std.sync.latch_process_seed(initial: u64) -> u64
 Returns this runtime root's once-latched non-zero 64-bit seed, atomically storing `initial | 1`
 on the first call and returning the latched value on every subsequent call.
 
-<div class="ref-item" id="std-sync-next_unique_id"><a class="ref-name" href="#std-sync-next_unique_id">std.sync.next_unique_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L33" target="_blank" rel="noopener" title="std.sync.next_unique_id on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-sync-next_unique_id"><a class="ref-name" href="#std-sync-next_unique_id">std.sync.next_unique_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L33" target="_blank" rel="noopener" title="std.sync.next_unique_id on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.next_unique_id() -> u64
@@ -1349,7 +1349,7 @@ pub fn std.sync.next_unique_id() -> u64
 
 Monotonic lock-free identifier per runtime root (`RtRoot`), wrapping on 64-bit exhaustion.
 
-<div class="ref-item" id="std-sync-wait_any"><a class="ref-name" href="#std-sync-wait_any">std.sync.wait_any</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_any.blood#L196" target="_blank" rel="noopener" title="std.sync.wait_any on GitHub">std/sync/wait_any.blood ↗</a></div>
+<div class="ref-item" id="std-sync-wait_any"><a class="ref-name" href="#std-sync-wait_any">std.sync.wait_any</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_any.blood#L196" target="_blank" rel="noopener" title="std.sync.wait_any on GitHub">std/sync/wait_any.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.wait_any(mut s: IoSlot, sources: [WaitSource], deadline_ns: Option<u64>) -> Option<u32> needs { std.sys.Poll } fails { std.sys.IoError, std.tasks.Cancelled }
@@ -1406,7 +1406,7 @@ calling thread's task scope is cancelled, and answers the ready source's index i
   parks, genuine host-backed poll timeouts, and bounded stalled-clock backoff naps also advance
   the earliest timer and `deadline_ns` so the outer wait still makes progress.
 
-<div class="ref-item" id="std-sync-wait_clock_ns"><a class="ref-name" href="#std-sync-wait_clock_ns">std.sync.wait_clock_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_any.blood#L135" target="_blank" rel="noopener" title="std.sync.wait_clock_ns on GitHub">std/sync/wait_any.blood ↗</a></div>
+<div class="ref-item" id="std-sync-wait_clock_ns"><a class="ref-name" href="#std-sync-wait_clock_ns">std.sync.wait_clock_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_any.blood#L135" target="_blank" rel="noopener" title="std.sync.wait_clock_ns on GitHub">std/sync/wait_any.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sync.wait_clock_ns() -> u64
@@ -1422,7 +1422,7 @@ finite deadline).
 
 <p class="ref-owner" id="of-std-Vec">std.Vec</p>
 
-<div class="ref-item" id="std-Vec-zeroed_atomic_u32"><a class="ref-name" href="#std-Vec-zeroed_atomic_u32">std.Vec.zeroed_atomic_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L70" target="_blank" rel="noopener" title="std.Vec.zeroed_atomic_u32 on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-Vec-zeroed_atomic_u32"><a class="ref-name" href="#std-Vec-zeroed_atomic_u32">std.Vec.zeroed_atomic_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L70" target="_blank" rel="noopener" title="std.Vec.zeroed_atomic_u32 on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.zeroed_atomic_u32(n: u64) -> Vec<std.sync.Atomic<u32>>
@@ -1434,7 +1434,7 @@ or a zeroed cached/guarded/scrubbed block otherwise). Returns an empty vector wi
 allocations when `n == 0`, and traps `arena_out_of_memory` if `n` reaches or overflows the
 buffer capacity limit.
 
-<div class="ref-item" id="std-Vec-zeroed_atomic_u64"><a class="ref-name" href="#std-Vec-zeroed_atomic_u64">std.Vec.zeroed_atomic_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood#L79" target="_blank" rel="noopener" title="std.Vec.zeroed_atomic_u64 on GitHub">std/sync/atomic.blood ↗</a></div>
+<div class="ref-item" id="std-Vec-zeroed_atomic_u64"><a class="ref-name" href="#std-Vec-zeroed_atomic_u64">std.Vec.zeroed_atomic_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood#L79" target="_blank" rel="noopener" title="std.Vec.zeroed_atomic_u64 on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
 pub fn std.Vec.zeroed_atomic_u64(n: u64) -> Vec<std.sync.Atomic<u64>>
@@ -1449,7 +1449,7 @@ buffer capacity limit.
 
 ## Constants
 
-<div class="ref-item" id="std-sync-CACHE_LINE_BYTES"><a class="ref-name" href="#std-sync-CACHE_LINE_BYTES">std.sync.CACHE_LINE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/cache_padded.blood#L7" target="_blank" rel="noopener" title="std.sync.CACHE_LINE_BYTES on GitHub">std/sync/cache_padded.blood ↗</a></div>
+<div class="ref-item" id="std-sync-CACHE_LINE_BYTES"><a class="ref-name" href="#std-sync-CACHE_LINE_BYTES">std.sync.CACHE_LINE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/cache_padded.blood#L7" target="_blank" rel="noopener" title="std.sync.CACHE_LINE_BYTES on GitHub">std/sync/cache_padded.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.CACHE_LINE_BYTES: u64
@@ -1458,19 +1458,19 @@ pub const std.sync.CACHE_LINE_BYTES: u64
 The separation that keeps two hot words off one cache line: Apple Silicon's line is 128
 bytes, and the L2 spatial prefetcher on many x86-64 cores pulls 64-byte lines in 128-byte pairs.
 
-<div class="ref-item" id="std-sync-MUTEX_LOCKED"><a class="ref-name" href="#std-sync-MUTEX_LOCKED">std.sync.MUTEX_LOCKED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L9" target="_blank" rel="noopener" title="std.sync.MUTEX_LOCKED on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_LOCKED"><a class="ref-name" href="#std-sync-MUTEX_LOCKED">std.sync.MUTEX_LOCKED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L9" target="_blank" rel="noopener" title="std.sync.MUTEX_LOCKED on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_LOCKED: u32
 ```
 
-<div class="ref-item" id="std-sync-MUTEX_LOCKED_CONTENDED"><a class="ref-name" href="#std-sync-MUTEX_LOCKED_CONTENDED">std.sync.MUTEX_LOCKED_CONTENDED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L10" target="_blank" rel="noopener" title="std.sync.MUTEX_LOCKED_CONTENDED on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_LOCKED_CONTENDED"><a class="ref-name" href="#std-sync-MUTEX_LOCKED_CONTENDED">std.sync.MUTEX_LOCKED_CONTENDED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L10" target="_blank" rel="noopener" title="std.sync.MUTEX_LOCKED_CONTENDED on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_LOCKED_CONTENDED: u32
 ```
 
-<div class="ref-item" id="std-sync-MUTEX_NODE_BYTES"><a class="ref-name" href="#std-sync-MUTEX_NODE_BYTES">std.sync.MUTEX_NODE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L45" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_BYTES on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_NODE_BYTES"><a class="ref-name" href="#std-sync-MUTEX_NODE_BYTES">std.sync.MUTEX_NODE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L45" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_BYTES on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_NODE_BYTES: u64
@@ -1478,19 +1478,19 @@ pub const std.sync.MUTEX_NODE_BYTES: u64
 
 The node's size, the `[6 x i64]` its stack slot is.
 
-<div class="ref-item" id="std-sync-MUTEX_NODE_DEPTH"><a class="ref-name" href="#std-sync-MUTEX_NODE_DEPTH">std.sync.MUTEX_NODE_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L35" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_DEPTH on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_NODE_DEPTH"><a class="ref-name" href="#std-sync-MUTEX_NODE_DEPTH">std.sync.MUTEX_NODE_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L35" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_DEPTH on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_NODE_DEPTH: u64
 ```
 
-<div class="ref-item" id="std-sync-MUTEX_NODE_OWNER"><a class="ref-name" href="#std-sync-MUTEX_NODE_OWNER">std.sync.MUTEX_NODE_OWNER</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L34" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_OWNER on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_NODE_OWNER"><a class="ref-name" href="#std-sync-MUTEX_NODE_OWNER">std.sync.MUTEX_NODE_OWNER</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L34" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_OWNER on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_NODE_OWNER: u64
 ```
 
-<div class="ref-item" id="std-sync-MUTEX_NODE_PREV"><a class="ref-name" href="#std-sync-MUTEX_NODE_PREV">std.sync.MUTEX_NODE_PREV</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L32" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_PREV on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_NODE_PREV"><a class="ref-name" href="#std-sync-MUTEX_NODE_PREV">std.sync.MUTEX_NODE_PREV</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L32" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_PREV on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_NODE_PREV: u64
@@ -1502,13 +1502,13 @@ The trap-unwind protocol this file and the compiler's emitted walk
 (`MutexUnwindNode`), and the poison word `MUTEX_POISONED` the walk exchanges into a skipped
 section's lock. The emitted LLVM reads these, so the two writers cannot drift apart.
 
-<div class="ref-item" id="std-sync-MUTEX_NODE_STATE"><a class="ref-name" href="#std-sync-MUTEX_NODE_STATE">std.sync.MUTEX_NODE_STATE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L33" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_STATE on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_NODE_STATE"><a class="ref-name" href="#std-sync-MUTEX_NODE_STATE">std.sync.MUTEX_NODE_STATE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L33" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_STATE on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_NODE_STATE: u64
 ```
 
-<div class="ref-item" id="std-sync-MUTEX_NODE_WAKE_A"><a class="ref-name" href="#std-sync-MUTEX_NODE_WAKE_A">std.sync.MUTEX_NODE_WAKE_A</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L42" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_WAKE_A on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_NODE_WAKE_A"><a class="ref-name" href="#std-sync-MUTEX_NODE_WAKE_A">std.sync.MUTEX_NODE_WAKE_A</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L42" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_WAKE_A on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_NODE_WAKE_A: u64
@@ -1521,13 +1521,13 @@ those peers parked forever on a cell nobody will signal again, so after poisonin
 poisoned and traps instead. The bump comes after the poison exchange, so a peer that reads the
 bumped word also reads the poison, and a peer about to park on the old value sees it changed.
 
-<div class="ref-item" id="std-sync-MUTEX_NODE_WAKE_B"><a class="ref-name" href="#std-sync-MUTEX_NODE_WAKE_B">std.sync.MUTEX_NODE_WAKE_B</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L43" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_WAKE_B on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_NODE_WAKE_B"><a class="ref-name" href="#std-sync-MUTEX_NODE_WAKE_B">std.sync.MUTEX_NODE_WAKE_B</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L43" target="_blank" rel="noopener" title="std.sync.MUTEX_NODE_WAKE_B on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_NODE_WAKE_B: u64
 ```
 
-<div class="ref-item" id="std-sync-MUTEX_POISONED"><a class="ref-name" href="#std-sync-MUTEX_POISONED">std.sync.MUTEX_POISONED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L15" target="_blank" rel="noopener" title="std.sync.MUTEX_POISONED on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_POISONED"><a class="ref-name" href="#std-sync-MUTEX_POISONED">std.sync.MUTEX_POISONED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L15" target="_blank" rel="noopener" title="std.sync.MUTEX_POISONED on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_POISONED: u32
@@ -1538,7 +1538,7 @@ the `defer` write-back). A poisoned cell is never acquirable and never reopened,
 `mutex_lock_slow_inner`, `mutex_lock_raw_slow`, and every `try_*` path trap
 deterministically instead of parking on, or reading, a dead cell.
 
-<div class="ref-item" id="std-sync-MUTEX_UNLOCKED"><a class="ref-name" href="#std-sync-MUTEX_UNLOCKED">std.sync.MUTEX_UNLOCKED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L8" target="_blank" rel="noopener" title="std.sync.MUTEX_UNLOCKED on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-MUTEX_UNLOCKED"><a class="ref-name" href="#std-sync-MUTEX_UNLOCKED">std.sync.MUTEX_UNLOCKED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L8" target="_blank" rel="noopener" title="std.sync.MUTEX_UNLOCKED on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.MUTEX_UNLOCKED: u32
@@ -1547,7 +1547,7 @@ pub const std.sync.MUTEX_UNLOCKED: u32
 The live lock words. `UNLOCKED` is acquirable, `LOCKED` is held by one thread, and
 `LOCKED_CONTENDED` is held with at least one parked contender, so releasing it wakes one.
 
-<div class="ref-item" id="std-sync-TLS_EXPORT_DEPTH"><a class="ref-name" href="#std-sync-TLS_EXPORT_DEPTH">std.sync.TLS_EXPORT_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L25" target="_blank" rel="noopener" title="std.sync.TLS_EXPORT_DEPTH on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-TLS_EXPORT_DEPTH"><a class="ref-name" href="#std-sync-TLS_EXPORT_DEPTH">std.sync.TLS_EXPORT_DEPTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L25" target="_blank" rel="noopener" title="std.sync.TLS_EXPORT_DEPTH on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.TLS_EXPORT_DEPTH: u64
@@ -1558,7 +1558,7 @@ pub const std.sync.TLS_EXPORT_DEPTH: u64
 depth `d` is poisoned only by the unwind of a frame at depth `d` — so a nested `@export` whose
 call traps poisons its own sections and leaves an outer frame's live lock alone.
 
-<div class="ref-item" id="std-sync-TLS_HELD_MUTEX"><a class="ref-name" href="#std-sync-TLS_HELD_MUTEX">std.sync.TLS_HELD_MUTEX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood#L20" target="_blank" rel="noopener" title="std.sync.TLS_HELD_MUTEX on GitHub">std/sync/mutex.blood ↗</a></div>
+<div class="ref-item" id="std-sync-TLS_HELD_MUTEX"><a class="ref-name" href="#std-sync-TLS_HELD_MUTEX">std.sync.TLS_HELD_MUTEX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood#L20" target="_blank" rel="noopener" title="std.sync.TLS_HELD_MUTEX on GitHub">std/sync/mutex.blood ↗</a></div>
 
 ```blood sig
 pub const std.sync.TLS_HELD_MUTEX: u64
@@ -1578,16 +1578,16 @@ before `_longjmp` and poisons every section the skipped `defer` would have unloc
 
 | File | Items |
 |---|---|
-| [std/sync/atomic.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/atomic.blood) | 17 |
-| [std/sync/barrier.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/barrier.blood) | 4 |
-| [std/sync/cache_padded.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/cache_padded.blood) | 4 |
-| [std/sync/channel.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/channel.blood) | 37 |
-| [std/sync/flight.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/flight.blood) | 8 |
-| [std/sync/io_slot.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/io_slot.blood) | 24 |
-| [std/sync/latch.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/latch.blood) | 9 |
-| [std/sync/mutex.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/mutex.blood) | 21 |
-| [std/sync/pinned.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/pinned.blood) | 1 |
-| [std/sync/semaphore.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/semaphore.blood) | 10 |
-| [std/sync/shared.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/shared.blood) | 17 |
-| [std/sync/wait_any.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_any.blood) | 7 |
-| [std/sync/wait_flag.blood](https://github.com/anomalyco/blood/blob/v0.0.29/std/sync/wait_flag.blood) | 7 |
+| [std/sync/atomic.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/atomic.blood) | 17 |
+| [std/sync/barrier.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/barrier.blood) | 4 |
+| [std/sync/cache_padded.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/cache_padded.blood) | 4 |
+| [std/sync/channel.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/channel.blood) | 37 |
+| [std/sync/flight.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/flight.blood) | 8 |
+| [std/sync/io_slot.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/io_slot.blood) | 24 |
+| [std/sync/latch.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/latch.blood) | 9 |
+| [std/sync/mutex.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/mutex.blood) | 21 |
+| [std/sync/pinned.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/pinned.blood) | 1 |
+| [std/sync/semaphore.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/semaphore.blood) | 10 |
+| [std/sync/shared.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/shared.blood) | 17 |
+| [std/sync/wait_any.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_any.blood) | 7 |
+| [std/sync/wait_flag.blood](https://github.com/anomalyco/blood/blob/v0.0.30/std/sync/wait_flag.blood) | 7 |

@@ -1,6 +1,6 @@
 ## Every module
 
-std has 6853 public items in blood 0.0.29, and each one links to its source on GitHub.
+std has 6853 public items in blood 0.0.30, and each one links to its source on GitHub.
 
 | Module | What's there | Items |
 |---|---|---|

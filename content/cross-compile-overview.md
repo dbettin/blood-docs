@@ -47,7 +47,7 @@ supported: macos-arm64, macos-x64, linux-x64, linux-arm64, windows-x64, windows-
 
 ## What you need to install
 
-Every build needs Clang 16 or newer, which [Getting started](getting-started#install-blood) sets up for your system. Linux, Windows and WebAssembly builds link with LLVM's `lld`: `ld.lld`, `lld-link` and `wasm-ld`. On top of that, each target needs its C library and startup files, the code that runs before `main`. [LLVM and Clang](llvm) explains what each tool does in a build.
+Every build needs Clang 16 or newer, which [Getting started](getting-started#install-blood) sets up for your system. Since Blood 0.0.30, arm64 targets other than Windows, such as Linux and macOS, need Clang 18 or newer, or Apple Clang 17. Windows arm64 still works with Clang 16. Linux, Windows and WebAssembly builds link with LLVM's `lld`: `ld.lld`, `lld-link` and `wasm-ld`. On top of that, each target needs its C library and startup files, the code that runs before `main`. [LLVM and Clang](llvm) explains what each tool does in a build.
 
 We built a hello-world program for each target from a Linux x86-64 machine and from a Mac with Apple silicon, both with Blood 0.0.26:
 
