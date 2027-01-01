@@ -182,7 +182,7 @@ test "conversions" {
 }
 ```
 
-An integer conversion keeps the low bits and never traps. If a value might not fit, check it before you convert. Converting a float to an integer truncates toward zero and saturates at the type's limits (NaN becomes 0).
+An integer conversion keeps the low bits and never traps. If a value might not fit, check it before you convert. Converting a float to an integer truncates toward zero and saturates at the type's limits (NaN becomes 0). [Conversions](conversions) covers text, bytes and your own types.
 
 Comparing unsigned integers of different widths works without a conversion: `i < x` with `i: u32` and `x: u64` widens `i`. Arithmetic never widens implicitly.
 

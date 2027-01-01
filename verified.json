@@ -2679,6 +2679,46 @@
       "ok": true,
       "kind": "check",
       "tests": 1
+    },
+    "conversions-346e92247a": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-ae46bdc2a6": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-56162bf17c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-c219e896d2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-075bcbb580": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-e946bd79ed": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-ecb3b9f9c2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-493c40794f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
     }
   }
 }
