@@ -241,7 +241,8 @@ By default, Blood builds for a modern CPU baseline, because its SIMD code gains 
 | Linux arm64 | `armv8.2-a` with dot product and LSE atomics |
 | Windows arm64 | `armv8-a` with LSE atomics and crypto |
 | Android arm64 | Clang's default (ARMv8.0) |
-| Apple silicon | `apple-m1` |
+| Macs with Apple silicon, and Apple simulators | `apple-m1` |
+| iPhone and other Apple devices | `apple-a7` for Blood code. C code gets Clang's default for the device |
 | WebAssembly | 128-bit SIMD, bulk memory, sign extension |
 
 A program built this way won't start on an older CPU. Set `BLOOD_CPU` to build for one:
