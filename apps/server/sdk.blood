@@ -111,18 +111,19 @@ pub struct RunResult {
     pub matches_expected: Option<bool> = .None
 }
 
-priv fn tool<A: std.Json + bloody.Args>(name: str, description: str, read_only: bool) -> bloody.Tool {
+/// A tool with `A` as its arguments. Every tool here only reads the docs or runs a program in
+/// the sandbox, so each one is marked read-only and idempotent.
+priv fn tool<A: std.Json + bloody.Args>(name: str, description: str) -> bloody.Tool {
     let t = bloody.Tool.from_args<A>(name, description)
     bloody.Tool {
-        annotations: .Some(bloody.Tool.Annotations { read_only_hint: .Some(read_only), idempotent_hint: .Some(true), destructive_hint: .Some(false), open_world_hint: .Some(false) }),
+        annotations: .Some(bloody.Tool.Annotations { read_only_hint: .Some(true), idempotent_hint: .Some(true), destructive_hint: .Some(false), open_world_hint: .Some(false) }),
         ..t
     }
 }
 
 /// `body` in a code block whose fence is longer than any run of backticks in it.
 pub fn fenced(lang: str, body: str) -> str {
-    let fence = "```"
-    while body.contains(fence) { fence.push("`") }
+    let fence = bloodroot.fence(body)
     let end = if body.ends_with("\n") || body.is_empty() { "" } else { "\n" }
     "$fence$lang\n$body$end$fence\n"
 }
@@ -233,15 +234,15 @@ pub layer DocsServer(move docs: Docs): bloody.Handler needs { site.Builder } {
     fn list_tools(_cursor: Option<str>, mut _ctx: bloody.Context) -> bloody.Tool.Page fails { jsonrpc.RpcError } {
         bloody.Tool.Page {
             tools: [
-                tool<SearchArgs>("search_docs", SEARCH_DESC, true),
-                tool<ReadArgs>("read_page", READ_DESC, true),
-                tool<NoArgs>("list_pages", LIST_DESC, true),
-                tool<StdArgs>("lookup_std", STD_DESC, true),
-                tool<RunArgs>("run_code", RUN_DESC, true),
-                tool<NoArgs>("list_lessons", LESSONS_DESC, true),
-                tool<LessonArgs>("read_lesson", LESSON_DESC, true),
-                tool<RunLessonArgs>("run_lesson", RUN_LESSON_DESC, true),
-                tool<SourceArgs>("view_source", SOURCE_DESC, true),
+                tool<SearchArgs>("search_docs", SEARCH_DESC),
+                tool<ReadArgs>("read_page", READ_DESC),
+                tool<NoArgs>("list_pages", LIST_DESC),
+                tool<StdArgs>("lookup_std", STD_DESC),
+                tool<RunArgs>("run_code", RUN_DESC),
+                tool<NoArgs>("list_lessons", LESSONS_DESC),
+                tool<LessonArgs>("read_lesson", LESSON_DESC),
+                tool<RunLessonArgs>("run_lesson", RUN_LESSON_DESC),
+                tool<SourceArgs>("view_source", SOURCE_DESC),
             ],
         }
     }
