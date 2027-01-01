@@ -2719,6 +2719,16 @@
       "ok": true,
       "kind": "check",
       "tests": 1
+    },
+    "conversions-5fed8516ba": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-c994fe1f13": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
     }
   }
 }

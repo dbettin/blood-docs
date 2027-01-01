@@ -91,6 +91,73 @@ The ones that check UTF-8 fail with `std.Malformed`. [Text and bytes](text-bytes
 
 A `view T` or a slice borrows from a value that someone else owns. To get an owned copy, call `.to_owned()` on a `view`, or `.to_vec()` on a slice. `.clone()` copies a value you own. [Strings](strings#compared-with-rust) shows how this works for text.
 
+## Accepting several types
+
+Rust uses `AsRef<[u8]>` or `AsRef<str>` to let one function take a `String`, a `&str` or a `Vec<u8>`. In Blood, a slice parameter does this with no trait. A `[u8]` parameter takes a `str`, a `Vec<u8>`, a byte array or a `std.bytes.Bytes`, and lends it without a copy. A `[T]` parameter takes a `Vec<T>` or an array:
+
+```blood
+pub fn checksum(data: [u8]) -> u64 {
+    let total: u64 = 0
+    for b in data { total += b.to_u64() }
+    total
+}
+
+pub fn count<T>(xs: [T]) -> u64 { xs.len() }
+
+test "one parameter, many types" {
+    let v: Vec<u8> = [97, 98]
+    let buf = std.bytes.Bytes.new()
+    buf.push_str("ab")
+    assert checksum("ab") == 195
+    assert checksum(v) == 195
+    assert checksum(b"ab") == 195
+    assert checksum(buf) == 195
+
+    let names: Vec<str> = ["ann", "bo"]
+    let sizes: [u64; 3] = [1, 2, 3]
+    assert count(names) == 2 && count(sizes) == 3
+}
+```
+
+For text, a plain `str` parameter takes both a `str` and a `view str`. A value whose type is `view Vec<u8>` or `view Bytes` needs `.view_of()` first, as [Text and bytes](text-bytes#text-and-byte-types) shows.
+
+## Borrowed or owned
+
+Rust's `Cow<str>` holds either borrowed text or an owned `String`. A function returns it when it usually hands back its input unchanged and only sometimes builds new text. Blood has no `Cow` type. It has no hidden copy-on-write either, so every copy in a program is one you asked for (`blood guide ownership` says this under "Zero-RC buffers").
+
+To return the input when nothing changes, write the enum yourself. It holds a `view str` or a `str`:
+
+```blood
+pub enum Text {
+    Borrowed(view str),
+    Owned(str),
+}
+
+pub fn Text.get(t: Text) -> view str {
+    match t { .Borrowed(s) => s, .Owned(s) => s }
+}
+
+pub fn escape(s: str) -> Text {
+    if !s.contains("<") && !s.contains("&") { return .Borrowed(s) }
+    let amp = s.replace("&", "&amp;")
+    .Owned(amp.replace("<", "&lt;"))
+}
+
+test "copy only when something changes" {
+    let plain = escape("hello")
+    assert plain is .Borrowed(_)
+    assert plain.get() == "hello"
+
+    let html = escape("a<b")
+    assert html is .Owned(_)
+    assert html.get() == "a&lt;b"
+}
+```
+
+A `.Borrowed` value can't outlive the text it points into, as with Rust's `Cow<'a, str>`. A function that builds a string locally and returns `escape` of it is refused with `view_escapes`. To keep the result, call `.get().to_owned()`.
+
+Often the enum isn't worth it, and returning a plain `str` is enough. A `str` of up to 23 bytes doesn't allocate, and the copy costs little for short text.
+
 ## Your own types
 
 For your own types, write a function on the type that names the conversion: `Celsius.from_fahrenheit(f)`, `Point.parse(s)`, or a [constructor](methods#constructors) such as `User.new(name)`. If the conversion can be refused, give it a `fails` row.
@@ -179,6 +246,8 @@ Every `impl` of a trait method has to declare the same `fails` row as the trait.
 | `FromStr` and `s.parse::<T>()` | `std.num.parse_u64(s)` and the other parsers, `T.from_name(s)` for an enum, `std.json.decode<T>(s)` for JSON |
 | `ToString` and `format!` | `"$x"` or `std.text.show(x)` |
 | `AsRef<[u8]>` | A `[u8]` parameter: `str`, `Vec<u8>`, byte arrays and `Bytes` all pass to it |
+| `AsRef<[T]>` | A `[T]` parameter: `Vec<T>` and arrays pass to it |
+| `Cow<str>` | An enum with a `view str` variant and a `str` variant, or a plain `str` |
 | `to_owned()` and `Clone` | `.to_owned()` on a view, `.clone()` on a value you own |
 
 Enum names, JSON and the traits you can derive are on [Common traits](common-traits#names-of-enum-variants) and [JSON](json).
