@@ -38,7 +38,7 @@ test "a host name can't change where the URL points" {
 }
 
 priv fn routed(port: u16, req: http.TestReq) -> (u16, str) {
-    provide { http.SseHub.None, http.WorkerLane.None, http.Ticker.None, http.PipeLane.None, Beneath, Forward(port, ["vials.example"]) } {
+    provide { http.SseHub.None, http.WorkerLane.None, http.Ticker.None, http.PipeLane.None, Beneath, Forward(port, ["vials.example"], ["/docs"]) } {
         let r = http.call_exchange(req)
         (r.status, "${r.header("location") ?? ""}")
     }
@@ -54,11 +54,12 @@ test "/packages/ on the docs' names moves to the same path on Vials" {
     assert routed(0, http.TestReq.get("/packages/").header("host", "docs.example")).0 == 200
 }
 
-test "agents keep /packages/mcp, and Vials' names get everything but the docs' own paths" {
+test "agents keep /packages/mcp, and Vials' names get everything but the docs' own paths and sites" {
     // 501 is a pipe to Vials here: these tests have no `http.PipeLane.Live`.
     assert routed(8100, http.TestReq.get("/packages/mcp").header("host", "docs.example")).0 == 501
     assert routed(8100, http.TestReq.post("/packages/mcp").body_json("{}").header("host", "docs.example")).0 == 501
-    for target in ["/", "/p/csv.html", "/mcp", "/packages/", "/source/apps/catalog/site.blood.html"] { assert routed(8100, http.TestReq.get(target).header("host", "vials.example:443")).0 == 501 }
-    for target in ["/api/build"] { assert routed(8100, http.TestReq.get(target).header("host", "vials.example")).0 == 200 }
+    for target in ["/", "/p/csv.html", "/mcp", "/packages/", "/source/apps/catalog/site.blood.html", "/docs.html", "/docsx/a.html"] { assert routed(8100, http.TestReq.get(target).header("host", "vials.example:443")).0 == 501 }
+    // A docs site under /docs on Vials' name stays with the docs, its MCP server included.
+    for target in ["/api/build", "/docs", "/docs/", "/docs/agents.html", "/docs/mcp"] { assert routed(8100, http.TestReq.get(target).header("host", "vials.example")).0 == 200 }
 }
 

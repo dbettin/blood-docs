@@ -108,6 +108,18 @@ pub fn for_host(host: str, fallback: str, pairs: [(str, str)]) -> str {
     fallback.clone()
 }
 
+/// The site under a path of `host` that `path` is in, from `folders`: its path, its folder and
+/// the rest of `path` after its path.
+pub fn mounted(host: str, path: str, folders: [(str, str)]) -> Option<(str, str, str)> {
+    let name = host_key(host)
+    for (key, dir) in folders {
+        let (h, base) = server.mount_of(key)
+        if base == "" || std.text.ascii_lower_str(h) != name { continue }
+        if path == base || path.starts_with("$base/") { return .Some((base.clone(), dir.clone(), path[base.len()..path.len()].clone())) }
+    }
+    .None
+}
+
 /// A file for `req` from its host's folder, falling back to `dist`, or the not-found page. A host
 /// name in `moves` sends every path to the same path on its new name.
 priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)], moves: [(str, str)]) -> http.Response needs { std.sys.Fs } {
@@ -117,6 +129,15 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
     let tail = if query == "" { "" } else { "?$query" }
     let moved = for_host(host, "", moves)
     if moved != "" { return http.Response.text(301, "").with_header("location", "https://$moved$raw$tail") }
+    // A site under a path, such as vials.example.com/docs, serves only its own folder there.
+    if mounted(host, raw, folders) is .Some(m) {
+        if m.2 == "" { return http.Response.text(301, "").with_header("location", "${m.0}/$tail") }
+        let file = site_path(m.2, req.header("accept") ?? "") catch { std.Malformed { .. } => return not_found(dist) }
+        if file.contains("\u{0}") { return not_found(dist) }
+        let options = http.FileOptions { cache_control: .Some(manual.cache_control(file)), redirect_trailing_slash: false, symlinks: .WithinRoot }
+        let res = http.serve_file(std.path.OsPath.from_str(m.1), file, req, options)
+        return if res.status == 404 { not_found(dist) } else { res }
+    }
     // The Lab has a host name of its own; its old address on the others goes there.
     if raw == "/playground.html" || raw == "/playground" {
         let lab = host_for(LAB_PAGE, homes)
@@ -127,9 +148,10 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
         let tour = host_for("/tour/index.html", homes)
         if tour != "" { return http.Response.text(301, "").with_header("location", "https://$tour/$tail") }
     }
-    // The Bloodroot page was called hemopedia.
-    if raw == "/hemopedia" || raw == "/hemopedia.html" || raw == "/hemopedia.md" {
-        return http.Response.text(301, "").with_header("location", "/bloodroot${raw[10..raw.len()]}$tail")
+    // The Vials Docs page was called bloodroot, and hemopedia before that. Both names are 10 bytes.
+    let was = raw.split(".")[0]
+    if was == "/hemopedia" || was == "/bloodroot" {
+        return http.Response.text(301, "").with_header("location", "/vials-docs${raw[10..raw.len()]}$tail")
     }
     let accept = req.header("accept") ?? ""
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found(dist) }
@@ -158,7 +180,7 @@ priv const ROUTE_MCP: u32 = 3
 priv const ROUTE_SITE_MCP: u32 = 4
 
 /// Runs on the reactor thread: every request except POST /api/build and POST to `mcp_path` or
-/// to a Bloodroot site's `server.SITE_MCP_PATH`, which go to the workers so a compile never holds up the site. Wraps the MCP endpoint (the
+/// to a Vials Docs site's `server.SITE_MCP_PATH`, which go to the workers so a compile never holds up the site. Wraps the MCP endpoint (the
 /// `http.Exchange` beneath it), which answers the other methods on `mcp_path`. (The package
 /// answers 400 before this for targets it refuses, such as a `%2F` or a malformed `%` escape in
 /// the path.)
@@ -178,12 +200,14 @@ pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, st
             }
             return http.Exchange.handle(meta, mut req, body)
         }
-        // A Bloodroot site's MCP server takes only POSTs, which go to a worker; in a browser it's the
+        // A Vials Docs site's MCP server takes only POSTs, which go to a worker; in a browser it's the
         // site's MCP page.
         if std.text.from_utf8_lossy(req.path()) == server.SITE_MCP_PATH {
-            if for_host(req.header("host") ?? "", "", folders) == "" { return .Reply(not_found(dist)) }
+            let host = req.header("host") ?? ""
+            let base = if mounted(host, server.SITE_MCP_PATH, folders) is .Some(m) { m.0 } else { "" }
+            if base == "" && for_host(host, "", folders) == "" { return .Reply(not_found(dist)) }
             if req.method() == .Get && (req.header("accept") ?? "").contains("text/html") {
-                return .Reply(http.Response.text(302, "").with_header("location", "/mcp.html"))
+                return .Reply(http.Response.text(302, "").with_header("location", "$base/mcp.html"))
             }
             return .Reply(http.Response.text(405, "Method Not Allowed\n").with_header("allow", "POST"))
         }
@@ -209,7 +233,7 @@ pub fn mcp_response(req: http.Request, options: bloody.http.Options) -> http.Res
     bloody.http.answer(req.body_bytes(), headers, options).response()
 }
 
-/// Runs on the workers: playground builds and MCP requests, the docs' and each Bloodroot site's in
+/// Runs on the workers: playground builds and MCP requests, the docs' and each Vials Docs site's in
 /// `sites`. `Builder` keeps the builds one at a time, so MCP searches and reads go on while a
 /// program compiles. A POST to /mcp on one of `vials`' host names is Vials' own MCP endpoint, so it
 /// goes to Vials on `pkgs_port`.

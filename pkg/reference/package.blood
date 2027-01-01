@@ -1,12 +1,12 @@
 /// `reference`: Vials' API pages for the community repositories data/api-docs.txt
-/// lists, written by bloodroot.gen from a clone of each. `extract api` and Vials'
+/// lists, written by vials_docs.gen from a clone of each. `extract api` and Vials'
 /// hourly job both run it.
 Package {
     name: "reference"
     src: "."
     deps: [
-        Dep { name: "bloodroot", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "c2427c2042d4faa2d19539aecc67bef5706bce39", path: "pkg/bloodroot" }, caps: [] }
-        Dep { name: "bloodroot.gen", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "c2427c2042d4faa2d19539aecc67bef5706bce39", path: "pkg/bloodroot/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "vials_docs", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "aec33f0e138bd5dfb7ffc75486c2adf9a55d2ad7", path: "pkg/vials_docs" }, caps: [] }
+        Dep { name: "vials_docs.gen", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "aec33f0e138bd5dfb7ffc75486c2adf9a55d2ad7", path: "pkg/vials_docs/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
         Dep { name: "listing" }
     ]
 }

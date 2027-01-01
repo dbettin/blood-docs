@@ -78,7 +78,7 @@ pub fn nav() -> Vec<Section> {
         section("Concurrency", ["concurrency-overview", "structured-concurrency", "cancellation", "channels-sync", "shared-state", "parallelism", "schedulers", "async"]),
         section("Testing", ["testing-overview", "testing", "property-testing", "model-checking", "simulation"]),
         section("Compiler", ["compiler-overview", "cli", "incremental", "llvm", "diagnostics", "debugging", "content-addressing"]),
-        Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting", "bloodroot"], links: [("${PACKAGES_URL}scoring.html", "Package scores"), ("${PACKAGES_URL}publish.html", "Publish a package")] },
+        Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting", "vials-docs"], links: [("${PACKAGES_URL}scoring.html", "Package scores"), ("${PACKAGES_URL}publish.html", "Publish a package")] },
         // The Reference page, which the top bar links to.
         Section { title: LIBRARIES, pages: ["reference"], in_sidebar: false },
         Section {
@@ -327,7 +327,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "packages-overview" | "effects-overview" | "memory-overview" | "concurrency-overview" | "testing-overview" | "compiler-overview" | "performance-overview" | "libraries-overview" => "Overview",
         "package-format" => "Package format",
         "documenting" => "Doc comments",
-        "bloodroot" => "Bloodroot",
+        "vials-docs" => "Vials Docs",
         "tools" => "Tools",
         "cross-compile-overview" => "Overview",
         "targets" => "Targets",

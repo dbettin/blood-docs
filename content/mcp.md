@@ -209,14 +209,14 @@ claude mcp add --transport http blood-packages https://vials.blooddocs.dev/mcp
 
 Agents set up with the old address, `https://mcp.blooddocs.dev/packages/mcp`, keep working.
 
-## Docs sites made with Bloodroot
+## Docs sites made with Vials Docs
 
-Each docs site [Bloodroot](bloodroot.md) makes here has its own server at `/docs/mcp`, with tools that search that project's guides and API and read its pages and items. Each site's MCP page says how to add it:
+Each docs site [Vials Docs](vials-docs.md) makes here has its own server at `/docs/mcp`, with tools that search that project's guides and API and read its pages and items. Each site's MCP page says how to add it:
 
 | Site | Server |
 |---|---|
 | [Bloody MCP](https://mcp.blooddocs.dev/mcp.html) | `https://mcp.blooddocs.dev/docs/mcp` |
-| [Bloodroot](https://bloodroot.blooddocs.dev/mcp.html) | `https://bloodroot.blooddocs.dev/docs/mcp` |
+| [Vials Docs](https://vials.blooddocs.dev/docs/mcp.html) | `https://vials.blooddocs.dev/docs/mcp` |
 
 ## Build your own server
 

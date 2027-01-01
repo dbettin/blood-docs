@@ -123,7 +123,7 @@ priv fn tool<A: std.Json + bloody.Args>(name: str, description: str) -> bloody.T
 
 /// `body` in a code block whose fence is longer than any run of backticks in it.
 pub fn fenced(lang: str, body: str) -> str {
-    let fence = bloodroot.fence(body)
+    let fence = vials_docs.fence(body)
     let end = if body.ends_with("\n") || body.is_empty() { "" } else { "\n" }
     "$fence$lang\n$body$end$fence\n"
 }
@@ -188,7 +188,7 @@ pub fn outline(p: Page) -> str {
         if line.starts_with("## ") || line.starts_with("### ") {
             flush_items(mut out, mut items)
             let text = line[line.find(" ") ?? 0..line.len()].trim()
-            out.push("\n${line[0..line.find(" ") ?? 0]} $text (section \"${bloodroot.text.slugify(std.bytes.of_str(text))}\")\n")
+            out.push("\n${line[0..line.find(" ") ?? 0]} $text (section \"${vials_docs.text.slugify(std.bytes.of_str(text))}\")\n")
         } else if line.starts_with("<div class=\"ref-item\"") {
             let name_at = line.find("class=\"ref-name\"") ?? 0
             let rest = line[name_at..line.len()].clone()
@@ -283,7 +283,7 @@ pub layer DocsServer(move docs: Docs): bloody.Handler needs { site.Builder } {
                 let .Some(part) = found else {
                     return bloody.Tool.Result.error("'$slug' has no section '$section'. Pass a heading id from a search_docs result, or read the page without `section`.")
                 }
-                bloody.Tool.Result.text(bloodroot.agent_markdown(part))
+                bloody.Tool.Result.text(vials_docs.agent_markdown(part))
             },
             "list_pages" => bloody.Tool.Result.json(PagesResult { sections: docs.sections.clone() }),
             "lookup_std" => {
@@ -348,7 +348,7 @@ pub layer DocsServer(move docs: Docs): bloody.Handler needs { site.Builder } {
                     let .Some(text) = docs.texts.lookup(path) else {
                         return bloody.Tool.Result.error("no page lists '$path'. Call view_source with a `page` to see its files, e.g. {\"page\": \"mcp\"}.")
                     }
-                    let head = "`$path`, ${bloodroot.text.line_count(text)} lines, from ${chrome.SOURCE_REPO}$path\n\n"
+                    let head = "`$path`, ${vials_docs.text.line_count(text)} lines, from ${chrome.SOURCE_REPO}$path\n\n"
                     let ext = path[(path.rfind(".") ?? path.len()) + 1..path.len()].clone()
                     if text.len() > MAX_PAGE {
                         return bloody.Tool.Result.text("$head${fenced(ext, text[0..std.text.floor_char_boundary(text, MAX_PAGE)].clone())}\nThe file goes on past ${MAX_PAGE / 1000} kB. The rest is at /source/$path.txt on the docs site.\n")
@@ -466,6 +466,7 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str
         defer signals.close() ?? ()
         let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: site.MAX_BODY } }
         let folders = folders_of(sites)
+        let bases = bases_of(sites)
         let (srv, handle) = http.BoundServer.bind(config)?
         handle.release()
         provide { site.Builds(move play), DocsServer(move docs), site.PlayBuilds(dist.clone(), endpoint(hosts), move sites, pkgs_port, vials.clone()), bloody.http.Hooks.None, bloody.http.Tokens.None, bloody.http.Fanout.None, bloody.http.Listeners.Local, bloody.http.Runner.Pool } {
@@ -474,7 +475,7 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str
                 defer pool.close()
                 // `SiteFiles` wraps `Endpoint`: a POST to /mcp goes to a worker, other methods to the SDK,
                 // and everything else is the site. `Forward` takes Vials' requests before either sees them.
-                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp", move homes, move folders, move moves), packages.Forward(pkgs_port, move vials), http.Ticker.None, packages.Loopback, tls.Disabled, http.PipeLane.Live(packages.pipe_config()) } {
+                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp", move homes, move folders, move moves), packages.Forward(pkgs_port, move vials, move bases), http.Ticker.None, packages.Loopback, tls.Disabled, http.PipeLane.Live(packages.pipe_config()) } {
                     try {
                         srv.run_on_signals(signals)?
                         ""

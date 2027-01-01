@@ -14,14 +14,14 @@ printf 'Package {\n    name: "play"\n    entry: "play.main"\n    caps: [.Stdio]\
 { echo 'namespace play'; cat "$dir/main.blood"; } > "$dir/warm/main.blood"
 (cd "$dir/warm" && "$BLOOD" build play.main --target wasm32-wasip1 -o play.wasm)
 
-# A docs site as Bloodroot writes one, with one item, for SITES.
+# A docs site as Vials Docs writes one, with one item, for SITES.
 mkdir "$dir/site"
 printf '{"pages":["index"],"items":[["demo.greet","index.html#demo-greet","pub fn demo.greet() // Says hello."]]}' > "$dir/site/index.json"
 printf -- '---\ntitle: demo\ndescription: A demo.\n---\n\n## demo.greet\n\nSays hello.\n' > "$dir/site/index.md"
 printf '<!doctype html><title>demo site</title>\n' > "$dir/site/index.html"
 # The live server serves dist through a symlink to the current build, so this one does too.
 ln -s "$PWD/dist" "$dir/dist"
-DOCS_HOSTS=localhost,sdk.localhost,oldsdk.localhost SITES=sdk.localhost=$dir/site,oldsdk.localhost=$dir/site TOUR_HOSTS=tour.localhost PLAY_HOSTS=play.localhost MOVED_HOSTS=old.localhost=new.localhost,oldsdk.localhost=sdk.localhost "$1" site "$port" "$dir/dist" & server=$!
+DOCS_HOSTS=localhost,sdk.localhost,oldsdk.localhost SITES=sdk.localhost=$dir/site,oldsdk.localhost=$dir/site,guide.localhost/docs=$dir/site TOUR_HOSTS=tour.localhost PLAY_HOSTS=play.localhost MOVED_HOSTS=old.localhost=new.localhost,oldsdk.localhost=sdk.localhost "$1" site "$port" "$dir/dist" & server=$!
 trap 'kill $server; rm -rf "$dir"' EXIT
 for i in $(seq 50); do curl -sf -o /dev/null "$u/" && break; sleep 0.2; done
 
@@ -45,7 +45,12 @@ curl -sf "$u/docs/mcp" -H 'Host: oldsdk.localhost' -H 'Content-Type: application
   -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: search_api' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_api","arguments":{"query":"greet"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"smoke","version":"1"}}}}' |
   grep -q 'demo.greet'
-curl -s -o /dev/null -w '%{redirect_url}' "$u/hemopedia.html" | grep -q '/bloodroot.html$'; echo "moved site ok"
+curl -s -o /dev/null -w '%{redirect_url}' "$u/hemopedia.html" | grep -q '/vials-docs.html$'
+curl -s -o /dev/null -w '%{redirect_url}' "$u/bloodroot.md" | grep -q '/vials-docs.md$'; echo "moved site ok"
+# A site under a path serves its pages there and nothing of its own elsewhere on that name.
+curl -sf "$u/docs/" -H 'Host: guide.localhost' | grep -q 'demo site'
+curl -s -o /dev/null -w '%{redirect_url}' "$u/docs" -H 'Host: guide.localhost' | grep -q '/docs/$'
+test "$(curl -s -o /dev/null -w '%{http_code}' "$u/docs/nope.html" -H 'Host: guide.localhost')" = 404; echo "site under a path ok"
 curl -sf "$u/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: view_source' \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"view_source","arguments":{"path":"apps/server/sdk.blood"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"smoke","version":"1"}}}}' |

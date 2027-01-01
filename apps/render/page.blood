@@ -14,7 +14,7 @@ priv fn page_head(mut v: web.View<()>, page: Page) {
         if list_of(page.slug) is .Some(_) {
             let crumbs = std.bytes.Bytes.new()
             push_crumbs(mut crumbs, page.slug, page.section, page.title)
-            raw(mut v, bloodroot.text.to_text(crumbs))
+            raw(mut v, vials_docs.text.to_text(crumbs))
         } else {
             v.div { v => v.class("eyebrow"); v.text(page.section) }
         }
@@ -51,7 +51,7 @@ priv fn moved_script(mut v: web.View<()>, slug: str) {
 }
 
 /// The `<main>` of a Markdown page: heading, actions, body, pager and footer, then the toc.
-pub fn article(mut v: web.View<()>, page: Page, version: str, r: bloodroot.text.Rendered, prev: Option<view Page>, next: Option<view Page>) {
+pub fn article(mut v: web.View<()>, page: Page, version: str, r: vials_docs.text.Rendered, prev: Option<view Page>, next: Option<view Page>) {
     v.el("main") { v =>
         v.attr("id", "main"); v.class("content")
         v.el("article") { v =>
@@ -97,9 +97,9 @@ pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
     let cuts: Vec<u64> = [0]
     let at: u64 = 1
     while at < h.len() {
-        let hit = bloodroot.text.find_from(h, at, b"<h")
+        let hit = vials_docs.text.find_from(h, at, b"<h")
         if hit >= h.len() { break }
-        if hit + 7 <= h.len() && (h[hit + 2] == '2' || h[hit + 2] == '3') && bloodroot.text.starts_at(h, hit + 3, b" id=") { cuts.push(hit) }
+        if hit + 7 <= h.len() && (h[hit + 2] == '2' || h[hit + 2] == '3') && vials_docs.text.starts_at(h, hit + 3, b" id=") { cuts.push(hit) }
         at = hit + 1
     }
     cuts.push(h.len())
@@ -107,30 +107,30 @@ pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
     intro.push_str(page.description)
     intro.push_byte(' ')
     intro.push_bytes(h[cuts[0]..cuts[1]])
-    out.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: bloodroot.text.slice_units(bloodroot.text.plain(intro.view_of()), 400) })
+    out.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: vials_docs.text.slice_units(vials_docs.text.plain(intro.view_of()), 400) })
     for k in 1..cuts.len() - 1 {
         let sec = h[cuts[k]..cuts[k + 1]]
         // id="([^"]+)"
-        let idq = bloodroot.text.find_from(sec, 0, b"id=\"") + 4
+        let idq = vials_docs.text.find_from(sec, 0, b"id=\"") + 4
         let idz = std.bytes.find_byte(sec, idq, sec.len(), '"')
         let id = std.text.from_utf8_lossy(sec[idq..idz])
         // <h[23][^>]*>([\s\S]*?)<\/h[23]>, then the same match removed for the text.
         let open = std.bytes.find_byte(sec, 0, sec.len(), '>') + 1
         let close = open
         while close < sec.len() {
-            close = bloodroot.text.find_from(sec, close, b"</h")
+            close = vials_docs.text.find_from(sec, close, b"</h")
             if close + 5 <= sec.len() && (sec[close + 3] == '2' || sec[close + 3] == '3') && sec[close + 4] == '>' { break }
             close += 1
         }
         let head: [u8] = sec[open..std.num.min(close, sec.len())]
-        let title = bloodroot.text.plain(head)
+        let title = vials_docs.text.plain(head)
         let tb: [u8] = title
         let t = if tb.len() > 0 && tb[0] == '#' { std.text.from_utf8_lossy(tb[1..]) } else { title.clone() }
         // The glossary's A to Z headings would only add noise.
         if t.trim().len() == 1 { continue }
         let rest = std.bytes.Bytes.new()
         rest.push_bytes(sec[std.num.min(close + 5, sec.len())..])
-        out.push(Entry { t, s: page.title.clone(), u: "${page.slug}.html#$id", x: bloodroot.text.slice_units(bloodroot.text.plain(rest.view_of()), 400) })
+        out.push(Entry { t, s: page.title.clone(), u: "${page.slug}.html#$id", x: vials_docs.text.slice_units(vials_docs.text.plain(rest.view_of()), 400) })
     }
 }
 

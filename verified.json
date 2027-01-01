@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)",
-  "at": "2027-01-01T16:30:52.068Z",
+  "at": "2027-01-01T17:22:37.859Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -473,6 +473,16 @@
       "tests": 1
     },
     "conversions-c219e896d2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-5fed8516ba": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-c994fe1f13": {
       "ok": true,
       "kind": "check",
       "tests": 1
