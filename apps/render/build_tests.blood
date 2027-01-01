@@ -16,14 +16,14 @@ test "js_number prints a literal as String(Number(literal))" {
 }
 
 test "slugify and uri_component match build.mjs" {
-    assert bloodroot.text.slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "dont-use-rusts-x"
-    assert bloodroot.text.slugify(html.escape_text("How it's built")) == bloodroot.text.slugify(std.bytes.of_str("How it's built"))
-    assert bloodroot.text.slugify("-A-") == "a"
-    assert bloodroot.text.uri_component("let s = \"ü\" + (x)*~!_.-\n") == "let%20s%20%3D%20%22%C3%BC%22%20%2B%20(x)*~!_.-%0A"
+    assert vials_docs.text.slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "dont-use-rusts-x"
+    assert vials_docs.text.slugify(html.escape_text("How it's built")) == vials_docs.text.slugify(std.bytes.of_str("How it's built"))
+    assert vials_docs.text.slugify("-A-") == "a"
+    assert vials_docs.text.uri_component("let s = \"ü\" + (x)*~!_.-\n") == "let%20s%20%3D%20%22%C3%BC%22%20%2B%20(x)*~!_.-%0A"
 }
 
 test "plain flattens HTML for the search index" {
-    assert bloodroot.text.plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; '"
+    assert vials_docs.text.plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; '"
 }
 
 test "a labelled release note becomes a label with one item per sentence" {
@@ -66,17 +66,17 @@ test "a std page starts with the std files its items come from, most items first
 }
 
 /// Known bugs and upgrading with `n` upgrade sections, after `fold_upgrades`.
-priv fn upgrades(n: u64) -> bloodroot.text.Rendered {
+priv fn upgrades(n: u64) -> vials_docs.text.Rendered {
     let html = "<h2 id=\"upgrading\">Upgrading</h2>"
-    let toc: Vec<bloodroot.text.TocEntry> = [bloodroot.text.TocEntry { depth: 2, id: "upgrading", html: "Upgrading" }]
+    let toc: Vec<vials_docs.text.TocEntry> = [vials_docs.text.TocEntry { depth: 2, id: "upgrading", html: "Upgrading" }]
     for i in 0..n {
         html.push("<h3 id=\"to-$i\">To $i</h3>")
-        toc.push(bloodroot.text.TocEntry { depth: 3, id: "to-$i", html: "To $i" })
+        toc.push(vials_docs.text.TocEntry { depth: 3, id: "to-$i", html: "To $i" })
     }
     html.push("<h2 id=\"next\">Next</h2><h3 id=\"sub\">Sub</h3>")
-    toc.push(bloodroot.text.TocEntry { depth: 2, id: "next", html: "Next" })
-    toc.push(bloodroot.text.TocEntry { depth: 3, id: "sub", html: "Sub" })
-    fold_upgrades(bloodroot.text.Rendered { html, toc })
+    toc.push(vials_docs.text.TocEntry { depth: 2, id: "next", html: "Next" })
+    toc.push(vials_docs.text.TocEntry { depth: 3, id: "sub", html: "Sub" })
+    fold_upgrades(vials_docs.text.Rendered { html, toc })
 }
 
 test "upgrade sections past the newest five go in a fold, in the contents too" {

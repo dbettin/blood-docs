@@ -5,7 +5,7 @@ priv fn entry(t: str, s: str, u: str, x: str) -> Entry {
 }
 
 priv fn page_of(slug: str, markdown: str) -> Page {
-    Page { slug: slug.clone(), title: first_heading(markdown), summary: "", markdown: markdown.clone(), text: bloodroot.agent_markdown(markdown) }
+    Page { slug: slug.clone(), title: first_heading(markdown), summary: "", markdown: markdown.clone(), text: vials_docs.agent_markdown(markdown) }
 }
 
 priv const STD_MD: str = "# std/sys\n\n## std/sys/fs.blood\n\n<div class=\"ref-item\" id=\"std-sys-Fs-read\"><a class=\"ref-name\" href=\"#std-sys-Fs-read\">std.sys.Fs.read</a></div>\n\n```blood\npub fn std.sys.Fs.read(path: str) -> Vec<u8>\n```\n\nReads the file.\n\n<div class=\"ref-item\" id=\"std-sys-Fs-read_text_os\"><a class=\"ref-name\" href=\"#std-sys-Fs-read_text_os\">std.sys.Fs.read_text_os</a></div>\n\n```blood\npub fn std.sys.Fs.read_text_os(path: std.path.OsPath) -> str\n```\n\nReads text.\n\n## std/sys/env.blood\n"
@@ -95,9 +95,9 @@ test "lookup_std finds items by full and partial name" {
     assert text.contains("pub fn std.sys.Fs.read(path: str) -> Vec<u8>")
     assert text.contains("Reads the file.")
     // Each item stops at the next one.
-    let first = bloodroot.item_section(STD_MD, "std-sys-Fs-read") ?? ""
+    let first = vials_docs.item_section(STD_MD, "std-sys-Fs-read") ?? ""
     assert !first.contains("read_text_os") && first.ends_with("Reads the file.")
-    let last = bloodroot.item_section(STD_MD, "std-sys-Fs-read_text_os") ?? ""
+    let last = vials_docs.item_section(STD_MD, "std-sys-Fs-read_text_os") ?? ""
     assert last.ends_with("Reads text.")
     // An implementation has no section, so it is listed with its signature.
     assert lookup_std(docs, "Show_for_Fs").contains("`impl std.Show for std.sys.Fs`")
@@ -152,7 +152,7 @@ test "page_section returns a heading's part of a page or one std item" {
     assert page_section(md, "nowhere").is_none()
     let item = page_section(STD_MD, "std-sys-Fs-read") ?? ""
     assert item.contains("pub fn std.sys.Fs.read(path: str)") && !item.contains("read_text_os")
-    assert bloodroot.agent_markdown(item).starts_with("### `std.sys.Fs.read`\n")
+    assert vials_docs.agent_markdown(item).starts_with("### `std.sys.Fs.read`\n")
 }
 
 test "view_source finds a page in the spellings a link uses" {

@@ -18,7 +18,7 @@ priv fn find_packages(repo: str, dir: str, mut out: Vec<Pkg>) needs { std.sys.Fs
     let here = std.path.join(repo, dir)
     let manifest = std.path.join(here, "package.blood")
     if std.sys.Fs.exists(manifest)? {
-        let name = bloodroot.gen.manifest_name(std.sys.Fs.read_text(manifest)?)
+        let name = vials_docs.gen.manifest_name(std.sys.Fs.read_text(manifest)?)
         out.push(Pkg { dir: dir.clone(), name })
     }
     for e in std.sys.Fs.list(here)? {
@@ -76,7 +76,7 @@ pub fn readme_body(text: str, dir: str, down: bool, tag: str) -> str {
         }
         out.push_byte('\n')
     }
-    bloodroot.gen.trim(std.text.from_utf8_lossy(out.view_of()))
+    vials_docs.gen.trim(std.text.from_utf8_lossy(out.view_of()))
 }
 
 /// `line` with each `](relative)` link target rewritten.
@@ -111,26 +111,26 @@ pub fn link_target(target: str, dir: str, tag: str) -> str {
 
 /// Writes gen/pkg/ under the repository `root` from the checkout `repo` of Blood's
 /// repository at the tag of the `blood` that runs; returns the summary line.
-pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, bloodroot.gen.Failed } {
-    let version = bloodroot.gen.trim(bloodroot.gen.run_blood(["--version"], repo, true)?).split(" (")[0].replace("blood ", "")
+pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, vials_docs.gen.Failed } {
+    let version = vials_docs.gen.trim(vials_docs.gen.run_blood(["--version"], repo, true)?).split(" (")[0].replace("blood ", "")
     let tag = "v$version"
     // One folder at a time: mapping all of pkg/ at once needs more memory than this machine has.
-    let all: Vec<bloodroot.gen.Item> = []
+    let all: Vec<vials_docs.gen.Item> = []
     let dirs: Vec<str> = []
     for e in std.sys.Fs.list(std.path.join(repo, "pkg"))? { if e.kind is .Dir && !e.name.starts_with(".") { dirs.push(e.name.clone()) } }
     dirs.sort()
     for d in dirs {
-        let raw = bloodroot.gen.run_blood(["--json", "map", "--sig", "--docs", "pkg/$d", "--limit", "200000"], repo, false)?
-        for it in bloodroot.gen.read_items(raw)? { all.push(it.clone()) }
+        let raw = vials_docs.gen.run_blood(["--json", "map", "--sig", "--docs", "pkg/$d", "--limit", "200000"], repo, false)?
+        for it in vials_docs.gen.read_items(raw)? { all.push(it.clone()) }
         std.sys.Stdio.eprintln("mapped pkg/$d")
     }
-    let g = bloodroot.gen.group(bloodroot.gen.add_members(all, repo)?, { x => area_page("pkg", x) }, reference.std_links(root)?)
+    let g = vials_docs.gen.group(vials_docs.gen.add_members(all, repo)?, { x => area_page("pkg", x) }, reference.std_links(root)?)
     let abouts = package_abouts(std.sys.Fs.read_text(std.path.join(repo, "pkg/README.md"))?)
     let out = std.path.join(root, "gen/pkg")
     let lines: Map<str, u64> = Map.new()
-    bloodroot.gen.add_tree(mut lines, repo, "pkg")?
-    let src = bloodroot.gen.Source { repo: REPO, rev: tag.clone(), lines }
-    bloodroot.gen.fresh_dir(out)?
+    vials_docs.gen.add_tree(mut lines, repo, "pkg")?
+    let src = vials_docs.gen.Source { repo: REPO, rev: tag.clone(), lines }
+    vials_docs.gen.fresh_dir(out)?
     let rows: Vec<str> = []
     let slugs: Vec<str> = ["package-reference"]
     let total: u64 = 0
@@ -142,9 +142,9 @@ pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Pro
         if pkgs.is_empty() { continue }
         let top = pkgs[0].name.clone()
         let about = abouts.lookup(top) ?? "The $top package."
-        let count = bloodroot.gen.count_real(xs.view_of())
-        let examples = bloodroot.gen.read_examples(std.path.join(root, "examples/pkg/$a.blood"), top)?
-        let md = bloodroot.gen.front_matter(top, "$about $count public items.")
+        let count = vials_docs.gen.count_real(xs.view_of())
+        let examples = vials_docs.gen.read_examples(std.path.join(root, "examples/pkg/$a.blood"), top)?
+        let md = vials_docs.gen.front_matter(top, "$about $count public items.")
         md.push("```sh\nblood pkg add $top\n```\n\n")
         md.push("This page has the README from [pkg/$a]($REPO/tree/$tag/pkg/$a) at $tag, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site")
         md.push(if examples.is_empty() { ".\n\n" } else { "; the examples under the items were, and you can run them.\n\n" })
@@ -161,17 +161,17 @@ pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Pro
             md.push("${readme_body(std.sys.Fs.read_text(readme)?, p.dir, i > 0, tag)}\n\n")
         }
         md.push("## API\n\nGenerated with `blood map` and `blood show` from blood $version. Parameters borrow unless the signature says `mut` or `move`.\n\n")
-        md.push(bloodroot.gen.item_sections(xs.clone(), g.home, src, examples, true))
-        bloodroot.gen.write(std.path.join(out, "pkg-$a.md"), md)?
+        md.push(vials_docs.gen.item_sections(xs.clone(), g.home, src, examples, true))
+        vials_docs.gen.write(std.path.join(out, "pkg-$a.md"), md)?
         rows.push("| [$top](pkg-$a) | $about | $count |")
         slugs.push("pkg-$a")
         total += count
     }
-    let overview = bloodroot.gen.front_matter("Package reference", "Every package that ships with Blood, with its README and all $total public items.")
+    let overview = vials_docs.gen.front_matter("Package reference", "Every package that ships with Blood, with its README and all $total public items.")
     overview.push("Blood's own packages live in its repository and are versioned with the compiler. [First-party packages](batteries) sorts them by what they're for. Add one with `blood pkg add NAME`, and look things up offline with `blood map 'NAME.*' --docs`.\n\n")
     overview.push("Packages marked early have had the least testing. Blood's cryptography and TLS are **unaudited**, so don't use them in production.\n\n")
     overview.push("| Package | What it does | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n")
-    bloodroot.gen.write(std.path.join(out, "package-reference.md"), overview)?
-    bloodroot.gen.write_index(out, slugs, g.rows)?
+    vials_docs.gen.write(std.path.join(out, "package-reference.md"), overview)?
+    vials_docs.gen.write_index(out, slugs, g.rows)?
     "wrote ${rows.len()} package pages and package-reference.md ($total items) to gen/pkg/"
 }

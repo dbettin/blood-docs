@@ -35,15 +35,15 @@ pub fn try_build(play_dir: str, code: str) -> Option<str> needs { std.sys.Fs, st
     let refused = manual.refusal(code)
     if refused != "" { return .Some(refused) }
     std.sys.Fs.make_dir_all(play_dir)?
-    bloodroot.gen.write(std.path.join(play_dir, "package.blood"), manual.play_manifest([], []))?
-    bloodroot.gen.write(std.path.join(play_dir, "main.blood"), manual.play_main(code))?
+    vials_docs.gen.write(std.path.join(play_dir, "package.blood"), manual.play_manifest([], []))?
+    vials_docs.gen.write(std.path.join(play_dir, "main.blood"), manual.play_main(code))?
     for step in manual.PLAY_STEPS {
-        let cmd = std.sys.command(bloodroot.gen.blood_path())
+        let cmd = std.sys.command(vials_docs.gen.blood_path())
         for a in step.split(" ") { std.sys.arg(mut cmd, a) }
         std.sys.in_dir(mut cmd, play_dir)
         cmd.stdout = .Capture
         cmd.stderr = .Capture
-        cmd.env = .Some(bloodroot.gen.environment(true))
+        cmd.env = .Some(vials_docs.gen.environment(true))
         std.sys.timeout(mut cmd, COMPILE_TIMEOUT_NS)
         let out = std.sys.Process.run_status(cmd)?
         if out.timed_out || out.stdout.len() > MAX_LOG || out.stderr.len() > MAX_LOG { return .Some("compile timed out after 60 s") }
@@ -74,12 +74,12 @@ pub fn gen_runnable(root: str, play_dir: str) -> str needs { std.sys.Fs, std.sys
     let seen: Set<str> = Set.new()
     for f in names {
         let slug = f[0..f.len() - 3].clone()
-        for s in bloodroot.text.extract(slug, std.sys.Fs.read_text(std.path.join(content, f))?) {
+        for s in vials_docs.text.extract(slug, std.sys.Fs.read_text(std.path.join(content, f))?) {
             if s.info.local {
                 std.sys.Stdio.write_out("local ${s.id}\n")?
                 continue
             }
-            let why = try_build(play_dir, bloodroot.text.compiled(s.code))?
+            let why = try_build(play_dir, vials_docs.text.compiled(s.code))?
             // A refused block is worth trying when the playground refuses it for the same reason.
             if s.info.mode is .Refused {
                 let same = false
@@ -96,6 +96,6 @@ pub fn gen_runnable(root: str, play_dir: str) -> str needs { std.sys.Fs, std.sys
             if seen.insert(s.id.clone()) { ids.push(s.id.clone()) }
         }
     }
-    bloodroot.gen.write(std.path.join(std.path.join(root, "data"), "runnable.json"), runnable_json(ids)?)?
+    vials_docs.gen.write(std.path.join(std.path.join(root, "data"), "runnable.json"), runnable_json(ids)?)?
     "${ids.len()} runnable blocks"
 }

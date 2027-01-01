@@ -63,7 +63,7 @@ pub fn js_number(lit: [u8]) -> str {
         out.push_byte(if e < 0 { '-' } else { '+' })
         out.push_u64(if e < 0 { (0 - e).to_u64() } else { e.to_u64() })
     }
-    bloodroot.text.to_text(out)
+    vials_docs.text.to_text(out)
 }
 
 /// `Math.round(x)` for the non-negative values the benchmarks hold.

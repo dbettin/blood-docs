@@ -20,7 +20,7 @@ priv fn utf16_len(s: str) -> u64 {
 /// Whether `code` is longer than the Lab takes; the reason is TOO_LONG.
 pub fn is_too_long(code: str) -> bool { utf16_len(code) > MAX_PROGRAM }
 
-priv fn is_name(c: u8) -> bool { bloodroot.text.is_word(c) || c == '.' }
+priv fn is_name(c: u8) -> bool { vials_docs.text.is_word(c) || c == '.' }
 
 /// The program with its first `namespace` line removed (the play package has its own), as
 /// `/^\s*namespace [\w.]+;?\s*$/m` matches it.

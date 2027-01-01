@@ -12,7 +12,7 @@ pub struct Entry {
 }
 
 /// A page with a Markdown copy at `dist/<slug>.md`. `markdown` is the file as the site serves
-/// it, and `text` the same as plain Markdown for MCP clients (bloodroot.agent_markdown).
+/// it, and `text` the same as plain Markdown for MCP clients (vials_docs.agent_markdown).
 pub struct Page {
     pub slug: str
     pub title: str
@@ -84,7 +84,7 @@ pub fn load(dist: str) -> Docs needs { std.sys.Fs } fails { std.sys.IoError, std
         let slug = name[0..name.len() - 3].clone()
         let markdown = std.sys.Fs.read_text(std.path.join(dist, name))?
         let (title, summary) = listed(sections, slug) ?? (first_heading(markdown), "")
-        let text = bloodroot.agent_markdown(markdown)
+        let text = vials_docs.agent_markdown(markdown)
         pages.push(Page { slug, title, summary, markdown, text })
     }
     let (sources, texts) = load_sources(dist)?
@@ -284,7 +284,7 @@ priv fn hit_excerpt(docs: Docs, e: Entry, terms: [str]) -> str {
     if e.u.starts_with("std-") { return site_excerpt }
     let .Some(p) = page(docs, url_page(e.u)) else { return site_excerpt }
     let hash = e.u.find("#") ?? e.u.len()
-    let part = if hash < e.u.len() { bloodroot.agent_markdown(page_section(p.markdown, e.u[hash + 1..e.u.len()].clone()) ?? "") } else { p.text.clone() }
+    let part = if hash < e.u.len() { vials_docs.agent_markdown(page_section(p.markdown, e.u[hash + 1..e.u.len()].clone()) ?? "") } else { p.text.clone() }
     let prose = prose_of(part)
     if prose.is_empty() { return site_excerpt }
     // When the heading has every word, the start of its section says most about it.
@@ -341,7 +341,7 @@ priv fn heading_level(line: str) -> u64 {
     if n == 0 || n > 6 || n >= line.len() || line.byte(n) != ' ' { 0 } else { n }
 }
 
-/// The part of a page's site Markdown for `anchor`: a std item (as bloodroot.item_section finds it, with
+/// The part of a page's site Markdown for `anchor`: a std item (as vials_docs.item_section finds it, with
 /// its header), or a heading whose id is `anchor`, up to the next heading of the same or a
 /// higher level.
 pub fn page_section(markdown: str, anchor: str) -> Option<str> {
@@ -351,7 +351,7 @@ pub fn page_section(markdown: str, anchor: str) -> Option<str> {
     // Std item ids keep their case, such as `std-sys-Fs-read`.
     let marker = "<div class=\"ref-item\" id=\"$id\""
     if (try markdown.find(marker)).ok() is .Some(at) {
-        let body = bloodroot.item_section(markdown, id) ?? ""
+        let body = vials_docs.item_section(markdown, id) ?? ""
         let head_end = markdown.find_from("\n", at) ?? markdown.len()
         return .Some("${markdown[at..head_end]}\n\n$body\n")
     }
@@ -366,7 +366,7 @@ pub fn page_section(markdown: str, anchor: str) -> Option<str> {
             out.push(line.clone())
             continue
         }
-        if h > 0 && bloodroot.text.slugify(std.bytes.of_str(line[h + 1..line.len()].trim())) == lower(id) {
+        if h > 0 && vials_docs.text.slugify(std.bytes.of_str(line[h + 1..line.len()].trim())) == lower(id) {
             level = h
             out.push(line.clone())
         }
@@ -414,12 +414,12 @@ pub fn lookup_std(docs: Docs, name: str) -> str {
         let hash = e.u.find("#") ?? 0
         let anchor = e.u[hash + 1..e.u.len()].clone()
         let .Some(p) = page(docs, slug) else { continue }
-        let .Some(body) = bloodroot.item_section(p.markdown, anchor) else {
+        let .Some(body) = vials_docs.item_section(p.markdown, anchor) else {
             more.push("${e.t}: `${e.x}` (/${e.u})")
             continue
         }
         if !out.is_empty() { out.push("\n\n") }
-        out.push("## ${e.t}\n\nFrom `$slug` (/${e.u}).\n\n${bloodroot.agent_markdown(body).trim()}")
+        out.push("## ${e.t}\n\nFrom `$slug` (/${e.u}).\n\n${vials_docs.agent_markdown(body).trim()}")
         shown += 1
     }
     if !more.is_empty() {

@@ -82,7 +82,7 @@ priv fn about_pairs() -> Vec<(str, str)> {
 /// The page `PREFIX-AREA` an item goes on, or "" for one left out: std/rt and std.rt.* are the
 /// runtime the compiler calls into, wherever they're declared, and `.internal.` names, such as
 /// cli.internal, are std's own.
-pub fn area_page(prefix: str, x: bloodroot.gen.Item) -> str {
+pub fn area_page(prefix: str, x: vials_docs.gen.Item) -> str {
     let a = area(x.file)
     if a == "rt" || x.name.starts_with("std.rt.") || x.name.contains(".internal.") { "" } else { "$prefix-$a" }
 }
@@ -95,14 +95,14 @@ pub fn area(file: str) -> str {
 }
 
 /// Writes gen/std/ under `root` from the compiler run in `project`; returns the summary line.
-pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.json.Bad, bloodroot.gen.Failed } {
-    let version = bloodroot.gen.trim(bloodroot.gen.run_blood(["--version"], project, true)?).split(" (")[0].clone()
-    let raw = bloodroot.gen.run_blood(["--json", "map", "--sig", "--docs", "std.*", "bind.*", "cli.*", "ws.*", "--limit", "100000"], project, false)?
-    let g = bloodroot.gen.group(bloodroot.gen.add_members(bloodroot.gen.read_items(raw)?, project)?, { x => area_page("std", x) }, Map.new())
+pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.json.Bad, vials_docs.gen.Failed } {
+    let version = vials_docs.gen.trim(vials_docs.gen.run_blood(["--version"], project, true)?).split(" (")[0].clone()
+    let raw = vials_docs.gen.run_blood(["--json", "map", "--sig", "--docs", "std.*", "bind.*", "cli.*", "ws.*", "--limit", "100000"], project, false)?
+    let g = vials_docs.gen.group(vials_docs.gen.add_members(vials_docs.gen.read_items(raw)?, project)?, { x => area_page("std", x) }, Map.new())
     let out = std.path.join(std.path.join(root, "gen"), "std")
     let abouts: Map<str, str> = Map.new()
     for p in about_pairs() { abouts.insert(p.0.clone(), p.1.clone()) }
-    bloodroot.gen.fresh_dir(out)?
+    vials_docs.gen.fresh_dir(out)?
     let src = fetch_source("v${version.replace("blood ", "")}", std.path.join(out, "source"))?
     let rows: Vec<str> = []
     let slugs: Vec<str> = []
@@ -111,11 +111,11 @@ pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Proce
         let .Some(xs) = g.items.get_view(slug) else { continue }
         let a = slug[4..slug.len()].clone()
         let about = abouts.lookup(a) ?? "The $a area of std."
-        let count = bloodroot.gen.count_real(xs.view_of())
-        let md = bloodroot.gen.front_matter("std/$a", about)
+        let count = vials_docs.gen.count_real(xs.view_of())
+        let md = vials_docs.gen.front_matter("std/$a", about)
         md.push("`std/$a` has $count public items in $version. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.\n\n")
-        md.push(bloodroot.gen.item_sections(xs.clone(), g.home, src, bloodroot.gen.read_examples(std.path.join(root, "examples/std/$a.blood"), "")?, true))
-        bloodroot.gen.write(std.path.join(out, "std-$a.md"), md)?
+        md.push(vials_docs.gen.item_sections(xs.clone(), g.home, src, vials_docs.gen.read_examples(std.path.join(root, "examples/std/$a.blood"), "")?, true))
+        vials_docs.gen.write(std.path.join(out, "std-$a.md"), md)?
         rows.push("| [std/$a](std-$a) | $about | $count |")
         slugs.push("std-$a")
         total += count
@@ -126,7 +126,7 @@ pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Proce
     list.push("std has $total public items in $version, and each one links to its source on GitHub.\n\n")
     list.push("| Module | What's there | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")
     list.push("Left out: `std/rt` and the other `std.rt` items, the runtime the compiler calls into, and `cli.internal`, which the `cli` derives use. Programs don't call them directly.\n")
-    bloodroot.gen.write(std.path.join(out, "modules.md"), list)?
-    bloodroot.gen.write_index(out, slugs, g.rows)?
+    vials_docs.gen.write(std.path.join(out, "modules.md"), list)?
+    vials_docs.gen.write_index(out, slugs, g.rows)?
     "wrote ${g.pages.len()} area pages and modules.md ($total items) to gen/std/"
 }
