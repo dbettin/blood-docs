@@ -7,85 +7,13 @@ namespace extract
 // own, so no server needs to be running: the endpoint is only a wrapper around
 // `blood build --target wasm32-wasip1`.
 
-priv const MAX_PROGRAM: u64 = 32768
 priv const MAX_LOG: u64 = 1048576
 priv const COMPILE_TIMEOUT_NS: u64 = 60_000_000_000
-
-priv fn is_name(c: u8) -> bool { bloodroot.text.is_word(c) || c == '.' }
-
-/// The program with its first `namespace` line removed (the play package has its own), as
-/// `/^\s*namespace [\w.]+;?\s*$/m` matches it. The same as the server does.
-pub fn strip_namespace(code: str) -> str {
-    let n = code.len()
-    let starts: Vec<u64> = [0]
-    for i in 0..n {
-        if code.byte(i) == '\n' { starts.push(i + 1) }
-    }
-    for s in starts {
-        let j = s
-        while j < n && std.bytes.is_space(code.byte(j)) { j += 1 }
-        if !code[j..n].starts_with("namespace ") { continue }
-        let k = j + 10
-        let name_start = k
-        while k < n && is_name(code.byte(k)) { k += 1 }
-        if k == name_start { continue }
-        if k < n && code.byte(k) == ';' { k += 1 }
-        let e = k
-        let last_nl: Option<u64> = .None
-        while e < n && std.bytes.is_space(code.byte(e)) {
-            if code.byte(e) == '\n' { last_nl = .Some(e) }
-            e += 1
-        }
-        let end = if e == n { n } else if last_nl is .Some(p) { p } else { continue }
-        let out = code[0..s].clone()
-        out.push(code[end..n])
-        return out
-    }
-    code.clone()
-}
-
-/// The number of UTF-16 units in `s`, which is what the server's limit counts.
-priv fn utf16_len(s: str) -> u64 {
-    let n: u64 = 0
-    for c in s.chars() { n += if c >= 0x10000 { 2 } else { 1 } }
-    n
-}
-
-/// `max(1, n - 2)` for a run of digits, as the server moves line numbers back past the two lines
-/// it adds; digits too long for a u64 stay as they are.
-priv fn shift_line(digits: str) -> str {
-    let n = std.num.parse_u64(digits) catch {
-        std.Malformed { .. } => return digits.clone(),
-        std.Overflow { .. } => return digits.clone(),
-    }
-    if n < 3 { "1" } else { "${n - 2}" }
-}
 
 /// The first line of a build log as the server reports it: colours removed, `main.blood:N` and a
 /// leading `N |` moved back two lines.
 pub fn first_log_line(log: str) -> str {
-    let line = strip_ansi(log).split("\n")[0].clone()
-    let marked = ""
-    let key = "main.blood:"
-    let rest: u64 = 0
-    loop {
-        let at = line.find_from(key, rest) catch { NotFound => break }
-        let d = at + key.len()
-        let e = d
-        while e < line.len() && line.byte(e) >= '0' && line.byte(e) <= '9' { e += 1 }
-        marked.push(line[rest..d])
-        if e > d { marked.push(shift_line(line[d..e].clone())) }
-        rest = e
-    }
-    marked.push(line[rest..line.len()])
-    let j: u64 = 0
-    while j < marked.len() && std.bytes.is_space(marked.byte(j)) { j += 1 }
-    let e = j
-    while e < marked.len() && marked.byte(e) >= '0' && marked.byte(e) <= '9' { e += 1 }
-    if e > j && marked[e..marked.len()].starts_with(" |") {
-        return "${marked[0..j]}${shift_line(marked[j..e].clone())}${marked[e..marked.len()]}"
-    }
-    marked
+    manual.clean_log(log).split("\n")[0].clone()
 }
 
 /// The first `n` UTF-16 units of `s`, as `s.slice(0, n)` (a split surrogate pair is dropped).
@@ -103,12 +31,12 @@ priv fn utf16_prefix(s: str, n: u64) -> str {
 
 /// Builds `code` as POST /api/build does: `.None` when it builds, else the first line of why not.
 pub fn try_build(play_dir: str, code: str) -> Option<str> needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
-    if utf16_len(code) > MAX_PROGRAM { return .Some("program too long (32 KB max)") }
+    if manual.is_too_long(code) { return .Some(manual.TOO_LONG) }
     let refused = manual.refusal(code)
     if refused != "" { return .Some(refused) }
     std.sys.Fs.make_dir_all(play_dir)?
     bloodroot.gen.write(std.path.join(play_dir, "package.blood"), manual.play_manifest([], []))?
-    bloodroot.gen.write(std.path.join(play_dir, "main.blood"), "namespace play\n\n${manual.playable(strip_namespace(code))}")?
+    bloodroot.gen.write(std.path.join(play_dir, "main.blood"), manual.play_main(code))?
     for step in manual.PLAY_STEPS {
         let cmd = std.sys.command(bloodroot.gen.blood_path())
         for a in step.split(" ") { std.sys.arg(mut cmd, a) }

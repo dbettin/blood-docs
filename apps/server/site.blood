@@ -2,8 +2,7 @@
 /// build endpoint, on the same port as MCP. `SiteFiles` hands /mcp to the MCP endpoint.
 namespace server.site
 
-priv const MAX_PROGRAM: u64 = 32768
-/// The largest request body the server reads; longer programs get 413 from MAX_PROGRAM.
+/// The largest request body the server reads; longer programs get 413 from `manual.is_too_long`.
 pub const MAX_BODY: u64 = 1048576
 priv const COMPILE_TIMEOUT_NS: u64 = 25_000_000_000
 /// Compiling evaluates `const` initializers, so a program can loop or allocate inside the
@@ -86,90 +85,6 @@ pub fn site_path(target: str, accept: str) -> str fails { std.Malformed } {
         path = if path == "/index.html" { "/llms.txt" } else { "${path[0..path.len() - 5]}.md" }
     }
     path
-}
-
-/// The playground source with its first `namespace` line removed (the server adds its own),
-/// matching the JS `/^\s*namespace [\w.]+;?\s*$/m`.
-pub fn strip_namespace(code: str) -> str {
-    let n = code.len()
-    let starts: Vec<u64> = [0]
-    for i in 0..n {
-        if code.byte(i) == '\n' && i + 1 <= n { starts.push(i + 1) }
-    }
-    for s in starts {
-        let j = s
-        while j < n && std.bytes.is_space(code.byte(j)) { j += 1 }
-        if !code[j..n].starts_with("namespace ") { continue }
-        let k = j + 10
-        let name_start = k
-        while k < n && is_word(code.byte(k)) { k += 1 }
-        if k == name_start { continue }
-        if k < n && code.byte(k) == ';' { k += 1 }
-        let e = k
-        let last_nl: Option<u64> = .None
-        while e < n && std.bytes.is_space(code.byte(e)) {
-            if code.byte(e) == '\n' { last_nl = .Some(e) }
-            e += 1
-        }
-        let end = if e == n { n } else if last_nl is .Some(p) { p } else { continue }
-        let out = code[0..s].clone()
-        out.push(code[end..n])
-        return out
-    }
-    code.clone()
-}
-
-priv fn is_word(c: u8) -> bool { std.text.is_ascii_alnum(c) || c == '_' || c == '.' }
-
-/// `n - 2`, at least 1, for a run of digits; the digits unchanged if they don't fit a u64.
-priv fn shift_line(digits: str) -> str {
-    let n = std.num.parse_u64(digits) catch {
-        std.Malformed { .. } => return digits.clone(),
-        std.Overflow { .. } => return digits.clone(),
-    }
-    if n < 3 { "1" } else { "${n - 2}" }
-}
-
-/// The compiler's log with terminal control sequences removed and line numbers moved back by
-/// the two lines the server adds.
-pub fn clean_log(raw: str) -> str {
-    let stripped = std.bytes.Bytes.with_capacity(raw.len())
-    let pending: ansi.Pending = ansi.Pending.None
-    ansi.strip_into(raw, mut pending, .All, mut stripped)
-    let plain = std.text.from_utf8_lossy(stripped.view_of())
-    let marked = ""
-    let key = "main.blood:"
-    let rest: u64 = 0
-    loop {
-        let at = plain.find_from(key, rest) catch { NotFound => break }
-        let d = at + key.len()
-        let e = d
-        while e < plain.len() && std.text.is_ascii_digit(plain.byte(e)) { e += 1 }
-        marked.push(plain[rest..d])
-        if e > d { marked.push(shift_line(plain[d..e].clone())) }
-        rest = e
-    }
-    marked.push(plain[rest..plain.len()])
-    let lines: Vec<str> = []
-    for line in marked.split("\n") {
-        let j: u64 = 0
-        while j < line.len() && std.bytes.is_space(line.byte(j)) { j += 1 }
-        let e = j
-        while e < line.len() && std.text.is_ascii_digit(line.byte(e)) { e += 1 }
-        if e > j && line[e..line.len()].starts_with(" |") {
-            lines.push("${line[0..j]}${shift_line(line[j..e].clone())}${line[e..line.len()]}")
-        } else {
-            lines.push(line.clone())
-        }
-    }
-    std.text.join(lines, "\n")
-}
-
-/// The number of UTF-16 units in `s`, which is what the JS limit counts.
-priv fn utf16_len(s: str) -> u64 {
-    let n: u64 = 0
-    for c in s.chars() { n += if c >= 0x10000 { 2 } else { 1 } }
-    n
 }
 
 /// Where and with what playground programs are built: `env` is the compiler's environment, and
@@ -340,7 +255,7 @@ pub fn compile(play: Play, code: str, deps: [str]) -> Built needs { std.sys.Fs, 
     let lock = std.path.join(play.dir, "package.lock")
     if std.sys.Fs.exists(lock)? { std.sys.Fs.remove(lock)? }
     std.sys.write_text(std.path.join(play.dir, "package.blood"), manual.play_manifest(deps, play_packages(play)))?
-    std.sys.write_text(std.path.join(play.dir, "main.blood"), "namespace play\n\n${manual.playable(strip_namespace(code))}")?
+    std.sys.write_text(std.path.join(play.dir, "main.blood"), manual.play_main(code))?
     // `build` looks only at what `main` reaches, so `check` goes first to find the other mistakes.
     for step in manual.play_steps(deps) {
         let cmd = std.sys.command("prlimit")
@@ -362,7 +277,7 @@ pub fn compile(play: Play, code: str, deps: [str]) -> Built needs { std.sys.Fs, 
         }
         // Past its CPU or memory cap the compiler dies from a signal and prints nothing.
         let ok = match out.status { .Code { code: status } => status == 0, _ => return .Refused(TOO_SLOW) }
-        if !ok { return .Refused(clean_log("${out.stdout}${out.stderr}")) }
+        if !ok { return .Refused(manual.clean_log("${out.stdout}${out.stderr}")) }
     }
     .Wasm(std.sys.Fs.read(std.path.join(play.dir, "play.wasm"))?)
 }
@@ -383,7 +298,7 @@ pub fn checked(code: str, deps_header: str, community: [manual.PlayPackage]) -> 
         let extra = if names.is_empty() { "" } else { ", or these community packages: ${std.text.join(names, ", ")}" }
         return .Err((422, "X-Blood-Deps takes up to ${manual.MAX_PLAY_DEPS} of Blood's own packages that need no capabilities: ${std.text.join(manual.PLAY_DEPS.to_vec(), ", ")}$extra"))
     }
-    if utf16_len(code) > MAX_PROGRAM { return .Err((413, "program too long (32 KB max)")) }
+    if manual.is_too_long(code) { return .Err((413, manual.TOO_LONG)) }
     let why = manual.refusal(code)
     if why != "" { return .Err((422, why)) }
     .Ok(deps)

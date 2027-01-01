@@ -13,7 +13,6 @@ test "guide topics parse like the regex" {
 }
 
 test "runnable blocks and their JSON" {
-    assert strip_namespace("// a\n  namespace demo.x;\nfn main() {}") == "// a\n\nfn main() {}"
     assert runnable_json([]) == "{}\n" && runnable_json(["a-1", "b"]) == "{\n  \"a-1\": true,\n  \"b\": true\n}\n"
     assert first_log_line("\u{1b}[31merror\u{1b}[0m at main.blood:4:2\nmore") == "error at main.blood:2:2"
     assert first_log_line("  3 | x") == "  1 | x"

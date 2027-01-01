@@ -1,0 +1,14 @@
+namespace manual
+
+test "the first namespace line is dropped" {
+    assert strip_namespace("namespace app\n\npub fn main() {}\n") == "\npub fn main() {}\n"
+    assert strip_namespace("// hi\nnamespace a.b;\nfn f() {}") == "// hi\n\nfn f() {}"
+    assert strip_namespace("fn f() {}\n  namespace x  ") == "fn f() {}\n"
+    assert strip_namespace("let namespace = 1") == "let namespace = 1"
+    assert strip_namespace("// a\n  namespace demo.x;\nfn main() {}") == "// a\n\nfn main() {}"
+}
+
+test "compiler logs report the user's line numbers" {
+    let raw = "\u{1b}[31merror\u{1b}[0m at main.blood:5:3\n   --> main.blood:12:1\n    |\n 12 | fn x()\n  1 | y\n"
+    assert clean_log(raw) == "error at main.blood:3:3\n   --> main.blood:10:1\n    |\n 10 | fn x()\n  1 | y\n"
+}
