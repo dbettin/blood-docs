@@ -158,7 +158,7 @@ Blood has no `&` and no `*`. Passing `x` lends it for reading, and a word in fro
 | [`f(mut x)`](ownership#three-ways-to-pass-a-value) | Lends `x` to `f`, which can change it |
 | [`f(move x)`](ownership#three-ways-to-pass-a-value) | Gives `x` to `f`. You can't use `x` afterwards |
 | [`let y = move x`](ownership#owners-and-borrows) | Moves `x` into `y`. `move` covers the whole path after it, as in `move self.fd` |
-| [`view T`](ownership#views) | The type of a read-only borrow, such as a function's `-> view str` result |
+| [`view T`](views) | The type of a read-only borrow, such as a function's `-> view str` result |
 | [`x.clone()`](ownership#copies-are-explicit) | A copy. Blood never copies a value that owns memory without it |
 
 The function's parameter has to say the same thing: `mut x: T` or `move x: T` ([Parameter modes](parameters#parameter-modes)).

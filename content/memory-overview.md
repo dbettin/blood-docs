@@ -49,6 +49,7 @@ A parser can make thousands of small values and be done with all of them at once
 | Page | Read it to |
 |---|---|
 | [Ownership](ownership) | Learn how borrows, moves and views work |
+| [Views](views) | Read a value without copying it, and keep the view in a result or a field |
 | [Ownership rules](ownership-rules) | Find out why the checker refused your code |
 | [References](references) | See how borrowing differs from Rust's references and lifetimes |
 | [Linear types](linear-types) | Define a type that has to be closed |
