@@ -1,0 +1,28 @@
+namespace server.site
+
+test "a run's status comes from wasmtime's exit and stderr" {
+    let ok = run_of(.Code { code: 0 }, false, "hi\n", "warn\n", 12)
+    assert ok.status == "ok" && ok.exit_code == 0 && ok.stdout == "hi\n" && ok.stderr == "warn\n" && ok.ms == 12
+    let failed = run_of(.Code { code: 101 }, false, "before\n", "", 3)
+    assert failed.status == "exit" && failed.exit_code == 101 && failed.note.contains("failed assert")
+    assert run_of(.Code { code: 3 }, false, "", "", 1).note == ""
+    // wasmtime's own report of the trap is split off the program's stderr.
+    let trap = "mine\nError: failed to run main module `play.wasm`\n\nCaused by:\n    0: failed to invoke command default\n    2: wasm trap: interrupt\n"
+    let slow = run_of(.Code { code: 134 }, false, "", trap, 5000)
+    assert slow.status == "timeout" && slow.stderr == "mine\n" && slow.exit_code == -1
+    let deep = run_of(.Code { code: 134 }, false, "", trap.replace("interrupt", "call stack exhausted"), 9)
+    assert deep.status == "trap" && deep.note == "wasm trap: call stack exhausted"
+    assert run_of(.Signal { number: 25 }, false, "x", "", 9).status == "output_limit"
+    assert run_of(.Signal { number: 24 }, false, "", "", 9).status == "timeout"
+    assert run_of(.Code { code: 0 }, true, "", "", 9).status == "timeout"
+    let missing = run_of(.Code { code: 127 }, false, "", "prlimit: failed to execute wasmtime: No such file or directory\n", 1)
+    assert missing.status == "unavailable" && missing.stderr == ""
+}
+
+test "checked refuses what the playground refuses" {
+    assert checked("pub fn main() {}", "", []) == .Ok([])
+    assert checked("pub fn main() {}", "csv, toml", []) == .Ok(["csv", "toml"])
+    assert checked("pub fn main() {}", "http", []) is .Err((422, _))
+    assert checked("@budget(9)\npub fn main() {}", "", []) is .Err((422, _))
+    assert checked("x".repeat(32769), "", []) is .Err((413, _))
+}
