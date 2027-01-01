@@ -5,8 +5,8 @@ Package {
     name: "reference"
     src: "."
     deps: [
-        Dep { name: "vials_docs", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "aec33f0e138bd5dfb7ffc75486c2adf9a55d2ad7", path: "pkg/vials_docs" }, caps: [] }
-        Dep { name: "vials_docs.gen", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "aec33f0e138bd5dfb7ffc75486c2adf9a55d2ad7", path: "pkg/vials_docs/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "vials_docs", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "56736ea53e7bf9ca742cbbb960b74d414fa235b6", path: "pkg/vials_docs" }, caps: [] }
+        Dep { name: "vials_docs.gen", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "56736ea53e7bf9ca742cbbb960b74d414fa235b6", path: "pkg/vials_docs/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
         Dep { name: "listing" }
     ]
 }
