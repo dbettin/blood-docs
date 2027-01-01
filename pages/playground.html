@@ -1,7 +1,7 @@
 <a class="skip" href="#play-src">Skip to the editor</a>
 <div class="tour">
   <header class="tour-bar">
-    <a class="brand" href="/" aria-label="Blood docs home">
+    <a class="brand" href="{{DOCS}}/" aria-label="Blood docs home">
       <span class="brand-mark"><span class="brand-hemo" title="Hemo-chan, a character from Blood's website"><img src="{{HEMO_MARK}}" alt="" width="54" height="54"></span>{{LOGO}}</span>
     </a>
     <h1 class="tour-name">Lab</h1>
@@ -10,11 +10,11 @@
       <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <nav class="tour-links" aria-label="Docs">
-      <a href="introduction.html">Docs</a>
-      <a href="reference.html">Reference</a>
+      <a href="{{DOCS}}/introduction.html">Docs</a>
+      <a href="{{DOCS}}/reference.html">Reference</a>
       <a href="https://tour.blooddocs.dev/" target="_blank" rel="noopener">Tour<span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-      <a href="mcp.html" title="Connect an agent to these docs over MCP">MCP</a>
-      <a class="version" href="changes.html" title="What changed in each release">v{{VERSION}}</a>
+      <a href="{{DOCS}}/mcp.html" title="Connect an agent to these docs over MCP">MCP</a>
+      <a class="version" href="{{DOCS}}/changes.html" title="What changed in each release">v{{VERSION}}</a>
     </nav>
     <button class="src-btn" type="button" aria-label="View source" title="View source" aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M7 5.5 2.5 10 7 14.5M13 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="theme-btn" id="play-theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
@@ -43,7 +43,7 @@
       <li><span class="badge plain">exited with N</span> It returned N. 124 means it ran past 5 seconds.</li>
       <li><span class="badge refused">refused</span> The compiler's error is in the output.</li>
       <li><span class="badge plain">failed</span> The server couldn't build it. Try again.</li>
-      <li><span class="local">run locally</span> Files, the network, threads and C need <a href="getting-started.html">Blood on your computer</a>.</li>
+      <li><span class="local">run locally</span> Files, the network, threads and C need <a href="{{DOCS}}/getting-started.html">Blood on your computer</a>.</li>
     </ul>
     <p>Compiled with Blood {{VERSION}} on the docs server and run in your browser, for up to 5 seconds.</p>
     <p><b>Unofficial Blood docs</b>, not affiliated with the Blood language project · <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a> · <a href="https://github.com/dbettin/blood-docs/issues/new" data-issue="https://github.com/dbettin/blood-docs/issues/new" target="_blank" rel="noopener">Report an issue</a></p>
