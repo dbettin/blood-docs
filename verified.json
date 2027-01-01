@@ -1,6 +1,6 @@
 {
-  "version": "blood 0.0.29 (#60aab0c7, store vintage #0a10e4f8)",
-  "at": "2026-12-31T21:38:31.238Z",
+  "version": "blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)",
+  "at": "2027-01-01T04:46:51.902Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -2360,6 +2360,13 @@
       ]
     },
     "ownership-rules-bf088b562a": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "live_view"
+      ]
+    },
+    "ownership-rules-ea7a570880": {
       "ok": true,
       "kind": "refused",
       "codes": [

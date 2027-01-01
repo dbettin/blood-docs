@@ -134,6 +134,12 @@ blood build app.main --target linux-arm64 -o app
 qemu-aarch64 -L /usr/aarch64-linux-gnu ./app
 ```
 
+Since 0.0.30 this target needs Clang 18 or newer. With Clang 17 the build stops before linking:
+
+```text
+error: [lower] rejected emit: found Clang 17 (`/usr/bin/clang-17`), but target `aarch64-unknown-linux-gnu` requires Clang/LLVM 18+ for AArch64 inline stack probes (`"probe-stack"="inline-asm"`); upgrade Clang or set `BLOOD_CC` to a supported driver (aarch64-unknown-linux-gnu)
+```
+
 The `14` in `libgcc-14-dev-arm64-cross` is Debian 13's GCC version. Other releases use a different number. `-L` tells QEMU where the arm64 dynamic loader and C library are. On an arm64 machine, run `./app` directly. `--emit cdylib` and `--emit staticlib` worked the same way.
 
 If you install the cross packages after a failed build, the next build finds them. Blood 0.0.21 kept using the failed linker command until you deleted its cache file. 0.0.26 checks again.

@@ -11,7 +11,7 @@ Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`,
 
 ## Known bugs
 
-These bugs are still in blood 0.0.29.
+These bugs are still in blood 0.0.30.
 
 If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug. Later notes dropped it, but it's still there:
 
@@ -56,7 +56,7 @@ Blood's repository and website don't give a release schedule. Each compiler vers
 | `blood-{{VERSION}}-linux-arm64.tar.gz` | Linux arm64 |
 | `blood-{{VERSION}}-windows-x86_64.zip` | Windows 10 or 11 x86-64 with AVX2. Experimental |
 
-On Linux you need glibc 2.27+ and Clang 16+. musl isn't supported. On Windows, the compiler needs Clang 16+, `lld-link` and Visual Studio Build Tools with a Windows SDK. It stops with an illegal-instruction error on a CPU without AVX2 ([#3129](https://github.com/anomalyco/blood/issues/3129)).
+On Linux you need glibc 2.27+ and Clang 16+, or Clang 18+ on arm64. The Mac archive needs Apple Clang 17+ (Xcode 16.3). musl isn't supported. On Windows, the compiler needs Clang 16+, `lld-link` and Visual Studio Build Tools with a Windows SDK. It stops with an illegal-instruction error on a CPU without AVX2 ([#3129](https://github.com/anomalyco/blood/issues/3129)).
 
 The [installer](getting-started#install-blood) picks the right archive. The [GitHub release](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}) also has `UPGRADE.md`, `api-diff.txt`, `api-sigs.tar.gz` (the `std` and package signatures) and `SHA256SUMS.txt`, with a checksum for each file. The archives are also on `anoma.ly/release`. They're built by private CI and aren't byte-for-byte reproducible.
 
@@ -77,6 +77,23 @@ Every release ships its notes next to the compiler, so you can read them offline
 ```sh
 ls ~/.blood/toolchains/v{{VERSION}}/share/migrations/
 ```
+
+### To 0.0.30
+
+Blood 0.0.30 changes no `std` or package API, and its `blood rewrite` rules only move the pin. As with 0.0.29, the new compiler refuses the old pin, so run the first commands with `BLOOD_TOOLCHAIN=local`:
+
+```sh
+BLOOD_TOOLCHAIN=local blood pkg update
+BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.30 --from 0.0.29 --apply
+blood check && blood test
+```
+
+| Change | What to do |
+|---|---|
+| A pin below 0.0.30 is refused with "older than the minimum allowed checkout pin". | Move the pin to 0.0.30, or run with `BLOOD_TOOLCHAIN=0.0.29` to stay on the old compiler. |
+| Building for arm64 Linux or macOS needs Clang 18 or newer, or Apple Clang 17 (Xcode 16.3). Clang 16 and 17 stop the build with "requires Clang/LLVM 18+". | Update Clang. On Debian 12 arm64, install `clang-19` and `lld-19`, or point `BLOOD_CC` at a newer Clang. Windows arm64 and x86-64 still work with Clang 16. |
+| Changing a variable in one call argument while an earlier argument still views it is a `live_view` error, as [Ownership rules](ownership-rules#7-calls-like-v-push-v-len) shows. So is returning or storing a `view buf<T>` made from a borrowed local, with `view_escapes`. | Assign the variable before or after the call, bind the new value to a new local, or `.clone()` what has to outlive the change. |
+| `grammar` refuses a grammar that needs more than 65,536 tag-dispatch states or 262,144 suffixes, with `BG_ERR_LIMIT`. Very long `excludes` patterns can reach it. | Shorten or split the pattern. |
 
 ### To 0.0.29
 
@@ -374,6 +391,17 @@ Report ordinary bugs as [GitHub issues](https://github.com/anomalyco/blood/issue
 Open a release to see its main changes.
 
 <details class="rel" open>
+<summary><b>0.0.30</b> · 2027-01-01 · Clang 18 for arm64, ownership fix</summary>
+
+- Builds for arm64 Linux and macOS need Clang 18 or newer, or Apple Clang 17.
+- `blood check` refuses a call whose later argument changes a variable that an earlier argument still views. 0.0.29 compiled it and the call read the new value.
+- `grammar` caps the states and suffixes one grammar can build and fails with `BG_ERR_LIMIT` past them.
+- `grpc` frees buffer space it has already sent, `tar` keeps its path index in a `std.BTreeMap`, and `walk` matches brace groups in linear time.
+- No `std` or package API changed.
+
+</details>
+
+<details class="rel">
 <summary><b>0.0.29</b> · 2026-12-31 · @sealed, RSA and ECDSA, std.Log.Sim</summary>
 
 - `@sealed` closes a trait, service or struct to other packages, and `impl` visibility follows stricter rules.

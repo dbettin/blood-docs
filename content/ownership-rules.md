@@ -174,6 +174,23 @@ This works when the value being changed comes first and is a local, a `mut` para
 
 You also can't pass the same value twice in one call when one of them is `mut`. The errors are `call_aliases` and `aliased_call_arguments`.
 
+A later argument can't point a variable somewhere new while an earlier argument still views it. Here `total` gets a view of `cur`, and the block in the second argument makes `cur` the other slice:
+
+```blood refused=live_view
+pub fn total(s: [u64], extra: u64) -> u64 {
+    let sum = extra
+    for x in s { sum += x }
+    sum
+}
+
+pub fn pick(a: [u64], b: [u64]) -> u64 {
+    let cur = a
+    total(cur, { cur = b; 0 })
+}
+```
+
+Blood 0.0.29 compiled this, and `pick([1, 2], [10])` returned 10, the sum of `b`. Since 0.0.30 it's a `live_view` error. Assign `cur` before or after the call instead.
+
 ## 8. Swapping out a field
 
 You can move a field out of a `mut` parameter if you put something back before the function ends. Rust needs `mem::replace` for this.

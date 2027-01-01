@@ -7,7 +7,7 @@ Blood runs on Macs with Apple silicon and on Linux. Windows support is experimen
 
 ## Install Blood
 
-Blood compiles your programs through Clang, so every system needs Clang 16 or newer. Install Clang first, then run Blood's installer. The steps differ for each system.
+Blood compiles your programs through Clang, so every system needs Clang 16 or newer. Building for arm64 on macOS or Linux needs more: Clang 18, or Apple's Clang 17. Install Clang first, then run Blood's installer. The steps differ for each system.
 
 <div class="os" data-os="macOS">
 
@@ -18,6 +18,8 @@ You need macOS 15 or newer on an Apple silicon Mac. Clang comes with the Xcode C
 ```sh
 xcode-select --install
 ```
+
+Since Blood 0.0.30, `clang --version` has to print Apple clang version 17 or newer, which comes with Xcode 16.3 and its Command Line Tools. With an older Clang, every build stops with an error that names the Clang it found.
 
 Then run the installer:
 
@@ -47,7 +49,7 @@ sudo dnf install clang lld     # Fedora
 sudo pacman -S clang lld       # Arch
 ```
 
-Check the version with `clang --version`. Ubuntu 22.04 and Debian 12 still install Clang 14. On those, add a newer release from [apt.llvm.org](https://apt.llvm.org), such as `clang-19`. Blood uses the newest `clang-NN` it finds on your `PATH`.
+Check the version with `clang --version`. Ubuntu 22.04 and Debian 12 still install Clang 14. On those, add a newer release from [apt.llvm.org](https://apt.llvm.org), such as `clang-19`. Blood uses the newest `clang-NN` it finds on your `PATH`. On an arm64 machine, or to build for one, Blood 0.0.30 needs Clang 18 or newer. Debian 12 has no `clang-18` package, so install `clang-19` and `lld-19` there.
 
 Then run the installer:
 
