@@ -385,7 +385,7 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                     v.class("foot-credit"); v.text("Rendered with ")
                     v.link("https://github.com/anomalyco/blood-web") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("blood-web") }
                 }
-                v.link("https://vials-docs.blooddocs.dev") { v => v.class("foot-made"); raw(mut v, vials_docs.BADGE) }
+                v.link("https://vials.blooddocs.dev/docs/") { v => v.class("foot-made"); raw(mut v, vials_docs.BADGE) }
             }
             if !s.foot_cols.is_empty() {
                 for (label, links) in s.foot_cols { foot_links(mut v, label, links) }

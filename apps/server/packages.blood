@@ -77,15 +77,20 @@ pub fn old_target(path: str) -> Option<str> {
     .Some(path[OLD_BASE.len()..path.len()].clone())
 }
 
-/// What the docs keep on Vials' host names: the Lab builds that run the examples on its API pages.
-pub fn docs_path(path: str) -> bool { path == "/api/build" }
+/// What the docs keep on Vials' host names: the Lab builds that run the examples on its API pages,
+/// and the docs sites under one of `bases`, such as Vials Docs' guide at /docs.
+pub fn docs_path(path: str, bases: [str]) -> bool {
+    if path == "/api/build" { return true }
+    for b in bases { if path == b || path.starts_with("$b/") { return true } }
+    false
+}
 
 /// Sends every request on a host name in `vials` to Vials on `port`, except the docs' own paths
 /// (`docs_path`), and the rest to the `http.Exchange` beneath. On the docs' names, /packages/ and
 /// everything under it moves to the same path on `vials[0]`. The MCP endpoint and POSTs there still
 /// go to Vials, for agents and pages from before the move. With `port` 0 there is no Vials and
 /// everything goes beneath.
-pub layer Forward(port: u16, move vials: Vec<str>): http.Exchange needs { http.Exchange } {
+pub layer Forward(port: u16, move vials: Vec<str>, move bases: Vec<str>): http.Exchange needs { http.Exchange } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         http.Exchange.routes(mut b)?
         // Without a route the server refuses a POST's body.
@@ -99,7 +104,7 @@ pub layer Forward(port: u16, move vials: Vec<str>): http.Exchange needs { http.E
         if port == 0 { return http.Exchange.handle(meta, mut req, body) }
         let path = std.text.from_utf8_lossy(req.path())
         if is_vials(req.header("host") ?? "", vials) {
-            if docs_path(path) { return http.Exchange.handle(meta, mut req, body) }
+            if docs_path(path, bases) { return http.Exchange.handle(meta, mut req, body) }
             let .Some(upstream) = forward(req, port, path) else { return .Reply(http.Response.text(400, "bad request")) }
             return .Pipe { upstream }
         }
