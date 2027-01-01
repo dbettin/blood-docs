@@ -30,7 +30,7 @@ priv fn folder(names: [str]) -> Map<str, str> {
 }
 
 test "a package that needs a capability the Lab doesn't give is refused, other failures aren't" {
-    let fs = "[check] rejected service_wiring: `bloodroot.mcp.add_dir` needs `std.sys.Fs` (`.Fs`), which its external package was not granted: add `.Fs` to its `Dep { caps: [...] }`"
+    let fs = "[check] rejected service_wiring: `vials_docs.mcp.add_dir` needs `std.sys.Fs` (`.Fs`), which its external package was not granted: add `.Fs` to its `Dep { caps: [...] }`"
     let process = "[check] rejected service_wiring: `bloody.stdio.ChildProcess.spawn` needs `std.sys.Process` (`.Process`), which its external package was not granted"
     assert sandbox_refusal(fs) == .Some(".Fs")
     assert sandbox_refusal(process) == .Some(".Process")

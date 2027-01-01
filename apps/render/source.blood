@@ -106,7 +106,7 @@ pub fn write_sources(root: str, dist: str, pages: [SourcePage]) -> Vec<str> need
             let at = std.path.join(dist, "source/${x.path}")
             std.sys.Fs.make_dir_all(std.path.parent(at) ?? dist)?
             let html = std.bytes.Bytes.with_capacity(text.len() * 3 + 256)
-            bloodroot.text.source_view_into(mut html, text, bloodroot.text.lang_of(x.path), false)
+            vials_docs.text.source_view_into(mut html, text, vials_docs.text.lang_of(x.path), false)
             std.sys.write_text("$at.html", std.text.from_utf8_lossy(html.view_of()))?
             std.sys.write_text("$at.txt", text)?
             if html.len() > 200000 { large.push("source/${x.path}.html") }

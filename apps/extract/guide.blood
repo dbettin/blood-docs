@@ -27,10 +27,10 @@ pub fn topic(line: str) -> Option<Topic> {
 }
 
 /// Writes gen/agents/blood-guide.md under `root`; returns the summary line.
-pub fn gen_guide(root: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, bloodroot.gen.Failed } {
-    let version = bloodroot.gen.trim(bloodroot.gen.run_blood(["--version"], ".", true)?)
+pub fn gen_guide(root: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, vials_docs.gen.Failed } {
+    let version = vials_docs.gen.trim(vials_docs.gen.run_blood(["--version"], ".", true)?)
     let topics: Vec<Topic> = []
-    for line in bloodroot.gen.run_blood(["guide", "list"], ".", true)?.split("\n") {
+    for line in vials_docs.gen.run_blood(["guide", "list"], ".", true)?.split("\n") {
         if topic(line) is .Some(t) { topics.push(t) }
     }
     let md = "---\ntitle: blood guide\ndescription: Run blood guide and the compiler prints these ${topics.len()} short cards, which are copied here from ${version.split(" (")[0]}.\n---\n\n"
@@ -40,11 +40,11 @@ pub fn gen_guide(root: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.
     for t in topics { rows.push("| [`${t.name}`](#${t.name}) | ${t.about} |") }
     md.push("| Topic | Covers |\n|---|---|\n${std.text.join(rows, "\n")}\n")
     for t in topics {
-        let text = trim_end(strip_ansi(bloodroot.gen.run_blood(["guide", t.name.clone()], ".", true)?))
+        let text = trim_end(strip_ansi(vials_docs.gen.run_blood(["guide", t.name.clone()], ".", true)?))
         md.push("\n## ${t.name}\n\n${t.about}.\n\n~~~~text title=\"blood guide ${t.name}\"\n$text\n~~~~\n")
     }
     let out = std.path.join(std.path.join(root, "gen"), "agents")
     std.sys.Fs.make_dir_all(out)?
-    bloodroot.gen.write(std.path.join(out, "blood-guide.md"), md)?
+    vials_docs.gen.write(std.path.join(out, "blood-guide.md"), md)?
     "wrote gen/agents/blood-guide.md (${topics.len()} topics, $version)"
 }

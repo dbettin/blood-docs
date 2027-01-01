@@ -385,7 +385,7 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                     v.class("foot-credit"); v.text("Rendered with ")
                     v.link("https://github.com/anomalyco/blood-web") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("blood-web") }
                 }
-                v.link("https://bloodroot.blooddocs.dev") { v => v.class("foot-made"); raw(mut v, bloodroot.BADGE) }
+                v.link("https://vials-docs.blooddocs.dev") { v => v.class("foot-made"); raw(mut v, vials_docs.BADGE) }
             }
             if !s.foot_cols.is_empty() {
                 for (label, links) in s.foot_cols { foot_links(mut v, label, links) }
@@ -504,14 +504,14 @@ priv fn framed(mut v: web.View<()>, s: Shell, a: Assets, logo: str, side: (mut w
 }
 
 /// The table of contents beside an article, or an empty one with fewer than two entries.
-pub fn toc(mut v: web.View<()>, entries: [bloodroot.text.TocEntry]) {
+pub fn toc(mut v: web.View<()>, entries: [vials_docs.text.TocEntry]) {
     v.nav { v =>
         v.class("toc")
         if entries.len() > 1 {
             v.attr("aria-label", "On this page")
             v.div { v => v.class("toc-title"); v.text("On this page") }
             v.ul { v =>
-                for t in entries { v.li { v => v.class("d${t.depth}"); v.link("#${t.id}") { v => raw(mut v, bloodroot.text.strip_links(t.html)) } } }
+                for t in entries { v.li { v => v.class("d${t.depth}"); v.link("#${t.id}") { v => raw(mut v, vials_docs.text.strip_links(t.html)) } } }
             }
         }
     }

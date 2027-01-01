@@ -7,7 +7,7 @@
 /// `$DOCS_HOSTS` lists the host names clients reach a public server by, separated by commas; `/mcp`
 /// refuses any other name except loopback ones. `$TOUR_HOSTS` lists host names, such as
 /// `tour.example.com`, whose home page is the tour instead of the docs; `$PLAY_HOSTS` gets the
-/// playground. `$SITES` pairs host names with docs sites Bloodroot wrote, such as
+/// playground. `$SITES` pairs host names with docs sites Vials Docs wrote, such as
 /// `mcp.example.com=/opt/sdk-docs`: that name serves the folder, the docs' files it lacks, and the
 /// site's own MCP server at /docs/mcp. `/mcp` stays the same on every name.
 /// `$MOVED_HOSTS` redirects old names to new ones, such as `play.example.com=lab.example.com`. `$PACKAGES_PORT` is the
