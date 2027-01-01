@@ -832,11 +832,6 @@
       "kind": "check",
       "tests": 1
     },
-    "generics-traits-9103b895cb": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
     "generics-traits-0305cf423f": {
       "ok": true,
       "kind": "check",
@@ -1832,11 +1827,6 @@
       "kind": "check",
       "tests": 1
     },
-    "text-bytes-7c30573446": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
     "text-bytes-1e5dccb26b": {
       "ok": true,
       "kind": "check",
@@ -2579,6 +2569,116 @@
       "codes": [
         "typed_hole"
       ]
+    },
+    "common-traits-a932abb50e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-744ea975d6": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
+    "common-traits-0731da294c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-f15e918759": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-4fda2ff3d2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-be516119c2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-943b37e3fd": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-5745b1475e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-5a94d5cf0c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-9ed22c6be1": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-e9fa38088d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-61db203b15": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-3bf889dbcc": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-84b35c4b88": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-b616d5c38c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-dfd4cb3498": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-554cad4266": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-619d27a5c4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-934ae1c200": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-9aeee4fa85": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-843782a999": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-9044262445": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
     }
   }
 }

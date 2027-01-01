@@ -37,21 +37,7 @@ The 0.0.20 release notes planned to bring direct passing back in 0.0.21, but it 
 
 ## Working with str
 
-```blood
-test "str methods" {
-    let s = "  key = value  "
-    let t = s.trim()
-    assert t == "key = value"
-    assert t.starts_with("key") && t.contains("=")
-    let parts = t.split(" = ")
-    assert parts.len() == 2 && parts[1] == "value"
-    assert t.replace("value", "42") == "key = 42"
-    assert (t.find("=") ?? 0) == 4
-    assert "a\nb\nc".lines().len() == 3
-}
-```
-
-Common methods are `len`, `is_empty`, `trim`, `split`, `lines`, `find`, `find_from`, `contains`, `starts_with`, `ends_with`, `replace`, `chars`, `byte(i)` and `push`. `len()` counts bytes rather than characters.
+[Strings](strings) covers the `str` methods you use most, such as `trim`, `split`, `find`, `replace` and `parse_u64`. `len()` counts bytes rather than characters.
 
 ## Slicing text
 

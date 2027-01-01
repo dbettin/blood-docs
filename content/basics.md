@@ -285,7 +285,7 @@ test "building text" {
 }
 ```
 
-A `str` of up to 23 bytes is stored inline and never allocates. [Text and bytes](text-bytes) covers the rest of the string API.
+A `str` of up to 23 bytes is stored inline and never allocates. [Strings](strings) covers the rest of the string API.
 
 ### Tagged strings
 

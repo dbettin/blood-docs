@@ -10,7 +10,7 @@ description: These types turn up in almost every Blood program. You don't need t
 | [`bool`](basics#variables) | `true` | Yes or no |
 | [`u64`, `i64`](basics#numbers) | `42`, `-7` | Whole numbers. `u` types can't go below zero, and the number is the size in bits |
 | [`f64`](basics#numbers) | `3.14` | Numbers with a fraction |
-| [`str`](text-bytes) | `"hi"` | Text, always valid UTF-8 |
+| [`str`](strings) | `"hi"` | Text, always valid UTF-8 |
 | [`(A, B)`](types) | `("ada", 36)` | Two or more values together, without naming a struct |
 | [`Option<T>`](#option) | `.Some(3)`, `.None` | A value that may not be there |
 | [`Result<T, E>`](#result) | `.Ok(3)`, `.Err(e)` | A value, or the error you got in its place |

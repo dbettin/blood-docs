@@ -82,6 +82,7 @@ pub fn article(mut v: web.View<()>, page: Page, version: str, r: bloodroot.text.
 }
 
 /// One search entry: title, section, URL and nearby text.
+@derive(std.Json)
 pub struct Entry {
     pub t: str
     pub s: str
@@ -135,21 +136,5 @@ pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
 
 /// The search index as JSON.stringify writes it.
 pub fn search_json(entries: [Entry]) -> str {
-    let out = std.bytes.Bytes.with_capacity(entries.len() * 300)
-    out.push_byte('[')
-    for i in 0..entries.len() {
-        if i > 0 { out.push_byte(',') }
-        let e = entries[i]
-        out.push_str("{\"t\":")
-        std.json.push_str_bytes(mut out, e.t)
-        out.push_str(",\"s\":")
-        std.json.push_str_bytes(mut out, e.s)
-        out.push_str(",\"u\":")
-        std.json.push_str_bytes(mut out, e.u)
-        out.push_str(",\"x\":")
-        std.json.push_str_bytes(mut out, e.x)
-        out.push_byte('}')
-    }
-    out.push_byte(']')
-    bloodroot.text.to_text(out)
+    std.json.encode<Vec<Entry>>(entries.to_vec())
 }
