@@ -4,10 +4,10 @@
 // browser. "Don't show new releases" turns it off for good, until the switch on the changelog
 // turns it back on. Both are kept in localStorage, which each host name keeps apart, so on
 // blooddocs.dev it shows only on blooddocs.dev itself and not on www, the Lab or the tour, which
-// serve the same pages. While it's open the page behind is inert, Tab stays inside, Escape closes
-// it and focus goes back where it was. With reduced motion it fades in instead of dropping. On the
-// changelog Hemo-chan stands by the heading in the newest release's sweater instead. The styles are
-// at the end.
+// serve the same pages. A private tab can't keep either, so it doesn't show there. While it's open
+// the page behind is inert, Tab stays inside, Escape closes it and focus goes back where it was.
+// With reduced motion it fades in instead of dropping. On the changelog Hemo-chan stands by the
+// heading in the newest release's sweater instead. The styles are at the end.
 (() => {
   const home = !location.hostname.endsWith('.blooddocs.dev')
   const SEEN = 'news-seen', OFF = 'news-off'
@@ -62,9 +62,16 @@
   const busy = () => document.activeElement?.closest?.('input, textarea, select, [contenteditable]') ||
     [...document.querySelectorAll('[aria-modal="true"]')].some((d) => !root?.contains(d) && d.getClientRects().length)
 
+  // A private tab starts with empty storage and throws it away when it closes. With Private Browsing
+  // on, Safari on a phone opens every link in a new private tab. The popup would show on every visit
+  // there, and "Don't show new releases" wouldn't last. WebKit gives a private tab a storage quota of
+  // exactly 1000 MB. A normal tab gets a share of the disk, 41 GB in the iPhone simulator. Where the
+  // quota is 1000 MB or less, the popup doesn't show.
+  const kept = navigator.storage?.estimate?.().then((e) => !(e.quota <= 1000 * 2 ** 20), () => true) ?? true
+
   let root, panel, hemo, back, news, asleep = []
-  latest.then((n) => {
-    if (!n || n.version === get(SEEN)) return
+  Promise.all([latest, kept]).then(([n, keeps]) => {
+    if (!n || !keeps || n.version === get(SEEN)) return
     news = n
     // After the page has settled, so the drop lands on a still page. Another tab may have shown it meanwhile.
     setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!busy() && news.version !== get(SEEN)) open() }), 600)
