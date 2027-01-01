@@ -3,7 +3,7 @@ title: The blood command
 description: Every Blood tool is a verb of one program called blood.
 ---
 
-Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.29. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
+Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.30. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
 
 ## All commands
 
@@ -187,7 +187,7 @@ Each finding is either a `warning` or an `advice`. `blood lint` exits 1 if it fo
 
 ### Every lint
 
-These are all the rules in 0.0.29, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
+These are all the rules in 0.0.30, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
 
 | Rule | Level | Flags |
 |---|---|---|
@@ -352,8 +352,8 @@ blood new . --name tools     # in the current folder, with a package name
 `blood rewrite` brings older code up to date. It prints a diff and writes nothing until you add `--apply`:
 
 ```sh
-blood rewrite --to 0.0.29 --from 0.0.28           # preview what a release needs
-blood rewrite --to 0.0.29 --from 0.0.28 --apply   # make the changes
+blood rewrite --to 0.0.30 --from 0.0.29           # preview what a release needs
+blood rewrite --to 0.0.30 --from 0.0.29 --apply   # make the changes
 blood rewrite --pass ffi-links --apply            # move Ffi's OS sections to Ffi.links
 blood rewrite --pass explicit-visibility          # preview one kind of change
 ```
@@ -362,7 +362,7 @@ blood rewrite --pass explicit-visibility          # preview one kind of change
 |---|---|
 | `--in DIR` | Limits it to one folder. |
 | `--allow-dirty` | Lets it run when Git has uncommitted changes. |
-| `--to` | Runs the rules that ship with a release. Only 0.0.24, 0.0.26, 0.0.27, 0.0.28 and 0.0.29 have any so far. The 0.0.28 rules only print notes; the 0.0.29 rules make 103 renames and print 262 notes. |
+| `--to` | Runs the rules that ship with a release. Only 0.0.24, 0.0.26, 0.0.27, 0.0.28 and 0.0.29 have any so far. The 0.0.28 rules only print notes; the 0.0.29 rules make 103 renames and print 262 notes. The 0.0.30 file has no rules, so `--to 0.0.30` only moves the `toolchain:` pin. |
 
 Run `blood pkg update` before `--to`. [Upgrading to a new release](migrations#upgrading-to-a-new-release) lists what `--to` needs from your checkout.
 

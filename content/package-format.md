@@ -65,7 +65,7 @@ Package {
     name: "app"
     version: "0.3.0"
     entry: "app.main"
-    toolchain: "0.0.29"
+    toolchain: "0.0.30"
     deps: [
         Dep { name: "regex", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
@@ -308,7 +308,7 @@ A file goes in the first batch whose patterns match it. A pattern that matches n
 ```blood show title="workspace.blood"
 Workspace {
     members: ["app", "pkg/*"]
-    toolchain: "0.0.29"
+    toolchain: "0.0.30"
     grants: [Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }]
 }
 ```

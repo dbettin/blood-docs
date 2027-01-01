@@ -3,7 +3,7 @@ title: Async and waiting tasks
 description: Blood has no async runtime. A task that waits keeps its OS thread, and about 250 tasks can wait at once.
 ---
 
-You can't write `async fn` in Blood 0.0.29: the compiler rejects it as a syntax error. There's no `await` either, and nothing like Go's goroutines. A task that waits for a timer, a lock or another server blocks. It keeps a whole OS thread until the wait ends.
+You can't write `async fn` in Blood 0.0.30: the compiler rejects it as a syntax error. There's no `await` either, and nothing like Go's goroutines. A task that waits for a timer, a lock or another server blocks. It keeps a whole OS thread until the wait ends.
 
 In return, no function has to be marked `async`. Any function can wait, and you call it the same way from a task or from `main`.
 
@@ -58,7 +58,7 @@ The slot and each channel source are linear, so you remove and close them yourse
 | Broadcast and watch channels | Not in `std`. Each item on a channel goes to one reader. |
 | Cancelling `Semaphore.acquire`, `Latch.wait` and `Barrier.wait` | Not possible. Use the `_timeout` forms, which `Barrier` doesn't have. |
 
-The Blood team hasn't announced an async runtime. On December 27 they removed stackless-continuation code from the compiler that nothing used ([#8419](https://github.com/anomalyco/blood/pull/8419)). [Issue #12204](https://github.com/anomalyco/blood/issues/12204), opened December 29, asks them to look at a community fork's compiler-generated coroutines instead. Nobody on the team has answered it yet.
+The Blood team hasn't announced an async runtime. On December 27 they removed stackless-continuation code from the compiler that nothing used ([#8419](https://github.com/anomalyco/blood/pull/8419)). [Issue #12204](https://github.com/anomalyco/blood/issues/12204), opened December 29, asked them to look at a community fork's compiler-generated coroutines instead. Nobody on the team answered it. On December 31 Blood's triage bot closed it as not planned, under the project's rule for issues filed in bulk, and asked for a fresh comment with a reproduction if it still applies.
 
 ## Community forks
 

@@ -39,7 +39,8 @@ A package you add, first-party or not, can't open files or use the network until
 | Counters and histograms for Prometheus | [`metrics`](logging#metrics) | First-party |
 | Retries, rate limits and connection pools | [`schedule`, `ratelimit`, `pool`](retries) | First-party |
 | A SQL database | [`sql`](sql) | First-party |
-| A window, or an app in the terminal | [`ui`, `tui`](native-ui) | First-party |
+| A window | [`ui`](native-ui) | First-party |
+| An app in the terminal | [`tui`](terminal-ui) | First-party |
 | CSV, TOML, regex, Markdown, YAML, XML | [CSV, TOML, regex and Markdown](text-formats) | First-party |
 | Images, compression and other formats | [First-party packages](batteries) | First-party |
 | Anything else | [Search Vials](https://vials.blooddocs.dev/) | Both |
@@ -57,7 +58,8 @@ A package you add, first-party or not, can't open files or use the network until
 | [Logging](logging) | Log events, choose where they go, and count requests with `metrics` |
 | [Dates, random numbers and hashing](dates-random-hashing) | Parse a date, pick a random number or hash some bytes |
 | [Command-line apps](command-line-apps) | Turn a struct into options and help text |
-| [Native UI](native-ui) | Draw on the desktop, in a browser or in a terminal |
+| [Native UI](native-ui) | Draw on the desktop, on phones or in a browser |
+| [Terminal UI](terminal-ui) | Draw a full-screen or inline app in a terminal |
 | [HTTP APIs](http) | Describe an API and get its router and client |
 | [SQL](sql) | Query SQLite or PostgreSQL into structs |
 | [CSV, TOML, regex and Markdown](text-formats) | Read a CSV file, edit a TOML one or match a regular expression |

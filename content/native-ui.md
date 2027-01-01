@@ -69,6 +69,10 @@ v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
 
 `ui.Box` only controls layout: width and height (`.Hug`, `.Fill`, `.Fixed(n)`), `gap`, `align`, `justify` and padding. How an element looks goes in a `ui.Style`, which has background, border, radius, corner shape, font, color, opacity, shadows and transitions. To make a style from another one, write `ui.Style { bg: .Some(c), ..base }`. Register it for the frame with `v.style(...)`.
 
+A style can also say how an element looks while the pointer is over it and while it's pressed. The hover fields are `hover_bg`, `hover_border`, `hover_color` and `hover_opacity`, and each has a `pressed_` twin. The pressed look also shows while the element has keyboard focus, and it falls back to the hover one when you leave it out. These fields only repaint. `draw` doesn't run again and the layout can't shift. A label inside a clickable row follows the row's hover when its style sets `inherit_hover: true`.
+
+Reading `v.hovered()` in `draw` gives you the element under the pointer instead. It costs more, because every pointer move then rebuilds the frame.
+
 | Leaf | Draws |
 |---|---|
 | `v.text`, `v.label` | Text |
@@ -76,6 +80,12 @@ v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
 | `v.field`, `v.text_field` | One-line text input |
 | `v.editor` | Multi-line editing over a `ui.SharedDocument`. Since 0.0.29 one `ui.View.editor` takes a `ui.EditorSpec` for style and placement, replacing `editor_styled`, `editor_in` and `editor_in_styled` |
 | `v.image`, `v.canvas`, `v.rect` | Images, custom drawing, plain shapes |
+| `v.text_box`, `v.button_box` | Text and a button with a width and height you give, such as `.Fill` to center a label in the space left |
+| `v.action` | A button you don't have to key. Blood keys it by its position |
+| `v.icon` | An SF Symbol, a file's icon or an emoji |
+| `v.space`, `v.spacer` | Empty space. `v.space()` takes whatever is left in its row or column |
+| `v.canvas_static` | A canvas that doesn't change over time, so `v.memo` can reuse it |
+| `v.surface` | A slot for a native view from the platform, such as a web view |
 
 `ui.kit` has ready-made controls styled for the dark and light themes:
 
@@ -84,6 +94,22 @@ v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
 - since 0.0.29, `ui.kit.range_slider`, a slider with a low and a high thumb, and `ui.kit.number_field` and `ui.kit.number_scrub`, number inputs that keep their state in a `ui.kit.NumberInput`
 
 Every one takes the view and a key as its first two arguments. Most also take a theme (`.Dark` or `.Light`). The other arguments come in different orders from one control to the next, so check the signature first, as in `blood show --sig ui.kit.slider`.
+
+## Sizes that follow the window
+
+Give sizes as `ui.Sizing` values instead of computing them from the window: `.Fixed(pt)`, `.Fill` for what the parent has left, or `.Hug` for the content. `ui.Box` adds `min_w`, `max_w`, `min_h` and `max_h`. A grid takes one `ui.GridTrack` per column:
+
+```blood show
+v.grid("files", ui.Box {}, [.Fixed(80.0), .Fr(1.0), .Auto]) { mut v =>
+    v.label("Size")
+    v.label("Name")
+    v.label("Kind")
+}
+```
+
+`.Fixed(pt)` is a set width, `.Fr(n)` a share of what the fixed and `.Auto` columns leave, and `.Auto` the width of the column's widest cell.
+
+Read `v.width()` or `v.height()` only to switch between layouts at a breakpoint. Reading either, or using `v.list`, makes every resize rebuild the whole frame instead of only moving things. `v.vp()` gives you the size without that cost.
 
 ## Clicks and keys
 
@@ -104,11 +130,31 @@ v.key(ui.KeyIn.Escape, ui.Mods {}, .Close)
 
 `v.row_ix(i, ...)` and `v.col_ix(i, ...)` use a loop index as the group's key. Commands and tests find an element by its path of keys. If the list in this example sits in a group keyed `root`, its third row is `ui.key("root").child("list").index(2)`.
 
+`v.on_right_click(msg)` works like `v.on_click` for the right button. `v.on_drag(send)` calls `send` with each `ui.DragEvent` while the button is held: the start, every move (even outside the element), the end, or a cancel. Return `.Some(msg)` to send a message. Keyboard users can't drag, so give a dragged element a click or a key too. `v.on_input(send)` gets raw pointer and key events for the element that just closed.
+
 A shortcut fires only when exactly its modifiers are held. It gets the key before a focused text field does. On Linux and Windows, Ctrl counts as `cmd`, and Super or the Windows key counts as `ctrl`. `v.on_click` does nothing on a scroll container or a text field.
 
 ## Commands and motion
 
 When `on` needs to do more than change the state, it adds commands to the `ui.Cmds<Msg>` it was passed. It can `push` and `send` a message, send one `after` a delay, `focus` an element, `animate`, go `fullscreen` or `quit`.
+
+Three commands act on a control by its key:
+
+- `set_enabled(id, false)` turns it off. It stops sending its message until you turn it back on.
+- `revoke(id)` drops the input already on its way to it, and leaves it enabled.
+- `retire(id)` removes it and cancels the work it still has outstanding.
+
+```blood show
+fn on(mut s: Outbox, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match msg {
+        .Send => s.sent += 1
+        .Lock => cmds.set_enabled(ui.key("root").child("bar").child("send"), false)
+    }
+    move cmds
+}
+```
+
+`cmds.scope(wrap, body)` lets a part of the app with its own message type add commands. `body` gets a `ui.Cmds` of that type, and `wrap` turns each of its messages into one of yours.
 
 You set most animation in the style:
 
@@ -167,6 +213,10 @@ test "a run of wheel deltas stays precise once a fraction arrives" {
 }
 ```
 
+## What `draw` may do
+
+`ui` can call `draw` more than once for one frame: to find the element an event landed on, and again when `v.measure_text` meets text it hasn't measured yet. A frame takes at most four passes (`ui.engine.MAX_MEASURE_PASSES`). Keep `draw` to describing the screen. File and network access, state changes and random numbers belong in `on`. When something outside `on` changes what the window should show, call `w.invalidate()`.
+
 ## Skipping unchanged parts
 
 `draw` runs on every frame. If part of the screen depends on only a little data, wrap it in `v.memo(key, deps, body)`. That part is reused from the last frame, and `body` runs again only when `deps` changes. `body` has to be a plain `fn`. It can't capture local variables or use services, so everything it reads comes in through `deps`.
@@ -207,7 +257,6 @@ s.names.edit { mut ns => ns.push("cy") }
 > [!WARNING]
 > Change that number whenever anything inside the group changes, including the messages it sends. If you don't, the window keeps showing the old content.
 
-If you read `v.width()` or `v.height()`, or use `v.list`, the whole frame is rebuilt on every resize. `v.vp()` gives you the size without that cost.
 
 ## Testing a UI
 
@@ -232,6 +281,28 @@ test "ticking the last item enables Publish" {
 
 The switch's path ends in `"action"` because `ui.kit` controls put their clickable part under their own key. `w.input_with` also takes pointer and key events, such as `.Down { x, y }` and `.Key { key }`.
 
+`ui.lint_layout(w, ui.LayoutLintConfig {})` checks the last frame and returns a `ui.LayoutFinding` for each problem it finds. Its `rule` names the problem, such as `.DuplicateSiblingKey` for two siblings with the same key, `.TinyHitTarget` for something clickable smaller than 16 points, `.ContentOverflow`, `.SiblingOverlap`, `.LowContrast` or `.HoverLayoutShift`. `ui.LayoutLintConfig.strict()` also turns on `.ViewportRead`, which flags a frame that read `v.width()` or `v.height()`:
+
+```blood show
+fn draw(_s: u8, mut v: ui.View<Msg>) {
+    v.row("bar", ui.Box { gap: 8.0 }) { mut v =>
+        v.button("go", "Go", .Go)
+        v.button("go", "Stop", .Stop)
+    }
+}
+
+test "lint finds a key used twice in one row" {
+    let s = 0u8
+    let w = ui.Scene.open<Msg>(64, 320.0, 200.0)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+    let found = ui.lint_layout(w, ui.LayoutLintConfig {})
+    assert found.any { f => f.rule == .DuplicateSiblingKey }
+}
+```
+
+`ui.lint_contrast` runs only the contrast check, against WCAG 2.1, over text, button labels and tinted symbols. Disabled controls are skipped, because WCAG exempts them.
+
 `ui.Window.headless(.Dark)` lays out and draws a whole window in memory. A common check is that redrawing a frame where nothing changed doesn't allocate:
 
 ```blood show
@@ -241,6 +312,8 @@ let before = std.perf.heap_allocs()
 // draw a frame
 assert std.perf.heap_allocs() == before
 ```
+
+`ui.Tape` replays a list of inputs against a scene. `tape.run(w, app, shell, text)` records, for each input, the kind of frame it caused, the allocations it made and the screen reader updates it sent.
 
 ## Platforms
 
@@ -331,101 +404,4 @@ The page draws with WebGPU, or with Canvas 2D in a browser that lacks it. The sc
 
 ## Terminal apps
 
-`tui` works the same way in a terminal. You get a `View<Msg>`, keyed groups with trailing blocks, focus, widgets and a `TestApp` for tests. It doesn't depend on C code or the GPU.
-
-`blood pkg add tui` changes nothing at first. It prints the `Dep` and `Grant` lines for you to paste in. Your `main` reaches the terminal through foreign calls, so the package also needs `ffi: Ffi {}`. Run `blood pkg lock` after you edit the manifest:
-
-```blood show title="package.blood"
-Package {
-    name: "app"
-    version: "0.1.0"
-    entry: "app.main"
-    ffi: Ffi {}
-    deps: [Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true }]
-    grants: [Grant { via: ["tui", "terminal"], source: .Blood, caps: [.Env], allow_ffi: true }]
-}
-```
-
-This counter is the first program from the `tui` README. Its test runs without a terminal:
-
-```blood show title="main.blood"
-namespace app
-
-@derive(Copy)
-enum Msg { Add }
-
-@derive(Copy)
-struct State { count: u64 }
-
-fn draw(s: State, mut v: tui.View<Msg>) {
-    v.col(tui.Box { padding: .all(1) }) { mut v =>
-        v.text("Count: ${s.count}", .{ bold: true })
-        v.button("add", "Add one", .Add)
-        v.text("Enter adds one, q quits", .{ dim: true })
-    }
-}
-
-fn update(mut s: State, msg: Msg) -> tui.Action {
-    match msg {
-        .Add => {
-            s.count += 1
-            .Redraw
-        }
-    }
-}
-
-fn on_key(ev: terminal.Event) -> tui.Action {
-    if tui.matches_chord(tui.chord('q', 0), ev) { .Quit } else { .None }
-}
-
-pub fn main() -> u8 {
-    provide { std.sys.Host, std.os.Libc, std.os.ExitCleanup, terminal.HostSys, terminal.TermWakeCtlSys } {
-        let config = tui.RunConfig { title: "counter" }
-        let rt = tui.Runtime.new<Msg>(80, 24, ui.tokens.Theme.Dark, terminal.caps_from_env(), config)
-        let wake = terminal.WakeChannel.open()
-        defer terminal.WakeChannel.close(move wake)
-        let inbox = std.sync.Channel.new<Msg>(16)
-        defer std.sync.Channel.release(inbox)
-
-        let state = State { count: 0 }
-        let status = tui.run(
-            mut rt, mut state, config, wake, inbox,
-            { mut s, mut v => draw(s, mut v) },
-            { mut s, move msg => update(mut s, msg) },
-            { _, ev, _ => on_key(ev) },
-        )
-        if status == 0 { 0 } else { 1 }
-    }
-}
-
-test "the button adds one" {
-    let state = State { count: 0 }
-    let app = tui.TestApp.new<Msg>(40, 8)
-    app.draw { mut v => draw(state, mut v) }
-    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }
-    app.draw { mut v => draw(state, mut v) }
-    assert app.contains("Count: 1")
-}
-```
-
-Focus starts on the first control that can take it, and Tab moves it along. Enter, Space or a left click presses a button, which sends the button's message to `update`.
-
-Any event that didn't send a message goes to `on_key`. If `on_key` returns `.None` for Ctrl-C, the app quits.
-
-`80, 24` is only the starting size. `tui.run` reads the terminal's size and follows it when it changes.
-
-A background task can feed results into the app:
-
-1. Before `tui.run`, take `let waker = wake.waker()`.
-2. Start the task with `fork` inside a `scope` (a block that waits for every task started in it). Call `tui.run` in that same `scope`.
-3. In the task, send a message to `inbox` and then call `waker.wake()`.
-4. When `tui.run` returns, close the channel with `std.sync.Channel.close(inbox)` and join the task.
-
-`main` then also has to provide `std.tasks.PoolTasks` and `terminal.TermWakeSys`.
-
-- The groups are `v.col`, `v.row`, `v.box`, `v.scroll` and `v.overlay`.
-- The leaves are `text`, `span`, `button`, `canvas`, `input_box` and `tui.text_input`.
-- Always draw text that comes from outside the program with `v.text_untrusted`. It strips escape sequences, so a file name can't take over the terminal.
-- `tui.VList` draws only the visible rows of a long list.
-
-`tui` uses the `terminal` package for raw input, screen diffing and output. `vt` emulates a terminal for tests and embedded consoles.
+For an app that runs in a terminal, use `tui`. It works the same way, with a state, `draw` and an update function, but lays everything out in character cells and needs no C code or GPU. [Terminal UI](terminal-ui) covers it.

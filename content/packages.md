@@ -156,7 +156,7 @@ In a project with [several packages](#several-packages-in-one-project), `blood p
 ```text
 $ blood pkg info http
 http 0.1.0
-  source: https://github.com/anomalyco/blood.git, tag=v0.0.29, rev=e81cbcb1b714, path=pkg/http, blake3:5b107830…
+  source: https://github.com/anomalyco/blood.git, tag=v0.0.30, rev=c28f09053cb2, path=pkg/http, blake3:5b107830…
   deps: [html, schedule, tls, tls.io]
   test_deps: [verify]
   caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -181,7 +181,7 @@ Others add it with `blood pkg add github:you/mylib@v0.1.0`, plus `--path` for a 
 Since 0.0.23, each release refuses a pin older than itself, and the command exits 2:
 
 ```text
-blood: ./package.blood pins Blood 0.0.23, which is older than the minimum allowed checkout pin 0.0.26; raise the pin, or set BLOOD_TOOLCHAIN=0.0.23 (or BLOOD_TOOLCHAIN=local) if you trust this checkout; to upgrade, run `BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.28 --from 0.0.23` (see `BLOOD_TOOLCHAIN=local blood guide upgrading`)
+blood: ./package.blood pins Blood 0.0.29, which is older than the minimum allowed checkout pin 0.0.30; raise the pin, or set BLOOD_TOOLCHAIN=0.0.29 (or BLOOD_TOOLCHAIN=local) if you trust this checkout; to upgrade, run `BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.30 --from 0.0.29` (see `BLOOD_TOOLCHAIN=local blood guide upgrading`)
 ```
 
 To raise the pin, run `blood toolchain use {{VERSION}}`. Check the version you pass, because `blood toolchain use` writes an older one without complaint. Set `BLOOD_TOOLCHAIN` only for a checkout you trust. When the version changes, caches rebuild on their own.

@@ -27,6 +27,9 @@ Package {
         Dep { name: "motion", source: .Blood }
         Dep { name: "ratelimit", source: .Blood }
         Dep { name: "metrics", source: .Blood }
+        Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true }
+        Dep { name: "terminal", source: .Blood, caps: [.Env], allow_ffi: true }
+        Dep { name: "ui.tokens", source: .Blood }
     ]
     grants: [
         Grant { source: .Blood, via: ["http", "tls.io"], caps: [.Fs, .Net] }

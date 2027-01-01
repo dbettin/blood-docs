@@ -150,7 +150,7 @@ Hashes, SHA-2, AES-GCM, ChaCha20 and Ed25519 are in `std.hash` and `std.crypto`.
 - [`ui.terminal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/terminal): A terminal pane for `ui`
 - [`ui.android`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/android): The Android host for `ui`
 - [`ui.web`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/web): The browser host for `ui`
-- [`tui`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tui): [Full-screen and inline terminal apps](native-ui#terminal-apps)
+- [`tui`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tui): [Full-screen and inline terminal apps](terminal-ui)
 - [`terminal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/terminal): Terminal screens, input decoding and drawing, under `tui`
 - [`vt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/vt): A terminal emulator without a window
 - [`pty`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pty): Starts programs in a pseudo-terminal

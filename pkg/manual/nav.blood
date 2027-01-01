@@ -83,7 +83,7 @@ pub fn nav() -> Vec<Section> {
         Section { title: LIBRARIES, pages: ["reference"], in_sidebar: false },
         Section {
             title: LIBRARIES
-            pages: ["libraries-overview", "std", "batteries", "files-processes", "json", "logging", "dates-random-hashing", "command-line-apps", "native-ui", "http", "sql", "text-formats", "retries", "grpc"]
+            pages: ["libraries-overview", "std", "batteries", "files-processes", "json", "logging", "dates-random-hashing", "command-line-apps", "native-ui", "terminal-ui", "http", "sql", "text-formats", "retries", "grpc"]
             groups: [("files-processes", "Guides")]
         },
         section("Performance", ["performance-overview", "benchmarks", "tools", "performance"]),
@@ -374,6 +374,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "llvm" => "LLVM and Clang",
         "packages" => "Using packages",
         "native-ui" => "Native UI",
+        "terminal-ui" => "Terminal UI",
         "http" => "HTTP APIs",
         "sql" => "SQL",
         "changes" => "Changelog",
