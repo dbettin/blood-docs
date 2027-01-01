@@ -270,6 +270,22 @@ priv fn has_compiler(state: str, version: str) -> bool needs { std.sys.Fs } fail
     std.sys.Fs.resolve(link)?.ends_with("/v$version")
 }
 
+/// Builds an empty Lab program in `dir`, emptied first, with the packages `deps` from Blood and
+/// `community`, running each of `manual.play_steps` with the compiler `blood`. `.None` when every
+/// step worked, else the step that failed and what it printed.
+priv fn try_play(dir: str, blood: str, deps: [str], community: [manual.PlayPackage]) -> Option<(str, str)> needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
+    empty_dir(dir)?
+    std.sys.write_text(std.path.join(dir, "package.blood"), manual.play_manifest(deps, community))?
+    std.sys.write_text(std.path.join(dir, "main.blood"), "namespace play\n\npub fn main() {}\n")?
+    for step in manual.play_steps(deps) {
+        let argv: Vec<str> = [blood.clone()]
+        for a in step.split(" ") { argv.push(a.clone()) }
+        let r = run_in(dir, argv, [("NO_COLOR", "1")], 15)
+        if !r.ok { return .Some((step.clone(), "${r.out}${r.err}")) }
+    }
+    .None
+}
+
 /// Downloads Blood's own packages that a playground program may add (`manual.PLAY_DEPS`) and
 /// builds an empty program with all of them, because the server builds offline and with a time
 /// limit that a compiler's first build doesn't fit in. Does nothing when that's done for
@@ -280,18 +296,9 @@ priv fn fetch_play_deps(state: str, version: str) needs { std.sys.Fs, std.sys.Pr
     let want = "$version ${std.text.join(manual.PLAY_DEPS.to_vec(), " ")}\n"
     if text_or_empty(done) == want { return }
     let dir = std.path.join(state, "play-fetch")
-    empty_dir(dir)?
-    std.sys.write_text(std.path.join(dir, "package.blood"), manual.play_manifest(manual.PLAY_DEPS, []))?
-    std.sys.write_text(std.path.join(dir, "main.blood"), "namespace play\n\npub fn main() {}\n")?
-    let blood = std.path.join(state, "toolchain/blood")
-    for step in manual.play_steps(manual.PLAY_DEPS) {
-        let argv: Vec<str> = [blood.clone()]
-        for a in step.split(" ") { argv.push(a.clone()) }
-        let r = run_in(dir, argv, [("NO_COLOR", "1")], 15)
-        if !r.ok {
-            say("examples that use Blood's packages can't run yet: `blood $step` failed: ${"${r.out}${r.err}".trim()}")
-            return
-        }
+    if try_play(dir, std.path.join(state, "toolchain/blood"), manual.PLAY_DEPS, [])? is .Some((step, said)) {
+        say("examples that use Blood's packages can't run yet: `blood $step` failed: ${said.trim()}")
+        return
     }
     std.sys.Fs.remove_tree(dir)?
     std.sys.write_text(done, want)?
@@ -340,26 +347,18 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
             continue
         }
         if !ok {
-            empty_dir(dir)?
-            std.sys.write_text(std.path.join(dir, "package.blood"), manual.play_manifest([p.name.clone()], list.packages))?
-            std.sys.write_text(std.path.join(dir, "main.blood"), "namespace play\n\npub fn main() {}\n")?
-            ok = true
-            for step in manual.play_steps([p.name.clone()]) {
-                let argv: Vec<str> = [blood.clone()]
-                for a in step.split(" ") { argv.push(a.clone()) }
-                let r = run_in(dir, argv, [("NO_COLOR", "1")], 15)
-                if !r.ok {
-                    if sandbox_refusal("${r.out}${r.err}") is .Some(cap) {
-                        say("${p.name} isn't offered in the Lab: it needs `$cap`, which the Lab's sandbox doesn't give")
-                        still_refused.push(key.clone())
-                    } else {
-                        say("examples that use ${p.name} can't run yet: `blood $step` failed: ${"${r.out}${r.err}".trim()}")
-                    }
-                    ok = false
-                    break
+            let failed = try_play(dir, blood, [p.name.clone()], list.packages)?
+            if failed is .Some((step, said)) {
+                if sandbox_refusal(said) is .Some(cap) {
+                    say("${p.name} isn't offered in the Lab: it needs `$cap`, which the Lab's sandbox doesn't give")
+                    still_refused.push(key.clone())
+                } else {
+                    say("examples that use ${p.name} can't run yet: `blood $step` failed: ${said.trim()}")
                 }
+            } else {
+                ok = true
+                say("fetched ${p.name} at ${p.rev} for the playground")
             }
-            if ok { say("fetched ${p.name} at ${p.rev} for the playground") }
         }
         if ok {
             kept.push(key)
