@@ -1,30 +1,43 @@
 namespace server
 
 // Docs sites made with Vials Docs, each on a host name of its own, such as the Bloody MCP SDK's at
-// mcp.blooddocs.dev. Each one's pages come from its folder, and its MCP server, with Vials Docs'
-// search_api, lookup_api and read_api over those pages, answers at SITE_MCP_PATH.
+// mcp.blooddocs.dev, or under a path of one, such as Vials Docs' own guide at vials.blooddocs.dev/docs.
+// Each one's pages come from its folder, and its MCP server, with Vials Docs' search_api, lookup_api
+// and read_api over those pages, answers at SITE_MCP_PATH.
 
 /// Where each Vials Docs site's MCP server answers. `/mcp` stays the Blood docs' on every name.
 pub const SITE_MCP_PATH: str = "/docs/mcp"
 
-/// One Vials Docs site: the host name it has, the folder Vials Docs wrote, its project's name and
-/// its pages.
+/// One Vials Docs site: the host name it has, the path its pages are under ("" for the whole
+/// name), the folder Vials Docs wrote, its project's name and its pages.
 pub struct Site {
     pub host: str
+    pub base: str
     pub dir: str
     pub name: str
     pub api: vials_docs.mcp.Api
 }
 
-/// The sites in `pairs`, the `host=folder` pairs of `$SITES`, with each folder's pages. A folder
+/// The host name and the path in a `$SITES` name: `vials.example.com/docs` is
+/// ("vials.example.com", "/docs"), and a plain host name has the path "".
+pub fn mount_of(name: str) -> (str, str) {
+    let cut = std.text.find(name, "/") ?? name.len()
+    let end = name.len()
+    while end > cut && name.byte(end - 1) == '/' { end -= 1 }
+    (name[0..cut].clone(), name[cut..end].clone())
+}
+
+/// The sites in `pairs`, the `name=folder` pairs of `$SITES`, with each folder's pages. A name is a
+/// host name, or a host name and a path such as `vials.example.com/docs`. A folder
 /// that isn't one Vials Docs wrote is left out with a warning, so its host name serves the docs
 /// instead of the whole server failing to start.
 pub fn load_sites(pairs: [(str, str)]) -> Vec<Site> needs { std.sys.Fs, std.sys.Stdio } {
     let out: Vec<Site> = []
-    for (host, dir) in pairs {
+    for (name, dir) in pairs {
+        let (host, base) = mount_of(name)
         let api = vials_docs.mcp.empty()
         let loaded = try {
-            vials_docs.mcp.add_dir(mut api, dir, "https://$host/", Map.new())?
+            vials_docs.mcp.add_dir(mut api, dir, "https://$host$base/", Map.new())?
             true
         } catch {
             std.sys.IoError { kind, path } => {
@@ -41,7 +54,7 @@ pub fn load_sites(pairs: [(str, str)]) -> Vec<Site> needs { std.sys.Fs, std.sys.
             std.sys.Stdio.eprintln("server: leaving out $host: $dir has no overview page")
             continue
         }
-        out.push(Site { host: host.clone(), dir: dir.clone(), name: home.title.clone(), api })
+        out.push(Site { host: host.clone(), base, dir: dir.clone(), name: home.title.clone(), api })
     }
     out
 }
@@ -53,10 +66,19 @@ pub fn site_for(host: str, sites: [Site]) -> Option<Site> {
     .None
 }
 
-/// The host and folder pairs of `sites`, for `SiteFiles`.
+/// The name and folder pairs of `sites`, for `SiteFiles`. A site under a path has the name and
+/// path together, such as `vials.example.com/docs`.
 pub fn folders_of(sites: [Site]) -> Vec<(str, str)> {
     let out: Vec<(str, str)> = []
-    for s in sites { out.push((s.host.clone(), s.dir.clone())) }
+    for s in sites { out.push(("${s.host}${s.base}", s.dir.clone())) }
+    out
+}
+
+/// The paths sites are under, such as `/docs`, for `packages.Forward`: those paths on Vials' host
+/// names stay with the docs.
+pub fn bases_of(sites: [Site]) -> Vec<str> {
+    let out: Vec<str> = []
+    for s in sites { if s.base != "" && !out.contains(s.base) { out.push(s.base.clone()) } }
     out
 }
 

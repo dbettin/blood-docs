@@ -2,7 +2,7 @@
 # usage: deploy/pack-sites.sh [OUT]   Builds the docs sites Vials Docs makes for the server's SITES,
 # each from its own repository with its own build script, and packs them into OUT (default
 # sites.tar.xz) for deploy/setup.sh: bloody-mcp-docs (mcp.blooddocs.dev) and vials-docs-docs
-# (vials-docs.blooddocs.dev). VIALS_DOCS_REF and SDK_REF pick the commits (default main). Needs
+# (vials.blooddocs.dev/docs). VIALS_DOCS_REF and SDK_REF pick the commits (default main). Needs
 # blood and Clang, like the rest of the site.
 set -eu
 out=$(cd "$(dirname "${1:-sites.tar.xz}")" && pwd)/$(basename "${1:-sites.tar.xz}")

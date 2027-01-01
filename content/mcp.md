@@ -216,7 +216,7 @@ Each docs site [Vials Docs](vials-docs.md) makes here has its own server at `/do
 | Site | Server |
 |---|---|
 | [Bloody MCP](https://mcp.blooddocs.dev/mcp.html) | `https://mcp.blooddocs.dev/docs/mcp` |
-| [Vials Docs](https://vials-docs.blooddocs.dev/mcp.html) | `https://vials-docs.blooddocs.dev/docs/mcp` |
+| [Vials Docs](https://vials.blooddocs.dev/docs/mcp.html) | `https://vials.blooddocs.dev/docs/mcp` |
 
 ## Build your own server
 

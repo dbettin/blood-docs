@@ -199,7 +199,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         let srcs = existing(root, sources_for(from, page.file, page.body, version))
         if from == page.slug { sources.push(SourcePage { page: page.slug.clone(), title: page.title.clone(), url: manual.page_href(page.slug), files: srcs.clone() }) }
         let shell = chrome.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "$from.md", url: public_url(from), version: version.clone(), sources: srcs }
-        // vials-docs.blooddocs.dev serves this page, so its issues go to Vials Docs' repository.
+        // vials.blooddocs.dev/docs serves this page, so its issues go to Vials Docs' repository.
         if page.slug == "vials-docs" { shell.issues = "https://github.com/dbettin/blood-root/issues/new" }
         if page.slug == "tour" || page.slug == "playground" {
             let is_tour = page.slug == "tour"

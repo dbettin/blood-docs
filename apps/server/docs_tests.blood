@@ -119,6 +119,20 @@ test "moves_of reads old=new pairs and skips broken ones" {
     assert moves[0].0 == "play.example.com" && moves[0].1 == "lab.example.com"
 }
 
+test "a site in $SITES can sit under a path of a host name" {
+    assert mount_of("vials.example.com/docs") == ("vials.example.com", "/docs")
+    assert mount_of("vials.example.com/docs/") == ("vials.example.com", "/docs")
+    assert mount_of("sdk.example.com") == ("sdk.example.com", "")
+    let folders = [("vials.example.com/docs", "/opt/guide"), ("sdk.example.com", "/opt/sdk")]
+    let m = site.mounted("Vials.Example.com:443", "/docs/agents.html", folders) ?? ("", "", "")
+    assert m == ("/docs", "/opt/guide", "/agents.html")
+    assert (site.mounted("vials.example.com", "/docs", folders) ?? ("", "", "")).2 == ""
+    // Only that host and that path: not Vials' own /docs.html, and not a whole-name site.
+    assert site.mounted("vials.example.com", "/docs.html", folders) is .None
+    assert site.mounted("other.example.com", "/docs/agents.html", folders) is .None
+    assert site.mounted("sdk.example.com", "/docs/mcp", folders) is .None
+}
+
 test "search drops the words of a question and matches plurals" {
     let docs = sample()
     assert terms_of("How do I read a file?") == ["read", "file"]

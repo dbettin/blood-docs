@@ -9,7 +9,9 @@
 /// `tour.example.com`, whose home page is the tour instead of the docs; `$PLAY_HOSTS` gets the
 /// playground. `$SITES` pairs host names with docs sites Vials Docs wrote, such as
 /// `mcp.example.com=/opt/sdk-docs`: that name serves the folder, the docs' files it lacks, and the
-/// site's own MCP server at /docs/mcp. `/mcp` stays the same on every name.
+/// site's own MCP server at /docs/mcp. A name with a path, such as `vials.example.com/docs`, serves
+/// the folder only under that path, with the MCP server still at /docs/mcp. `/mcp` stays the same on
+/// every name.
 /// `$MOVED_HOSTS` redirects old names to new ones, such as `play.example.com=lab.example.com`. `$PACKAGES_PORT` is the
 /// local port of Vials, the package browser, which `site` serves on the names in `$VIALS_HOSTS`; /packages/ on the
 /// others moves to the first of them. `$PORT` wins over the PORT argument (default

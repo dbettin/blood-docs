@@ -466,6 +466,7 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str
         defer signals.close() ?? ()
         let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: site.MAX_BODY } }
         let folders = folders_of(sites)
+        let bases = bases_of(sites)
         let (srv, handle) = http.BoundServer.bind(config)?
         handle.release()
         provide { site.Builds(move play), DocsServer(move docs), site.PlayBuilds(dist.clone(), endpoint(hosts), move sites, pkgs_port, vials.clone()), bloody.http.Hooks.None, bloody.http.Tokens.None, bloody.http.Fanout.None, bloody.http.Listeners.Local, bloody.http.Runner.Pool } {
@@ -474,7 +475,7 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move homes: Vec<(str
                 defer pool.close()
                 // `SiteFiles` wraps `Endpoint`: a POST to /mcp goes to a worker, other methods to the SDK,
                 // and everything else is the site. `Forward` takes Vials' requests before either sees them.
-                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp", move homes, move folders, move moves), packages.Forward(pkgs_port, move vials), http.Ticker.None, packages.Loopback, tls.Disabled, http.PipeLane.Live(packages.pipe_config()) } {
+                let ended: str = provide { http.WorkerLane.FromPool(pool), bloody.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp", move homes, move folders, move moves), packages.Forward(pkgs_port, move vials, move bases), http.Ticker.None, packages.Loopback, tls.Disabled, http.PipeLane.Live(packages.pipe_config()) } {
                     try {
                         srv.run_on_signals(signals)?
                         ""
