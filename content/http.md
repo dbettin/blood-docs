@@ -405,7 +405,7 @@ test "interpolated text is escaped" {
 }
 ```
 
-`html"..."` never fails. A value it can't place safely, such as a `javascript:` URL in an `href`, comes out as `about:invalid` or as nothing. `html.strict"..."?` fails with an `html.Error` instead. [Text and bytes](text-bytes) covers plain strings.
+`html"..."` never fails. A value it can't place safely, such as a `javascript:` URL in an `href`, comes out as `about:invalid` or as nothing. `html.strict"..."?` fails with an `html.Error` instead. [Strings](strings) covers plain strings.
 
 ### Serving HTTPS and HTTP/2
 

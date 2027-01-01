@@ -68,6 +68,12 @@ test "page_slug accepts known slugs in three spellings" {
     assert page_slug(docs, "first-project.md") == .Some("first-project")
 }
 
+test "page_slug reads a page that was merged into another as that page" {
+    let docs = sample()
+    assert page_slug(docs, "text-bytes.html#utf-8") == .Some("strings")
+    assert page_slug(docs, "common-types") == .Some("types")
+}
+
 test "page_slug rejects unknown pages and paths" {
     let docs = sample()
     for name in ["", "nope", "Effects", "../effects", "effects/../effects", "./effects.md", "..", "/etc/passwd", "dist/effects.md", "effects.txt", "effects.md.md", "effects\u{0}", "llms.txt", "assets/search.json"] {

@@ -45,7 +45,7 @@ test "everyday text" {
 | `std.text.from_utf8(bytes)` | `str`; fails with `Malformed` |
 | `std.num.parse_u64(s)`, `parse_i64`, `parse_f64` | Numbers; fail with `Malformed`, and the integer ones also with `Overflow` |
 
-A `str` of up to 23 bytes is stored inline, with no allocation. To build large output, use `std.bytes.Bytes` instead ([Text and bytes](text-bytes) explains it).
+A `str` of up to 23 bytes is stored inline, with no allocation. To build large output, use `std.bytes.Bytes` instead ([Strings](strings#building-text-fast) explains it).
 
 ## Collections
 

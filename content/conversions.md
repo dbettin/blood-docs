@@ -1,9 +1,9 @@
 ---
 title: Conversions
-description: Blood has no From or Into. Each conversion is a method or function that names what it turns the value into, such as n.to_u8() or std.num.parse_u8(s).
+description: Blood has no From, Into or as. Each conversion is a function whose name says what comes out, such as n.to_u8() or std.num.parse_u8(s).
 ---
 
-Blood has no `From`, `Into`, `TryFrom` or `FromStr` traits, and no `as` casts. To convert a value, you call a method or function whose name says what comes out: `n.to_u8()`, `std.num.parse_u8(s)`, `std.text.show(x)`. A conversion that can go wrong declares it in a `fails` row, and you handle it with `?` or `catch` like any other error.
+Blood has no `From`, `Into`, `TryFrom` or `FromStr` traits, and no `as` casts. You call a function whose name says what you get: `n.to_u8()`, `std.num.parse_u8(s)`, `std.text.show(x)`. A conversion that can fail has a `fails` row, and you handle it with `?` or `catch`.
 
 ```blood
 test "a few conversions" {
@@ -18,7 +18,7 @@ test "a few conversions" {
 
 ## Numbers
 
-Every number type has `to_u8`, `to_i64`, `to_f64` and the rest, one method for each target type. A conversion to a wider type keeps the value. A conversion to a narrower integer keeps the low bits and never fails, so `300` becomes `44` as a `u8`. A float turned into an integer drops the fraction and stops at the type's smallest or largest value. NaN becomes 0.
+Every number type has a `to_` method for every other: `to_u8`, `to_i64`, `to_f64` and so on. Going to a narrower integer keeps the low bits and never fails: `300` becomes `44` as a `u8`. A float going to an integer drops the fraction and stops at the type's limits. NaN becomes 0.
 
 ```blood
 test "number conversions" {
@@ -33,7 +33,7 @@ test "number conversions" {
 }
 ```
 
-In Rust, `u8::try_from(300u64)` returns an error instead of wrapping. Blood has no checked version of `to_u8`. Compare with the type's `MAX` first, or clamp the value:
+Rust's `u8::try_from(300u64)` returns an error. Blood has no checked `to_u8`. Compare with the type's `MAX`, or clamp:
 
 ```blood
 pub fn to_u8_checked(n: u64) -> Option<u8> {
@@ -47,11 +47,9 @@ test "checked narrowing" {
 }
 ```
 
-[Basics](basics#conversions) has the rules for each kind of number.
-
 ## Text to numbers
 
-`std.num` has a parser for every number type, plus `parse_bool`. Each one fails with `std.Malformed` when the text isn't a number, and the integer parsers fail with `std.Overflow` when the number doesn't fit. `parse_u8("300")` fails with `std.Overflow`, which is the checked narrowing that `to_u8` doesn't do:
+`std.num` has a parser for every number type, and `parse_bool`. They fail with `std.Malformed` on text that isn't a number, and the integer ones fail with `std.Overflow` on a number too big for the type. That makes `parse_u8("300")` the checked narrowing that `to_u8` doesn't do:
 
 ```blood
 test "parse" {
@@ -66,34 +64,32 @@ test "parse" {
 }
 ```
 
-`parse_u64` and `parse_i64` are also in `std.text`, so you can call them as methods: `"42".parse_u64()`. The parsers don't skip spaces, and `parse_bool` takes only `true` and `false`. [Strings](strings#parsing-numbers) shows how to read the error's position.
+`parse_u64` and `parse_i64` are also methods on `str`: `"42".parse_u64()`. None of them skip spaces, and `parse_bool` takes only `true` and `false`.
 
 ## Values to text
 
-Any type with [`Show`](common-traits#show) turns into text through interpolation, `"$x"`, or `std.text.show(x)`, which returns the same text. These do what `to_string()` and `format!` do in Rust. Writing `n.to_string()` is refused with `dot_call`: "no method `.to_string` on `u64`".
-
-For fixed decimals, padding and hex, use the `std.text` functions that [Strings](strings#formatting-numbers) lists.
+`"$x"` and `std.text.show(x)` turn any [`Show`](generics-traits#show) type into text. They're Blood's `to_string()` and `format!`. `n.to_string()` is refused with `dot_call`. For decimals, padding and hex, see [Strings](strings#formatting-numbers).
 
 ## Text and bytes
 
 | From | To | Call |
 |---|---|---|
-| `str` | `[u8]` | Pass the `str` where a `[u8]` is wanted. Nothing is copied. |
-| `Vec<u8>` you own | `str` | `Vec.into_str(move v)?`, which doesn't copy |
+| `str` | `[u8]` | Pass it where a `[u8]` is wanted. Nothing is copied |
+| `Vec<u8>` you own | `str` | `Vec.into_str(move v)?`, no copy |
 | `[u8]` you borrow | `str` | `std.text.from_utf8_slice(b)?`, which copies |
-| Bytes that may not be UTF-8 | `str` | `std.text.from_utf8_lossy(b)`, which puts U+FFFD in place of bad bytes |
+| Bytes that may not be UTF-8 | `str` | `std.text.from_utf8_lossy(b)`, with U+FFFD for bad bytes |
 | `str` | `std.bytes.Bytes` | `std.text.into_bytes(move s)` |
-| `std.text.Char` or `u32` | `str` | `std.text.from_scalar(c)` |
+| `std.text.Char` | `str` | `std.text.from_scalar(c)` |
 
-The ones that check UTF-8 fail with `std.Malformed`. [Text and bytes](text-bytes#utf-8) has examples.
+The ones that check UTF-8 fail with `std.Malformed`. [Strings](strings#utf-8) has examples.
 
 ## Borrowed and owned
 
-A `view T` or a slice borrows from a value that someone else owns. To get an owned copy, call `.to_owned()` on a `view`, or `.to_vec()` on a slice. `.clone()` copies a value you own. [Strings](strings#compared-with-rust) shows how this works for text.
+To own something you're borrowing, call `.to_owned()` on a `view`, or `.to_vec()` on a slice. `.clone()` copies something you already own. [Strings](strings#views) shows how this works for `view str`.
 
 ## Accepting several types
 
-Rust uses `AsRef<[u8]>` or `AsRef<str>` to let one function take a `String`, a `&str` or a `Vec<u8>`. In Blood, a slice parameter does this with no trait. A `[u8]` parameter takes a `str`, a `Vec<u8>`, a byte array or a `std.bytes.Bytes`, and lends it without a copy. A `[T]` parameter takes a `Vec<T>` or an array:
+Rust uses `AsRef<[u8]>` so one function takes a `String`, a `&str` or a `Vec<u8>`. Blood needs no trait for that. A `[u8]` parameter takes a `str`, a `Vec<u8>`, a byte array or a `Bytes` without copying, and a `[T]` parameter takes a `Vec<T>` or an array:
 
 ```blood
 pub fn checksum(data: [u8]) -> u64 {
@@ -119,13 +115,13 @@ test "one parameter, many types" {
 }
 ```
 
-For text, a plain `str` parameter takes both a `str` and a `view str`. A value whose type is `view Vec<u8>` or `view Bytes` needs `.view_of()` first, as [Text and bytes](text-bytes#text-and-byte-types) shows.
+A `str` parameter takes a `str` or a `view str`. A value whose type is `view Vec<u8>` or `view Bytes` needs `.view_of()` first, as [Strings](strings#text-and-byte-types) shows.
 
 ## Borrowed or owned
 
-Rust's `Cow<str>` holds either borrowed text or an owned `String`. A function returns it when it usually hands back its input unchanged and only sometimes builds new text. Blood has no `Cow` type. It has no hidden copy-on-write either, so every copy in a program is one you asked for (`blood guide ownership` says this under "Zero-RC buffers").
+Rust's `Cow<str>` is borrowed text or an owned `String`. You return one when a function usually gives back its input unchanged and only sometimes builds new text. Blood has no `Cow` and no hidden copy-on-write. Every copy is one you asked for.
 
-To return the input when nothing changes, write the enum yourself. It holds a `view str` or a `str`:
+When that first case is common, write the enum yourself:
 
 ```blood
 pub enum Text {
@@ -154,15 +150,13 @@ test "copy only when something changes" {
 }
 ```
 
-A `.Borrowed` value can't outlive the text it points into, as with Rust's `Cow<'a, str>`. A function that builds a string locally and returns `escape` of it is refused with `view_escapes`. To keep the result, call `.get().to_owned()`.
-
-Often the enum isn't worth it, and returning a plain `str` is enough. A `str` of up to 23 bytes doesn't allocate, and the copy costs little for short text.
+A `.Borrowed` value can't outlive the text it points into. Returning `escape` of a local string is refused with `view_escapes`, and `.get().to_owned()` keeps the result. For short text a plain `str` is usually enough, since up to 23 bytes don't allocate.
 
 ## Your own types
 
-For your own types, write a function on the type that names the conversion: `Celsius.from_fahrenheit(f)`, `Point.parse(s)`, or a [constructor](methods#constructors) such as `User.new(name)`. If the conversion can be refused, give it a `fails` row.
+Give the type a function that names the conversion, such as `Celsius.from_fahrenheit(f)` or `Point.parse(s)`, or a [constructor](methods#constructors). Give it a `fails` row if it can refuse the input.
 
-A [refinement type](refinement-contracts#refinement-types) is a number with a rule, such as `Port` below. It does what `TryFrom` does in Rust. `Port.check(x)` returns `.Some` when `x` meets the rule and `.None` when it doesn't. `Port(x)` stops the program if `x` breaks the rule. A `Port` passes as a plain `u64` with no call:
+A [refinement type](refinement-contracts#refinement-types) does the job of `TryFrom` for a number with a rule. `Port.check(x)` returns `.None` when `x` breaks the rule, and `Port(x)` stops the program. A `Port` passes as a plain `u64` with no call:
 
 ```blood
 pub type Port = u64 where self > 0 && self < 65536
@@ -178,7 +172,7 @@ test "refinement types convert both ways" {
 
 ## Generic conversions
 
-Rust's `Into<T>` lets a function accept anything that converts to `T`. In Blood, you write that trait yourself and implement it for each type the function should take, built-in types included:
+For what Rust does with `Into<T>`, write the trait yourself and implement it for each type the function should take, built-in ones included:
 
 ```blood
 pub trait Meters {
@@ -204,7 +198,7 @@ test "one trait, two types" {
 }
 ```
 
-A trait function without a `Self` argument works like `FromStr`. A generic function calls it as `T.parse(s)`, and the type comes from where the result goes:
+A trait function with no `Self` argument works like `FromStr`. Generic code calls it as `T.parse(s)`, and the type comes from where the result goes:
 
 ```blood
 pub trait Parse {
@@ -233,21 +227,21 @@ test "parse through a trait" {
 }
 ```
 
-Every `impl` of a trait method has to declare the same `fails` row as the trait.
+Every `impl` repeats the trait's `fails` row.
 
 ## Compared with Rust
 
 | Rust | Blood |
 |---|---|
 | `x as u8` | `x.to_u8()`, which also wraps |
-| `u8::try_from(n)?` | Compare with `std.u8.MAX`, or `std.num.parse_u8(s)?` for text |
-| `From` / `Into` | A named function such as `Celsius.from_fahrenheit(f)`, or your own trait |
+| `u8::try_from(n)?` | A check against `std.u8.MAX`, or `std.num.parse_u8(s)?` for text |
+| `From`, `Into` | A named function such as `Celsius.from_fahrenheit(f)`, or your own trait |
 | `TryFrom` | A function with a `fails` row, or a refinement type's `check` |
-| `FromStr` and `s.parse::<T>()` | `std.num.parse_u64(s)` and the other parsers, `T.from_name(s)` for an enum, `std.json.decode<T>(s)` for JSON |
-| `ToString` and `format!` | `"$x"` or `std.text.show(x)` |
-| `AsRef<[u8]>` | A `[u8]` parameter: `str`, `Vec<u8>`, byte arrays and `Bytes` all pass to it |
-| `AsRef<[T]>` | A `[T]` parameter: `Vec<T>` and arrays pass to it |
-| `Cow<str>` | An enum with a `view str` variant and a `str` variant, or a plain `str` |
-| `to_owned()` and `Clone` | `.to_owned()` on a view, `.clone()` on a value you own |
+| `FromStr`, `s.parse::<T>()` | `std.num.parse_u64(s)` and the others, `T.from_name(s)` for an enum, `std.json.decode<T>(s)` for JSON |
+| `ToString`, `format!` | `"$x"` or `std.text.show(x)` |
+| `AsRef<[u8]>` | A `[u8]` parameter |
+| `AsRef<[T]>` | A `[T]` parameter |
+| `Cow<str>` | An enum with a `view str` and a `str` variant, or a plain `str` |
+| `to_owned()`, `Clone` | `.to_owned()` on a view, `.clone()` on a value you own |
 
-Enum names, JSON and the traits you can derive are on [Common traits](common-traits#names-of-enum-variants) and [JSON](json).
+Enum names and JSON are on [Generics and traits](generics-traits#names-of-enum-variants) and [JSON](json).
