@@ -85,9 +85,7 @@ priv fn not_found(dist: str) -> http.Response needs { std.sys.Fs } {
 /// `tour.example.com` opens the tour; every other path is the same file as on the docs.
 pub fn home_for(path: str, host: str, homes: [(str, str)]) -> str {
     if path != "/index.html" { return path.clone() }
-    let name = std.text.ascii_lower_str(host.split(":")[0].trim())
-    for (h, page) in homes { if std.text.ascii_lower_str(h) == name { return page.clone() } }
-    path.clone()
+    for_host(host, path, homes)
 }
 
 /// The Lab's file, which the host names in `$PLAY_HOSTS` have as their home page.
@@ -99,9 +97,13 @@ pub fn host_for(page: str, homes: [(str, str)]) -> str {
     ""
 }
 
+/// The host name in a `Host` header, lower-cased and without its port, to compare with the
+/// lower-cased names the server is configured with.
+pub fn host_key(host: str) -> str { std.text.ascii_lower_str(host.split(":")[0].trim()) }
+
 /// What `pairs` gives `host`, such as the folder its files come from, else `fallback`.
 pub fn for_host(host: str, fallback: str, pairs: [(str, str)]) -> str {
-    let name = std.text.ascii_lower_str(host.split(":")[0].trim())
+    let name = host_key(host)
     for (h, value) in pairs { if std.text.ascii_lower_str(h) == name { return value.clone() } }
     fallback.clone()
 }
