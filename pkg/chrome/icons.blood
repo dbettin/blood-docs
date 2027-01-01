@@ -4,7 +4,7 @@ namespace chrome
 // Generated from a preview page; edit the SVG paths here directly.
 
 /// The inline SVG for a sidebar section, or "" when the section has none.
-priv fn section_icon(title: str) -> str {
+pub fn section_icon(title: str) -> str {
     match title {
         "Start" => r##"<svg class="nav-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M3 13.5h10"/><path d="M8 3.16c2.38 2.89 3.57 4.42 3.57 5.78a3.57 3.57 0 1 1-7.14 0c0-1.36 1.19-2.89 3.57-5.78z" fill="currentColor"/></svg>"##,
         "Agents" => r##"<svg class="nav-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" x="2.5" y="5" width="11" height="8.5" rx="2"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M8 5V2.2"/><path d="M5.6 7.2c0.8 0.97 1.2 1.49 1.2 1.94a1.2 1.2 0 1 1-2.4 0c0-0.45 0.4-0.97 1.2-1.94zM10.4 7.2c0.8 0.97 1.2 1.49 1.2 1.94a1.2 1.2 0 1 1-2.4 0c0-0.45 0.4-0.97 1.2-1.94z" fill="currentColor"/></svg>"##,

@@ -13,8 +13,7 @@ pub struct SourceRef {
     pub github: str = ""
 }
 
-/// A page and the files behind it. `page` is a docs slug, "home", or a kind of Vials page
-/// such as "packages/package".
+/// A page and the files behind it. `page` is a docs slug or "home".
 @derive(std.Json)
 pub struct SourcePage {
     pub page: str
@@ -40,7 +39,7 @@ pub fn load_sources(dist: str) -> (Vec<SourcePage>, Map<str, str>) needs { std.s
 }
 
 /// The entry for `name`: a slug as `read_page` takes it ("mcp", "mcp.html"), "home" (or "" and
-/// "/"), "tour", "/tour/", or a Vials kind such as "packages/package".
+/// "/"), "tour" or "/tour/".
 pub fn source_page(docs: Docs, name: str) -> Option<view SourcePage> {
     let s = name.trim()
     if s.starts_with("/") { s = s[1..s.len()].clone() }

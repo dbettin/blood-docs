@@ -1,12 +1,13 @@
 namespace chrome
 
-// The frame around every page of the docs and Vials, the package browser, built with blood-web's views:
-// head, top bar, sidebar, footer and search dialog. web.build hashes the files in `Assets`; the
+// The frame around every page of the docs and of Vials, the package browser, built with blood-web's views:
+// head, top bar, sidebar, footer and search dialog. Vials brings its own top bar links, sidebar and
+// footer columns, so it reads as a site of its own. web.build hashes the files in `Assets`; the
 // rest of assets/ keeps its plain names because the page scripts load runner.js and search.json
 // by those names.
 
-/// What the frame needs to know about a page. The docs and Vials use the same one, so
-/// a reader stays on one site. The defaults are the docs' own addresses, relative to the page.
+/// What the frame needs to know about a page. The defaults are the docs' own addresses and
+/// links, relative to the page.
 pub struct Shell {
     pub title: str
     pub description: str
@@ -40,6 +41,15 @@ pub struct Shell {
     pub issues: str = "https://github.com/dbettin/blood-docs/issues/new"
     pub search_label: str = "Search"
     pub search_hint: str = "Search: effects, race, csv, @derive…"
+    /// Where the logo in the top bar goes, or "" for the docs' home page.
+    pub home: str = ""
+    /// The top bar's links as (address, label), or none for the docs' own. A full `https://`
+    /// address opens in a new tab.
+    pub top: Vec<(str, str)> = []
+    /// The footer's columns of links as (heading, links), or none for the docs' own.
+    pub foot_cols: Vec<(str, Vec<(str, str)>)> = []
+    /// The repository the footer's Site source link opens.
+    pub repo: str = "https://github.com/dbettin/blood-docs"
     /// The files behind the page, for the View source dialog; none hides its button.
     pub sources: Vec<SourceFile> = []
 }
@@ -120,13 +130,27 @@ priv fn new_tab_mark(mut v: web.View<()>) {
 
 /// The links of the top bar, also shown at the top of the sidebar on phones.
 priv fn top_links(mut v: web.View<()>, s: Shell) {
+    if !s.top.is_empty() {
+        for (to, label) in s.top {
+            v.link(to) { v =>
+                if label == "MCP" { v.class("top-mcp") }
+                if to == s.current { v.attr("aria-current", "page") }
+                let away = to.starts_with("https://")
+                if away { new_tab(mut v) }
+                v.text(label)
+                if away { new_tab_mark(mut v) }
+            }
+        }
+        return
+    }
     let links: [(str, str)] = [("reference.html", "Reference"), (manual.PACKAGES_URL, "Vials"), (manual.LAB_URL, "Lab"), ("mcp.html", "MCP")]
     for (to, label) in links {
         v.link(at(s, to)) { v =>
             // The MCP link stays in the top bar on small screens, where the others move to the sidebar.
             if to == "mcp.html" { v.class("top-mcp"); v.attr("title", "Connect an agent to these docs over MCP") }
-            if to == manual.page_href(s.current) || (to == manual.PACKAGES_URL && s.current.starts_with(to)) { v.attr("aria-current", "page") }
-            let app = to == manual.LAB_URL || is_app(to.replace(".html", ""))
+            if to == manual.page_href(s.current) { v.attr("aria-current", "page") }
+            // Vials and the Lab are sites of their own.
+            let app = to == manual.PACKAGES_URL || to == manual.LAB_URL || is_app(to.replace(".html", ""))
             if app { new_tab(mut v) }
             v.text(label)
             if app { new_tab_mark(mut v) }
@@ -225,41 +249,47 @@ priv fn shelf_nav(mut v: web.View<()>, s: Shell, sec: manual.Section, titles: Ma
     raw(mut v, SHELVES_JS)
 }
 
-/// The sidebar: each section's pages, with its links after the first page. A page on a section's
-/// shelves gets that section's `shelf_nav` instead.
-priv fn side_nav(mut v: web.View<()>, s: Shell, nav: [manual.Section], titles: Map<str, str>) {
+/// The sidebar around what `content` draws: on phones, a close button and the top bar's links first.
+priv fn sidebar(mut v: web.View<()>, s: Shell, content: (mut web.View<()>) -> ()) {
     v.aside { v =>
         v.class("sidebar")
         v.attr("id", "site-nav")
-        v.attr("aria-label", "Docs")
+        v.attr("aria-label", s.site_name)
         // Phones only: the drawer's own way out, beside the top bar's menu button.
         v.el("button") { v => v.class("nav-close"); v.attr("type", "button"); v.attr("aria-label", "Close navigation"); raw(mut v, CLOSE_ICON) }
         v.nav { v =>
             v.div { v => v.class("side-links"); top_links(mut v, s) }
-            for sec in nav {
-                if sec.shelves.any({ shelf => shelf.1.contains(s.current) }) { return shelf_nav(mut v, s, sec, titles) }
-            }
-            for sec in nav {
-                if !sec.in_sidebar { continue }
-                v.div { v =>
-                    v.class("nav-group")
-                    v.div { v => v.class("nav-title"); raw(mut v, section_icon(sec.title)); v.text(sec.title) }
-                    let shelved: Set<str> = Set.new()
-                    for (_, pages) in sec.shelves { for p in pages { let _ = shelved.insert(p.clone()) } }
-                    let pages: Vec<str> = []
-                    for slug in sec.pages { if !shelved.contains(slug) { pages.push(slug.clone()) } }
-                    v.ul { v =>
-                        // The section's links go after its first page, outside any group.
-                        if sec.links.is_empty() {
-                            nav_list(mut v, s, pages, titles, sec.groups)
-                        } else {
-                            nav_list(mut v, s, pages[0..1], titles, sec.groups)
-                            for (url, label) in sec.links {
-                                v.li { v => v.link(at(s, url)) { v => if url == s.current { v.attr("aria-current", "page") }; v.text(label) } }
-                            }
-                            nav_list(mut v, s, pages[1..pages.len()], titles, sec.groups)
-                        }
+            content(mut v)
+        }
+    }
+}
+
+/// The docs' sidebar: each section's pages, with its links after the first page. A page on a
+/// section's shelves gets that section's `shelf_nav` instead.
+priv fn side_nav(mut v: web.View<()>, s: Shell, nav: [manual.Section], titles: Map<str, str>) {
+    for sec in nav {
+        if sec.shelves.any({ shelf => shelf.1.contains(s.current) }) { return shelf_nav(mut v, s, sec, titles) }
+    }
+    for sec in nav {
+        if !sec.in_sidebar { continue }
+        v.div { v =>
+            v.class("nav-group")
+            v.div { v => v.class("nav-title"); raw(mut v, section_icon(sec.title)); v.text(sec.title) }
+            let shelved: Set<str> = Set.new()
+            for (_, pages) in sec.shelves { for p in pages { let _ = shelved.insert(p.clone()) } }
+            let pages: Vec<str> = []
+            for slug in sec.pages { if !shelved.contains(slug) { pages.push(slug.clone()) } }
+            v.ul { v =>
+                // The section's links go after its first page, outside any group.
+                if sec.links.is_empty() {
+                    nav_list(mut v, s, pages, titles, sec.groups)
+                } else {
+                    nav_list(mut v, s, pages[0..1], titles, sec.groups)
+                    for (url, label) in sec.links {
+                        // Pages of Vials, which is a site of its own.
+                        v.li { v => v.link(at(s, url)) { v => new_tab(mut v); v.text(label); new_tab_mark(mut v) } }
                     }
+                    nav_list(mut v, s, pages[1..pages.len()], titles, sec.groups)
                 }
             }
         }
@@ -273,8 +303,8 @@ priv fn top_bar(mut v: web.View<()>, s: Shell, hemo_mark: str, logo: str) {
             v.class("menu-btn"); v.attr("type", "button"); v.attr("aria-label", "Open navigation"); v.attr("aria-expanded", "false"); v.attr("aria-controls", "site-nav")
             for _ in 0..3 { v.span { _v => () } }
         }
-        v.link("${s.docs}index.html") { v =>
-            v.class("brand"); v.attr("aria-label", "Blood docs home")
+        v.link(if s.home == "" { "${s.docs}index.html" } else { s.home.clone() }) { v =>
+            v.class("brand"); v.attr("aria-label", "${s.site_name} home")
             // Hemo-chan, the blood drop character from Blood's website, stands where the logo's
             // drop is; site.css hides the drop here. The still shows until her rig is running.
             v.span { v =>
@@ -340,7 +370,7 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                 raw(mut v, s.foot)
                 v.div { v =>
                     v.class("foot-btns")
-                    v.link("https://github.com/dbettin/blood-docs") { v =>
+                    v.link(s.repo) { v =>
                         v.class("foot-src"); v.attr("target", "_blank"); v.attr("rel", "noopener")
                         raw(mut v, GITHUB_ICON)
                         v.text("Site source")
@@ -356,6 +386,10 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                     v.link("https://github.com/anomalyco/blood-web") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("blood-web") }
                 }
                 v.link("https://bloodroot.blooddocs.dev") { v => v.class("foot-made"); raw(mut v, bloodroot.BADGE) }
+            }
+            if !s.foot_cols.is_empty() {
+                for (label, links) in s.foot_cols { foot_links(mut v, label, links) }
+                return
             }
             foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), (manual.TOUR_URL, "Tour"), (manual.LAB_URL, "Lab"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Vials")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
@@ -435,12 +469,19 @@ pub fn bare(s: Shell, a: Assets, body: (mut web.View<()>) -> ()) -> str {
     }
 }
 
-/// A whole page for web.build's `Site.add_html`: the frame around what `body` draws.
+/// A whole docs page for web.build's `Site.add_html`: the frame, with the docs' sidebar from `nav`,
+/// around what `body` draws.
 pub fn frame(s: Shell, a: Assets, logo: str, nav: [manual.Section], titles: Map<str, str>, body: (mut web.View<()>) -> ()) -> str {
-    page(s, a) { v => framed(mut v, s, a, logo, nav, titles, body) }
+    page(s, a) { v => framed(mut v, s, a, logo, { v => side_nav(mut v, s, nav, titles) }, body) }
 }
 
-priv fn framed(mut v: web.View<()>, s: Shell, a: Assets, logo: str, nav: [manual.Section], titles: Map<str, str>, body: (mut web.View<()>) -> ()) {
+/// A whole page with a sidebar of the site's own: the frame around what `body` draws, with what
+/// `side` draws in the sidebar. Vials uses it.
+pub fn frame_with(s: Shell, a: Assets, logo: str, side: (mut web.View<()>) -> (), body: (mut web.View<()>) -> ()) -> str {
+    page(s, a) { v => framed(mut v, s, a, logo, side, body) }
+}
+
+priv fn framed(mut v: web.View<()>, s: Shell, a: Assets, logo: str, side: (mut web.View<()>) -> (), body: (mut web.View<()>) -> ()) {
     raw(mut v, THEME_JS)
     raw(mut v, ISSUE_JS)
     // blood-web writes a bare <body>, so a script sets its data-base.
@@ -450,7 +491,7 @@ priv fn framed(mut v: web.View<()>, s: Shell, a: Assets, logo: str, nav: [manual
     raw(mut v, HEMO_JS.replace("{{JS}}", a.hemo_js).replace("{{WASM}}", a.hemo_wasm))
     v.div { v =>
         v.class("layout")
-        side_nav(mut v, s, nav, titles)
+        sidebar(mut v, s, side)
         // On a phone it dims the page behind the open sidebar. A tap on it closes the sidebar
         // and can't follow a link underneath.
         v.div { v => v.class("nav-scrim"); v.attr("aria-hidden", "true") }

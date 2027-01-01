@@ -77,9 +77,8 @@ pub fn old_target(path: str) -> Option<str> {
     .Some(path[OLD_BASE.len()..path.len()].clone())
 }
 
-/// What the docs keep on Vials' host names: the View source copies its pages load, and the Lab
-/// builds that run the examples on its API pages.
-pub fn docs_path(path: str) -> bool { path.starts_with("/source/") || path == "/api/build" }
+/// What the docs keep on Vials' host names: the Lab builds that run the examples on its API pages.
+pub fn docs_path(path: str) -> bool { path == "/api/build" }
 
 /// Sends every request on a host name in `vials` to Vials on `port`, except the docs' own paths
 /// (`docs_path`), and the rest to the `http.Exchange` beneath. On the docs' names, /packages/ and

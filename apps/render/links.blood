@@ -17,11 +17,11 @@ pub fn load_names(root: str, std_ref: Option<StdRef>) -> bloodroot.text.Names ne
         if listed && line.starts_with("| `") { let _ = names.codes.insert(line.split("`")[1].clone()) }
     }
     // Items of Blood's own packages, whose pages are on Vials.
-    let api = std.path.join(root, "packages/gen/pkg/index.json")
+    let api = std.path.join(root, "gen/pkg/index.json")
     if std.sys.Fs.exists(api)? {
         // A page is named after its folder and its address after its package: `text.font` is in `pkg/text`.
         let named: Map<str, str> = Map.new()
-        let list = std.path.join(root, "packages/data/blood.json")
+        let list = std.path.join(root, "data/blood.json")
         if std.sys.Fs.exists(list)? {
             let own: listing.Listings = std.json.decode(read_text(list)?)?
             for l in own.packages { if named.lookup(l.page) is .None { named.insert(l.page.clone(), l.name.clone()) } }

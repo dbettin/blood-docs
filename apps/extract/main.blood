@@ -24,7 +24,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
         } else if what == "packages" {
             gen_packages(root, arg_or(args, 2, "../blood"))?
         } else if what == "api" {
-            reference.gen_api(arg_or(args, 1, "packages"), arg_or(args, 2, std.path.join(home, ".cache/blood-docs-api")))?
+            reference.gen_api(arg_or(args, 1, "../blood-vial/packages"), arg_or(args, 2, std.path.join(home, ".cache/blood-docs-api")))?
         } else if what == "guide" {
             gen_guide(root)?
         } else if what == "runnable" {
