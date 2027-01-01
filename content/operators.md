@@ -132,9 +132,9 @@ test "compound assignment" {
 |---|---|
 | [`a..b`](for) | The numbers from `a` up to `b`, without `b` |
 | [`a..=b`](for) | The numbers from `a` to `b`, with `b` |
-| [`xs[a..b]`](types#arrays-slices-and-vec) | Borrows part of a slice, `Vec` or `str` without copying it. `xs[a..=b]` includes `b` |
-| [`xs[a..]`](text-bytes#slicing-text) | From `a` to the end |
-| [`xs[..b]`](text-bytes#slicing-text) | From the start up to `b` |
+| [`xs[a..b]`](types#vec-and-slices) | Borrows part of a slice, `Vec` or `str` without copying it. `xs[a..=b]` includes `b` |
+| [`xs[a..]`](strings#slicing-text) | From `a` to the end |
+| [`xs[..b]`](strings#slicing-text) | From the start up to `b` |
 
 A range is a value you can store, as in `let r = 0..n`, and `for i in r` walks it. Ranges don't chain: `0..3..4` is refused and asks you to add parentheses. A slice traps if it runs past the end, or if it cuts a `str` inside a multi-byte character. Ranges don't work as patterns, so `1..=5 =>` is refused. Use a guard, `n if n >= 1 && n <= 5 =>`.
 
@@ -173,7 +173,7 @@ The function's parameter has to say the same thing: `mut x: T` or `move x: T` ([
 | [`.Some(x)`](patterns#variants) | A variant of the type the context expects. `Option.Some(x)` works too |
 | [`f(a, b)`](functions) | Calls a function |
 | [`f(a, retries: 5)`](parameters#default-arguments-and-options-structs) | A labeled argument, which fills a field of an options struct |
-| [`xs[i]`](types#arrays-slices-and-vec) | An element. Traps with `bounds_check` when `i` is past the end. `xs.get_view(i)` returns an `Option` instead |
+| [`xs[i]`](types#vec-and-slices) | An element. Traps with `bounds_check` when `i` is past the end. `xs.get_view(i)` returns an `Option` instead |
 | [`f(x) { a => ... }`](closures) | A closure as the last argument, written after the call |
 
 ## Patterns
@@ -196,7 +196,7 @@ The function's parameter has to say the same thing: `mut x: T` or `move x: T` ([
 | [`-> T`](functions) | The type a function or closure returns |
 | [`x: T`](basics#variables) | Gives a variable, field or parameter its type |
 | [`<T>`](generic-functions) | Type parameters, as in `Vec<u64>` and `fn first<T>(...)` |
-| [`[T; N]`](types#arrays-slices-and-vec) | A fixed-size array type |
+| [`[T; N]`](types#vec-and-slices) | A fixed-size array type |
 | [`{ x => x + 1 }`](closures) | A closure. `\|x\| x + 1` is the same closure |
 | [`@derive(Eq)`](function-attributes) | An attribute on the item below it ([Attributes](comptime#attributes)) |
 | [`"hi $name"`](basics#strings) | `$` puts a value in a string, and `${expr}` an expression. Inside `quote { ... }`, `$x` splices code ([Writing a deriver](derive#writing-a-deriver)) |

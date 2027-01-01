@@ -1,9 +1,9 @@
 ---
 title: Generics and traits
-description: A generic type such as Pair<T> holds any type you give it, and a trait lists the operations a type has to provide.
+description: A generic type such as Pair<T> holds any type you give it. A trait lists what a type can do, and @derive writes Eq, Ord, Hash, Show and Default for you.
 ---
 
-A struct or enum can take type parameters, as `Vec<T>` does. A trait names operations a type has to provide, and a generic function can ask for them in a bound. [Generic functions](generic-functions) covers functions, such as `largest<T: std.Ord>`.
+A struct or enum can take type parameters, as `Vec<T>` does. A trait names methods a type provides, and a generic function asks for them in a bound such as `T: Ord`. [Generic functions](generic-functions) covers the functions.
 
 ## Generic types
 
@@ -24,7 +24,7 @@ test "generic struct" {
 
 ## Traits
 
-A trait's methods can have default bodies, as `describe` does here:
+A trait method can have a default body, as `describe` does:
 
 ```blood
 pub trait Area {
@@ -51,9 +51,9 @@ test "traits" {
 }
 ```
 
-There are no trait objects (`dyn Trait`) yet. For a list of different shapes, use an enum with one variant per shape. If configuration decides which implementation runs, use a [service](effects) with one layer per implementation.
+Blood has no trait objects (`dyn Trait`). For a list of different shapes, use an enum with a variant per shape. When configuration picks the implementation, use a [service](effects) with a layer for each.
 
-Trait methods can't use services. Writing `needs` on a trait method is refused with `old_syntax`, and on an `impl` header with `syntax_error`. A method that reads the clock or the disk belongs in a service, where each layer lists its own `needs`. A trait method can still fail. It declares a fixed set such as `fails { std.Malformed }`, and every `impl` has to declare the same set:
+A trait method can't use services: `needs` on one is refused with `old_syntax`, and on an `impl` header with `syntax_error`. It can fail, with a fixed `fails` row that every `impl` repeats.
 
 ```blood refused=old_syntax
 pub trait Stamped {
@@ -63,9 +63,40 @@ pub trait Stamped {
 
 ## The standard traits
 
-`Eq`, `Ord`, `Hash`, `Show` and `Default` give a type `==`, ordering, use as a `Map` key, printing and a starting value. You usually get them with `@derive`. [Common traits](common-traits) explains each one and when to write it by hand.
+Five traits from `std` decide what you can do with a value. You can name them without `std.`, and one `@derive` line writes all five:
 
-If `T` has exactly one bound, you can call a trait operation through the type parameter: `T.default()`. With several bounds the compiler can't tell which trait you mean, and it refuses the call with `type_argument`. In that case name the trait, as `fresh_eq` does:
+| Trait | Gives you | To write by hand |
+|---|---|---|
+| [`Eq`](#eq) | `==` and `!=` | `fn eq(a: Self, b: Self) -> bool` |
+| [`Ord`](#ord) | `<`, `>`, `cmp`, `sort`, `std.num.min` and `max` | `fn cmp(a: Self, b: Self) -> Ordering` and `fn unordered(v: Self) -> bool` |
+| [`Hash`](#hash) | `Map` keys and `Set` items, with `Eq` | `fn hash(v: Self) -> u64` |
+| [`Show`](#show) | `"$x"` and `std.text.show(x)` | `fn show(x: Self, mut s: str)` |
+| [`Default`](#default) | `std.Default.default()` | `fn default() -> Self` |
+
+```blood
+@derive(Eq, Ord, Hash, Show, Default)
+pub struct Version { major: u64, minor: u64 }
+
+test "one derive line" {
+    let v = Version { major: 1, minor: 2 }
+    assert v == Version { major: 1, minor: 2 }
+    assert v < Version { major: 1, minor: 10 }
+    assert "$v" == "Version { major: 1, minor: 2 }"
+
+    let seen = Set.new<Version>()
+    seen.insert(v.clone())
+    assert seen.contains(v)
+
+    let zero: Version = std.Default.default()
+    assert zero.major == 0
+}
+```
+
+Using a trait a type doesn't have is refused with `trait_impl`, as in "no impl of `std.Eq` for `Point`". Add it to the `@derive` list, or write an `impl` when the derived behavior is wrong for your type.
+
+Only `==` and the comparisons go through traits. `+` and the other arithmetic operators work on built-in numbers only.
+
+When `T` has one bound, you can call a trait function through it: `T.default()`. With several bounds that's refused with `type_argument`. Name the trait instead, as `fresh_eq` does:
 
 ```blood
 pub fn fresh<T: Default>() -> T { T.default() }
@@ -79,35 +110,213 @@ test "trait operations through a type parameter" {
 }
 ```
 
-Only `==` and the comparison operators go through traits. `+` and the other arithmetic operators work only on built-in numbers, and you can't add them to your own types.
+## Eq
+
+A derived `Eq` compares every field. Write your own when values should match even though a field differs, such as tags compared without case:
+
+```blood
+pub struct Tag { name: str }
+
+impl Eq for Tag {
+    fn eq(a: Self, b: Self) -> bool { a.name.eq_ignore_ascii_case(b.name) }
+}
+
+test "custom equality" {
+    assert Tag { name: "Blood" } == Tag { name: "BLOOD" }
+    assert Tag { name: "Blood" } != Tag { name: "Rust" }
+}
+
+test "float equality" {
+    let zero: f64 = 0.0
+    let nan = zero / zero
+    assert nan != nan
+    assert zero == -zero
+}
+```
+
+## Ord
+
+A derived `Ord` compares fields in the order you declared them, and the first that differs decides. That's why `Version` puts `major` first. Enums compare by variant, in declaration order, then by the variant's fields.
+
+```blood
+@derive(Eq, Ord, Show)
+pub enum Level { Debug, Info, Warn, Error }
+
+test "order" {
+    assert Level.Debug < Level.Warn
+    assert 3u64.cmp(7) == .Less
+    assert std.num.max(Level.Info, Level.Error) == Level.Error
+
+    let xs: Vec<Level> = [Level.Warn, Level.Debug, Level.Error]
+    xs.sort()
+    assert xs[0] == Level.Debug
+}
+```
+
+A hand-written `Ord` needs `unordered` as well as `cmp`. It returns true for a value with no place in the order, the way a float NaN has none, and `false` for most types. Leaving it out is refused with `type_mismatch`. This `Score` sorts highest first:
+
+```blood
+pub struct Score { name: str, points: u64 }
+
+impl Ord for Score {
+    fn cmp(a: Self, b: Self) -> Ordering { b.points.cmp(a.points) }
+    fn unordered(v: Self) -> bool { false }
+}
+
+test "highest score first" {
+    let scores: Vec<Score> = [Score { name: "ann", points: 7 }, Score { name: "bo", points: 12 }]
+    scores.sort()
+    assert scores[0].name == "bo"
+}
+```
+
+To sort one list another way without changing the type, pass a closure to [`sort_by`](types#ordering).
+
+## Hash
+
+`Map` and `Set` keys need `Hash` and `Eq`. A derived `Hash` mixes every field. If you write `Eq` by hand, write `Hash` to match: two values that are `==` must hash the same, or a `Map` misses keys it holds. `Tag` ignores case, so its hash does too:
+
+```blood
+pub struct Tag { name: str }
+
+impl Eq for Tag {
+    fn eq(a: Self, b: Self) -> bool { a.name.eq_ignore_ascii_case(b.name) }
+}
+
+impl Hash for Tag {
+    fn hash(v: Self) -> u64 { std.hash.fnv1a(v.name.ascii_lower_str()) }
+}
+
+test "a set of tags" {
+    let tags = Set.new<Tag>()
+    tags.insert(Tag { name: "Blood" })
+    assert tags.contains(Tag { name: "BLOOD" })
+    assert !tags.contains(Tag { name: "Rust" })
+}
+```
+
+`std.hash.fnv1a` hashes bytes, and a `str` passes as bytes. For a key that's one integer, `std.hash.mix64(n)` spreads its bits. `Hash` has no random seed. For keys from the network, use [`std.SecureMap`](types#securemap).
+
+## Show
+
+`Show` turns a value into text for people. Interpolation calls it for every `$x`. A derived `Show` prints `Name { field: value }` for a struct and `Level.Warn` for an enum, with strings unquoted. `show` appends to the string it's given, so several values print into one buffer:
+
+```blood
+pub struct Money { cents: i64 }
+
+impl Show for Money {
+    fn show(x: Self, mut s: str) {
+        s.push("$$")
+        s.push_i64(x.cents / 100)
+        s.push(".")
+        s.push_u64_pad_start((x.cents % 100).to_u64(), 2, std.text.Char('0'))
+    }
+}
+
+test "show money" {
+    let price = Money { cents: 1205 }
+    assert "costs $price" == "costs $12.05"
+    assert std.text.show(Money { cents: 300 }) == "$3.00"
+}
+```
+
+Blood has one printing trait: no separate debug format and no `{:>8}` specs. For padding and decimals, use the [`std.text` functions](strings#formatting-numbers). To hide one field under a derived `Show`, such as a password, see [Derive](derive#defaults-and-printing).
+
+## Default
+
+`std.Default.default()` returns a starting value: `0`, `false`, `""`, an empty `Vec` or `Map`, or `.None`. The type comes from where the value goes. A derived `Default` uses each field's own default, or the value the struct gives it with `=`:
+
+```blood
+@derive(Default, Show)
+pub struct Config {
+    retries: u64 = 3
+    name: str = "app"
+    verbose: bool
+}
+
+test "default config" {
+    let c: Config = std.Default.default()
+    assert c.retries == 3 && c.name == "app" && !c.verbose
+    assert "$c" == "Config { retries: 3, name: app, verbose: false }"
+
+    let n: Option<u64> = std.Default.default()
+    assert n == .None
+}
+```
+
+For an enum, mark one variant `@std.Default(default)`, as [Derive](derive#defaults-and-printing) shows.
+
+## Clone and Copy
+
+Every type whose fields can be cloned has `.clone()`, with no derive. It copies deeply, including the heap memory of a `str`, `Vec` or `Map`:
+
+```blood
+pub struct Team { name: str, members: Vec<str> }
+
+test "clone is deep" {
+    let a = Team { name: "core", members: ["ann"] }
+    let b = a.clone()
+    b.members.push("bo")
+    assert a.members.len() == 1
+    assert b.members.len() == 2
+}
+```
+
+`@derive(Clone)` is refused with `derive_attr`. [Linear](linear-types) values, `mut` references and closures have no `clone`.
+
+`@derive(Copy)` makes a small type copy bit for bit, like a number. Passing one to a `move` parameter copies it, and you keep the original. Without `Copy`, the second `shift(a)` is refused with `use_after_move`:
+
+```blood
+@derive(Copy, Eq, Show)
+pub struct Point { x: i64, y: i64 }
+
+pub fn shift(move p: Point) -> Point { Point { x: p.x + 1, y: p.y } }
+
+test "copy" {
+    let a = Point { x: 0, y: 0 }
+    let b = shift(a)
+    let c = shift(a)
+    assert a == Point { x: 0, y: 0 }
+    assert b == c
+}
+```
+
+Every field of a `Copy` type must be `Copy`. A `str` field isn't, and the derive is refused with `invalid_copy`.
+
+## Names of enum variants
+
+`@derive(std.Enum)` on an enum without fields adds `name()`, the variant in `snake_case`, and `from_name`, which reads it back:
+
+```blood
+@derive(Eq, Show, std.Enum)
+pub enum Color { Red, DarkGreen, @std.Name(text: "sky") Blue }
+
+test "variant names" {
+    assert Color.DarkGreen.name() == "dark_green"
+    assert Color.Blue.name() == "sky"
+    assert Color.from_name("red") == .Some(Color.Red)
+    assert Color.from_name("purple") == .None
+}
+```
+
+Use `name()` for config files and command-line flags, where `Show`'s `Color.DarkGreen` is too long. [Derive](derive#names-for-enum-variants) has the other options. [Conversions](conversions) covers turning values into other types.
 
 ## Structural markers
 
-Some traits are markers. A type gets one from what it's made of, and you can't implement it yourself:
+A marker trait has no methods. A type gets one from what it's made of, and you can't implement it yourself:
 
 | Marker | A type has it when |
 |---|---|
-| `Clone` | Its parts can be cloned. `.clone()` is built in. |
-| `Copy` | It's declared `@derive(Copy)` and its parts are `Copy`. |
-| `Discard` | It can be dropped without being consumed. [Linear](linear-types) types, which must be used up exactly once, can't. |
-| `Portable` | It can be sent to another thread. |
-| `Shareable` | Several threads can read it at once. |
-| `Storable` | It owns everything it reaches: no `view`, slice, closure, bare `fn` or unbounded type parameter inside. |
-
-Writing `@derive(Clone)` or `impl std.Clone for ...` is refused.
+| `Clone` | Its fields can be cloned |
+| `Copy` | It's declared `@derive(Copy)` and its fields are `Copy` |
+| `Discard` | It can be dropped without being consumed. [Linear](linear-types) types can't |
+| `Portable` | It can be sent to another thread |
+| `Shareable` | Several threads can read it at once |
+| `Storable` | It owns everything it reaches: no `view`, slice, closure, bare `fn` or unbounded type parameter inside |
 
 ### Forwarding a Storable bound
 
-A `Storable` value can be kept somewhere the frame that built it can't follow, such as a box or a process-wide cell.
-
-Since 0.0.26, some generic functions require it on their type parameters. Among them are:
-
-- `std.iter.filter_map_fold`
-- `sql.each`
-- `grpc.serve_reactor`
-- `http.serve_sharded_until`
-
-A call with a concrete type such as `u64` or `str` works as before. A generic function that passes its own type parameter on has to repeat the bound:
+A `Storable` value can be kept where the frame that built it can't follow, such as a box or a process-wide cell. Some generic functions require it, such as `std.iter.filter_map_fold`, `sql.each`, `grpc.serve_reactor` and `http.serve_sharded_until`. Calling them with `u64` or `str` just works. A generic function that passes its own type parameter on has to repeat the bound:
 
 ```blood
 pub fn fold_big<Acc: std.Storable>(xs: [u64], move init: Acc, step: |move Acc, u64| -> Acc) -> Acc {
@@ -120,7 +329,7 @@ test "forward the bound" {
 }
 ```
 
-Without the bound, the call is a `trait_impl` error: no impl of `std.Storable` for `Acc`.
+Without it, the call is refused with `trait_impl`: no impl of `std.Storable` for `Acc`.
 
 ```blood refused=trait_impl
 pub fn fold_big<Acc>(xs: [u64], move init: Acc, step: |move Acc, u64| -> Acc) -> Acc {
@@ -128,11 +337,11 @@ pub fn fold_big<Acc>(xs: [u64], move init: Acc, step: |move Acc, u64| -> Acc) ->
 }
 ```
 
-A few types fail the bound that you might expect to pass: capture-free `fn(...)` pointers, because a code pointer belongs to the program image that built it and a reload may unload that image, and the handles `CancelToken`, `ScopeFrame`, `Task` and `BorrowedFd`.
+Capture-free `fn(...)` pointers aren't `Storable`, because a reload may unload the code they point to. Neither are `CancelToken`, `ScopeFrame`, `Task` and `BorrowedFd`.
 
 ### Generic code and linear values
 
-On a function, `impl` or trait, a plain `<T>` means `T: Discard`. That lets generic code drop values whenever it likes. To accept linear values too, write `<T: ?Discard>`. The body then has to consume each one:
+On a function, `impl` or trait, a plain `<T>` means `T: Discard`, and generic code can drop values. Write `<T: ?Discard>` to accept linear values too, and the body then has to consume each one:
 
 ```blood
 pub fn pass<T: ?Discard>(move x: T) -> T { x }
@@ -142,4 +351,14 @@ test "pass a plain value through" {
 }
 ```
 
-Struct and enum headers work the other way round. A plain `<T>` there already allows linear arguments (that's why `Option<std.os.Fd>` is allowed). Write `<T: Discard>` if you want the restriction.
+Struct and enum headers work the other way round. A plain `<T>` there already allows linear values, which is why `Option<std.os.Fd>` is allowed. Write `<T: Discard>` for the restriction.
+
+## Other traits
+
+| Trait | What it's for | Where |
+|---|---|---|
+| `std.Iter<T>` | Lets `for` walk your type | [Iterators](iterators) |
+| `std.Json` | JSON encoding and decoding | [JSON](json) |
+| `std.Draw` | Random values for property tests | [Property testing](property-testing) |
+
+[Derive](derive#available-derives) lists every trait you can derive.

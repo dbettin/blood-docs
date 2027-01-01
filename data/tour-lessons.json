@@ -39,8 +39,8 @@
   "docTitle": "Basics",
   "refs": [
    [
-    "Common types",
-    "common-types"
+    "Types",
+    "types"
    ],
    [
     "std.num",
@@ -68,16 +68,16 @@
   "id": "strings",
   "part": "Basics",
   "title": "Strings",
-  "doc": "text-bytes",
-  "docTitle": "Text and bytes",
+  "doc": "strings",
+  "docTitle": "Strings",
   "refs": [
    [
     "std.text",
     "std-text"
    ],
    [
-    "Common types",
-    "common-types"
+    "Types",
+    "types"
    ]
   ],
   "text": [
@@ -105,16 +105,16 @@
   "under": "strings",
   "part": "Basics",
   "title": "Text, bytes and UTF-8",
-  "doc": "text-bytes",
-  "docTitle": "Text and bytes",
+  "doc": "strings",
+  "docTitle": "Strings",
   "refs": [
    [
     "Slicing text",
-    "text-bytes#slicing-text"
+    "strings#slicing-text"
    ],
    [
     "UTF-8",
-    "text-bytes#utf-8"
+    "strings#utf-8"
    ],
    [
     "std.text",
@@ -197,16 +197,16 @@
   "under": "loops",
   "part": "Basics",
   "title": "Map, Set and sorted maps",
-  "doc": "common-types",
-  "docTitle": "Common types",
+  "doc": "types",
+  "docTitle": "Types",
   "refs": [
    [
     "Map and Set",
-    "common-types#map-and-set"
+    "types#map-and-set"
    ],
    [
     "Other collections",
-    "common-types#other-collections"
+    "types#other-collections"
    ],
    [
     "std.map",
@@ -729,7 +729,7 @@
    ],
    [
     "Result",
-    "common-types#result"
+    "types#result"
    ],
    [
     "std.Result.map_err",

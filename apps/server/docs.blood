@@ -160,7 +160,8 @@ pub fn page_slug(docs: Docs, name: str) -> Option<str> {
     for p in docs.pages {
         if p.slug == s { return .Some(s) }
     }
-    .None
+    // A page folded into another, such as `text-bytes`, reads as the one it went into.
+    manual.merged_into(s)
 }
 
 /// The page called `slug`, which must be one `page_slug` returned.

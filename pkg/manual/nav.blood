@@ -68,10 +68,10 @@ pub fn nav() -> Vec<Section> {
                 "basics", "keywords", "operators",
                 "control-flow", "if", "patterns", "while", "loop", "for", "iterators", "comprehensions", "break-continue", "early-return", "defer",
                 "functions", "parameters", "methods", "closures", "function-types", "generic-functions", "function-effects", "function-attributes",
-                "common-types", "types", "strings", "text-bytes", "unicode", "generics-traits", "common-traits", "conversions", "refinement-contracts", "types-linear",
+                "types", "strings", "unicode", "generics-traits", "conversions", "refinement-contracts", "types-linear",
                 "derive", "comptime",
             ]
-            groups: [("basics", "Basics"), ("control-flow", "Control flow"), ("functions", "Functions"), ("common-types", "Types"), ("derive", "Compile time")]
+            groups: [("basics", "Basics"), ("control-flow", "Control flow"), ("functions", "Functions"), ("types", "Types"), ("derive", "Compile time")]
         },
         section("Effects and errors", ["effects-overview", "errors", "effects", "layers", "capabilities"]),
         section("Memory", ["memory-overview", "ownership", "ownership-rules", "references", "linear-types", "memory"]),
@@ -137,7 +137,29 @@ pub fn moved() -> Vec<(str, str, str)> {
         ("channels-sync", "singleflight", "shared-state.html#singleflight"),
         ("channels-sync", "other-primitives", "shared-state.html#semaphore-latch-and-barrier"),
         ("text-bytes", "graphemes-and-display-width", "unicode.html#bytes-scalars-and-graphemes"),
+        ("text-bytes", "unicode", "unicode.html#bytes-scalars-and-graphemes"),
+        ("text-bytes", "working-with-str", "strings.html#searching"),
+        ("common-types", "option-and-result", "types.html#option"),
+        ("common-traits", "conversions", "conversions.html"),
+        ("types", "option-and-result", "types.html#option"),
+        ("types", "arrays-slices-and-vec", "types.html#vec-and-slices"),
+        ("types", "converting-numbers", "conversions.html#numbers"),
     ]
+}
+
+/// Pages folded into another, as (old slug, new slug). The old address redirects to the new page
+/// with the same `#heading`, except for headings `moved` sends elsewhere, and MCP's `read_page`
+/// reads the new page. The Types section was ten pages until they were combined.
+pub fn merged() -> Vec<(str, str)> {
+    [("common-types", "types"), ("text-bytes", "strings"), ("common-traits", "generics-traits")]
+}
+
+/// The page `slug` was folded into, if it was.
+pub fn merged_into(slug: str) -> Option<str> {
+    for (from, to) in merged() {
+        if from == slug { return .Some(to.clone()) }
+    }
+    .None
 }
 
 /// Where a link to the heading `id` of `slug` goes now, if that heading moved to another page.
@@ -283,8 +305,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "agent-skill" => "Skill",
         "blood-guide" => "Guide",
         "basics" => "At a glance",
-        "common-types" => "Common types",
-        "types" => "Structs and enums",
+        "types" => "Types and collections",
         "keywords" => "Keywords",
         "operators" => "Operators",
         "if" => "if and else",
@@ -306,11 +327,9 @@ pub fn nav_label(slug: str, title: str) -> str {
         "function-effects" => "Effects in signatures",
         "function-attributes" => "Attributes",
         "generics-traits" => "Generics and traits",
-        "common-traits" => "Common traits",
         "conversions" => "Conversions",
         "refinement-contracts" => "Refinements",
         "strings" => "Strings",
-        "text-bytes" => "Text and bytes",
         "unicode" => "Unicode",
         "layers" => "Layers",
         "ownership-rules" => "Rules",

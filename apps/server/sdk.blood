@@ -270,7 +270,12 @@ pub layer DocsServer(move docs: Docs): bloody.Handler needs { site.Builder } {
                 let found = page_section(p.markdown, section)
                 if found.is_none() { found = page_section(p.markdown, section.replace(".", "-")) }
                 // A heading that moved to a page of its own: read it there.
-                if found.is_none() && manual.moved_to(slug, section) is .Some(to) {
+                // Or a heading of a page merged into this one that went somewhere else.
+                let moved = manual.moved_to(slug, section)
+                for (from, into) in manual.merged() {
+                    if moved.is_none() && into == slug { moved = manual.moved_to(from, section) }
+                }
+                if found.is_none() && moved is .Some(to) {
                     let parts = to.split("#")
                     let to_slug = parts[0].replace(".html", "")
                     if page(docs, to_slug) is .Some(q) {

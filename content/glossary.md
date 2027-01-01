@@ -237,13 +237,13 @@ The part of a function's first line that lists the services it uses, as in `need
 
 ### Null
 
-Blood doesn't have it. A value that may be missing is an `Option`, and the compiler refuses to use one as a plain value. <span class="more">[No null](common-types#no-null) · [Tony Hoare: Null references, the billion dollar mistake](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/)</span>
+Blood doesn't have it. A value that may be missing is an `Option`, and the compiler refuses to use one as a plain value. <span class="more">[No null](types#no-null) · [Tony Hoare: Null references, the billion dollar mistake](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/)</span>
 
 ## O
 
 ### Option
 
-A value that may be missing: `.Some(3)` or `.None`. Blood uses it where other languages use null. <span class="more">[Option](common-types#option) · [The Swift Programming Language: Optionals](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/thebasics#Optionals)</span>
+A value that may be missing: `.Some(3)` or `.None`. Blood uses it where other languages use null. <span class="more">[Option](types#option) · [The Swift Programming Language: Optionals](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/thebasics#Optionals)</span>
 
 ### Origin
 
@@ -287,7 +287,7 @@ A type with a rule attached, such as `u64 where self <= 100`. The value is check
 
 ### Result
 
-Either a value, `.Ok(3)`, or an error, `.Err(e)`. Most Blood functions declare `fails` instead of returning one. <span class="more">[Result](common-types#result) · [Scott Wlaschin: Railway oriented programming](https://fsharpforfunandprofit.com/rop/)</span>
+Either a value, `.Ok(3)`, or an error, `.Err(e)`. Most Blood functions declare `fails` instead of returning one. <span class="more">[Result](types#result) · [Scott Wlaschin: Railway oriented programming](https://fsharpforfunandprofit.com/rop/)</span>
 
 ## S
 
@@ -313,7 +313,7 @@ Running real code against a simulated disk, network and clock. The test decides 
 
 ### Slice
 
-Part of a list or a string, such as `xs[1..3]`, borrowed without copying it. <span class="more">[Vec and slices](common-types#vec-and-slices) · [The Go Blog: Slices, usage and internals](https://go.dev/blog/slices-intro)</span>
+Part of a list or a string, such as `xs[1..3]`, borrowed without copying it. <span class="more">[Vec and slices](types#vec-and-slices) · [The Go Blog: Slices, usage and internals](https://go.dev/blog/slices-intro)</span>
 
 ### Struct
 

@@ -266,7 +266,7 @@ A character literal is a plain `u32`, so a function that takes a `std.text.Char`
 
 ## Decoding bytes
 
-Bytes from a file, a socket or C become a `str` only after a UTF-8 check. `std.text.from_utf8` fails with `std.Malformed` on bytes that aren't valid UTF-8, including encoded surrogates, overlong forms and a sequence cut off at the end. `std.text.from_utf8_lossy` replaces each bad sequence with U+FFFD instead. [Text](text-bytes#utf-8) has more on both, and on reading files.
+Bytes from a file, a socket or C become a `str` only after a UTF-8 check. `std.text.from_utf8` fails with `std.Malformed` on bytes that aren't valid UTF-8, including encoded surrogates, overlong forms and a sequence cut off at the end. `std.text.from_utf8_lossy` replaces each bad sequence with U+FFFD instead. [Text](strings#utf-8) has more on both, and on reading files.
 
 ```blood
 pub fn check(bytes: Vec<u8>) -> str {

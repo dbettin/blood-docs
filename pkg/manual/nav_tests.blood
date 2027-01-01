@@ -43,13 +43,24 @@ test "a copied page is listed in another section than the page it copies" {
     assert copied_from("types") == "types"
 }
 
-test "every moved heading leaves a page the sidebar lists and goes to one" {
+test "every moved heading leaves a page the sidebar lists or one merged away, and goes to a listed one" {
     let pages: Set<str> = Set.new()
     for sec in nav() { for slug in sec.pages { let _ = pages.insert(slug.clone()) } }
     for (from, _, to) in moved() {
-        std.test.assert_msg(pages.contains(from), from)
+        std.test.assert_msg(pages.contains(from) || merged_into(from) is .Some(_), from)
         std.test.assert_msg(pages.contains(to.split(".html")[0]), to)
     }
     assert moved_to("control-flow", "comprehensions") == .Some("comprehensions.html")
     assert moved_to("control-flow", "nope") == .None
+}
+
+test "a merged page goes to a page the sidebar lists, and no longer has a page of its own" {
+    let pages: Set<str> = Set.new()
+    for sec in nav() { for slug in sec.pages { let _ = pages.insert(slug.clone()) } }
+    for (from, to) in merged() {
+        std.test.assert_msg(!pages.contains(from), from)
+        std.test.assert_msg(pages.contains(to), to)
+    }
+    assert merged_into("text-bytes") == .Some("strings")
+    assert merged_into("strings") == .None
 }

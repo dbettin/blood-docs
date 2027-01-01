@@ -417,7 +417,7 @@ test "each step copies the rest of the list" {
 }
 ```
 
-To pop or move large tails, put the recursive field in a [`Box`](common-types#box) and take the value out with `.take()`. The same walk then allocates nothing:
+To pop or move large tails, put the recursive field in a [`Box`](types#box) and take the value out with `.take()`. The same walk then allocates nothing:
 
 ```blood
 pub enum List { Empty, Node { value: u64, next: Box<List> } }

@@ -343,7 +343,7 @@ test "a tagged string that fails" {
 }
 ```
 
-`$$` is still a literal dollar sign, and there's no raw form: `r"..."` takes no tag. To make a tag of your own, see [Writing your own tag](text-bytes#writing-your-own-tag).
+`$$` is still a literal dollar sign, and there's no raw form: `r"..."` takes no tag. To make a tag of your own, see [Writing your own tag](strings#writing-your-own-tag).
 
 ## Visibility
 
