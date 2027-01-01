@@ -20,6 +20,22 @@ pub struct Ran {
     pub out: str
 }
 
+/// A checked block's result in verified.json.
+@derive(std.Json)
+priv struct Checked {
+    ok: bool
+    kind: str
+    tests: u64
+}
+
+/// A refused block's result in verified.json: whether the compiler refused it with every code.
+@derive(std.Json)
+priv struct Refused {
+    ok: bool
+    kind: str
+    codes: Vec<str>
+}
+
 /// verified.json's results so far, in insertion order, each value as JSON text.
 priv struct Results {
     ids: Vec<str>
@@ -207,13 +223,6 @@ priv fn say(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out("$text\n")?
 }
 
-/// A JSON string literal.
-priv fn quoted(s: str) -> str {
-    let out = std.bytes.Bytes.new()
-    std.json.push_str(mut out, s)
-    std.text.from_utf8_lossy(out.view_of())
-}
-
 /// The site root: the nearest of `.`, `..`, `../..` holding verify-package.blood.
 priv fn find_root() -> str needs { std.sys.Fs } {
     for dir in [".", "..", "../..", "../../.."] {
@@ -329,7 +338,7 @@ priv fn verify_checked(blocks: [Block], work: str, root: str, blood: str, mut re
         for l in test_failures(lines, namespace_for(b.slug, s.id), file) { problems.push(l.clone()) }
         let ok = problems.is_empty()
         let tests = test_count(bloodroot.text.compiled(s.code))
-        put(mut results, s.id, "{\"ok\":$ok,\"kind\":\"check\",\"tests\":$tests}")
+        put(mut results, s.id, std.json.encode(Checked { ok, kind: "check", tests }))
         if !ok {
             failures += 1
             let shown: Vec<str> = []
@@ -361,9 +370,7 @@ priv fn verify_refused(blocks: [Block], work: str, blood: str, mut results: Resu
             if !r.out.contains(code) { all = false }
         }
         let ok = !r.ok && all
-        let codes: Vec<str> = []
-        for code in want { codes.push(quoted(code)) }
-        put(mut results, s.id, "{\"ok\":$ok,\"kind\":\"refused\",\"codes\":[${std.text.join(codes, ",")}]}")
+        put(mut results, s.id, std.json.encode(Refused { ok, kind: "refused", codes: want.clone() }))
         if !ok {
             failures += 1
             say("✗ refused ${b.slug} ${s.id}: wanted ${std.text.join(want, ",")}\n${head(r.out, 1200)}")?
@@ -374,10 +381,16 @@ priv fn verify_refused(blocks: [Block], work: str, blood: str, mut results: Resu
 
 /// verified.json's text: JSON.stringify({ version, at, results }, null, 2) plus a line feed.
 pub fn verified_json(version: str, at: str, ids: [str], values: [str]) -> str fails { std.json.Bad } {
-    let entries: Vec<str> = []
-    for i in 0..ids.len() { entries.push("\"${ids[i]}\":${values[i]}") }
-    let compact = "{\"version\":${quoted(version)},\"at\":${quoted(at)},\"results\":{${std.text.join(entries, ",")}}}"
-    "${std.json.format_pretty(compact)?}\n"
+    let w = std.json.Writer.new()
+    w.begin_object()
+    w.field_str("version", version)
+    w.field_str("at", at)
+    w.key("results")
+    w.begin_object()
+    for i in 0..ids.len() { w.field_raw(ids[i], values[i])? }
+    w.end_object()
+    w.end_object()
+    "${std.json.format_pretty(w.finish())?}\n"
 }
 
 priv fn verify(only: str) -> u8 needs { std.sys.Host } fails { std.sys.IoError, std.Malformed, std.json.Bad } {

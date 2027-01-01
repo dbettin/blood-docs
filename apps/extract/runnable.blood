@@ -128,20 +128,16 @@ pub fn try_build(play_dir: str, code: str) -> Option<str> needs { std.sys.Fs, st
 }
 
 /// data/runnable.json's text for the ids that build, in order: JSON.stringify(ids, null, 2).
-pub fn runnable_json(ids: [str]) -> str {
-    if ids.is_empty() { return "{}\n" }
-    let rows: Vec<str> = []
-    for id in ids {
-        let row = "  "
-        row.push(std.json.encode(id))
-        row.push(": true")
-        rows.push(row)
-    }
-    "{\n${std.text.join(rows, ",\n")}\n}\n"
+pub fn runnable_json(ids: [str]) -> str fails { std.json.Bad } {
+    let w = std.json.Writer.new()
+    w.begin_object()
+    for id in ids { w.field_bool(id, true) }
+    w.end_object()
+    "${std.json.format_pretty(w.finish())?}\n"
 }
 
 /// Writes data/runnable.json under `root`, building in `play_dir`; returns the summary line.
-pub fn gen_runnable(root: str, play_dir: str) -> str needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process } fails { std.sys.IoError, std.Malformed } {
+pub fn gen_runnable(root: str, play_dir: str) -> str needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let content = std.path.join(root, "content")
     let names: Vec<str> = []
     for e in std.sys.Fs.list(content)? { if e.name.ends_with(".md") { names.push(e.name.clone()) } }
@@ -172,6 +168,6 @@ pub fn gen_runnable(root: str, play_dir: str) -> str needs { std.sys.Fs, std.sys
             if seen.insert(s.id.clone()) { ids.push(s.id.clone()) }
         }
     }
-    bloodroot.gen.write(std.path.join(std.path.join(root, "data"), "runnable.json"), runnable_json(ids))?
+    bloodroot.gen.write(std.path.join(std.path.join(root, "data"), "runnable.json"), runnable_json(ids)?)?
     "${ids.len()} runnable blocks"
 }
