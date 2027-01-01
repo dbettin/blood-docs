@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)",
-  "at": "2027-01-01T10:38:02.454Z",
+  "at": "2027-01-01T16:30:52.068Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -277,6 +277,56 @@
       "kind": "check",
       "tests": 1
     },
+    "common-traits-a932abb50e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-744ea975d6": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
+    "common-traits-0731da294c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-f15e918759": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-4fda2ff3d2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-be516119c2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-943b37e3fd": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-5745b1475e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-5a94d5cf0c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "common-traits-9ed22c6be1": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "common-types-452cade9d6": {
       "ok": true,
       "kind": "check",
@@ -403,6 +453,41 @@
       "tests": 1
     },
     "conventions-e06f615f73": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-346e92247a": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-ae46bdc2a6": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-56162bf17c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-c219e896d2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-075bcbb580": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-e946bd79ed": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "conversions-ecb3b9f9c2": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1732,6 +1817,71 @@
       "kind": "check",
       "tests": 1
     },
+    "strings-e9fa38088d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-61db203b15": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-3bf889dbcc": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-84b35c4b88": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-b616d5c38c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-dfd4cb3498": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-554cad4266": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-619d27a5c4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-934ae1c200": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-9aeee4fa85": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-843782a999": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-9044262445": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "strings-493c40794f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "structured-concurrency-60b0fb21f4": {
       "ok": true,
       "kind": "check",
@@ -1778,6 +1928,16 @@
       "tests": 1
     },
     "style-770576e16e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "terminal-ui-6a2e8b5eb9": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "terminal-ui-e9c26e67b5": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2576,166 +2736,6 @@
       "codes": [
         "typed_hole"
       ]
-    },
-    "common-traits-a932abb50e": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "common-traits-744ea975d6": {
-      "ok": true,
-      "kind": "check",
-      "tests": 2
-    },
-    "common-traits-0731da294c": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "common-traits-f15e918759": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "common-traits-4fda2ff3d2": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "common-traits-be516119c2": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "common-traits-943b37e3fd": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "common-traits-5745b1475e": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "common-traits-5a94d5cf0c": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "common-traits-9ed22c6be1": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-e9fa38088d": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-61db203b15": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-3bf889dbcc": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-84b35c4b88": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-b616d5c38c": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-dfd4cb3498": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-554cad4266": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-619d27a5c4": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-934ae1c200": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-9aeee4fa85": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-843782a999": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-9044262445": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "conversions-346e92247a": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "conversions-ae46bdc2a6": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "conversions-56162bf17c": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "conversions-c219e896d2": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "conversions-075bcbb580": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "conversions-e946bd79ed": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "conversions-ecb3b9f9c2": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-493c40794f": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "terminal-ui-6a2e8b5eb9": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "terminal-ui-e9c26e67b5": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
     }
   }
 }
