@@ -369,7 +369,7 @@ One of the choices of an enum, written with a leading dot, such as `.None` or `.
 
 ### View
 
-A borrow kept in a variable, as in `let w = v[0]`. It's read-only unless it's a slice from `slice_mut`. Nothing else can change what it points at until you've finished with it. <span class="more">[Views](ownership#views) · [The Swift Programming Language: Conflicting access to memory](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/memorysafety#Understanding-Conflicting-Access-to-Memory)</span>
+A borrow kept in a variable, as in `let w = v[0]`. It's read-only unless it's a slice from `slice_mut`. Nothing else can change what it points at until you've finished with it. <span class="more">[Views](views) · [The Swift Programming Language: Conflicting access to memory](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/memorysafety#Understanding-Conflicting-Access-to-Memory)</span>
 
 ## W
 

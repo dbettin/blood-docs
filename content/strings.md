@@ -227,7 +227,7 @@ You'll write `view str` in three places:
 
 A parameter doesn't need it. A plain `s: str` parameter already borrows the caller's string, and the function can read it but not keep it. Storing `s` in a field is refused with `moved_read_param`. Write `move s: str` to take the string over, or store `s.clone()`.
 
-When a function returns a view of one of two arguments, `from { a }` says which one. The caller's other argument stays free. [Ownership](ownership#where-views-come-from) explains `from`, and [References](references) covers views in struct fields.
+[Views](views) covers views of every type: where to write `view`, returning one, and `from`.
 
 ### Owned copies
 
@@ -289,10 +289,10 @@ You never write a lifetime. Rust needs `'a` on `fn first_word<'a>(s: &'a str) ->
 | `std.text.Char` | One Unicode scalar |
 | `[u8]` | Borrowed bytes |
 | `Vec<u8>` | Owned bytes |
-| `std.bytes.Bytes` | A growable byte buffer for building output fast |
+| `std.bytes.Bytes` | A growable buffer for building output fast |
 | `b"..."` | A fixed byte array, `[u8; N]` |
 
-A `str`, a `Vec<u8>`, a byte array and a `Bytes` all pass to a `[u8]` parameter. A value whose type is `view Vec<u8>` or `view Bytes` doesn't, and is refused with `type_mismatch`. Call `.view_of()` on it:
+Give a function that only reads bytes a `[u8]` parameter. A `str`, a `Vec<u8>`, a byte array and a `Bytes` all pass to it. A `view Vec<u8>` or `view Bytes` needs `.view_of()` first, or it's refused with `type_mismatch`:
 
 ```blood
 pub fn count<T>(xs: [T]) -> u64 { xs.len() }
@@ -311,54 +311,29 @@ test "view_of" {
 
 ## Building text fast
 
-`std.bytes.Bytes` grows like a `Vec<u8>`. You append text, numbers and raw bytes without making strings in between:
+A `Bytes` takes text, numbers and raw bytes without making strings in between. `push_u64` writes decimal text, and `push_u32_le` and its relatives write binary. You can't index a `Bytes` or loop over it. Read a byte with `b.byte(i)`, or borrow a `[u8]` with `b.view_range(from, to)`:
 
 ```blood
+pub fn count(xs: [u8]) -> u64 { xs.len() }
+
 test "bytes buffer" {
     let b = std.bytes.Bytes.new()
     b.push_str("total: ")
     b.push_u64(1200)
     b.push_byte('\n')
-    assert b.len() == 12
     assert b.to_str()? == "total: 1200\n"
-}
-```
-
-`push_u64` writes decimal text. `push_u32_le` and its relatives write raw binary. `b.to_str()` checks the bytes are UTF-8 and fails with `std.Malformed` if not. `Bytes.into_str(move b)` does the same without copying.
-
-You can't write `b[i]` or loop over a `Bytes` with `for`. Read one byte with `b.byte(i)`, or borrow a `[u8]` with `b.view_range(from, to)` or `b.view_of()`. `b.into_vec()` and `Bytes.from_vec(move v)` convert without copying:
-
-```blood
-pub fn count(xs: [u8]) -> u64 { xs.len() }
-
-test "read a Bytes back" {
-    let b = std.bytes.Bytes.new()
-    b.push_str("hello")
-    assert b.byte(1) == 'e'
-    assert count(b.view_range(1, 3)) == 2
+    assert b.byte(1) == 'o'
+    assert count(b.view_range(0, 5)) == 5
     let v: Vec<u8> = b.into_vec()
-    assert v.len() == 5
+    assert v.len() == 12
 }
 ```
 
-`b.with_vec(f)` lends the buffer to `f` as a `Vec<u8>`, for an API that wants one, and puts what `f` left back into `b`, even if `f` fails:
-
-```blood
-test "lend a Bytes as a Vec" {
-    let b = std.bytes.Bytes.new()
-    b.push_str("ab")
-    let n = b.with_vec { v =>
-        v.push('c')
-        v.len()
-    }
-    assert n == 3
-    assert b.to_str()? == "abc"
-}
-```
-
-Give a function that only reads bytes a `[u8]` parameter. Build output into a `Bytes`, and return or store a `Vec<u8>`. The readers in `std.sys` and the writers in `std.json` append to a `Bytes`.
+`to_str()` fails with `std.Malformed` if the bytes aren't UTF-8. `Bytes.into_str(move b)`, `b.into_vec()` and `Bytes.from_vec(move v)` convert without copying. `b.with_vec(f)` lends the buffer to `f` as a `Vec<u8>` and takes back what's left, even if `f` fails.
 
 ## UTF-8
+
+`std.text.from_utf8` fails on bad bytes. `from_utf8_lossy` puts U+FFFD in their place instead, and `Vec.into_str_lossy(move v)` does the same while reusing the buffer:
 
 ```blood
 test "utf-8" {
@@ -366,40 +341,24 @@ test "utf-8" {
     assert std.text.from_utf8_lossy(raw) == "hi\u{FFFD}"
     let ok = try { std.text.from_utf8(raw)? } catch { std.Malformed { .. } => "bad" }
     assert ok == "bad"
+    assert Vec.into_str_lossy(move raw) == "hi\u{FFFD}"
 }
 ```
 
-`from_utf8_lossy` copies and puts U+FFFD in place of bad bytes. When you own the `Vec<u8>` and are done with it, `Vec.into_str_lossy(move v)` reuses its buffer when the bytes are valid:
-
-```blood
-test "into_str_lossy" {
-    let good: Vec<u8> = [111, 107]
-    assert Vec.into_str_lossy(move good) == "ok"
-    let bad: Vec<u8> = [111, 0xC0, 107]
-    assert Vec.into_str_lossy(move bad) == "o\u{FFFD}k"
-}
-```
-
-`std.bytes.validate_utf8` checks bytes with SIMD and doesn't allocate. `std.sys.Fs.read_text` fails on a file that isn't UTF-8. Read those with `std.sys.Fs.read`.
+`std.bytes.validate_utf8` only checks, with SIMD and no allocation. `std.sys.Fs.read_text` fails on a file that isn't UTF-8, so read those with `std.sys.Fs.read`.
 
 ## Reading binary data
 
-`std.bytes.Reader` reads numbers from a byte slice without allocating:
+`std.bytes.Reader` reads numbers from a byte slice without allocating. To write, push onto a `Vec<u8>`. Each method names its byte order:
 
 ```blood
-test "reader" {
+test "read and write binary" {
     let data: [u8; 6] = [1, 0, 0x34, 0x12, 9, 9]
     let r = std.bytes.Reader.new(data)
     assert (r.u16_le() ?? 0) == 1
     assert (r.u16_le() ?? 0) == 0x1234
     assert r.remaining() == 2
-}
-```
 
-To write binary, push onto a `Vec<u8>`. Each method names its byte order:
-
-```blood
-test "write a header" {
     let out = Vec.new<u8>()
     out.push(1)
     out.push_u16_be(0x1234)
@@ -413,9 +372,7 @@ test "write a header" {
 
 ### Varints and LEB128
 
-A varint stores a number in as few bytes as it needs, 7 bits to a byte. `bind.Pack` writes unsigned integers this way and ZigZag-encodes signed ones, so `-1` is the byte `0x01`. It accepts only the shortest form: `80 00` is a 0 in two bytes, and `Pack.unpack` fails on it with `std.Malformed`.
-
-DWARF, Protobuf and Mach-O do write the longer forms. `bind.read_uleb128` reads one unsigned varint at an offset without allocating:
+A varint uses 7 bits per byte and only as many bytes as the number needs. `bind.Pack` writes unsigned integers this way, ZigZag-encodes signed ones, and refuses anything longer than the shortest form with `std.Malformed`. To read formats that allow longer forms, such as DWARF, Protobuf and Mach-O, use `bind.read_uleb128`:
 
 ```blood
 test "varints" {
@@ -436,7 +393,7 @@ test "varints" {
 }
 ```
 
-`read_uleb128` returns `.Overflow` when the value doesn't fit in a `u64`. For signed LEB128, the [`binfmt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/binfmt) package has `read_sleb128` and `push_sleb128`.
+It returns `.Overflow` when the value doesn't fit in a `u64`. The [`binfmt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/binfmt) package reads and writes signed LEB128.
 
 ## Scanning bytes
 

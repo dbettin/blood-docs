@@ -10,7 +10,7 @@ If you know Rust's borrow checker, you already know Blood's rules:
 
 What's different is how you write it. Blood has no `&T` or `&mut T` type. A parameter borrows unless it's marked `mut` or `move`.
 
-A local that points into another value is called a [view](ownership#views). The compiler works out what each view points into, which is the job a lifetime does in Rust. You never write a lifetime.
+A local that points into another value is called a [view](views). The compiler works out what each view points into, which is the job a lifetime does in Rust. You never write a lifetime.
 
 | Rust | Blood |
 |---|---|

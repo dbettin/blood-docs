@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)",
-  "at": "2027-01-01T17:43:32.960Z",
+  "at": "2027-01-01T20:28:13.217Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -1827,37 +1827,17 @@
       "kind": "check",
       "tests": 1
     },
-    "strings-10823633f4": {
+    "strings-3fb6e56942": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "strings-9dadfd1f77": {
+    "strings-78fbce7f3d": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "strings-fb9d06ab56": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-d1caa7031d": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-203f729f5e": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-39f48f25e0": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "strings-0da28d8693": {
+    "strings-dd2081d3fe": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2203,6 +2183,21 @@
       "tests": 1
     },
     "unicode-d9db3df6de": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "views-0263078587": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "views-675714a321": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "views-e42216e87f": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2706,6 +2701,13 @@
       "kind": "refused",
       "codes": [
         "type_mismatch"
+      ]
+    },
+    "views-75a03de4d1": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "live_view"
       ]
     },
     "while-15abcbf26e": {

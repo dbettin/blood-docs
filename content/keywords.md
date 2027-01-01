@@ -87,7 +87,7 @@ The tables list all 68 words of the 0.0.30 lexer, in [`kinds.blood`](https://git
 | [`false`](basics#numbers) | Reserved | The `bool` value |
 | [`mut`](parameters#parameter-modes) | Reserved | A borrow the function can change: `mut x: T`, and `f(mut x)` at the call |
 | [`move`](parameters#parameter-modes) | Reserved | Passes ownership: `move x: T`, and `f(move x)` at the call |
-| [`view`](ownership#views) | Reserved | A borrowed reference type, `view T`. The one reserved word that can still be a name |
+| [`view`](views) | Reserved | A borrowed reference type, `view T`. The one reserved word that can still be a name |
 | [`from`](parameters#returning-a-view) | Contextual | `-> view T from { a }` limits which parameters a result may borrow from |
 | [`self`](refinement-contracts#refinement-types) | Reserved | The value a refinement rule checks, as in `where self <= 100` |
 | [`Self`](generics-traits#traits) | Reserved | The type a trait or `impl` is for |

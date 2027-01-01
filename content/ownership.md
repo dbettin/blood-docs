@@ -57,7 +57,7 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 ## Views
 
-When you write `let w = v[0]`, `w` is a view of `v[0]`: a read-only borrow that you keep in a variable. Nothing is copied. Slices such as `s[1..4]` are views too.
+When you write `let w = v[0]`, `w` is a view of `v[0]`: a read-only borrow that you keep in a variable. Nothing is copied. Slices such as `s[1..4]` are views too. [Views](views) covers every way to get one and keep one.
 
 You can't change something while you still need a view of it. Once you've used the view for the last time you can, even if the block hasn't ended:
 
