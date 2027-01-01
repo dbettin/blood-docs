@@ -469,7 +469,8 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
         }
     }
     // A host with its own folder still gets the docs' files it doesn't have, such as /mcp.html.
-    let options = http.FileOptions { cache_control: .Some(manual.cache_control(path)), redirect_trailing_slash: false }
+    // The live dist is a symlink to the current build, so symlinks inside the root are followed.
+    let options = http.FileOptions { cache_control: .Some(manual.cache_control(path)), redirect_trailing_slash: false, symlinks: .WithinRoot }
     let folder = for_host(host, dist, folders)
     let res = http.serve_file(std.path.OsPath.from_str(folder), path, req, options)
     if res.status == 404 && folder != dist { res = http.serve_file(std.path.OsPath.from_str(dist), path, req, options) }
