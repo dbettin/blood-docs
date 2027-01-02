@@ -225,10 +225,10 @@ Both servers are written in Blood with [Bloody MCP](https://github.com/dbettin/b
 Add the SDK and its stdio transport to a project:
 
 ```sh
-blood pkg add github:dbettin/bloody-mcp@v0.3.1 --path=pkg/bloody --name=bloody \
+blood pkg add github:dbettin/bloody-mcp@v0.3.2 --path=pkg/bloody --name=bloody \
   --caps=.Clock --caps=.Random --caps=.Scheduler
 blood pkg add jsonrpc
-blood pkg add github:dbettin/bloody-mcp@v0.3.1 --path=pkg/bloody/stdio --name=bloody.stdio \
+blood pkg add github:dbettin/bloody-mcp@v0.3.2 --path=pkg/bloody/stdio --name=bloody.stdio \
   --caps=.Clock --caps=.Process --caps=.Random --caps=.Scheduler --caps=.Stdio
 ```
 
@@ -268,9 +268,9 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
 }
 ```
 
-To check or change every request, wrap the server in another layer. [Wrapping a server](https://github.com/dbettin/bloody-mcp/blob/v0.3.1/docs/servers.md#wrapping-a-server) shows an access check and a layer that hides an API key.
+To check or change every request, wrap the server in another layer. [Wrapping a server](https://github.com/dbettin/bloody-mcp/blob/v0.3.2/docs/servers.md#wrapping-a-server) shows an access check and a layer that hides an API key.
 
-The other packages add what a bigger server needs. Their install commands are in the SDK's [installation guide](https://github.com/dbettin/bloody-mcp/blob/v0.3.1/docs/installation.md).
+The other packages add what a bigger server needs. Their install commands are in the SDK's [installation guide](https://github.com/dbettin/bloody-mcp/blob/v0.3.2/docs/installation.md).
 
 | Package | What it has |
 |---|---|
