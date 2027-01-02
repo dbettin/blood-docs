@@ -10,7 +10,7 @@ The services in `std.sys` are:
 - `Net` for sockets
 - `Stdio` for the terminal
 
-A service is a set of calls. Any function that uses one has to list it in `needs`. The caller then picks an implementation, called a layer, with [`provide`](effects).
+A service is a set of calls. Any function that uses one has to list it in `needs`. The caller then picks an implementation, called a layer, with [`provide`](provide).
 
 `main` provides the real layers. The file examples here provide an in-memory layer instead, so they never touch your disk.
 

@@ -50,7 +50,7 @@ Keep programs and libraries in separate members. A member that another member li
 
 Since 0.0.26 a library's `main` is no longer a program root, even if its `entry` names it. That `main` gets no system services from `needs`, so `blood run` and `blood build` refuse it with `service_wiring`.
 
-[Which `main` gets the system services](effects#which-main-gets-the-system-services) has the full rule. [Project conventions](conventions) shows how Blood's own repository arranges its members.
+[Which `main` gets the system services](provide#which-main-gets-the-system-services) has the full rule. [Project conventions](conventions) shows how Blood's own repository arranges its members.
 
 ## blood pkg
 

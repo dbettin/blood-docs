@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)",
-  "at": "2027-01-02T00:54:00.436Z",
+  "at": "2027-01-02T02:41:45.617Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -73,6 +73,11 @@
       "tests": 1
     },
     "basics-355fa01855": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "basics-e492f12654": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -522,27 +527,32 @@
       "kind": "check",
       "tests": 1
     },
-    "effects-overview-8b855de64e": {
+    "effects-callbacks-38136d2352": {
       "ok": true,
       "kind": "check",
-      "tests": 2
+      "tests": 1
+    },
+    "effects-overview-19c4107acd": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
     },
     "effects-e2c05c3efd": {
       "ok": true,
       "kind": "check",
       "tests": 2
     },
-    "effects-25f0e086c4": {
-      "ok": true,
-      "kind": "check",
-      "tests": 2
-    },
-    "effects-1f6e1c5a82": {
+    "effects-a98df543b0": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "effects-9bde31dcec": {
+    "effects-9b0af1c365": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "effects-6c6b1f6bf2": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -602,6 +612,26 @@
       "kind": "check",
       "tests": 1
     },
+    "fake-layers-25f0e086c4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
+    "fake-layers-1f6e1c5a82": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "fake-layers-681c612331": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "fake-layers-3a21c20d08": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "ffi-overview-45eade8c4c": {
       "ok": true,
       "kind": "check",
@@ -628,6 +658,11 @@
       "tests": 1
     },
     "files-processes-313fce1d41": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "files-processes-aa909d75ab": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1047,7 +1082,7 @@
       "kind": "check",
       "tests": 1
     },
-    "layers-7f27c02c2a": {
+    "layers-ef0c94d25b": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1068,26 +1103,6 @@
       "tests": 1
     },
     "layers-fd03f6fcc1": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "layers-5837a052b7": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "layers-988cf0cb7e": {
-      "ok": true,
-      "kind": "check",
-      "tests": 0
-    },
-    "layers-37d7c3e28a": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "layers-67fba47165": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1512,6 +1527,26 @@
       "kind": "check",
       "tests": 1
     },
+    "provide-a511417f0c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "provide-3bc667ea9c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "provide-c500a17e29": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "provide-5837a052b7": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "references-9841c48eb3": {
       "ok": true,
       "kind": "check",
@@ -1558,6 +1593,11 @@
       "tests": 1
     },
     "refinement-contracts-d2a33fb59f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "refinement-contracts-38b02ec6fc": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1887,6 +1927,11 @@
       "kind": "check",
       "tests": 1
     },
+    "system-services-6b110de29d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
     "terminal-ui-6a2e8b5eb9": {
       "ok": true,
       "kind": "check",
@@ -2003,6 +2048,16 @@
       "tests": 1
     },
     "text-formats-eec5d6b68f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "traps-64cd79b9be": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "traps-a00941c9dd": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2217,6 +2272,26 @@
       "kind": "check",
       "tests": 1
     },
+    "wrapping-layers-988cf0cb7e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 0
+    },
+    "wrapping-layers-8751f188d4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "wrapping-layers-37d7c3e28a": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "wrapping-layers-67fba47165": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "basics-a620843283": {
       "ok": true,
       "kind": "refused",
@@ -2315,21 +2390,14 @@
         "typed_hole"
       ]
     },
-    "effects-2668f1e3d9": {
+    "effects-callbacks-00623a18c4": {
       "ok": true,
       "kind": "refused",
       "codes": [
-        "service_wiring"
+        "layer_service_mismatch"
       ]
     },
-    "effects-d01f005279": {
-      "ok": true,
-      "kind": "refused",
-      "codes": [
-        "service_wiring"
-      ]
-    },
-    "effects-63d9e22381": {
+    "effects-reference-63d9e22381": {
       "ok": true,
       "kind": "refused",
       "codes": [
@@ -2348,6 +2416,13 @@
       "kind": "refused",
       "codes": [
         "invalid_error_type"
+      ]
+    },
+    "fake-layers-2668f1e3d9": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "service_wiring"
       ]
     },
     "ffi-overview-f8ba9c0fc0": {
@@ -2418,20 +2493,6 @@
       "kind": "refused",
       "codes": [
         "type_mismatch"
-      ]
-    },
-    "layers-00623a18c4": {
-      "ok": true,
-      "kind": "refused",
-      "codes": [
-        "layer_service_mismatch"
-      ]
-    },
-    "layers-f9f6d83db8": {
-      "ok": true,
-      "kind": "refused",
-      "codes": [
-        "provider_cycle"
       ]
     },
     "linear-types-882e905c35": {
@@ -2603,6 +2664,20 @@
         "moved_read_param"
       ]
     },
+    "provide-f9f6d83db8": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "provider_cycle"
+      ]
+    },
+    "provide-d01f005279": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "service_wiring"
+      ]
+    },
     "references-fc00200bbc": {
       "ok": true,
       "kind": "refused",
@@ -2680,6 +2755,13 @@
         "contract_violation_static"
       ]
     },
+    "refinement-contracts-91b504c7fe": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "non_exhaustive_match"
+      ]
+    },
     "structured-concurrency-dd40280fa7": {
       "ok": true,
       "kind": "refused",
@@ -2729,27 +2811,20 @@
         "typed_hole"
       ]
     },
-    "basics-e492f12654": {
+    "provide-1bad156707": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "files-processes-aa909d75ab": {
+    "system-services-0285961893": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "refinement-contracts-38b02ec6fc": {
+    "effects-overview-f856a49157": {
       "ok": true,
       "kind": "check",
       "tests": 1
-    },
-    "refinement-contracts-91b504c7fe": {
-      "ok": true,
-      "kind": "refused",
-      "codes": [
-        "non_exhaustive_match"
-      ]
     }
   }
 }

@@ -5,7 +5,7 @@ description: A function lists the errors it can raise. Each caller has to handle
 
 Blood has two kinds of error. A **failure** is something your program should expect and handle, like a missing file.
 
-A **trap** stops the program. An index out of range is a bug, and it traps.
+A **trap** stops the program. An index out of range is a bug, and it traps. [Traps](traps) has the list and tells you which kind to use.
 
 A failure is an ordinary value, a struct or an enum, that a function raises with `fail`. Its signature lists the types it can raise in `fails`, and the compiler checks that every caller deals with them:
 
@@ -327,24 +327,6 @@ test "write a line" {
 If the cleanup itself can fail, write `defer close(move fd)?`. On a normal exit that passes the close failure up. If the block is already failing, the first failure wins.
 
 Code inside a `defer` can't jump out with `?` or `return` (`jump_out_of_defer`).
-
-## Traps
-
-When a trap fires, `blood test` prints `blood trap: <code>` and a built program exits with status 101.
-
-| Trap | Cause |
-|---|---|
-| `integer_overflow` | `+ - *` went past the type's range |
-| `division_by_zero` | `/` or `%` by zero |
-| `shift_out_of_bounds` | Shifting by the type's width or more |
-| `bounds_check` | `v[i]` with `i` out of range |
-| `utf8_boundary` | Slicing text inside a character |
-| `requires_violation`, `ensures_violation` | A contract failed |
-| `assertion_failed` | An `assert` was false outside a test |
-| `step_budget_exceeded`, `heap_budget_exceeded`, `buffer_copy_budget_exceeded` | A `@budget` was broken |
-| `use_after_free`, `double_free` | A run-time [ownership](ownership) check failed |
-
-Traps skip `defer`. Anything that can happen when the program is used correctly should be a failure instead.
 
 ## When the checker refuses
 

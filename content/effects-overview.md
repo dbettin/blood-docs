@@ -1,61 +1,71 @@
 ---
 title: Effects and errors overview
-description: The first line of a Blood function says what it can touch and how it can fail.
+description: A Blood function's signature says what it can touch and how it can fail, and the compiler holds the body to it.
 ---
 
-The compiler checks that line against the body and every function it calls. If you add a file read to a function without declaring it, the build fails.
+The compiler checks a function's signature against its body and against every function it calls. If you add a file read to a function without declaring it, the build fails.
 
 <figure class="ov ov-sig" aria-label="The signature of load, with its three parts labelled">
 <code><b>pub fn</b> load(path: str) <span class="p1">-&gt; str</span> <span class="p2">needs { std.sys.Fs }</span> <span class="p3">fails { std.sys.IoError, std.Malformed }</span></code>
 <ul><li class="p1"><b>Returns</b> text</li><li class="p2"><b>Needs</b> a file system, which the caller provides</li><li class="p3"><b>Fails</b> with one of these errors, which the caller must handle or pass on</li></ul>
 </figure>
 
-## Services and layers
+## A first program
 
-A service is a set of operations, such as `std.sys.Fs` for files, that a function lists in `needs`. Whoever calls the function picks the implementation, which Blood calls a layer.
-
-Normally `main` provides the real disk. These tests provide `std.sys.MemFs`, which keeps files in memory:
+The pages in this section build up one small app, a notes keeper. Its first function puts the time in front of a note. Reading the clock is an effect, so `stamp` lists `std.sys.Clock` in `needs`:
 
 ```blood
-pub fn load(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
-    std.sys.Fs.read_text(path)?.trim()
+pub fn stamp(text: str) -> str needs { std.sys.Clock } {
+    "${std.sys.Clock.now()} $text"
 }
 
-test "load trims the file" {
-    provide { std.sys.MemFs } {
-        std.sys.write_text("name.txt", "ada\n")?
-        assert load("name.txt")? == "ada"
-    }
-}
-
-test "a missing file is a failure, not a crash" {
-    provide { std.sys.MemFs } {
-        assert (load("nope.txt") ?? "nobody") == "nobody"
+test "a test picks the clock" {
+    provide { std.sys.Clock.Fixed } {
+        assert stamp("buy milk") == "0 buy milk"
     }
 }
 ```
 
-You can declare a service of your own (for a database, say) and swap it out in tests the same way. A layer can also sit on top of another layer of the same service and change part of what it does, such as tagging every line a library prints. [Wrapping layers](layers#wrapping-layers) shows how.
+The test puts a clock that always reads 0 behind `stamp` with `provide`. Run it in the Lab, then delete `provide { std.sys.Clock.Fixed }` and its braces. The build fails with `service_wiring`, because nothing gives the test a clock.
 
-## Failures and traps
+In a program, `main` lists the clock in its own `needs` and gets the real one, so it prints a different number each run. `stamp` is the same code in both:
 
-A missing file is a **failure**. It's listed in `fails`. The caller can pass it up with `?`, supply a fallback with `??`, or handle it with `try` and `catch`.
+```blood show
+pub fn main() needs { std.sys.Clock, std.sys.Stdio } {
+    std.sys.Stdio.eprintln(stamp("buy milk"))
+}
+```
 
-An index out of range is different: it's a bug in your program, and Blood calls it a **trap**. The program stops and prints where it happened.
+## Words this section uses
 
-## Package permissions
-
-Packages reach files and the network through services too. A package you download can't use them until your manifest grants it that permission, called a capability.
+| Word | What you write | What the compiler does |
+|---|---|---|
+| Effect | A call that reaches outside the program, such as `std.sys.Clock.now()` | Requires the service in the function's `needs` |
+| Service | `service Notes { fn add(text: str) -> u64; }`, a set of operations without bodies | Lets any function that lists it call its operations |
+| Layer | `layer Notes.Memory: Notes { ... }`, one implementation of a service | Turns each call to the service into a direct call to the layer |
+| `provide` | `provide { Notes.Memory } { ... }` | Picks the layer that the code inside the block gets |
+| Failure | `fail NotFound { id }`, an error listed in `fails` | Makes every caller handle it or list it too |
+| Trap | Nothing: an index out of range or an overflow | Stops the program and prints where it happened |
+| Capability | `caps: [.Fs]` on a dependency in `package.blood` | Stops a package from using services you didn't grant it |
 
 ## Pages in this section
+
+Read them in order the first time. Each one starts with a program you can run in the Lab.
 
 <div class="ov-cards">
 
 | Page | Read it to |
 |---|---|
+| [Services](effects) | List what a function needs, and declare a service of your own |
+| [Providing layers](provide) | Pick layers for a block, group them, and see which `main` gets the real ones |
+| [Writing layers](layers) | Give a layer state, parameters, setup and cleanup |
+| [Wrapping layers](wrapping-layers) | Change part of a service, even one from a library you can't edit |
+| [Testing with fakes](fake-layers) | Replace the disk, the clock and your own services in a test |
+| [Callbacks and threads](effects-callbacks) | See which services a closure, a trait and a worker thread can use |
+| [System services](system-services) | Look up every service in `std`, its real layer and its test layers |
 | [Errors](errors) | Raise a failure, then pass it up with `?`, replace it with `??` or handle it with `catch` |
-| [Effects](effects) | Declare what a function needs and replace it in a test |
-| [Layers in depth](layers) | Write layers that keep state, clean up when their block ends, or wrap another layer |
+| [Traps](traps) | Tell a failure from a bug, and read what a trap prints |
 | [Capabilities](capabilities) | Decide what a package you depend on may do |
+| [Reference](effects-reference) | Look up a form, a checker error, or a feature Blood doesn't have |
 
 </div>

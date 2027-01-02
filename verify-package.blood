@@ -1,7 +1,8 @@
 Package {
     name: "docs"
-    // The C functions the FFI pages call, all from the C library every program links.
-    ffi: Ffi { symbols: ["strlen", "close"] }
+    // The C functions the FFI pages call, all from the C library every program links. The
+    // Traps page's std.test.expect_trap runs its code in a child process with the other five.
+    ffi: Ffi { symbols: ["strlen", "close", "fork", "waitpid", "pipe", "dup2", "alarm"] }
     deps: [
         Dep { name: "verify", source: .Blood }
         Dep { name: "abi", source: .Blood }

@@ -1,57 +1,48 @@
 ---
-title: Layers in depth
-description: A layer is one implementation of a service; a provide block chooses which one your code gets. Layers can keep state and wrap other layers.
+title: Writing layers
+description: A layer is one implementation of a service. It can keep state, take parameters, and open and close resources with its provide block.
 ---
 
-A [service](effects) is a set of operations, like `Notes.save`, that a function can call once it lists the service in `needs`. A layer is one implementation of a service.
-
-A `Notes` service might have one layer that keeps notes in memory and another that keeps them in a database. The code that saves a note is the same for both.
-
-A small layer is only a few functions. Bigger layers keep state, or open a connection when their `provide` block starts and close it when the block ends. A layer can also [wrap another layer](#wrapping-layers) to change part of what it does, even when both the service and the code using it belong to someone else.
+A [service](effects) lists operations, and a layer gives them bodies. A small layer is only a few functions. Bigger layers keep state, or open a connection when their `provide` block starts and close it when the block ends.
 
 ## State in a layer
 
-A layer keeps state in `let` fields. The state lives as long as the `provide` block that built the layer.
+A layer keeps state in `let` fields. The state lives as long as the `provide` block that built the layer. Here is the notes app's in-memory layer again, with a `count` operation added:
 
 ```blood
+@derive(Show)
+pub struct NotFound { id: u64 }
+
 pub service Notes {
-    fn save(text: str) -> u64;
+    fn add(text: str) -> u64;
     fn get(id: u64) -> str fails { NotFound };
+    fn count() -> u64;
 }
 
 pub layer Notes.Memory: Notes {
     let items: Mutex<Vec<str>> = Mutex.new([])
-    fn save(text: str) -> u64 { save_in(items, text) }
-    fn get(id: u64) -> str fails { NotFound } { get_in(items, id)? }
-}
-
-priv fn save_in(items: Mutex<Vec<str>>, text: str) -> u64 {
-    items.with { mut v =>
-        v.push(text.clone())
-        v.len() - 1
+    fn add(text: str) -> u64 { items.with { mut v => v.push(text.clone()); v.len() - 1 } }
+    fn get(id: u64) -> str fails { NotFound } {
+        items.with { mut v => v.get_cloned(id) } ?? fail NotFound { id }
     }
-}
-
-priv fn get_in(items: Mutex<Vec<str>>, id: u64) -> str fails { NotFound } {
-    let found = items.with { mut v => v.get_cloned(id) }
-    let .Some(t) = found else { fail NotFound {} }
-    t
+    fn count() -> u64 { items.with { mut v => v.len() } }
 }
 
 test "memory notes" {
     provide { Notes.Memory } {
-        let id = Notes.save("buy milk")
+        let id = Notes.add("buy milk")
         assert Notes.get(id)? == "buy milk"
-        assert (Notes.get(99) ?? "none") == "none"
+        assert Notes.count() == 1
     }
+    provide { Notes.Memory } { assert Notes.count() == 0 }
 }
 ```
 
-Operations can read layer state directly. To change it, keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so the example does its work in helpers like `save_in`, which take the state as a parameter.
+An operation sees the layer's fields through a shared view, so it can read them but not assign to them. To change a field, keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. Each `provide` builds a new layer, so the second block starts with no notes.
 
 ## Mutable state in a layer
 
-An operation sees the layer's `let` fields through a shared view, so `n += 1` on a plain `let n: u64` field is refused with `cannot_mutate_immutable_borrow`. For a small value, such as a counter, a simulated clock or the seed of a random number generator, keep it in a `std.cell.Cell<T>`:
+Because operations see fields through a shared view, `n += 1` on a plain `let n: u64` field is refused with `cannot_mutate_immutable_borrow`. For a small value, such as a counter, a simulated clock or the seed of a random number generator, keep it in a `std.cell.Cell<T>`:
 
 | Method | What it does |
 |---|---|
@@ -78,22 +69,14 @@ test "a counting layer" {
 }
 ```
 
-Each `provide` builds a new layer, so the second block starts counting from 100 again.
+A `Cell` works only in one thread, so a layer of a `shareable` service can't have one. [Callbacks and threads](effects-callbacks#services-that-cross-threads) shows what to use there.
 
-A `Cell` works only in one thread. If the service is marked `shareable`, worker threads may call the layer at the same time, and a `Cell` field is refused with `layer_service_mismatch`. Use a `Mutex`, as in [State in a layer](#state-in-a-layer), or a `std.sync.Atomic` there instead:
-
-```blood refused=layer_service_mismatch
-pub shareable service Hits { fn bump() -> u64; }
-
-pub layer Hits.Counter: Hits {
-    let n: std.cell.Cell<u64> = std.cell.Cell.new(0)
-    fn bump() -> u64 { n.replace(n.get() + 1) + 1 }
-}
-
-test "count hits" {
-    provide { Hits.Counter } { assert Hits.bump() == 1 }
-}
-```
+| The state | Keep it in |
+|---|---|
+| A list, a map or a string | `Mutex<T>`, changed inside `with` |
+| A number or a `bool`, in a service only one thread uses | `std.cell.Cell<T>` |
+| A number in a `shareable` service | `std.sync.Atomic<T>` |
+| A value set once when the layer is built | A plain `let` field |
 
 ## Parameters, setup and cleanup
 
@@ -147,8 +130,6 @@ test "layers open in order and close in reverse" {
 <figure class="ov ov-life" aria-label="Db.Logged opens, then Cache.OnDb opens, the body runs, then Cache.OnDb closes and Db.Logged closes">
 <ol><li><b>open db</b><span><code>Db.Logged</code> has no layer to wait for</span></li><li><b>open cache</b><span><code>Cache.OnDb</code> needs <code>Db</code></span></li><li class="hot"><b>body</b><span>The code inside the block</span></li><li><b>close cache</b><span>Dropped first</span></li><li><b>close db</b><span>Dropped last</span></li></ol>
 </figure>
-
-The test also shows that a `provide` block has a value: it's the value of the block's last line, here `Cache.get("k")`.
 
 ### Layers that can fail while they're built
 
@@ -209,191 +190,3 @@ test "callers see the service's fails list" {
     }
 }
 ```
-
-## One layer for several services
-
-A layer can implement more than one service. `Both` below provides `AB` and `C`.
-
-To take only some of them, write `Service = Layer`. Here `AB` comes from `Both` and `C` from `C.Ten`:
-
-```blood
-pub service AB { fn a() -> u64; fn b() -> u64; }
-pub service C { fn c() -> u64; }
-
-pub layer Both: AB, C {
-    fn a() -> u64 { 1 }
-    fn b() -> u64 { 2 }
-    fn c() -> u64 { 3 }
-}
-
-pub layer C.Ten: C { fn c() -> u64 { 10 } }
-
-test "pick a service from a layer" {
-    provide { Both } { assert AB.a() + C.c() == 4 }
-    provide { AB = Both, C.Ten } { assert AB.a() + C.c() == 11 }
-}
-```
-
-Writing `provide { Both, C.Ten }` would give `C` twice, which is refused with `ambiguous_provider`.
-
-## Wrapping layers
-
-A wrapping layer sits on top of another layer of the same service and changes some of its operations. You can wrap services you didn't write, including the ones in `std`. This one puts a tag in front of every line printed with `eprintln`:
-
-```blood title="main.blood"
-layer Tag(name: str): std.sys.Stdio needs { std.sys.Stdio } {
-    fn eprintln(s: str) { std.sys.Stdio.eprintln("[$name] $s") }
-    ..
-}
-
-pub fn main() needs { std.sys.Stdio } {
-    provide { Tag("api"), Tag("db") } {
-        std.sys.Stdio.eprintln("connected")
-    }
-    std.sys.Stdio.eprintln("connected")
-}
-```
-
-```text
-$ blood run
-[api] [db] connected
-connected
-```
-
-`Tag` both provides `std.sys.Stdio` and lists it in `needs`. That makes it a wrapper: when its `eprintln` calls `std.sys.Stdio.eprintln`, the call goes to the layer underneath. The `..` passes every operation you didn't write straight through.
-
-The two tags add up, because `Tag("db")` hands its line to `Tag("api")`. The second line has no tag, since the wrappers stop at the end of the `provide` block.
-
-<figure class="ov ov-stack" aria-label="The call goes from main through Tag db, then Tag api, to the real standard error">
-<ol><li class="top"><code>eprintln("connected")</code><span>The call in <code>main</code></span></li><li><code>Tag("db")</code><span>Listed last, so it runs first: <code>[db] connected</code></span></li><li><code>Tag("api")</code><span><code>[api] [db] connected</code></span></li><li class="base"><code>std.sys.SystemStdio</code><span>The base layer from <code>main</code>'s <code>needs</code> writes the line</span></li></ol>
-</figure>
-
-The `..` also passes on operations that have a default body in the service. If the base layer has its own version of one, calls reach that version, and the default doesn't apply.
-
-### Changing what a library does
-
-A wrapper reaches every function called inside the block, even one in a package you can't edit. Suppose `save` below comes from someone else's library. `handle` tags its output with the current request, and `save` stays as it is:
-
-```blood
-layer Tag(name: str): std.sys.Stdio needs { std.sys.Stdio } {
-    fn eprintln(s: str) { std.sys.Stdio.eprintln("[$name] $s") }
-    ..
-}
-
-fn save(id: u64) needs { std.sys.Stdio } { std.sys.Stdio.eprintln("saved $id") }
-
-fn handle(id: u64) needs { std.sys.Stdio } {
-    provide { Tag("request $id") } { save(id) }
-}
-
-test "only the request is tagged" {
-    provide { std.sys.Stdio.Capture } {
-        handle(7)
-        save(8)
-        let printed = std.sys.Stdio.Capture.stderr_text()?
-        assert printed == "[request 7] saved 7\nsaved 8\n"
-    }
-}
-```
-
-In JavaScript or Python you might replace the library's print function while the program runs, which changes it for all the code in the process. Here only the code inside the block is affected, which is why `save(8)` prints no tag.
-
-A wrapper has two limits:
-
-- It only sees calls that go through a service. If a library function has no `needs`, there's nothing to wrap.
-- It only changes the operations you write. `Tag` leaves `std.sys.Stdio.write_err_bytes` alone, so text sent that way has no tag.
-
-Blood's own packages come with wrappers for common jobs:
-
-| Wrapper | What it does |
-|---|---|
-| [`log.With`](logging#sinks-and-filters) | Adds fields to every `std.Log` event. |
-| [`http.Client.Bearer`](http#calling-other-apis) | Adds a token to every request. |
-| [`sql.ReadOnly`](sql#batches-and-middleware) | Refuses `exec` calls instead of passing them on. |
-| `std.sys.Env.Overlay(patch)` | Wraps `std.sys.Env` to set or hide a few variables and reads the rest from the layer underneath. It's in `std`. |
-
-### Stacking order
-
-The last wrapper in the list is closest to your code, so it runs first. Swapping two wrappers changes the result:
-
-```blood
-layer Tag(name: str): std.sys.Stdio needs { std.sys.Stdio } {
-    fn eprintln(s: str) { std.sys.Stdio.eprintln("[$name] $s") }
-    ..
-}
-
-layer Stamped: std.sys.Stdio needs { std.sys.Stdio, std.sys.Clock } {
-    fn eprintln(s: str) { std.sys.Stdio.eprintln("${std.sys.Clock.now()} $s") }
-    ..
-}
-
-test "the last wrapper runs first" {
-    provide { std.sys.Clock.Fixed, std.sys.Stdio.Capture, Stamped, Tag("api") } {
-        std.sys.Stdio.eprintln("saved")
-        assert std.sys.Stdio.Capture.stderr_text()? == "0 [api] saved\n"
-    }
-    provide { std.sys.Clock.Fixed, std.sys.Stdio.Capture, Tag("api"), Stamped } {
-        std.sys.Stdio.eprintln("saved")
-        assert std.sys.Stdio.Capture.stderr_text()? == "[api] 0 saved\n"
-    }
-}
-```
-
-`Stamped` shows that a wrapper can need other services too, here the clock.
-
-The base layer, `std.sys.Stdio.Capture` in this test, always goes at the bottom. It doesn't matter where you list it.
-
-Up to 0.0.20, bare names like `Stamped` stacked in a fixed order that ignored the order you wrote. If you relied on that order, check your `provide` lists.
-
-### When a wrapper is refused
-
-| You wrote | Error | Fix |
-|---|---|---|
-| Some of the operations, with no `..` | `layer_service_mismatch`: `layer is missing required op` | Add `..` at the end of the layer |
-| `..`, but the service isn't in the layer's `needs` | `layer_service_mismatch` | Add `needs { S }`, where `S` is the service you're wrapping |
-| `..` in a layer that provides two services | `layer_service_mismatch` | Write one layer for each service |
-| A wrapper with nothing underneath | `missing_provider` | Put a base layer in the same `provide`, or list the service in the function's `needs` |
-
-## How provide orders layers
-
-Within one `provide`, you can list layers for different services in any order. Blood sorts them by what they need. When it can't, you get one of these errors:
-
-| Problem | Error |
-|---|---|
-| A layer needs a service that nothing provides | `missing_provider` |
-| Two layers for the same service don't wrap each other | `ambiguous_provider` |
-| Layers need each other in a cycle | `provider_cycle` |
-| A recursive function wraps the service again on every call | `provider_cycle` |
-
-To take one service from a layer that provides several, write `Service = Layer`, as in [One layer for several services](#one-layer-for-several-services).
-
-The last row catches a stack that would grow without limit. Each call to `count` below would add another `Io.Add` on top of the last one:
-
-```blood refused=provider_cycle
-pub service Io { fn put(x: u64) -> u64; }
-pub layer Io.Live: Io { fn put(x: u64) -> u64 { x } }
-pub layer Io.Add(n: u64): Io needs { Io } { fn put(x: u64) -> u64 { Io.put(x + n) } }
-
-fn count(n: u64) -> u64 needs { Io } {
-    if n == 0 { return Io.put(0) }
-    provide { Io.Add(n) } { count(n - 1) }
-}
-
-test "wrap on every call" {
-    provide { Io.Live } { assert count(3) == 6 }
-}
-```
-
-Pass the running total as a parameter instead.
-
-## Where provide is allowed
-
-Only `main` and tests provide the system's services, such as the file system and the network. Any other function can provide one only if that service is already in its own `needs`. Otherwise the checker refuses it with `service_wiring`.
-
-Without this rule, a function could provide the file system to itself and use the disk without listing it in `needs`.
-
-Any function may write `provide { std.mem.Arena }`, because an [arena](memory#arenas) only hands out memory.
-
-## Services that cross threads
-
-Worker threads in a pool can use a service that's marked `shareable`, and most `std.sys` services are. [Data-parallel workers](parallelism) can't use any other kind.

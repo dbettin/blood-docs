@@ -73,7 +73,16 @@ pub fn nav() -> Vec<Section> {
             ]
             groups: [("basics", "Basics"), ("control-flow", "Control flow"), ("functions", "Functions"), ("types", "Types"), ("derive", "Compile time")]
         },
-        section("Effects and errors", ["effects-overview", "errors", "effects", "layers", "capabilities"]),
+        Section {
+            title: "Effects and errors"
+            pages: [
+                "effects-overview",
+                "effects", "provide", "layers", "wrapping-layers", "fake-layers", "effects-callbacks", "system-services",
+                "errors", "traps",
+                "capabilities", "effects-reference",
+            ]
+            groups: [("effects", "Services and layers"), ("errors", "Errors"), ("capabilities", "Packages and reference")]
+        },
         section("Memory", ["memory-overview", "ownership", "views", "ownership-rules", "references", "linear-types", "memory"]),
         section("Concurrency", ["concurrency-overview", "structured-concurrency", "cancellation", "channels-sync", "shared-state", "parallelism", "schedulers", "async"]),
         section("Testing", ["testing-overview", "testing", "property-testing", "model-checking", "simulation"]),
@@ -146,6 +155,23 @@ pub fn moved() -> Vec<(str, str, str)> {
         ("types", "converting-numbers", "conversions.html#numbers"),
         ("ownership", "views-of-numbers-and-bools", "views.html#views-of-numbers-and-bools"),
         ("ownership", "where-views-come-from", "views.html#returning-a-view"),
+        // Effects and Layers in depth were split into a page per topic.
+        ("effects", "which-main-gets-the-system-services", "provide.html#which-main-gets-the-system-services"),
+        ("effects", "the-system-services", "system-services.html"),
+        ("effects", "control-a-test-layer", "fake-layers.html#test-layers-in-std"),
+        ("effects", "when-the-checker-refuses", "effects-reference.html#checker-errors"),
+        ("effects", "effects-and-errors-together", "function-effects.html#fails"),
+        ("effects", "how-it-compares", "effects-reference.html#coming-from-other-languages"),
+        ("effects", "package-permissions", "capabilities.html"),
+        ("layers", "one-layer-for-several-services", "provide.html#one-layer-for-several-services"),
+        ("layers", "wrapping-layers", "wrapping-layers.html"),
+        ("layers", "changing-what-a-library-does", "wrapping-layers.html#changing-what-a-library-does"),
+        ("layers", "stacking-order", "wrapping-layers.html#stacking-order"),
+        ("layers", "when-a-wrapper-is-refused", "wrapping-layers.html#when-a-wrapper-is-refused"),
+        ("layers", "how-provide-orders-layers", "provide.html#how-provide-orders-layers"),
+        ("layers", "where-provide-is-allowed", "provide.html#where-provide-is-allowed"),
+        ("layers", "services-that-cross-threads", "effects-callbacks.html#services-that-cross-threads"),
+        ("errors", "traps", "traps.html"),
     ]
 }
 
@@ -333,7 +359,15 @@ pub fn nav_label(slug: str, title: str) -> str {
         "refinement-contracts" => "Refinements",
         "strings" => "Strings",
         "unicode" => "Unicode",
-        "layers" => "Layers",
+        "effects" => "Services",
+        "provide" => "Providing layers",
+        "layers" => "Writing layers",
+        "wrapping-layers" => "Wrapping layers",
+        "fake-layers" => "Testing with fakes",
+        "effects-callbacks" => "Callbacks and threads",
+        "system-services" => "System services",
+        "traps" => "Traps",
+        "effects-reference" => "Reference",
         "ownership-rules" => "Rules",
         "views" => "Views",
         "structured-concurrency" => "Tasks",
@@ -382,7 +416,6 @@ pub fn nav_label(slug: str, title: str) -> str {
         "control-flow" => "Overview",
         "derive" => "Derive",
         "errors" => "Errors",
-        "effects" => "Effects",
         "capabilities" => "Capabilities",
         "ownership" => "Ownership",
         "references" => "References",

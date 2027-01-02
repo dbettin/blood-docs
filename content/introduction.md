@@ -41,7 +41,7 @@ test "read the page size from a file" {
 
 | Feature | What it does | Read |
 |---|---|---|
-| Typed effects | Signatures list the services a function uses (`needs`) and the errors it raises (`fails`). Tests replace services with `provide`. | [Effects](effects) |
+| Typed effects | Signatures list the services a function uses (`needs`) and the errors it raises (`fails`). Tests replace services with `provide`. | [Effects](effects-overview) |
 | Ownership without lifetimes | One writer or many readers, checked at compile time. The checker works out where each borrow came from, so you don't annotate it. | [Ownership](ownership) |
 | No hidden costs | Blood has no garbage collector, hidden reference counting or copy-on-write. Strings up to 23 bytes don't allocate. | [Memory](memory) |
 | Refinement types and contracts | `type Percent = u64 where self <= 100`, plus `requires` and `ensures` on functions. The compiler removes checks it can prove. | [Refinement types](refinement-contracts) |
