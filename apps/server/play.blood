@@ -227,6 +227,20 @@ pub fn checked(code: str, deps_header: str, community: [manual.PlayPackage]) -> 
     .Ok(deps)
 }
 
+/// What POST /api/build answers a browser that sent it from another site's page.
+pub const CROSS_SITE: str = "the Lab builds programs only for its own pages; put the Lab on yours with https://blooddocs.dev/embed-lab.html"
+
+/// Whether a build comes from another site's page. A browser can send a program as plain text
+/// from any page without asking first, so a build counts only when its `Sec-Fetch-Site` says the
+/// page is on the Lab's own origin, such as the embedded Lab in its frame. Tools such as curl
+/// send no `Sec-Fetch-Site`.
+pub fn cross_site(fetch_site: Option<str>) -> bool {
+    match fetch_site {
+        .Some(site) => std.text.ascii_lower_str(site.trim()) != "same-origin",
+        .None => false,
+    }
+}
+
 /// What POST /api/build answers for the program `body`. `deps_header` is its `X-Blood-Deps`, or "".
 pub fn build_response(body: [u8], deps_header: str) -> http.Response needs { Builder } {
     let code = std.text.from_utf8_lossy(body)

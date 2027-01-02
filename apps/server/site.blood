@@ -120,9 +120,37 @@ pub fn mounted(host: str, path: str, folders: [(str, str)]) -> Option<(str, str,
     .None
 }
 
+/// The Lab that other sites put in an iframe: the one page any site may frame. It keeps nothing,
+/// and its one action is Run.
+pub const EMBED_PAGE: str = "/embed.html"
+/// The script other sites load to add the embedded Lab. They may pin it with an integrity hash,
+/// which a browser checks only when the file comes with CORS.
+pub const EMBED_SCRIPT: str = "/assets/embed-1.js"
+/// What the embedded Lab may load: its own scripts, styles and fonts, a worker from a `blob:` URL
+/// for the program, which is WebAssembly, and builds from its own server. Any page may frame it.
+pub const EMBED_POLICY: str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors *"
+
+/// The headers that say who may frame the file at `path`, a path `site_path` gives: any page for
+/// the embedded Lab, the same origin for every other file, and CORS for the embed script.
+pub fn framing_headers(path: str) -> Vec<(str, str)> {
+    if path == EMBED_PAGE { return [("content-security-policy", EMBED_POLICY)] }
+    let out: Vec<(str, str)> = [("content-security-policy", "frame-ancestors 'self'"), ("x-frame-options", "SAMEORIGIN")]
+    if path == EMBED_SCRIPT { out.push(("access-control-allow-origin", "*")) }
+    out
+}
+
+/// `files_response` with `framing_headers` for the file it's for.
+priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)], moves: [(str, str)]) -> http.Response needs { std.sys.Fs } {
+    // A path that doesn't decode gets the not-found page.
+    let path = site_path(std.text.from_utf8_lossy(req.path()), "") catch { std.Malformed { .. } => "/404.html" }
+    let res = files_response(dist, req, homes, folders, moves)
+    for (name, value) in framing_headers(path) { res = res.with_header(name, value) }
+    res
+}
+
 /// A file for `req` from its host's folder, falling back to `dist`, or the not-found page. A host
 /// name in `moves` sends every path to the same path on its new name.
-priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)], moves: [(str, str)]) -> http.Response needs { std.sys.Fs } {
+priv fn files_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)], moves: [(str, str)]) -> http.Response needs { std.sys.Fs } {
     let host = req.header("host") ?? ""
     let raw = std.text.from_utf8_lossy(req.path())
     let query = std.text.from_utf8_lossy(req.query())
@@ -142,6 +170,11 @@ priv fn static_response(dist: str, req: http.Request, homes: [(str, str)], folde
     if raw == "/playground.html" || raw == "/playground" {
         let lab = host_for(LAB_PAGE, homes)
         if lab != "" && for_host(host, "", homes) != LAB_PAGE { return http.Response.text(301, "").with_header("location", "https://$lab/$tail") }
+    }
+    // The embedded Lab runs only on the Lab's name, so that it builds with the Lab's server.
+    if raw == EMBED_PAGE || raw == "/embed" {
+        let lab = host_for(LAB_PAGE, homes)
+        if lab != "" && for_host(host, "", homes) != LAB_PAGE { return http.Response.text(301, "").with_header("location", "https://$lab$EMBED_PAGE$tail") }
     }
     // The tour has a host name of its own too, and the Lab's name sends its copy there.
     if (raw == "/tour/" || raw == "/tour" || raw == "/tour/index.html") && for_host(host, "", homes) == LAB_PAGE {
@@ -247,6 +280,7 @@ pub layer PlayBuilds(move dist: str, move mcp: bloody.http.Options, move sites: 
         if req.route_id() == ROUTE_SITE_MCP { return .Reply(server.site_mcp_response(req, sites)) }
         // Builds only for the exact URL; with a query it looks for a file.
         if !req.query().is_empty() { return .Reply(static_response(dist, req, [], [], [])) }
+        if cross_site(req.header("sec-fetch-site")) { return .Reply(http.Response.text(403, CROSS_SITE.clone())) }
         .Reply(build_response(req.body_bytes(), req.header("x-blood-deps") ?? ""))
     }
 }
