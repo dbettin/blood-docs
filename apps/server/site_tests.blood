@@ -31,6 +31,18 @@ test "a host name in pairs gets its own value" {
     assert for_host("mcp.example.com.evil", "dist", folders) == "dist"
 }
 
+test "only the embedded Lab may be framed by other sites" {
+    let embed = framing_headers(site_path("/embed", "")?)
+    assert embed.len() == 1 && embed[0].0 == "content-security-policy" && embed[0].1.contains("frame-ancestors *")
+    assert embed[0].1.contains("connect-src 'self'") && embed[0].1.contains("'wasm-unsafe-eval'")
+    for page in ["/", "/playground.html", "/tour/", "/mcp.html", "/assets/play.js"] {
+        let h = framing_headers(site_path(page, "")?)
+        assert h.contains(("content-security-policy", "frame-ancestors 'self'")) && h.contains(("x-frame-options", "SAMEORIGIN"))
+        assert !h.contains(("access-control-allow-origin", "*"))
+    }
+    assert framing_headers("/assets/embed-1.js").contains(("access-control-allow-origin", "*"))
+}
+
 test "traversal stays inside the site folder" {
     assert site_path("/../../etc/passwd", "")? == "/etc/passwd.html"
     assert site_path("/%2e%2e/%2e%2e/etc/passwd", "")? == "/etc/passwd.html"

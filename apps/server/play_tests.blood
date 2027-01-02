@@ -19,6 +19,14 @@ test "a run's status comes from wasmtime's exit and stderr" {
     assert missing.status == "unavailable" && missing.stderr == ""
 }
 
+test "a build from another site's page doesn't count" {
+    assert !cross_site(.Some("same-origin"))
+    assert !cross_site(.None)
+    assert cross_site(.Some("same-site"))
+    assert cross_site(.Some("cross-site"))
+    assert cross_site(.Some("none"))
+}
+
 test "checked refuses what the playground refuses" {
     assert checked("pub fn main() {}", "", []) == .Ok([])
     assert checked("pub fn main() {}", "csv, toml", []) == .Ok(["csv", "toml"])
