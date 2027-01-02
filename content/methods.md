@@ -24,7 +24,7 @@ The first parameter is an ordinary parameter and takes the same [modes](paramete
 
 ## Constructors
 
-A function named after a type that doesn't take one first is called on the type itself:
+Blood has no `new` keyword and no special constructor syntax. A constructor is a function named after the type whose first parameter isn't that type, and you call it on the type itself. Write one when making a value needs more than a struct literal, such as a default you'd otherwise repeat or a setting derived from an argument:
 
 ```blood
 pub struct Counter { n: u64, step: u64 }
@@ -41,7 +41,7 @@ test "constructors" {
 }
 ```
 
-Blood's own types name them `T.new`, `T.with_capacity(n)`, `T.from_*` and `T.open` for a resource.
+std names its constructors the same way every time, and your own types can follow it. `T.new()` makes an empty value, and `T.with_capacity(n)` reserves room up front. `T.from_*` builds one from another type. `T.open` acquires a resource you have to close later. A constructor that can refuse its input says so with `fails`, like any other function.
 
 ## Methods on generic types
 

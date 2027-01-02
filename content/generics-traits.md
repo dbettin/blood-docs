@@ -1,9 +1,9 @@
 ---
 title: Generics and traits
-description: A generic type such as Pair<T> holds any type you give it. A trait lists what a type can do, and @derive writes Eq, Ord, Hash, Show and Default for you.
+description: Generics let one struct or function work for many types. Traits say what those types must be able to do, such as compare or print, and @derive writes the common ones for you.
 ---
 
-A struct or enum can take type parameters, as `Vec<T>` does. A trait names methods a type provides, and a generic function asks for them in a bound such as `T: Ord`. [Generic functions](generic-functions) covers the functions.
+You write `Vec<T>` once and it holds numbers, strings or your own structs. Your types can take type parameters the same way. A trait is a set of methods a type promises to have. A generic function asks for one in a bound such as `T: Ord`, and then it can compare any `T` it's given. [Generic functions](generic-functions) covers the functions side.
 
 ## Generic types
 
@@ -24,7 +24,7 @@ test "generic struct" {
 
 ## Traits
 
-A trait method can have a default body, as `describe` does:
+Declare a trait when several of your types should answer the same question, such as their name or their size, and generic code needs to ask it. A trait method can have a default body, as `describe` does:
 
 ```blood
 pub trait Area {
@@ -63,7 +63,7 @@ pub trait Stamped {
 
 ## The standard traits
 
-Five traits from `std` decide what you can do with a value. You can name them without `std.`, and one `@derive` line writes all five:
+Five traits from `std` decide whether you can compare a value, use it as a key, print it or make an empty one. You can name them without `std.`. One `@derive` line writes all five:
 
 | Trait | Gives you | To write by hand |
 |---|---|---|
@@ -136,7 +136,7 @@ test "float equality" {
 
 ## Ord
 
-A derived `Ord` compares fields in the order you declared them, and the first that differs decides. That's why `Version` puts `major` first. Enums compare by variant, in declaration order, then by the variant's fields.
+A derived `Ord` compares fields in the order you declared them. The first field that differs decides. That's why `Version` puts `major` first. Enums compare by variant, in declaration order, then by the variant's fields.
 
 ```blood
 @derive(Eq, Ord, Show)
@@ -153,7 +153,7 @@ test "order" {
 }
 ```
 
-A hand-written `Ord` needs `unordered` as well as `cmp`. It returns true for a value with no place in the order, the way a float NaN has none, and `false` for most types. Leaving it out is refused with `type_mismatch`. This `Score` sorts highest first:
+A hand-written `Ord` needs `unordered` as well as `cmp`. It returns `true` for a value with no place in the order, the way a float NaN has none. For most types it returns `false`. Leaving it out is refused with `type_mismatch`. This `Score` sorts highest first:
 
 ```blood
 pub struct Score { name: str, points: u64 }
@@ -199,7 +199,7 @@ test "a set of tags" {
 
 ## Show
 
-`Show` turns a value into text for people. Interpolation calls it for every `$x`. A derived `Show` prints `Name { field: value }` for a struct and `Level.Warn` for an enum, with strings unquoted. `show` appends to the string it's given, so several values print into one buffer:
+`Show` turns a value into text for people, such as in a log line or an error message. Interpolation calls it for every `$x`. A derived `Show` prints `Name { field: value }` for a struct and `Level.Warn` for an enum, with strings unquoted. `show` appends to the string it's given, which lets several values print into one buffer:
 
 ```blood
 pub struct Money { cents: i64 }
@@ -224,7 +224,7 @@ Blood has one printing trait: no separate debug format and no `{:>8}` specs. For
 
 ## Default
 
-`std.Default.default()` returns a starting value: `0`, `false`, `""`, an empty `Vec` or `Map`, or `.None`. The type comes from where the value goes. A derived `Default` uses each field's own default, or the value the struct gives it with `=`:
+`Default` gives a type an empty starting value, for a config or a counter you fill in later. `std.Default.default()` returns `0`, `false`, `""`, an empty `Vec` or `Map`, or `.None`. The type comes from where the value goes. A derived `Default` uses each field's own default, or the value the struct gives it with `=`:
 
 ```blood
 @derive(Default, Show)
@@ -303,7 +303,7 @@ Use `name()` for config files and command-line flags, where `Show`'s `Color.Dark
 
 ## Structural markers
 
-A marker trait has no methods. A type gets one from what it's made of, and you can't implement it yourself:
+A marker trait has no methods. It records a fact about a type, such as whether it can cross threads. A type gets one from what it's made of, and you can't implement it yourself:
 
 | Marker | A type has it when |
 |---|---|
@@ -316,7 +316,7 @@ A marker trait has no methods. A type gets one from what it's made of, and you c
 
 ### Forwarding a Storable bound
 
-A `Storable` value can be kept where the frame that built it can't follow, such as a box or a process-wide cell. Some generic functions require it, such as `std.iter.filter_map_fold`, `sql.each`, `grpc.serve_reactor` and `http.serve_sharded_until`. Calling them with `u64` or `str` just works. A generic function that passes its own type parameter on has to repeat the bound:
+A `Storable` value can be kept where the frame that built it can't follow, such as a box or a process-wide cell. Some generic functions require it, such as `std.iter.filter_map_fold`, `sql.each`, `grpc.serve_reactor` and `http.serve_sharded_until`. Calling them with `u64` or `str` needs nothing extra. A generic function that passes its own type parameter on has to repeat the bound:
 
 ```blood
 pub fn fold_big<Acc: std.Storable>(xs: [u64], move init: Acc, step: |move Acc, u64| -> Acc) -> Acc {
