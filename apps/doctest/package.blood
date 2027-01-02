@@ -6,7 +6,7 @@ Package {
     src: "."
     entry: "doctest.main"
     deps: [
-        Dep { name: "vials_docs.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "56736ea53e7bf9ca742cbbb960b74d414fa235b6", path: "pkg/vials_docs/text" }, caps: [] }
+        Dep { name: "vials_docs.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "f4afc7b5041921116a333ee29c5e7bad62b58f4a", path: "pkg/vials_docs/text" }, caps: [] }
         Dep { name: "manual" }
     ]
 }

@@ -5,8 +5,8 @@ Package {
     src: "."
     caps: []
     deps: [
-        Dep { name: "vials_docs", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "56736ea53e7bf9ca742cbbb960b74d414fa235b6", path: "pkg/vials_docs" }, caps: [] }
-        Dep { name: "vials_docs.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "56736ea53e7bf9ca742cbbb960b74d414fa235b6", path: "pkg/vials_docs/text" }, caps: [] }
+        Dep { name: "vials_docs", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "f4afc7b5041921116a333ee29c5e7bad62b58f4a", path: "pkg/vials_docs" }, caps: [] }
+        Dep { name: "vials_docs.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "f4afc7b5041921116a333ee29c5e7bad62b58f4a", path: "pkg/vials_docs/text" }, caps: [] }
         Dep { name: "manual" }
         Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "8c56cafee160479ff97fb72e04dc73f2e72e4ba1", path: "pkg/web" }, caps: [] }
         Dep { name: "html", source: .Blood }

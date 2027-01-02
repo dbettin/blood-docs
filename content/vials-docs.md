@@ -28,6 +28,6 @@ The unofficial Blood docs use it for std, for Blood's own packages and for commu
 | [Serve the docs to an agent](https://vials.blooddocs.dev/docs/agents.html) | The MCP server, hosted with `vials-docs serve` or run with `vials-docs mcp` |
 | [Use the layout on your own pages](https://vials.blooddocs.dev/docs/layout.html) | The `vials_docs` package's cards and index, in a site of your own |
 | [Examples](https://vials.blooddocs.dev/docs/examples.html) | Examples that compile, with Run buttons |
-| [Show the badge](https://vials.blooddocs.dev/docs/badge.html) | The Made with Vials Docs badge |
+| [Show the badge](https://vials.blooddocs.dev/docs/badge.html) | The Made with Vials badge |
 
 Two sites show what it makes: [mcp.blooddocs.dev](https://mcp.blooddocs.dev), the Bloody MCP SDK's docs, and [vials.blooddocs.dev/docs](https://vials.blooddocs.dev/docs/) itself. Each has its own MCP server at `/docs/mcp`.
