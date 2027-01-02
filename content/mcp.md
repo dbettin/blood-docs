@@ -3,11 +3,12 @@ title: MCP server
 description: An agent connected to this server can look things up in these docs and compile and run Blood before it shows you any code.
 ---
 
-The server and the SDK it's written with are both on GitHub:
+The server and the SDK it's written with are both on GitHub. The SDK also has its own docs site, with guides and its API reference:
 
 <div class="mcp-source">
 <a href="https://github.com/dbettin/blood-docs/tree/main/apps/server"><b>This server</b><span>dbettin/blood-docs, in apps/server</span></a>
 <a href="https://github.com/dbettin/bloody-mcp"><b>Bloody MCP</b><span>dbettin/bloody-mcp, the SDK</span></a>
+<a href="https://mcp.blooddocs.dev"><b>Bloody MCP docs</b><span>mcp.blooddocs.dev, guides and API</span></a>
 </div>
 
 Agents that write Blood from memory get it wrong, because the language changes with every release. This server gives them the docs and the compiler of the same release, Blood {{VERSION}}. An agent can look up a signature, read a lesson of the tour, then run its program to see whether it compiles.
@@ -220,7 +221,7 @@ Each docs site [Vials Docs](vials-docs.md) makes here has its own server at `/do
 
 ## Build your own server
 
-Both servers are written in Blood with [Bloody MCP](https://github.com/dbettin/bloody-mcp), an MIT-licensed SDK for MCP servers and clients. It's a community project, unaffiliated with the Blood team. It passes the official conformance suite for MCP 2026-07-28 and serves over stdio or Streamable HTTP, with OAuth 2.1 on both sides.
+Both servers are written in Blood with [Bloody MCP](https://mcp.blooddocs.dev), an MIT-licensed SDK for MCP servers and clients. It's a community project, unaffiliated with the Blood team. It passes the official conformance suite for MCP 2026-07-28 and serves over stdio or Streamable HTTP, with OAuth 2.1 on both sides.
 
 Add the SDK and its stdio transport to a project:
 
@@ -268,20 +269,20 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
 }
 ```
 
-To check or change every request, wrap the server in another layer. [Wrapping a server](https://github.com/dbettin/bloody-mcp/blob/v0.3.2/docs/servers.md#wrapping-a-server) shows an access check and a layer that hides an API key.
+To check or change every request, wrap the server in another layer. [Wrapping a server](https://mcp.blooddocs.dev/servers.html#wrapping-a-server) shows an access check and a layer that hides an API key.
 
-The other packages add what a bigger server needs. Their install commands are in the SDK's [installation guide](https://github.com/dbettin/bloody-mcp/blob/v0.3.2/docs/installation.md).
+The other packages add what a bigger server needs. Their install commands are in the SDK's [installation guide](https://mcp.blooddocs.dev/installation.html).
 
 | Package | What it has |
 |---|---|
-| `bloody` | The protocol types, `Handler` for servers and `Client` for clients |
-| `bloody.stdio` | The stdio transport |
-| `bloody.http` | The Streamable HTTP server and client, with OAuth |
-| `bloody.ext.tasks` | Tool calls that finish later |
-| `bloody.ext.skills` | Skill folders a server offers to the client's model |
-| `bloody.ext.events` | Events by polling, push stream or webhook |
-| `bloody.ext.apps` | Tools with a user interface |
-| `bloody.ext.cards` | Server Cards and the AI Catalog, served and discovered |
-| `bloody.ext.files` | Files sent inline with a tool call, and download targets |
-| `bloody.ext.interceptors` | Validators, mutators and sinks that check or change messages |
-| `bloody.preview` | The draft 2027-03-30 revision |
+| [`bloody`](https://mcp.blooddocs.dev/bloody.html) | The protocol types, `Handler` for servers and `Client` for clients |
+| [`bloody.stdio`](https://mcp.blooddocs.dev/bloody-stdio.html) | The stdio transport |
+| [`bloody.http`](https://mcp.blooddocs.dev/bloody-http.html) | The Streamable HTTP server and client, with OAuth |
+| [`bloody.ext.tasks`](https://mcp.blooddocs.dev/bloody-ext-tasks.html) | Tool calls that finish later |
+| [`bloody.ext.skills`](https://mcp.blooddocs.dev/bloody-ext-skills.html) | Skill folders a server offers to the client's model |
+| [`bloody.ext.events`](https://mcp.blooddocs.dev/bloody-ext-events.html) | Events by polling, push stream or webhook |
+| [`bloody.ext.apps`](https://mcp.blooddocs.dev/bloody-ext-apps.html) | Tools with a user interface |
+| [`bloody.ext.cards`](https://mcp.blooddocs.dev/bloody-ext-cards.html) | Server Cards and the AI Catalog, served and discovered |
+| [`bloody.ext.files`](https://mcp.blooddocs.dev/bloody-ext-files.html) | Files sent inline with a tool call, and download targets |
+| [`bloody.ext.interceptors`](https://mcp.blooddocs.dev/bloody-ext-interceptors.html) | Validators, mutators and sinks that check or change messages |
+| [`bloody.preview`](https://mcp.blooddocs.dev/bloody-preview.html) | The draft 2027-03-30 revision |

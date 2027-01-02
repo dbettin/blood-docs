@@ -1151,7 +1151,7 @@ figure.code .copy { margin-left: auto; }
 }
 .ed-cards.mcp-clients { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
 .ed-cards.mcp-clients .ed-card:last-child { grid-column: 1 / -1; }
-.mcp-source { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 14px 0 22px; }
+.mcp-source { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 14px 0 22px; }
 .content .mcp-source a { display: flex; flex-direction: column; gap: 3px; padding: 11px 14px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel); color: var(--ink); text-decoration: none; }
 .content .mcp-source a:hover { border-color: var(--ink-3); background: var(--panel-2); text-decoration: none; }
 .mcp-source span { color: var(--ink-3); font-size: 13px; }

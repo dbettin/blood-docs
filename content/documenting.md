@@ -113,4 +113,4 @@ Add `&deps=bloody` before `&run` yourself. Share keeps it on a program you opene
 
 Lab programs can only write to stdout, and they stop after 5 seconds. A server that reads stdin or the network would wait until then and print nothing.
 
-Give the badge a `main` that calls your code and prints what it returns. [Bloody MCP's README](https://github.com/dbettin/bloody-mcp#quick-start) does this with its weather server: `main` passes two tool calls to `bloody.handle` and prints the JSON-RPC results.
+Give the badge a `main` that calls your code and prints what it returns. [Bloody MCP's quick start](https://mcp.blooddocs.dev/#quick-start) does this with its weather server: `main` passes two tool calls to `bloody.handle` and prints the JSON-RPC results.
