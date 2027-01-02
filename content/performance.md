@@ -138,7 +138,9 @@ Blood doesn't ship `llvm-profdata`. Blood compiles through your Clang, so the me
 
 If the versions don't match, `--pgo use=` fails and the error names the `llvm-profdata` to use. Passing an unmerged `.profraw` to `--pgo use=` fails the same way.
 
-`blood profile --profdata PATH` shows which functions ran most. It takes a `.profdata` file, a `.profraw` file or a folder of them, and merges raw files itself. It finds an `llvm-profdata` near your Clang or on your `PATH`. To pick a specific one, set `BLOOD_LLVM_BIN` to the folder that holds it, such as `BLOOD_LLVM_BIN=/usr/lib/llvm-19/bin`.
+`blood profile --profdata PATH` shows which functions ran most. It takes a `.profdata` file, a `.profraw` file or a folder of them, and merges raw files itself.
+
+It finds an `llvm-profdata` near your Clang or on your `PATH`. To pick a specific one, set `BLOOD_LLVM_BIN` to the folder that holds it, such as `BLOOD_LLVM_BIN=/usr/lib/llvm-19/bin`.
 
 ## Avoiding copies
 
@@ -180,7 +182,9 @@ test "finds a byte in the tail and in a full block" {
 }
 ```
 
-Blood has no `unsafe` keyword. To see the bounds checks and traps a hot loop still has after optimization, run `blood profile ENTRY --static`. `--prove` counts the ones the compiler removed. Blood's WebAssembly benchmark module is smaller than Rust's, with no unsafe code in it.
+Blood has no `unsafe` keyword. Blood's WebAssembly benchmark module is smaller than Rust's, with no unsafe code in it.
+
+To see the bounds checks and traps a hot loop still has after optimization, run `blood profile ENTRY --static`. `--prove` counts the ones the compiler removed.
 
 ## SIMD and parallel loops
 

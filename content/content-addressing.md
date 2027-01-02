@@ -88,7 +88,9 @@ pub fn receipt(price: u64) -> u64 { total@#1aba2260(price, 3) + 5 }
 [load] rejected not_built_yet: construct: malformed
 ```
 
-The compiler compares the pin with an internal id instead of the hash it prints. For `total` that id is `c3b1d8bb`, which you can find by trying digits one at a time. A call pinned to it still compiles after the body of `total` changes. Don't use pins, because even one that compiles protects nothing.
+The compiler compares the pin with an internal id instead of the hash it prints. For `total` that id is `c3b1d8bb`, which you can find by trying digits one at a time.
+
+A call pinned to it still compiles after the body of `total` changes. Don't use pins, because even one that compiles protects nothing.
 
 A pin also has to follow a bare name. `shop.total@#…` is a syntax error, and so is a pin on a type.
 
@@ -96,6 +98,8 @@ Pins appear only in the compiler's source and tests and in the editor grammar. B
 
 ## Snapshots and merging
 
-Cached results live in the [store](cli#the-store). The store's source code also defines snapshots that record their parents. It also has a three-way merge that works on whole definitions. With it, a rename on one branch and an edit to the same function's body on another can combine cleanly.
+Cached results live in the [store](cli#the-store). The store's source code also defines snapshots that record their parents.
+
+It also has a three-way merge that works on whole definitions. With it, a rename on one branch and an edit to the same function's body on another can combine cleanly.
 
 No command in 0.0.26 lets you browse those snapshots or merge them, so keep using Git. The `--store-branch` flag sounds related, but it only [names a store](cli#global-flags).

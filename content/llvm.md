@@ -41,7 +41,9 @@ hint: `clang` was not found. Blood requires Clang 16+ ... To run tests without C
 
 A libLLVM on its own doesn't help here. LLVM builds still run `clang` to check the target and the C toolchain, even when no `clang -c` runs.
 
-The direct backend skips LLVM for the code it accepts. It compiles fast, but in one comparison its code ran 3 to 40 times slower than an optimized build ([#6679](https://github.com/anomalyco/blood/issues/6679)). When it can't handle a program, Blood uses LLVM instead. Blood picks the direct backend for you only for tests on Apple silicon.
+The direct backend skips LLVM for the code it accepts. It compiles fast, but in one comparison its code ran 3 to 40 times slower than an optimized build ([#6679](https://github.com/anomalyco/blood/issues/6679)).
+
+When it can't handle a program, Blood uses LLVM instead. Blood picks the direct backend for you only for tests on Apple silicon.
 
 ## libLLVM or Clang
 
@@ -55,7 +57,9 @@ In 0.0.26, each build picks how to compile the IR:
 | `--lto thin` or `full`, `--pgo`, an optimized `--emit cdylib` | Clang | Clang |
 | `--target wasm32-…`, Android | Clang | Clang |
 
-Windows always uses `clang.exe`. Where the table says libLLVM, Blood uses Clang if it finds no libLLVM 18 or newer. LTO and PGO need Clang because LTO links LLVM bitcode rather than object files, and PGO runs inside Clang's own pipeline. An optimized `--emit cdylib` turns on ThinLTO by default.
+Windows always uses `clang.exe`. Where the table says libLLVM, Blood uses Clang if it finds no libLLVM 18 or newer.
+
+LTO and PGO need Clang because LTO links LLVM bitcode rather than object files, and PGO runs inside Clang's own pipeline. An optimized `--emit cdylib` turns on ThinLTO by default.
 
 Blood looks for libLLVM in these places:
 
@@ -130,7 +134,13 @@ ls out/
 
 ## What you need installed
 
-Every native build and test needs Clang 16 or newer, and the [install guide](getting-started#install-blood) has the commands for each system. Since Blood 0.0.30, an arm64 target other than Windows needs Clang 18 or newer, or Apple Clang 17. Older versions can't emit the stack probes Blood asks for on arm64. libLLVM 18 or newer is optional and makes builds faster. `ld.lld` is needed for LTO on Linux, and `wasm-ld` for WebAssembly. Blood doesn't ship any LLVM tools, so `llvm-profdata` and `llvm-mca` come from your own LLVM install.
+Every native build and test needs Clang 16 or newer. The [install guide](getting-started#install-blood) has the commands for each system.
+
+- Since Blood 0.0.30, an arm64 target other than Windows needs Clang 18 or newer, or Apple Clang 17. Older versions can't emit the stack probes Blood asks for on arm64.
+- libLLVM 18 or newer is optional and makes builds faster.
+- `ld.lld` is needed for LTO on Linux, and `wasm-ld` for WebAssembly.
+
+Blood doesn't ship any LLVM tools, so `llvm-profdata` and `llvm-mca` come from your own LLVM install.
 
 Without Clang you can still run `blood check`, `blood test --engine vm` and `blood build --emit ir`.
 

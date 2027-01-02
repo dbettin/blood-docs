@@ -7,7 +7,9 @@ Blood runs on Macs with Apple silicon and on Linux. Windows support is experimen
 
 ## Install Blood
 
-Blood compiles your programs through Clang, so every system needs Clang 16 or newer. Building for arm64 on macOS or Linux needs more: Clang 18, or Apple's Clang 17. Install Clang first, then run Blood's installer. The steps differ for each system.
+Blood compiles your programs through Clang, so every system needs Clang 16 or newer. Building for arm64 on macOS or Linux needs more: Clang 18, or Apple's Clang 17.
+
+Install Clang first, then run Blood's installer. The steps differ for each system.
 
 <div class="os" data-os="macOS">
 
@@ -49,7 +51,9 @@ sudo dnf install clang lld     # Fedora
 sudo pacman -S clang lld       # Arch
 ```
 
-Check the version with `clang --version`. Ubuntu 22.04 and Debian 12 still install Clang 14. On those, add a newer release from [apt.llvm.org](https://apt.llvm.org), such as `clang-19`. Blood uses the newest `clang-NN` it finds on your `PATH`. On an arm64 machine, or to build for one, Blood 0.0.30 needs Clang 18 or newer. Debian 12 has no `clang-18` package, so install `clang-19` and `lld-19` there.
+Check the version with `clang --version`. Ubuntu 22.04 and Debian 12 still install Clang 14. On those, add a newer release from [apt.llvm.org](https://apt.llvm.org), such as `clang-19`.
+
+Blood uses the newest `clang-NN` it finds on your `PATH`. On an arm64 machine, or to build for one, Blood 0.0.30 needs Clang 18 or newer. Debian 12 has no `clang-18` package, so install `clang-19` and `lld-19` there.
 
 Then run the installer:
 
@@ -87,7 +91,13 @@ pwsh -File install.ps1 -Version latest
 
 `pwsh` is PowerShell 7. The script also runs in the Windows PowerShell 5.1 that comes with Windows, as `powershell -File install.ps1 -Version latest`.
 
-The installer checks the archive's SHA-256 sum and doesn't need administrator rights. It installs into `%LOCALAPPDATA%\Programs\Blood` and adds its `bin` folder to your user `PATH`. Open a new terminal before you run `blood --version`. Pass `-Version X.Y.Z` to pick a release, `-InstallRoot DIR` to install somewhere else, or `-NoPathUpdate` to leave `PATH` alone.
+The installer checks the archive's SHA-256 sum and doesn't need administrator rights. It installs into `%LOCALAPPDATA%\Programs\Blood` and adds its `bin` folder to your user `PATH`. Open a new terminal before you run `blood --version`.
+
+| Option | What it does |
+|---|---|
+| `-Version X.Y.Z` | Picks a release |
+| `-InstallRoot DIR` | Installs somewhere else |
+| `-NoPathUpdate` | Leaves `PATH` alone |
 
 To update, run `install.ps1` again, because `blood update` doesn't work on Windows yet. For programs that have to run on CPUs without AVX2, set `BLOOD_CPU=x86-64`. The [Windows guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/windows-bootstrap.md) explains how to build Blood from source and lists what has been tested.
 
@@ -211,9 +221,14 @@ Blood never checks for updates on its own. If you set `BLOOD_OFFLINE=1`, it does
 
 Blood sends no usage data. If you set the `BLOOD_CALLS` environment variable, it logs the commands you run to `~/.blood/calls.jsonl` on your machine.
 
-Each release ships its upgrade notes next to the compiler, in `~/.blood/toolchains/v<version>/share/migrations/`. `UPGRADE.md` describes what changed. `api-diff.txt` lists every std signature that was added, removed or changed. Read both before you upgrade a project, because until 1.0 any release can break syntax, APIs and the cache format.
+Each release ships its upgrade notes next to the compiler, in `~/.blood/toolchains/v<version>/share/migrations/`. - `UPGRADE.md` describes what changed.
+- `api-diff.txt` lists every std signature that was added, removed or changed.
 
-A project can [pin a compiler version](packages#compiler-version). When you run `blood` inside it, Blood switches to that version and downloads it if you don't have it, though the download doesn't work on Windows yet. Blood {{VERSION}} refuses to run in a project pinned to anything older. Update the pin with `blood toolchain use {{VERSION}}`.
+Read both before you upgrade a project, because until 1.0 any release can break syntax, APIs and the cache format.
+
+A project can [pin a compiler version](packages#compiler-version). When you run `blood` inside it, Blood switches to that version and downloads it if you don't have it. The download doesn't work on Windows yet.
+
+Blood {{VERSION}} refuses to run in a project pinned to anything older. Update the pin with `blood toolchain use {{VERSION}}`.
 
 ## Using Blood in CI
 
@@ -265,7 +280,9 @@ For a private repository or private packages, pass `token: ${{ secrets.GITHUB_TO
 > [!WARNING]
 > The action signs `gh` in on the runner with that token. Use it only on runners that are thrown away after the job, as GitHub's own are.
 
-Without a terminal, Blood doesn't download a missing pinned compiler: it stops and tells you to run `blood toolchain install`. The action installs the pinned version, so this only matters if you install Blood another way. Set `BLOOD_TOOLCHAIN_AUTO=1` to let Blood download it. `blood pkg fetch --frozen` works only from the cache and never runs `git`.
+Without a terminal, Blood doesn't download a missing pinned compiler: it stops with a message to run `blood toolchain install`. The action installs the pinned version, so this only matters if you install Blood another way. Set `BLOOD_TOOLCHAIN_AUTO=1` to let Blood download it.
+
+`blood pkg fetch --frozen` works only from the cache and never runs `git`.
 
 A fresh clone starts with an empty store, so the first `blood check` in a job rebuilds what the cached objects don't cover.
 

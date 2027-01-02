@@ -104,7 +104,9 @@ Package {
 }
 ```
 
-`symbols` takes exact names or names ending in `*`. The Objective-C selectors and classes you call go in the same list (`"count"`, `"NSString"`). Add `"_Block_copy"` if you use `@objc_block`, and `"@indirect"` if you call through a function pointer; no `*` pattern covers that one. A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
+`symbols` takes exact names or names ending in `*`. The Objective-C selectors and classes you call go in the same list (`"count"`, `"NSString"`).
+
+Add `"_Block_copy"` if you use `@objc_block`. Add `"@indirect"` if you call through a function pointer, because no `*` pattern covers that one. A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 
 `Link` does two jobs:
 
@@ -115,7 +117,9 @@ For settings that only apply on some systems, add another `Link` with a `target`
 
 If the linker can't find an installed library on macOS or Linux, set `LIBRARY_PATH` to its folder when you build. A shared library also has to be found when the program runs. `LD_LIBRARY_PATH` is one way to do that, or `DYLD_LIBRARY_PATH` on macOS.
 
-A package you fetch can't call C at all unless you set `allow_ffi: true`. Set it on the package's `Dep`. For a package deeper in the tree, set it on a [`Grant`](capabilities) in the root manifest. That includes packages that only wrap one that calls C, such as `ui.app`.
+A package you fetch can't call C at all unless you set `allow_ffi: true`. Set it on the package's `Dep`.
+
+For a package deeper in the tree, set it on a [`Grant`](capabilities) in the root manifest. That includes packages that only wrap one that calls C, such as `ui.app`.
 
 > [!WARNING]
 > `allow_ffi` lets native code run with all of your program's rights. Read the package's `ffi.symbols` before you set it, and list the callbacks it registers in `allow_callbacks`.
@@ -141,7 +145,9 @@ With `allow_ffi` on a direct dependency, your `main` or a test can `provide` its
 
 Structs and tagged enums cross only when they're flat and marked `@repr(C)`. `CStr.from_str` and `CStr.from_bytes` copy a Blood string into a `std.mem.Arena` and fail with `std.Malformed` if it holds a NUL byte.
 
-Blood has raw pointers too (`std.ffi.Ptr`, `MutPtr`). Reading or writing through one, stepping it, or making one from an address needs the `std.Unsafe` service. Only a local package that declares `ffi` can provide that. `raw`, `null` and `is_null` work without it.
+Blood has raw pointers too (`std.ffi.Ptr`, `MutPtr`). Reading or writing through one, stepping it, or making one from an address needs the `std.Unsafe` service.
+
+Only a local package that declares `ffi` can provide that. `raw`, `null` and `is_null` work without it.
 
 - `std.ffi.CSize` converts with `from_u64` and `to_u64`.
 - A C function pointer is `std.ffi.CFn<F>`. `CFn.null()` fills an empty slot in a `@repr(C)` table.
@@ -195,11 +201,20 @@ pub fn count_spaces(s: [u8]) -> u64 {
 
 An exported function can't be generic or declare `fails`. The only services it may `need` are `extern service`s, and not ones marked `@indirect`. To use other services, `provide` them inside the function.
 
-A `[T]` parameter takes a pointer and a length from C. `(NULL, 0)` is an empty slice and `(NULL, n)` with `n > 0` traps. The memory behind a `mut` slice must not overlap any other parameter. An export can't return a slice, so return a `std.ffi.Ptr<u8>` with the length in a `mut u32`, or pack both into a `u64`.
+A `[T]` parameter takes a pointer and a length from C. `(NULL, 0)` is an empty slice and `(NULL, n)` with `n > 0` traps.
+
+The memory behind a `mut` slice must not overlap any other parameter. An export can't return a slice. Return a `std.ffi.Ptr<u8>` with the length in a `mut u32`, or pack both into a `u64`.
 
 A `std.ffi.CStr` parameter can't be `NULL`. If C passes `NULL` anyway, the call traps on entry, on every target including WebAssembly. When C may pass `NULL`, take `Option<std.ffi.CStr>` instead; `NULL` then arrives as `.None`.
 
-An export also checks the values inside a struct, array or slice that C hands it. A `bool` field must hold 0 or 1, and an enum field must hold one of the enum's tags. Anything else traps on entry. The check runs for `mut s: S` and `mut xs: [S]` too, even when the function only writes them. So C should zero such a buffer before the call, or the export can return `S` by value instead. Padding bytes aren't checked. A lone `mut b: bool` isn't strict: any nonzero byte arrives as `true`.
+An export also checks the values inside a struct, array or slice that C hands it.
+
+- A `bool` field must hold 0 or 1.
+- An enum field must hold one of the enum's tags.
+
+Anything else traps on entry. The check runs for `mut s: S` and `mut xs: [S]` too, even when the function only writes them. So C should zero such a buffer before the call, or the export can return `S` by value instead.
+
+Padding bytes aren't checked. A lone `mut b: bool` isn't strict: any nonzero byte arrives as `true`.
 
 `@c_fn` marks a function C calls back through a pointer. To install one as a signal handler, mark it `signal_safe: true`. A plain `@export` or `@c_fn` can't be a signal handler.
 
@@ -210,7 +225,9 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 blood build mylib --emit staticlib --target ios-arm64 -o libmylib.a
 ```
 
-The header declares every `@export` and the `@repr(C)` types they use. Since 0.0.29 it writes a field with extra alignment as `BLOOD_ALIGNAS(N)`, a macro the header defines, instead of C11's `_Alignas(N)`, so older C compilers read it too. Don't name your own macro or `@export` constant `BLOOD_ALIGNAS`. The header also declares the runtime functions a C program may call:
+The header declares every `@export` and the `@repr(C)` types they use. Since 0.0.29 it writes a field with extra alignment as `BLOOD_ALIGNAS(N)` instead of C11's `_Alignas(N)`. The header defines that macro, so older C compilers read it too.
+
+Don't name your own macro or `@export` constant `BLOOD_ALIGNAS`. The header also declares the runtime functions a C program may call:
 
 - `blood_thread_enter`
 - `blood_thread_leave`
@@ -234,7 +251,9 @@ Its README lists the rules for the C side, such as the linker flags and how to p
 
 A trap is what Blood calls a bug that stops the program, such as dividing by zero. A trap inside an export doesn't crash the C program.
 
-In a native `cdylib` or `staticlib`, the export returns zero and records the trap for the calling thread. Call `blood_last_trap_code()` right after the call, on the same thread. It returns 0 if the call succeeded. `blood_last_trap_msg()` describes the trap.
+In a native `cdylib` or `staticlib`, the export returns zero and records the trap for the calling thread.
+
+Call `blood_last_trap_code()` right after the call, on the same thread. It returns 0 if the call succeeded. `blood_last_trap_msg()` describes the trap.
 
 A WebAssembly module traps with `unreachable` instead, which JavaScript sees as an exception.
 
@@ -316,7 +335,9 @@ test "a handle C can hold" {
 }
 ```
 
-A handle from `box_new` belongs to the thread that made it. Any thread may claim a handle from `box_new_shared`, but only one at a time. A handle from one Blood library never works in another. The handle table is also built to keep state alive across hot reloads, which work [since 0.0.26](targets#hot-reload).
+A handle from `box_new` belongs to the thread that made it. Any thread may claim a handle from `box_new_shared`, but only one at a time. A handle from one Blood library never works in another.
+
+The handle table is also built to keep state alive across hot reloads, which work [since 0.0.26](targets#hot-reload).
 
 ## C declarations from Blood types
 

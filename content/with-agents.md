@@ -13,7 +13,9 @@ Paste this into Claude Code, Amp, Codex or any coding agent:
 Set up Blood from https://github.com/anomalyco/blood and read its skill.
 ```
 
-The agent installs the compiler and then reads [`skills/blood/SKILL.md`](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md). That short file has the current syntax, everyday standard library signatures, common mistakes and the command-line workflow. To install the skill by hand, or to see what's in it, read [The Blood skill](agent-skill). Each project made with `blood new` also gets an `AGENTS.md` that points at the same guides.
+The agent installs the compiler and then reads [`skills/blood/SKILL.md`](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md). That short file has the current syntax, everyday standard library signatures, common mistakes and the command-line workflow.
+
+To install the skill by hand, or to see what's in it, read [The Blood skill](agent-skill). Each project made with `blood new` also gets an `AGENTS.md` that points at the same guides.
 
 ## Give an agent these docs
 
@@ -36,7 +38,9 @@ Agents can also search these docs, read the tour and run Blood programs through 
 
 ## Edit, test, check
 
-After each edit, have the agent run `blood test`. It rechecks only what changed and runs only the tests the change could affect. That usually takes well under a second. When the work is done, have it run `blood check` and `blood lint` over everything, plus `blood build` if you need binaries.
+After each edit, have the agent run `blood test`. It rechecks only what changed and runs only the tests the change could affect. That usually takes well under a second.
+
+When the work is done, have it run `blood check` and `blood lint` over everything, plus `blood build` if you need binaries.
 
 When output goes to a pipe, Blood switches to its compact format. For `check`, `test` and `lint`, `--json` prints machine-readable results:
 

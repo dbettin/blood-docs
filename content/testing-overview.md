@@ -28,7 +28,9 @@ test "every row fits on a page" (seed: u64, mut random: std.Tape) {
 
 ## Files, clocks and networks
 
-A function that reads files or the clock lists them in its `needs`. Each is a [service](effects), a set of operations the caller supplies, and a test has to `provide` all of them. If you leave one out, the test doesn't compile. It never falls back to your real disk.
+A function that reads files or the clock lists them in its `needs`. Each is a [service](effects), a set of operations the caller supplies.
+
+A test has to `provide` all of them. If you leave one out, the test doesn't compile. It never falls back to your real disk.
 
 ## Which kind to write
 

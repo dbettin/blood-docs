@@ -42,11 +42,18 @@ test "a scope waits for its forks" {
 }
 ```
 
-Both tasks read `base` from the function. That's safe because `scope` doesn't end until they have finished. `all` and `race` are short forms of a scope. `all` waits for every arm and returns all their results. `race` returns the first arm to finish and cancels the rest.
+Both tasks read `base` from the function. That's safe because `scope` doesn't end until they have finished.
+
+`all` and `race` are short forms of a scope:
+
+- `all` waits for every arm and returns all their results.
+- `race` returns the first arm to finish and cancels the rest.
 
 ## Failures go to the caller
 
-When a task fails, the failure goes to the code that joins it. `Task.join` returns it as a `.Err`. `all` cancels the other arms, waits for them to stop and raises the failure, the same way a failed ordinary call would. The caller's `fails` clause lists it like any other error. [Tasks](structured-concurrency) has the details.
+When a task fails, the failure goes to the code that joins it. `Task.join` returns it as a `.Err`.
+
+`all` cancels the other arms, waits for them to stop and raises the failure, the same way a failed ordinary call would. The caller's `fails` clause lists it like any other error. [Tasks](structured-concurrency) has the details.
 
 ## Cancellation follows the scopes
 
@@ -100,7 +107,9 @@ The same function runs on every core in a program and in a fixed, repeatable ord
 
 ## What Blood doesn't have yet
 
-Blood 0.0.28 has no `async` or `await`. A task that waits keeps a whole OS thread, and about 250 tasks can wait at once. For a server that's usually enough, because `http.serve` handles thousands of connections on one thread. [Async](async) has the numbers, what to use instead, and the community forks that add an async runtime.
+Blood 0.0.28 has no `async` or `await`. A task that waits keeps a whole OS thread, and about 250 tasks can wait at once.
+
+For a server that's usually enough, because `http.serve` handles thousands of connections on one thread. [Async](async) has the numbers, what to use instead, and the community forks that add an async runtime.
 
 | Missing | Use today |
 |---|---|

@@ -22,7 +22,9 @@ On a generated project of about a million lines, `blood check` took 20 seconds t
 
 ## Errors
 
-Each error has a code such as `use_after_move` and the line it happened on. Many also come with a hint that shows the fix. [Compiler errors](diagnostics) explains the codes. If you don't know what type belongs somewhere, write a [typed hole](diagnostics#typed-holes) there. The compiler prints the type for you.
+Each error has a code such as `use_after_move` and the line it happened on. Many also come with a hint that shows the fix. [Compiler errors](diagnostics) explains the codes.
+
+If you don't know what type belongs somewhere, write a [typed hole](diagnostics#typed-holes) there. The compiler prints the type for you.
 
 ## Crashes
 

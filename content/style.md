@@ -72,7 +72,9 @@ test "only an open door lets you through" {
 
 ## Naming
 
-Start with `["Ada", "Bo", "Cam", "Dee"]` and take Bo out at index 1. `names.remove(1)` keeps the rest in order: Ada, Cam, Dee. `names.swap_remove(1)` fills the gap with the last name instead: Ada, Dee, Cam. Both return Bo. `swap_remove` gives up the order so it doesn't have to shift every later element, and anyone reading the call can tell from the name.
+Start with `["Ada", "Bo", "Cam", "Dee"]` and take Bo out at index 1. `names.remove(1)` keeps the rest in order: Ada, Cam, Dee. `names.swap_remove(1)` fills the gap with the last name instead: Ada, Dee, Cam.
+
+Both return Bo. `swap_remove` gives up the order so it doesn't have to shift every later element, and anyone reading the call can tell from the name.
 
 Blood's library builds names from a fixed vocabulary (the naming guide calls it the lexicon), so a name tells you what a call costs:
 
@@ -139,7 +141,9 @@ test "a strict twin fails where the default drops" {
 
 ### No `None` variant
 
-Don't give a new enum a variant called `None`. With leading-dot syntax, `.None` already means `Option.None`, and readers can't tell the two apart. Use `Option<T>`, or a domain word such as `Absent`, `Hidden` or `Clamp`. Layers are different: `.None` is a normal layer name, described next.
+Don't give a new enum a variant called `None`. With leading-dot syntax, `.None` already means `Option.None`, and readers can't tell the two apart.
+
+Use `Option<T>`, or a domain word such as `Absent`, `Hidden` or `Clamp`. Layers are different: `.None` is a normal layer name, described next.
 
 ### Layer names
 

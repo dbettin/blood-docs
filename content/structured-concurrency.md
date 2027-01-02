@@ -122,7 +122,9 @@ The handle, `Task<T, E>`, is [linear](linear-types): you must use it exactly onc
 
 `Task.is_finished(t)` returns whether `join` would return at once. Don't loop on it, because it stays `false` for a task that trapped.
 
-`Task.id(t)` returns a number for the task without joining it. Inside the task, `std.tasks.job_id()` returns a number for the job that's running. Both are unique while the program runs, so either one can key a log line or a per-task table. They aren't the same number for the same task.
+`Task.id(t)` returns a number for the task without joining it. Inside the task, `std.tasks.job_id()` returns a number for the job that's running.
+
+Both are unique while the program runs, so either one can key a log line or a per-task table. They aren't the same number for the same task.
 
 ```blood
 test "every task has its own id" {
@@ -139,7 +141,9 @@ test "every task has its own id" {
 }
 ```
 
-`scope(max_concurrency = 4) { ... }` limits how many children run at once. The number must be written in the source. For a limit you work out at run time, use `all_n` or [`for_n_bounded`](parallelism#running-indices-with-a-worker-limit). A `fork` waiting for a free slot may run a queued child itself.
+`scope(max_concurrency = 4) { ... }` limits how many children run at once. The number must be written in the source. A `fork` waiting for a free slot may run a queued child itself.
+
+For a limit you work out at run time, use `all_n` or [`for_n_bounded`](parallelism#running-indices-with-a-worker-limit).
 
 ## What a task may capture
 

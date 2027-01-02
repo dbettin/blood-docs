@@ -110,9 +110,13 @@ Each Blood release ships the standard library already checked and compiled, so e
 
 ## Large builds and first checks
 
-In a large project, a build after an edit takes much longer than a check. In Blood's published test on 1,045,000 lines, `blood check` took 81 ms after an edit in the middle of the project, and `blood build --dev` took 11.3 seconds. Cargo built the same edit in 7.4 seconds. Those figures are from 0.0.17. [Blood vs Rust](blood-vs-rust#compile-times) has the rest.
+In a large project, a build after an edit takes much longer than a check. In Blood's published test on 1,045,000 lines, `blood check` took 81 ms after an edit in the middle of the project, and `blood build --dev` took 11.3 seconds. Cargo built the same edit in 7.4 seconds.
 
-The first check has nothing to reuse. A CI run starts with nothing too, unless you keep the store (the folder of saved results) between runs. Pick its folder with [`BLOOD_DB`](cli#environment). The first check after a Blood upgrade that changes the cache format also starts from nothing.
+Those figures are from 0.0.17. [Blood vs Rust](blood-vs-rust#compile-times) has the rest.
+
+The first check has nothing to reuse. A CI run starts with nothing too, unless you keep the store (the folder of saved results) between runs.
+
+Pick its folder with [`BLOOD_DB`](cli#environment). The first check after a Blood upgrade that changes the cache format also starts from nothing.
 
 ## Timing your own project
 

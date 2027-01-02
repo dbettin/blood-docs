@@ -25,14 +25,17 @@
   <a href="#license">License</a>
 </p>
 
-- **Tested examples.** 272 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
-- **A tour you can run.** 26 short lessons, from `main` to channels and property tests, and 28 deep dives for readers who want more on a topic, each with a program you can edit and run in the browser as WebAssembly. The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The Lab works the same way.
-- **The whole standard library,** generated from the compiler and searchable down to single functions.
-- **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
-- **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. Agents can search the docs, read the tour, and compile and run Blood with it. [`/mcp.html`](https://blooddocs.dev/mcp.html) has the setup.
-- **View source on every page.** The `</>` button in the top bar lists the files that make the page, from its Markdown to the Blood code that builds and serves it, highlighted and linked to GitHub. Std pages and package pages start with the Blood code they document. The MCP server's `view_source` tool returns the same files.
-- **Vials, the Blood package browser,** is a site of its own at [vials.blooddocs.dev](https://vials.blooddocs.dev), built from [dbettin/blood-vial](https://github.com/dbettin/blood-vial). It takes the frame, the score and the package list from this repository through a git submodule.
-- **Built with Blood.** The tools that build, test, serve and update the site are written in it.
+- 272 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
+- The tour has 26 short lessons, from `main` to channels and property tests, and 28 deep dives for readers who want more on a topic. Each one has a program you can edit and run in the browser as WebAssembly.
+- The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The Lab works the same way.
+- The whole standard library is generated from the compiler and searchable down to single functions.
+- Reference pages cover the `blood` command, the package format and the changelog. On the changelog you pick a release to see what changed.
+- Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. [`/mcp.html`](https://blooddocs.dev/mcp.html) has the setup.
+- Agents can search the docs, read the tour, and compile and run Blood with the MCP server.
+- The `</>` button in the top bar lists the files that make the page, from its Markdown to the Blood code that builds and serves it. The files are highlighted and linked to GitHub.
+- Std pages and package pages start with the Blood code they document. The MCP server's `view_source` tool returns the same files.
+- Vials, the Blood package browser, is a site of its own at [vials.blooddocs.dev](https://vials.blooddocs.dev), built from [dbettin/blood-vial](https://github.com/dbettin/blood-vial). It takes the frame, the score and the package list from this repository through a git submodule.
+- The tools that build, test, serve and update the site are written in Blood.
 
 <p align="center">
   <img src="docs/assets/tour.jpg" width="820" alt="The ownership lesson in the tour, with its text on the left and a program to run on the right">
@@ -63,7 +66,11 @@ blood run server.main -- site 4321 dist # serve the site, the Lab and MCP
 
 The API reference pages, the Markdown renderer and the code highlighting come from [Vials Docs](https://vials.blooddocs.dev/docs/), which has [its own repository](https://github.com/dbettin/blood-root).
 
-Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `chrome.frame` draws the top bar, sidebar and footer with its views, and its `web.build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `chrome.render` and `vials-docs`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
+Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `chrome.frame` draws the top bar, sidebar and footer with its views.
+
+Its `web.build` writes the pages. It gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `chrome.render` and `vials-docs`.
+
+The package pages are written 400 at a time, which keeps the build under about 120 MB.
 
 `gen/` holds pages generated from the installed compiler. Rebuild them with:
 
@@ -84,19 +91,55 @@ It sets up the server on port 8000 and an [hourly job](#keeping-up-with-blood) t
 
 Vials runs on the same machine and installs on its own, from [dbettin/blood-vial](https://github.com/dbettin/blood-vial). Its README has the steps.
 
-To run the server on its own, build a binary once with `blood build server.main -o server`, then run `server site PORT DIST` from the site folder. It serves the site, the Lab's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. The MCP server's `run_code` and `run_lesson` tools run the compiled program with [wasmtime](https://wasmtime.dev): `$WASMTIME` or `wasmtime` on the `PATH`. Without it, they compile the program and say they can't run it. `deploy/setup.sh` installs a pinned wasmtime next to the server. `apps/server` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
+To run the server on its own, build a binary once with `blood build server.main -o server`. Then run `server site PORT DIST` from the site folder. It serves the site, the Lab's compile endpoint and the docs MCP server at `/mcp`, all on one port.
+
+`$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`.
+
+The MCP server's `run_code` and `run_lesson` tools run the compiled program with [wasmtime](https://wasmtime.dev), from `$WASMTIME` or `wasmtime` on the `PATH`. Without it, they compile the program and return a message that they can't run it. `deploy/setup.sh` installs a pinned wasmtime next to the server.
+
+`apps/server` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
 
 Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine. Pages on those hosts can call it from a browser.
 
-The tour is at `/tour/` on the docs. To serve it as the home page of its own name, such as `tour.example.com`, point that name at the same server and add it to `TOUR_HOSTS`, separated by commas like `DOCS_HOSTS`. A request for `/` on that name gets the tour, and every other path is the same file as on the docs. `PLAY_HOSTS` does the same for the Lab. `SITES` pairs names with docs sites Vials Docs wrote, such as `SITES=mcp.example.com=/opt/sdk-docs`: that name serves the folder, with the docs' own files for any path the folder lacks, and the site's own MCP server at `/docs/mcp`. A name with a path, such as `vials.example.com/docs=/opt/guide`, serves the folder only under that path, which is how the Vials Docs guide sits under Vials. `deploy/pack-sites.sh` builds the live site's two, and `deploy/setup.sh` installs them. `/mcp` is the same on every name. With `PACKAGES_PORT` set, the names in `VIALS_HOSTS` get Vials from that local port, except `/api/build`, which the docs serve for the Run buttons on its API pages. On the other names, `/packages/` and everything under it moves to the same path on the first of them. `/packages/mcp` and POSTs under `/packages/` still go to Vials there, because an MCP client doesn't follow a redirect. `MOVED_HOSTS` sends every request on an old name to the same path on a new one, written `old=new`. The live site uses tour.blooddocs.dev, lab.blooddocs.dev for the Lab (play.blooddocs.dev moves there), vials.blooddocs.dev for Vials, vials.blooddocs.dev/docs and mcp.blooddocs.dev, the Vials Docs and Bloody MCP docs, whose `/mcp` is still the docs MCP server. Run and the stylesheets work because they come from the same server. The tour's links to the docs go to `$DOCS_URL` at build time, `https://blooddocs.dev` by default. On `/tour/` they stay on the docs' own host.
+The tour is at `/tour/` on the docs. To serve it as the home page of its own name, such as `tour.example.com`, point that name at the same server and add it to `TOUR_HOSTS`. A request for `/` on that name gets the tour, and every other path is the same file as on the docs.
+
+| Variable | What it does |
+|---|---|
+| `TOUR_HOSTS` | Names that get the tour at `/`, separated by commas like `DOCS_HOSTS`. |
+| `PLAY_HOSTS` | The same for the Lab. |
+| `SITES` | Pairs names with docs sites Vials Docs wrote, such as `SITES=mcp.example.com=/opt/sdk-docs`. That name serves the folder, with the docs' own files for any path the folder lacks, and the site's own MCP server at `/docs/mcp`. A name with a path, such as `vials.example.com/docs=/opt/guide`, serves the folder only under that path, which is how the Vials Docs guide sits under Vials. |
+| `PACKAGES_PORT` | The names in `VIALS_HOSTS` get Vials from that local port, except `/api/build`, which the docs serve for the Run buttons on its API pages. On the other names, `/packages/` and everything under it moves to the same path on the first of them. `/packages/mcp` and POSTs under `/packages/` still go to Vials there, because an MCP client doesn't follow a redirect. |
+| `MOVED_HOSTS` | Sends every request on an old name to the same path on a new one, written `old=new`. |
+
+`deploy/pack-sites.sh` builds the live site's two `SITES` folders, and `deploy/setup.sh` installs them. `/mcp` is the same on every name.
+
+The live site uses these names:
+
+- tour.blooddocs.dev for the tour.
+- lab.blooddocs.dev for the Lab. play.blooddocs.dev moves there.
+- vials.blooddocs.dev for Vials.
+- vials.blooddocs.dev/docs and mcp.blooddocs.dev for the Vials Docs and the Bloody MCP docs, whose `/mcp` is still the docs MCP server.
+
+Run and the stylesheets work because they come from the same server. The tour's links to the docs go to `$DOCS_URL` at build time, `https://blooddocs.dev` by default. On `/tour/` they stay on the docs' own host.
 
 ## Keeping up with Blood
 
-`upgrade SITE STATE` is meant to run every hour. It asks GitHub for Blood's newest release. When there's a new one, it installs it in `STATE`, regenerates `gen/` and runs every example on a copy of the site. If they all pass, it rebuilds the site and points `STATE/dist` at the new build. If any fail, the pages stay on the release before, with a notice on the changelog, until you install fixed sources and delete `STATE/held`. Each run also refreshes the changelog's list of commits that aren't released yet.
+`upgrade SITE STATE` is meant to run every hour. It checks GitHub for Blood's newest release. Each run also refreshes the changelog's list of commits that aren't released yet.
+
+When there's a new release, it installs it in `STATE`, regenerates `gen/` and runs every example on a copy of the site. If they all pass, it rebuilds the site and points `STATE/dist` at the new build.
+
+If any fail, the pages stay on the release before, with a notice on the changelog. They stay there until you install fixed sources and delete `STATE/held`.
 
 Put the four binaries (`upgrade`, `render`, `extract`, `doctest`) in one folder, because `upgrade` runs the others from its own. `render` reads `data/releases.json`, which `upgrade` writes.
 
-blood-web has no releases, so a [daily job](.github/workflows/blood-web.yml) follows its default branch instead. It runs CI with blood-web pinned to its newest commit. When CI passes, it opens a pull request from `follow-blood-web` with the new pin and blood-web's commits since the last one, or updates the open one. When CI fails, it opens an issue. Pull requests the job opens don't start CI again, because the job's run already tested that pin. Turn on "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings, or the job can't open them. To move the pin by hand, run `sh deploy/web-bump.sh [REV]`.
+blood-web has no releases, so a [daily job](.github/workflows/blood-web.yml) follows its default branch instead. It runs CI with blood-web pinned to its newest commit.
+
+- When CI passes, it opens a pull request from `follow-blood-web` with the new pin and blood-web's commits since the last one, or updates the open one.
+- When CI fails, it opens an issue.
+
+Pull requests the job opens don't start CI again, because the job's run already tested that pin. Turn on "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings, or the job can't open them.
+
+To move the pin by hand, run `sh deploy/web-bump.sh [REV]`.
 
 The browser scripts in `assets/` are plain JavaScript.
 

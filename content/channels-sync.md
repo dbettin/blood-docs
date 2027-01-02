@@ -7,7 +7,9 @@ A channel is a queue that several tasks can use at once. One task sends values i
 
 ## Channel
 
-`std.sync.Channel<T>` passes values between tasks, first in, first out. Any number of tasks can send on one channel or receive from it. `Channel.new(cap)` makes a channel with room for `cap` items. Pass `0` for no limit.
+`std.sync.Channel<T>` passes values between tasks, first in, first out. Any number of tasks can send on one channel or receive from it.
+
+`Channel.new(cap)` makes a channel with room for `cap` items. Pass `0` for no limit.
 
 ```blood
 test "producer and consumer" {
@@ -66,9 +68,15 @@ test "collect what's left" {
 
 A channel is [linear](linear-types), like a rental car you have to return. The compiler refuses your code unless every channel ends with `release`, `close_drain` or `into_vec`.
 
-Closing is separate from freeing. `Channel.close` tells readers that nothing more is coming, and a `recv` on a closed, empty channel fails with `ChannelClosed` instead of waiting. Close a channel before you join the tasks that read from it. If you don't, they wait forever.
+Closing is separate from freeing. `Channel.close` tells readers that nothing more is coming. A `recv` on a closed, empty channel then fails with `ChannelClosed` instead of waiting.
 
-`ch.sink()` returns a send-only handle for producers. It has `send` and `try_send`. Give each producer its own with `Sink.share`, and have each one call `Sink.release` when it's done. When the last sink is released, the channel closes and the reader's loop ends. `Sink.close(s)` closes the channel at once, for every producer.
+Close a channel before you join the tasks that read from it. If you don't, they wait forever.
+
+`ch.sink()` returns a send-only handle for producers. It has `send` and `try_send`.
+
+Give each producer its own with `Sink.share`, and have each one call `Sink.release` when it's done. When the last sink is released, the channel closes and the reader's loop ends.
+
+`Sink.close(s)` closes the channel at once, for every producer.
 
 ## Several receivers
 
@@ -97,11 +105,18 @@ test "a receiver reads until the channel closes" {
 }
 ```
 
-A `Receiver` can only take items out. It has `recv`, `try_recv`, `recv_timeout`, `len` and `is_closed`, which work as they do on the channel. Each item goes to exactly one receiver. Blood has no broadcast channel that gives every reader a copy.
+A `Receiver` can only take items out. It has `recv`, `try_recv`, `recv_timeout`, `len` and `is_closed`, which work as they do on the channel.
+
+Each item goes to exactly one receiver. Blood has no broadcast channel that gives every reader a copy.
 
 ## Cancelled waits
 
-Once a task's scope is cancelled, a `send` or `recv` that would have to wait acts as if the channel were closed. `recv` fails with `ChannelClosed`, and `send` hands the item back in `.Err(.Closed { item })`. The channel itself stays open. In this test, the cancel from `with_timeout` ends the `recv`:
+Once a task's scope is cancelled, a `send` or `recv` that would have to wait acts as if the channel were closed:
+
+- `recv` fails with `ChannelClosed`.
+- `send` hands the item back in `.Err(.Closed { item })`.
+
+The channel itself stays open. In this test, the cancel from `with_timeout` ends the `recv`:
 
 ```blood local
 test "a cancelled recv stops waiting" {
@@ -124,7 +139,9 @@ test "a cancelled recv stops waiting" {
 
 ## Channels in the Lab
 
-The Lab runs tasks one after another. A `fork` runs to its end before the code after it starts. A producer that sends more items than the channel has room for then waits for a reader that hasn't started, and the program never ends. This test sends 10 values through a channel with room for 4:
+The Lab runs tasks one after another. A `fork` runs to its end before the code after it starts.
+
+A producer that sends more items than the channel has room for then waits for a reader that hasn't started, and the program never ends. This test sends 10 values through a channel with room for 4:
 
 ```blood local
 test "ten values through room for four" {
@@ -152,4 +169,6 @@ test "ten values through room for four" {
 - A program that provides `PoolTasks` runs it correctly too.
 - A built program that provides `Deterministic` hangs the same way the Lab does.
 
-This isn't a channel bug. Blood's own guide says it too: "On WebAssembly, tasks run in turn. A `Channel.recv` that needs a later task never returns." [Schedulers](schedulers#in-the-lab) lists the other differences.
+This isn't a channel bug. Blood's own guide says it too: "On WebAssembly, tasks run in turn. A `Channel.recv` that needs a later task never returns."
+
+[Schedulers](schedulers#in-the-lab) lists the other differences.

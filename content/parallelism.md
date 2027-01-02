@@ -7,7 +7,9 @@ Parallelism is for work that keeps the CPU busy, such as hashing files or decodi
 
 ## par_map
 
-Use `std.tasks.par_map` when the work is CPU-bound and the input is a list. It cuts the list into one run for each thread in the task pool, the worker threads you get by providing `std.tasks.PoolTasks`. The calling thread counts as one of them. You get back one result per item, in the original order:
+Use `std.tasks.par_map` when the work is CPU-bound and the input is a list. It cuts the list into one run for each thread in the task pool.
+
+The task pool is the worker threads you get by providing `std.tasks.PoolTasks`. The calling thread counts as one of them. You get back one result per item, in the original order:
 
 ```blood
 pub fn popcount(b: u8) -> u64 {
@@ -97,7 +99,12 @@ The limit must be at least 1; both functions declare `requires max_concurrency >
 
 ## One call per worker
 
-Sometimes each worker should set itself up once and then pull work from a shared queue, such as a channel or an atomic index. `std.tasks.parallel_for(workers, f)` calls `f(w)` once for each worker number `w` in `0..workers`. `std.tasks.run_workers(workers, f)` does the same and returns what each call returned, in worker order. Worker 0 runs on the calling thread.
+Sometimes each worker should set itself up once and then pull work from a shared queue, such as a channel or an atomic index.
+
+- `std.tasks.parallel_for(workers, f)` calls `f(w)` once for each worker number `w` in `0..workers`.
+- `std.tasks.run_workers(workers, f)` does the same and returns what each call returned, in worker order.
+
+Worker 0 runs on the calling thread.
 
 ```blood
 test "one call per worker" {

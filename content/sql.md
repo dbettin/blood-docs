@@ -114,14 +114,20 @@ test "a transaction commits when its block returns" {
 }
 ```
 
-The transaction commits when the block returns and rolls back when it fails. `sql.tx` starts a deferred transaction. On SQLite, `sql.tx_write` takes the write lock up front instead. To pick any other `sql.TxMode`, use `sql.tx_with(mode, ...)`.
+The transaction commits when the block returns and rolls back when it fails.
+
+- `sql.tx` starts a deferred transaction.
+- On SQLite, `sql.tx_write` takes the write lock up front instead.
+- To pick any other `sql.TxMode`, use `sql.tx_with(mode, ...)`.
 
 `sql.tx_retry` and `sql.tx_retry_write` take the total number of attempts. When the database reports `Busy` or `Timeout`, they run the block again with no delay. Their block returns a `Result`.
 
 > [!WARNING]
 > Wrap the block's body in `try`, because a bare `?` fails at once without retrying. A `Timeout` during commit also retries, even if the commit went through, so keep the block safe to repeat.
 
-To call your existing `needs { sql.Db }` functions inside a transaction, wrap them in `provide { sql.InTx(tx.id()) } { ... }`. Any transaction they start then becomes a savepoint. `sql.exec_script` fails there with `Usage`. Without `InTx`, a nested transaction is a second transaction: SQLite fails with `Busy`, and PostgreSQL runs it on another connection.
+To call your existing `needs { sql.Db }` functions inside a transaction, wrap them in `provide { sql.InTx(tx.id()) } { ... }`. Any transaction they start then becomes a savepoint. `sql.exec_script` fails there with `Usage`.
+
+Without `InTx`, a nested transaction is a second transaction: SQLite fails with `Busy`, and PostgreSQL runs it on another connection.
 
 ## Tables, filters and migrations
 
@@ -170,7 +176,9 @@ test "tables, filters, migrations" {
 }
 ```
 
-`@sql.Table(name: ...)` is required. The primary key is `id` unless a field has `@sql.Table(pk: true)`. A table also gets `update(u)` and `delete(id)`. On a field, `@sql.Table` also takes `column`, `unique`, `sql_type` and `default_expr`. The other filter helpers are `ne`, `lt`, `le`, `gt`, `like`, `is_null`, `is_not_null`, `in_list`, `not_in_list`, `and_all`, `or_all`, `where_any`, `order_by`, `asc` and `desc`.
+`@sql.Table(name: ...)` is required. The primary key is `id` unless a field has `@sql.Table(pk: true)`. A table also gets `update(u)` and `delete(id)`.
+
+On a field, `@sql.Table` also takes `column`, `unique`, `sql_type` and `default_expr`. The other filter helpers are `ne`, `lt`, `le`, `gt`, `like`, `is_null`, `is_not_null`, `in_list`, `not_in_list`, `and_all`, `or_all`, `where_any`, `order_by`, `asc` and `desc`.
 
 `sql.Update.new(table)` builds an `UPDATE` and refuses to run without a `WHERE` unless you call `allow_unbounded()`. For partial updates from a request body, derive `sql.Patch` on a struct of `std.FieldPatch` fields and call `sql.patch_one`. A field left out of the JSON is skipped, and `null` sets the column to `NULL`:
 
@@ -291,9 +299,13 @@ These layers wrap the database layer you provide:
 
 `sql.pg` is built on the `pg` package, a PostgreSQL wire-protocol client you can also use on its own. Reach for it when you need what `sql.Db` doesn't offer: pipelines, `COPY`, `LISTEN` and `NOTIFY`, or PostgreSQL types such as `uuid`. Like `sql.pg`, it uses Blood's early, unaudited TLS and cryptography, so don't use it in production.
 
-Add it with `blood pkg add pg`, which prints the `Dep` and `Grant` lines it needs. `pg.connect(config)` opens one `pg.Conn`. A connection is linear, so you must end it with `c.close()`. Its methods fail with `pg.Error`, and a server error arrives as `pg.Error.Server(srv)`.
+Add it with `blood pkg add pg`, which prints the `Dep` and `Grant` lines it needs. `pg.connect(config)` opens one `pg.Conn`.
 
-Since 0.0.27, `pg.connect` needs a `tls.Tls` layer and a `crypto.Crypto` layer. The connection's methods need `tls.Tls`. `sql.pg.Open` and `sql.pg.Pooled` need the same two layers. To set them up:
+A connection is linear, so you must end it with `c.close()`. Its methods fail with `pg.Error`, and a server error arrives as `pg.Error.Server(srv)`.
+
+Since 0.0.27, `pg.connect` needs a `tls.Tls` layer and a `crypto.Crypto` layer. The connection's methods need `tls.Tls`.
+
+`sql.pg.Open` and `sql.pg.Pooled` need the same two layers. To set them up:
 
 1. Add `Dep` lines for `tls` and `crypto` with `blood pkg add tls --caps Fs` and `blood pkg add crypto`.
 2. Provide both layers once, in `main`.
@@ -348,7 +360,9 @@ fn copy_rows(mut c: pg.Conn) -> u64 needs { std.sys.Net, std.sys.Poll, tls.Tls }
 }
 ```
 
-To stream data without holding it all in memory, use `c.copy_in(sql, |mut buf| ...)`, which calls your function for each chunk until it returns `false`. If the function fails, the `COPY` is cancelled and its error comes back to you. `pg.CopyIn.open` gives you a writer to push chunks into yourself. `c.copy_out(sql, |chunk| ...)` and `c.copy_out_chunks(sql)` read a `COPY ... TO STDOUT`.
+To stream data without holding it all in memory, use `c.copy_in(sql, |mut buf| ...)`, which calls your function for each chunk until it returns `false`. If the function fails, the `COPY` is cancelled and its error comes back to you.
+
+`pg.CopyIn.open` gives you a writer to push chunks into yourself. `c.copy_out(sql, |chunk| ...)` and `c.copy_out_chunks(sql)` read a `COPY ... TO STDOUT`.
 
 ### Listening for notifications
 
@@ -370,7 +384,9 @@ The connection keeps at most `max_queued_notifications` waiting (1024 by default
 
 ### Prepared statements and UUIDs
 
-`c.query(sql, params, stmt_id, prepare)` and `c.exec(...)` take a statement id. With a non-zero id and `.Auto`, the connection prepares the statement once and reuses it, keeping up to `max_cached_stmts` (128 by default). Use `0` and `.None` for a one-off statement. The id is only a lookup key: a reused id with different SQL runs unprepared instead of running the wrong statement.
+`c.query(sql, params, stmt_id, prepare)` and `c.exec(...)` take a statement id. With a non-zero id and `.Auto`, the connection prepares the statement once and reuses it, keeping up to `max_cached_stmts` (128 by default).
+
+Use `0` and `.None` for a one-off statement. The id is only a lookup key: a reused id with different SQL runs unprepared instead of running the wrong statement.
 
 Since 0.0.26, UUIDs are `std.Uuid`. Pass one with `pg.Param.uuid(u)` and read one back with `pg.decode_uuid(text)`. Result cells are raw text bytes, or `None` for `NULL`:
 
@@ -390,7 +406,9 @@ fn read_id(r: pg.QueryResult) -> std.Uuid fails { pg.Error } {
 
 After you change the schema at runtime, call `c.clear_stmt_cache()`. `DISCARD ALL` and `DEALLOCATE` clear it for you. Other typed parameters include `pg.Jsonb`, `pg.Timestamptz`, `pg.Date`, `pg.Numeric`, `pg.Bytea`, `pg.IntArray` and `pg.TextArray`, each with a `to_param()`.
 
-`Config.max_pipeline_rx_bytes` caps how much the connection buffers from the server while it is still sending a query, pipeline or `COPY`. The default is 64 MiB. Since 0.0.26, `0` means a cap of zero bytes, not the default. Set `65536` to get the old 64 KiB cap.
+`Config.max_pipeline_rx_bytes` caps how much the connection buffers from the server while it is still sending a query, pipeline or `COPY`. The default is 64 MiB.
+
+Since 0.0.26, `0` means a cap of zero bytes, not the default. Set `65536` to get the old 64 KiB cap.
 
 ## Errors and limits
 

@@ -13,7 +13,9 @@ The same goes for `toml`, `regex`, `md`, `yaml`, `xml`, `html` and `bibtex`. Non
 
 ## Reading and writing CSV
 
-[`csv`](https://vials.blooddocs.dev/p/csv.html) reads bytes, not strings. A `Cursor` walks the input one record at a time and decodes each into an `OwnedRecord`, which you reuse for every row. `rec.field(i)` is a view of the decoded bytes: outer quotes are gone and doubled quotes are collapsed. Treat the first record as the header yourself:
+[`csv`](https://vials.blooddocs.dev/p/csv.html) reads bytes, not strings. A `Cursor` walks the input one record at a time and decodes each into an `OwnedRecord`, which you reuse for every row.
+
+`rec.field(i)` is a view of the decoded bytes: outer quotes are gone and doubled quotes are collapsed. Treat the first record as the header yourself:
 
 ```blood
 test "read rows with a header" {
@@ -56,7 +58,9 @@ test "write rows" {
 
 `csv.write_record(mut out, rec, opts)` writes a whole `OwnedRecord`, so converting CSV to TSV is a read loop with `write_record(mut out, rec, csv.Options.tsv())`.
 
-Quoting is permissive by default: a stray quote inside a plain field is kept as text. Set `strict_quotes: true` to reject it. A quoted field that never closes always fails. Errors carry a 1-based line and byte offset:
+Quoting is permissive by default: a stray quote inside a plain field is kept as text. Set `strict_quotes: true` to reject it.
+
+A quoted field that never closes always fails. Errors carry a 1-based line and byte offset:
 
 ```blood
 test "an unclosed quote fails" {
@@ -104,7 +108,9 @@ test "a parse error says where" {
 }
 ```
 
-Duplicate keys, out-of-range integers and invalid dates are all errors. Integers are signed 64-bit. Pass `toml.Spec.V1_0` to `toml.parse_with` to accept only TOML 1.0. The package can also edit a document in place without losing its comments (`toml.set_value`, `toml.delete_path`) and format it (`toml.format`).
+Duplicate keys, out-of-range integers and invalid dates are all errors. Integers are signed 64-bit. Pass `toml.Spec.V1_0` to `toml.parse_with` to accept only TOML 1.0.
+
+The package can also edit a document in place without losing its comments (`toml.set_value`, `toml.delete_path`) and format it (`toml.format`).
 
 ## Matching with regex
 
@@ -230,7 +236,9 @@ A syntax error fails with `yaml.Error`, which has a `kind`, 1-based `line` and `
 
 `yaml.Doc.parse` takes the input as bytes, so a `str` or a file's `[u8]` both work. Its second argument is a `yaml.Options`, which defaults to `yaml.Options {}`.
 
-By default duplicate keys are accepted and aliases are not checked. To reject them, pass `yaml.Options { allow_duplicate_keys: false }` or `validate_aliases: true`. `yaml.Options` also caps depth, node count and alias expansion. A file with several `---` documents needs `documents: .Stream`; the default `yaml.Documents` value, `.Single`, reads one.
+By default duplicate keys are accepted and aliases are not checked. To reject them, pass `yaml.Options { allow_duplicate_keys: false }` or `validate_aliases: true`.
+
+`yaml.Options` also caps depth, node count and alias expansion. A file with several `---` documents needs `documents: .Stream`; the default `yaml.Documents` value, `.Single`, reads one.
 
 `yaml.emit` takes an optional `yaml.EmitOptions`. Since 0.0.29, an `indent` of `0` means 1 space, not 2.
 
@@ -239,7 +247,11 @@ The package aims at the official YAML test suite, but its README claims no pass 
 > [!NOTE]
 > Since 0.0.27, `as_f64` returns `.None` for a plain integer such as `8080`, as the Core Schema says. Read those with `as_i64`, or tag the value `!!float`.
 >
-> In 0.0.29 the 27 parse functions became three methods: `yaml.Doc.parse`, `yaml.Doc.parse_into`, which reuses a `Doc` and scratch space, and `yaml.Doc.parse_view_into`, which keeps views into your input instead of copying it. `yaml.parse(s)` is now `yaml.Doc.parse(s)`, and `parse_with(s, o)` is `yaml.Doc.parse(s, o)`. `parse_into` takes the `mut doc` first. `Doc.as_bytes` and `Doc.as_bytes_with` return an `Option`, `Doc.bytes_of` is gone, and `yaml.emit_with_src` takes its options as a defaulted last argument.
+> In 0.0.29 the 27 parse functions became three methods. `yaml.Doc.parse` is the plain one. `yaml.Doc.parse_into` reuses a `Doc` and scratch space, and `yaml.Doc.parse_view_into` keeps views into your input instead of copying it.
+>
+> `yaml.parse(s)` is now `yaml.Doc.parse(s)`, and `parse_with(s, o)` is `yaml.Doc.parse(s, o)`. `parse_into` takes the `mut doc` first.
+>
+> `Doc.as_bytes` and `Doc.as_bytes_with` return an `Option`, and `Doc.bytes_of` is gone. `yaml.emit_with_src` takes its options as a defaulted last argument.
 
 ## Scanning XML
 

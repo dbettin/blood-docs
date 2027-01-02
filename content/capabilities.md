@@ -52,7 +52,9 @@ Your own package may use every service its functions list in `needs`. Setting `c
 
 ## Packages that call C
 
-Capabilities can't limit C code. C can do anything the process can, so a fetched package may call C only if its `Dep` or `Grant` has `allow_ffi: true`. It may define C callbacks only for the names you list in `allow_callbacks`. Before you allow it, read the package's `ffi.symbols` list: it names every C symbol the package links.
+Capabilities can't limit C code. C can do anything the process can, so a fetched package may call C only if its `Dep` or `Grant` has `allow_ffi: true`.
+
+It may define C callbacks only for the names you list in `allow_callbacks`. Before you allow it, read the package's `ffi.symbols` list: it names every C symbol the package links.
 
 ```blood show
 Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
@@ -60,7 +62,9 @@ Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_l
 
 ## Locked contents
 
-`package.lock` pins every fetched file. If a file in a cached package changes or disappears, or a new one appears, Blood refuses to use that copy. A stray `.DS_Store` is enough. To restore it, delete the copy and run `blood pkg fetch`. The copy is read-only, so run `chmod -R u+w` on it first.
+`package.lock` pins every fetched file. If a file in a cached package changes or disappears, or a new one appears, Blood refuses to use that copy. A stray `.DS_Store` is enough.
+
+To restore it, delete the copy and run `blood pkg fetch`. The copy is read-only, so run `chmod -R u+w` on it first.
 
 ## What this protects against
 

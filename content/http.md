@@ -68,7 +68,9 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 }
 ```
 
-`http.serve` listens on `127.0.0.1`. For a container, use `http.serve_with(8080, http.ServeOptions { addr: http.ANY_ADDR }, { _ => .Continue })`. The server keeps calling that last closure while it runs. Once the closure returns `.Stop`, the server stops.
+`http.serve` listens on `127.0.0.1`. For a container, use `http.serve_with(8080, http.ServeOptions { addr: http.ANY_ADDR }, { _ => .Continue })`.
+
+The server keeps calling that last closure while it runs. Once the closure returns `.Stop`, the server stops.
 
 To stop cleanly on Ctrl-C or when a container stops, let `main` watch for the signals. Open requests then get up to 5 seconds to finish (`drain_ms` in `ServeOptions`). If the task scope around the server is cancelled, for example by a timeout, the server ends at once.
 
@@ -175,7 +177,9 @@ test "parameters come from the query, headers and cookies" {
 
 The derive also writes `Search.Http.Url`, which builds the link for a call without sending it. The client leaves headers and cookies out of the URL and sends them separately.
 
-To build one service out of several APIs, put `@http.mount(path: "/v1/orgs/{org}/items")` on an operation. Every request under that path then goes to the other API's router. The operation takes the path's parameters and a `mut r: http.At<Items.Http.Routes>`. On the client, its method returns the mounted API's base URL.
+To build one service out of several APIs, put `@http.mount(path: "/v1/orgs/{org}/items")` on an operation. Every request under that path then goes to the other API's router.
+
+The operation takes the path's parameters and a `mut r: http.At<Items.Http.Routes>`. On the client, its method returns the mounted API's base URL.
 
 ## Handlers from functions
 
@@ -292,7 +296,9 @@ test "the events route opens a stream" {
 }
 ```
 
-`main` provides `http.SseHub.Memory(http.SseHubConfig {})` around the server, so the server and `announce` share one hub. The default, `http.SseHub.None`, drops every event, and its `subscribe` returns `false`. A hub serves one server at a time. `SseHubConfig` caps the frames queued per connection and the number of topics.
+`main` provides `http.SseHub.Memory(http.SseHubConfig {})` around the server, so the server and `announce` share one hub. The default, `http.SseHub.None`, drops every event, and its `subscribe` returns `false`.
+
+A hub serves one server at a time. `SseHubConfig` caps the frames queued per connection and the number of topics.
 
 To write events into bytes yourself, use `http.SseWriter`. A line break in a value never starts a field of its own. `patch_elements` writes a [Datastar](https://data-star.dev) `datastar-patch-elements` frame from an `html.Html` fragment (see [Returning HTML](#returning-html)):
 
@@ -313,7 +319,9 @@ The client side reads streams with `http.HttpStream.next_sse` and `http.stream_r
 
 ### WebSockets
 
-The client is `http.WsConn`. `connect` dials a `ws://` or `wss://` URL. Like the HTTP client, it refuses cleartext and private addresses unless `WsDialConfig` allows them. Deadlines are `std.sys.Clock.now()` readings in nanoseconds. `WsConn` is [linear](linear-types), so it must be closed. Since 0.0.27 it needs a `tls.Tls` layer, even for `ws://`:
+The client is `http.WsConn`. `connect` dials a `ws://` or `wss://` URL. Like the HTTP client, it refuses cleartext and private addresses unless `WsDialConfig` allows them.
+
+Deadlines are `std.sys.Clock.now()` readings in nanoseconds. `WsConn` is [linear](linear-types), so it must be closed. Since 0.0.27 it needs a `tls.Tls` layer, even for `ws://`:
 
 ```blood show
 pub fn main() fails { http.WsConnError, std.sys.IoError } {
@@ -393,7 +401,9 @@ Outside tests, make the jar with `http.CookieJar.new()`, which draws its key fro
 
 ### Returning HTML
 
-The `html` package, which `http` depends on, writes HTML with `html"..."`. That's a [tagged string](basics#tagged-strings): each `$value` is escaped for where it lands, so text from a user can't add tags. `http.Response.html` sends the result as `text/html; charset=utf-8`. To use `html"..."` in your own code, add the package with `blood pkg add html`:
+The `html` package, which `http` depends on, writes HTML with `html"..."`. That's a [tagged string](basics#tagged-strings): each `$value` is escaped for where it lands, so text from a user can't add tags.
+
+`http.Response.html` sends the result as `text/html; charset=utf-8`. To use `html"..."` in your own code, add the package with `blood pkg add html`:
 
 ```blood show
 test "interpolated text is escaped" {
@@ -405,7 +415,9 @@ test "interpolated text is escaped" {
 }
 ```
 
-`html"..."` never fails. A value it can't place safely, such as a `javascript:` URL in an `href`, comes out as `about:invalid` or as nothing. `html.strict"..."?` fails with an `html.Error` instead. [Strings](strings) covers plain strings.
+`html"..."` never fails. A value it can't place safely, such as a `javascript:` URL in an `href`, comes out as `about:invalid` or as nothing. `html.strict"..."?` fails with an `html.Error` instead.
+
+[Strings](strings) covers plain strings.
 
 ### Serving HTTPS and HTTP/2
 
@@ -440,7 +452,9 @@ This needs `blood pkg add tls` as well. Since 0.0.28 two `tls.Tls` layers can se
 
 The handle is shareable. Pass `handle.share()` to another task to read `port()`, call `shutdown()`, or `wait()` for the end. If you bind port `0`, `handle.port()` returns the port the system picked.
 
-`run_tls` speaks HTTP/1.1 only. For HTTP/2, set `alpn: ["h2", "http/1.1"]` and accept each connection with `http.accept_tls(fd, server, config, deadline)`. It returns `.Http2 { peer }`, an `H2Socket` you answer streams on, or `.Http1 { peer }` for a client without `h2`. `H2Socket.accept` serves HTTP/2 without TLS to clients that know to expect it. Both are a lower level than `BoundServer`: you run the accept loop yourself.
+`run_tls` speaks HTTP/1.1 only. For HTTP/2, set `alpn: ["h2", "http/1.1"]` and accept each connection with `http.accept_tls(fd, server, config, deadline)`. It returns `.Http2 { peer }`, an `H2Socket` you answer streams on, or `.Http1 { peer }` for a client without `h2`.
+
+`H2Socket.accept` serves HTTP/2 without TLS to clients that know to expect it. Both are a lower level than `BoundServer`: you run the accept loop yourself.
 
 With `tls.Unaudited` the TLS is Blood's own, in `pkg/tls`, and nobody has audited it. Neither layer has TLS 1.2: a client that offers only TLS 1.2 gets a `protocol version` alert. Blood's own TLS doesn't check whether a certificate was revoked.
 
@@ -562,7 +576,12 @@ The client speaks HTTP/1.1 and HTTP/2. It follows redirects and retries (`execut
 - It tries a host's IPv4 addresses first, then its IPv6 ones.
 - The HTTP/2 client and `http.ClientFetch` connect over IPv4 only.
 
-Timeouts and size limits go on the request: `.with_timeout(http.ClientTimeout { total_ms: 5_000 })` and `.with_max_response_bytes(n)`. A response body is capped at 8 MiB unless you change it. `http.Client.execute_all(reqs, max_in_flight)` sends many requests and returns one result per request, in order. To send one request at a time without a task pool, provide `std.sys.Host`, `http.DnsLookup` and `http.ClientFetch(http.ClientFetchConfig.default())` instead of `http.Client.Host`.
+Timeouts and size limits go on the request:
+
+- `.with_timeout(http.ClientTimeout { total_ms: 5_000 })` sets a timeout.
+- `.with_max_response_bytes(n)` sets the size limit. A response body is capped at 8 MiB unless you change it.
+
+`http.Client.execute_all(reqs, max_in_flight)` sends many requests and returns one result per request, in order. To send one request at a time without a task pool, provide `std.sys.Host`, `http.DnsLookup` and `http.ClientFetch(http.ClientFetchConfig.default())` instead of `http.Client.Host`.
 
 You can provide more layers on top of `http.Client`. Each one changes every request made inside its `provide` block:
 
@@ -599,7 +618,9 @@ For server-sent events, WebSockets, cookies, forms, HTML pages and serving HTTPS
 
 ## Routing by hand
 
-To read requests and build responses yourself, write an `http.App` layer. Its `routes` function gives each path a number. Given a request, `handle` returns the response for that number. `main` provides it like any other layer: `provide { std.sys.Host, Site } { http.serve(8080)? }`.
+To read requests and build responses yourself, write an `http.App` layer. Its `routes` function gives each path a number. Given a request, `handle` returns the response for that number.
+
+`main` provides it like any other layer: `provide { std.sys.Host, Site } { http.serve(8080)? }`.
 
 `http.serve_file`, new in 0.0.21, serves files from a directory:
 

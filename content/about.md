@@ -16,7 +16,12 @@ These are unofficial docs for the [Blood programming language](https://blood-lan
 
 ## Contents
 
-Start with the [introduction](introduction), or take the [tour](tour) if you'd rather run code than read about it. The [one-minute video](./#video) on the home page shows the site at work. The [standard library](std) pages list every public item in `std` and link each one to its source on GitHub.
+<div class="ed-cards next-cards">
+<a class="ed-card" href="introduction.html"><b>Introduction</b><p>Start here to read what Blood is.</p></a>
+<a class="ed-card" href="tour.html"><b>Tour</b><p>Take the tour if you'd rather run code than read about it.</p></a>
+<a class="ed-card" href="./#video"><b>One-minute video</b><p>The video on the home page shows the site at work.</p></a>
+<a class="ed-card" href="std.html"><b>Standard library</b><p>Every public item in <code>std</code>, each linked to its source on GitHub.</p></a>
+</div>
 
 [Vials](https://vials.blooddocs.dev/), the Blood package browser, covers Blood's own packages and the ones people have put on GitHub. You can read a package's source there and rate it. The [benchmarks](benchmarks) come from the numbers the Blood project publishes.
 
@@ -31,7 +36,9 @@ Start with the [introduction](introduction), or take the [tour](tour) if you'd r
 
 ## How the pages are tested
 
-Every sample marked <span class="badge ok">tested</span> is compiled and its tests are run before the site is published. A job looks for a new Blood release every hour and tests every sample against it. If any fail, the site stays on the old release until they're fixed. The [changelog](changes) shows what each release changed.
+Every sample marked <span class="badge ok">tested</span> is compiled and its tests are run before the site is published.
+
+A job looks for a new Blood release every hour and tests every sample against it. If any fail, the site stays on the old release until they're fixed. The [changelog](changes) shows what each release changed.
 
 Found a mistake? [Open an issue](https://github.com/dbettin/blood-docs/issues).
 
@@ -67,7 +74,9 @@ Agents can look things up in the docs and in Vials through these two servers:
 | `https://mcp.blooddocs.dev/mcp` | Search and read these docs and the tour, look up any std item, and compile and run a program |
 | `https://vials.blooddocs.dev/mcp` | Search Vials and read a package's source |
 
-Neither changes anything on the server. The docs server runs programs in a WebAssembly sandbox with no files or network, for 5 seconds at most. Both speak the 2026-07-28 version of the [MCP specification](https://modelcontextprotocol.io) over Streamable HTTP, so a client that uses an older version can't connect yet. [MCP server](mcp) has the setup.
+Neither changes anything on the server. The docs server runs programs in a WebAssembly sandbox with no files or network, for 5 seconds at most.
+
+Both speak the 2026-07-28 version of the [MCP specification](https://modelcontextprotocol.io) over Streamable HTTP. A client that uses an older version can't connect yet. [MCP server](mcp) has the setup.
 
 ## Dave's MCP projects
 

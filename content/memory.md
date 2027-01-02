@@ -5,7 +5,9 @@ description: Blood frees a value when its owner goes away, and an arena frees ma
 
 ## When memory is freed
 
-The compiler decides where each value is freed, based on where its [owner](ownership) goes away. There's no garbage collector. Ordinary values aren't reference counted or copied on write either. If your program copies something on the heap, there's a `.clone()` in the code that does it.
+The compiler decides where each value is freed, based on where its [owner](ownership) goes away. There's no garbage collector.
+
+Ordinary values aren't reference counted or copied on write either. If your program copies something on the heap, there's a `.clone()` in the code that does it.
 
 Reference counts exist only in the types built for sharing between threads: `Shared<T>`, `Channel<T>`, `Sink<T>` and `std.sys.Waker`.
 
@@ -54,7 +56,9 @@ test "arena" { assert sum_of_doubles(5) == 10 }
 
 ## Stable keys with SlotMap
 
-`std.SlotMap<T>` (new in 0.0.21) stores values under keys that it hands out. It suits values that come and go while other code refers to them by key, like connections or timers. A lookup is two array reads. The values themselves sit next to each other, so walking them costs the same as walking a `Vec`.
+`std.SlotMap<T>` (new in 0.0.21) stores values under keys that it hands out. It suits values that come and go while other code refers to them by key, like connections or timers.
+
+A lookup is two array reads. The values themselves sit next to each other, so walking them costs the same as walking a `Vec`.
 
 ```blood
 test "slot map" {
@@ -69,11 +73,18 @@ test "slot map" {
 }
 ```
 
-When you remove a value, its key goes stale. A stale key never matches the value that later reuses its slot: `get_view` and `remove` return `.None` for it, and `update` fails with `NotFound`. Removing moves the last value into the gap. That changes the order of `values_view()` but doesn't change any key.
+When you remove a value, its key goes stale. A stale key never matches the value that later reuses its slot: `get_view` and `remove` return `.None` for it, and `update` fails with `NotFound`.
 
-If a key has to travel as a plain number (in a poll token or a timer payload), `key.raw()` turns it into a nonzero `u64`. `SlotMap.Key.from_raw(n)` turns it back. It gives `.None` for a number no map hands out. Raw keys are easy to guess, so check one that comes from outside like any other input.
+Removing moves the last value into the gap. That changes the order of `values_view()` but doesn't change any key.
 
-`into_values(move m)` ends the map and returns its values. A map of linear values has to end this way. If you never remove anything, use an arena instead. If you already have a key for each value, use `Map`.
+If a key has to travel as a plain number (in a poll token or a timer payload), `key.raw()` turns it into a nonzero `u64`. `SlotMap.Key.from_raw(n)` turns it back. It gives `.None` for a number no map hands out.
+
+> [!WARNING]
+> Raw keys are easy to guess, so check one that comes from outside like any other input.
+
+`into_values(move m)` ends the map and returns its values. A map of linear values has to end this way.
+
+If you never remove anything, use an arena instead. If you already have a key for each value, use `Map`.
 
 ## Reusing buffers
 

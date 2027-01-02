@@ -14,7 +14,11 @@ backtrace:
   #2 main (0x5641a9bb7379)
 ```
 
-The first line comes from the compiler, so it names the file and line even in a release build without symbols. The backtrace depends on how you built. With `--dev` it lists every Blood function. A release build inlines small functions like `average` into their callers. Without `--symbols` you get bare addresses.
+The first line comes from the compiler, so it names the file and line even in a release build without symbols. The backtrace depends on how you built:
+
+- With `--dev` it lists every Blood function.
+- A release build inlines small functions like `average` into their callers.
+- Without `--symbols` you get bare addresses.
 
 To see a value without stopping the program, use [`dbg(x)`](testing#debugging-output). In a `--dev` build it prints the value along with its location. `blood test --show-output` shows what passing tests printed.
 

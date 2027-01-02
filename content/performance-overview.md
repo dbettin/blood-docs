@@ -27,13 +27,17 @@ The [benchmarks](benchmarks) page has all 41 published comparisons, including th
 | Compression libraries | Blood was 1.3 to 1.8 times as fast as libdeflate, but noisy control runs kept those results from counting. Against liblz4 the runs were inconclusive. |
 | Rust, compiled to WebAssembly | One module with six workloads, built for speed, was 70 KB after gzip. Rust's was 96 KB. These sizes are from Blood 0.0.18. |
 
-Compile times are a separate measurement, and they're provisional: one to three runs each. After an edit to one function body in a project of a million lines, `blood check` took 81 ms where `cargo check` took 7.6 seconds. A cold release build took 62 seconds against Cargo's 42. [Incremental compilation](incremental) explains the difference.
+Compile times are a separate measurement, and they're provisional: one to three runs each. After an edit to one function body in a project of a million lines, `blood check` took 81 ms where `cargo check` took 7.6 seconds.
+
+A cold release build took 62 seconds against Cargo's 42. [Incremental compilation](incremental) explains the difference.
 
 ## LLVM
 
 Blood's compiler checks your code and writes LLVM IR, the input format of the optimizer that Clang and Rust also use. LLVM optimizes it and writes the machine code. On x86-64 it targets CPUs with AVX2 (`x86-64-v3`) unless you set `BLOOD_CPU`, and `BLOOD_CPU=native` builds for the machine you're on.
 
-`blood build` and `blood run` always go through LLVM. On Apple silicon Macs, `blood test` uses Blood's own code generator instead. It compiles faster, but its code ran 3 to 40 times slower in one comparison. Don't time code with `blood test`. [LLVM and Clang](llvm#engines) has the details.
+`blood build` and `blood run` always go through LLVM. On Apple silicon Macs, `blood test` uses Blood's own code generator instead. It compiles faster, but its code ran 3 to 40 times slower in one comparison.
+
+Don't time code with `blood test`. [LLVM and Clang](llvm#engines) has the details.
 
 ## Checks in release builds
 
@@ -45,11 +49,15 @@ To see the checks left in a hot loop, run `blood profile app.main --static`. Whe
 
 Blood has no garbage collector, and nothing pauses your program to free memory. The compiler frees each value when its owner goes away, as [Memory overview](memory-overview) explains. It never adds reference counting or copy-on-write that you didn't ask for.
 
-The allocator keeps small freed blocks in a list for each thread and hands them out again. A `str` of up to 23 bytes needs no allocation at all. Some calls do copy, because they return a value you own: `v.get(i)` returns a copy of the element, and `v[i]` borrows it. [Avoiding copies](performance#avoiding-copies) lists the others.
+The allocator keeps small freed blocks in a list for each thread and hands them out again. A `str` of up to 23 bytes needs no allocation at all.
+
+Some calls do copy, because they return a value you own: `v.get(i)` returns a copy of the element, and `v[i]` borrows it. [Avoiding copies](performance#avoiding-copies) lists the others.
 
 ## Effects
 
-A function that reads files or the clock lists a service in its `needs`, such as `std.sys.Fs`. A service is an interface, and `main` or a test provides the layer that implements it. The compiler turns each service call into a direct call to that layer. Swapping in a fake for a test costs nothing in the real program.
+A function that reads files or the clock lists a service in its `needs`, such as `std.sys.Fs`. A service is an interface, and `main` or a test provides the layer that implements it.
+
+The compiler turns each service call into a direct call to that layer. Swapping in a fake for a test costs nothing in the real program.
 
 Generic code has no lookup either. The compiler makes a copy of it for each type you use, and traits only use static dispatch.
 

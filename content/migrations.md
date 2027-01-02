@@ -70,7 +70,9 @@ notes (not edited automatically):
 
 Calls in other files and in tests are renamed as well. The call `old_tax(t)` has no `shop.` in front, but it matched the pattern `shop.old_tax($x)` because Blood compares what the names refer to.
 
-Add `--apply` to write the changes. It refuses to run when Git has uncommitted changes, so that you can always see and undo its edits. To skip that check, pass `--allow-dirty`. `--in DIR` limits the edits to one folder.
+Add `--apply` to write the changes. It refuses to run when Git has uncommitted changes, so that you can always see and undo its edits.
+
+To skip that check, pass `--allow-dirty`. `--in DIR` limits the edits to one folder.
 
 ## The rules
 
@@ -81,9 +83,22 @@ Add `--apply` to write the changes. It refuses to run when Git has uncommitted c
 | `.Note { symbol, message }` | Changes nothing, and prints `message` next to every use of `symbol` |
 | `.Pass { name: "NAME" }` | Runs one of the [built-in passes](#built-in-passes). Add `from_before: "X.Y.Z"` to run it only when upgrading from a version older than X.Y.Z. For a file you pass yourself, give that version with `--from` |
 
-A rule can add `origin:` to say where the old name lives: `.Workspace` for your own code, `.Std`, `.Blood` for the packages that ship with Blood, or `.Git` for a Git dependency. When you rename something you don't own (say, a dependency function that was renamed upstream), Blood changes only your calls to it.
+A rule can add `origin:` to say where the old name lives:
 
-Besides `rules`, a `Migration` takes three optional fields. `schema_version` is `1`, the only format there is, and any other value is refused. `to` names the release the file brings code up to, and `bridge: true` makes `--to` stop there. [Shipping a file with a library](#shipping-a-file-with-a-library) shows both.
+- `.Workspace` for your own code.
+- `.Std` for `std`.
+- `.Blood` for the packages that ship with Blood.
+- `.Git` for a Git dependency.
+
+When you rename something you don't own (say, a dependency function that was renamed upstream), Blood changes only your calls to it.
+
+Besides `rules`, a `Migration` takes three optional fields:
+
+- `schema_version` is `1`, the only format there is. Any other value is refused.
+- `to` names the release the file brings code up to.
+- `bridge: true` makes `--to` stop there.
+
+[Shipping a file with a library](#shipping-a-file-with-a-library) shows `to` and `bridge`.
 
 Whatever order you list the rules in, Blood runs them in this order:
 
@@ -133,7 +148,9 @@ blood pkg update money
 
 Keep the file somewhere that isn't part of the user's package, or it won't compile. Blood's own files for each release are in [`releases/migrations`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/releases/migrations).
 
-The `to` field names the version the file brings code up to. With `bridge: true`, `blood rewrite --to` stops at that release before it applies later ones. `--to` can also read names that a release removed. A file you pass yourself can't.
+The `to` field names the version the file brings code up to. With `bridge: true`, `blood rewrite --to` stops at that release before it applies later ones.
+
+`--to` can also read names that a release removed. A file you pass yourself can't.
 
 ## Upgrading to a new release
 

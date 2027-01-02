@@ -3,7 +3,9 @@ title: Errors
 description: A function lists the errors it can raise. Each caller has to handle them or list them in its own signature.
 ---
 
-Blood has two kinds of error. A **failure** is something your program should expect and handle, like a missing file. A **trap** stops the program. An index out of range is a bug, and it traps.
+Blood has two kinds of error. A **failure** is something your program should expect and handle, like a missing file.
+
+A **trap** stops the program. An index out of range is a bug, and it traps.
 
 A failure is an ordinary value, a struct or an enum, that a function raises with `fail`. Its signature lists the types it can raise in `fails`, and the compiler checks that every caller deals with them:
 
@@ -78,7 +80,12 @@ test "question mark" {
 }
 ```
 
-`?` also works on a `Result` value. In a function that returns a `Result` with the same error type, it returns the `.Err(e)` early. In a function with a `fails` list, it raises `e` as a failure. On an `Option`, `?` only works in a function that returns an `Option`, and it returns `.None`.
+`?` also works on a `Result` value:
+
+- In a function that returns a `Result` with the same error type, it returns the `.Err(e)` early.
+- In a function with a `fails` list, it raises `e` as a failure.
+
+On an `Option`, `?` only works in a function that returns an `Option`, and it returns `.None`.
 
 ```blood
 pub struct Bad {}
@@ -141,7 +148,9 @@ test "try catch" {
 }
 ```
 
-A `catch` must cover every failure the `try` block can raise. For an enum error, that means naming each variant. You can join patterns with `|`, even across error types. To handle only some of them, end with `_ => ?` to pass the rest on, or with `_ => value` to replace them.
+A `catch` must cover every failure the `try` block can raise. For an enum error, that means naming each variant. You can join patterns with `|`, even across error types.
+
+To handle only some of them, end with `_ => ?` to pass the rest on, or with `_ => value` to replace them.
 
 An arm can have a guard, `if` followed by a condition. The guard must only read values. It can't assign, `move`, fail or call a function with `needs` (`invalid_pattern_guard`):
 
@@ -313,7 +322,9 @@ test "write a line" {
 }
 ```
 
-`std.os.Fd` is [linear](linear-types), which means the compiler makes you close it exactly once on every path. Here the `defer` does that. If the cleanup itself can fail, write `defer close(move fd)?`. On a normal exit that passes the close failure up; if the block is already failing, the first failure wins.
+`std.os.Fd` is [linear](linear-types), which means the compiler makes you close it exactly once on every path. Here the `defer` does that.
+
+If the cleanup itself can fail, write `defer close(move fd)?`. On a normal exit that passes the close failure up. If the block is already failing, the first failure wins.
 
 Code inside a `defer` can't jump out with `?` or `return` (`jump_out_of_defer`).
 

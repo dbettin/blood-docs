@@ -56,9 +56,13 @@ test "a failing block unlocks" {
 
 0.0.21 removed `Mutex.with_try`, which earlier versions had for failing blocks. Use `with` or `try_with` instead.
 
-Locking a mutex you already hold traps instead of deadlocking. A trap stops the program with an error, like a failed `assert`. `m.is_held_by_current_task()` returns `true` inside a `with` block on `m`, which is the case that would trap. `m.is_locked()` returns whether any task holds it right now.
+Locking a mutex you already hold traps instead of deadlocking. A trap stops the program with an error, like a failed `assert`.
 
-A failure inside `with` never harms the mutex. A trap can, when C code called into Blood through an [exported function](ffi#exporting-blood-to-c) and the trap unwinds back to C from inside `with`. The value may be half changed by then, so Blood marks the mutex poisoned. `m.is_poisoned()` returns `true` from then on, and any later attempt to lock it traps.
+`m.is_held_by_current_task()` returns `true` inside a `with` block on `m`, which is the case that would trap. `m.is_locked()` returns whether any task holds it right now.
+
+A failure inside `with` never harms the mutex. A trap can, when C code called into Blood through an [exported function](ffi#exporting-blood-to-c) and the trap unwinds back to C from inside `with`.
+
+The value may be half changed by then, so Blood marks the mutex poisoned. `m.is_poisoned()` returns `true` from then on, and any later attempt to lock it traps.
 
 ## Atomic
 

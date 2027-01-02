@@ -97,9 +97,13 @@ test "count hits" {
 
 ## Parameters, setup and cleanup
 
-A layer can take parameters, like a function. It takes each one by `view` or by `move`. A `mut` parameter is refused with `layer_captures_borrow`, because the layer could outlive what it borrowed. For state the layer changes, use a `Mutex` as `Notes.Memory` does.
+A layer can take parameters, like a function. It takes each one by `view` or by `move`.
 
-The `let`, `defer` and `errdefer` lines in a layer are its steps. They run in the order you wrote them when the `provide` block starts. When the block ends, the layer is dropped and its `defer` steps run. Each step is one direct call, such as `let pool: Pool = open_pool(n)?` or `defer close_pool(move pool)`, and a `let` step needs its type written out.
+A `mut` parameter is refused with `layer_captures_borrow`, because the layer could outlive what it borrowed. For state the layer changes, use a `Mutex` as `Notes.Memory` does.
+
+The `let`, `defer` and `errdefer` lines in a layer are its steps. They run in the order you wrote them when the `provide` block starts. When the block ends, the layer is dropped and its `defer` steps run.
+
+Each step is one direct call, such as `let pool: Pool = open_pool(n)?` or `defer close_pool(move pool)`. A `let` step needs its type written out.
 
 Within one `provide`, a layer is built after the layers it needs and dropped before them. Here `Cache.OnDb` needs `Db`, so `Db.Logged` opens first and closes last, whatever order the list is in:
 
@@ -208,7 +212,9 @@ test "callers see the service's fails list" {
 
 ## One layer for several services
 
-A layer can implement more than one service. `Both` below provides `AB` and `C`. To take only some of them, write `Service = Layer`. Here `AB` comes from `Both` and `C` from `C.Ten`:
+A layer can implement more than one service. `Both` below provides `AB` and `C`.
+
+To take only some of them, write `Service = Layer`. Here `AB` comes from `Both` and `C` from `C.Ten`:
 
 ```blood
 pub service AB { fn a() -> u64; fn b() -> u64; }

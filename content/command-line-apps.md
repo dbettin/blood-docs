@@ -7,7 +7,9 @@ description: The cli library turns the fields of a struct into command-line opti
 
 ## Parsing into a struct
 
-Derive `cli.Command` on a struct and each field becomes an option. `cli.run` parses the arguments and prints help or an error when it needs to. If the line is valid, it calls your closure with the parsed struct. The closure's return value is the exit code:
+Derive `cli.Command` on a struct and each field becomes an option. `cli.run` parses the arguments and prints help or an error when it needs to.
+
+If the line is valid, it calls your closure with the parsed struct. The closure's return value is the exit code:
 
 ```blood
 /// Greet people.
@@ -58,7 +60,10 @@ A field's type decides how its value is read. Its name becomes the option name i
 | `cli.Toggle` | A flag that also takes `--name=true` and `--name=false` |
 | `std.sys.ColorMode` | `never`, `always` or `auto` |
 
-A value can be written as `--depth 3`, `--depth=3`, `-d 3` or `-d3`. Short flags combine, so `-iv` means `-i -v`. Everything after `--` is an operand. Giving a single-value option twice is an error unless you set `last_wins: true`.
+- A value can be written as `--depth 3`, `--depth=3`, `-d 3` or `-d3`.
+- Short flags combine, so `-iv` means `-i -v`.
+- Everything after `--` is an operand.
+- Giving a single-value option twice is an error unless you set `last_wins: true`.
 
 ### Your own value types
 
@@ -109,7 +114,9 @@ Help shows the default of a number or string field. It doesn't show the default 
 
 ## Subcommands
 
-For a tool with subcommands, derive `cli.Command` on an enum. Each variant is a subcommand. A variant can hold its options as fields, or hold another `cli.Command` type. `Shot` combines shared options with its subcommands by giving a struct a field whose type is a command:
+For a tool with subcommands, derive `cli.Command` on an enum. Each variant is a subcommand.
+
+A variant can hold its options as fields, or hold another `cli.Command` type. `Shot` combines shared options with its subcommands by giving a struct a field whose type is a command:
 
 ```blood
 /// Options every subcommand accepts.
@@ -175,7 +182,11 @@ To do something when no subcommand is given, mark one variant `root: true`. Its 
 
 ## Three levels of help
 
-`-h` prints the short page. `--help` adds the longer parts, and `--help-all` adds hidden options as well. In `shot`, `-h` leaves out `--delay` because it has `short_help: false`. `--trace` is `hidden`, so only `--help-all` shows it. When a page leaves something out, its last line tells you which flag shows more.
+- `-h` prints the short page. In `shot`, it leaves out `--delay` because it has `short_help: false`.
+- `--help` adds the longer parts.
+- `--help-all` adds hidden options as well. `--trace` is `hidden`, so only `--help-all` shows it.
+
+When a page leaves something out, its last line tells you which flag shows more.
 
 `section` puts an option under a heading of its own (`token` goes under `Login:`). `value_name` changes the placeholder, and `after_help` on the type adds text at the end.
 
@@ -244,7 +255,9 @@ The zsh line needs `~/.zfunc` on your `fpath`. Scripts complete subcommands, opt
 
 ## Stopping on Ctrl-C
 
-`std.sys.Signals.open([.Int, .Term])` starts watching signals and returns a `std.sys.SignalWatcher`. While it's open, those signals no longer end the process. You read them instead and stop when it suits you. The signals you can watch are `.Int`, `.Term`, `.Hup`, `.Quit`, `.Usr1` and `.Usr2`.
+`std.sys.Signals.open([.Int, .Term])` starts watching signals and returns a `std.sys.SignalWatcher`. While it's open, those signals no longer end the process. You read them instead and stop when it suits you.
+
+The signals you can watch are `.Int`, `.Term`, `.Hup`, `.Quit`, `.Usr1` and `.Usr2`.
 
 | Call | Does |
 |---|---|
@@ -336,13 +349,17 @@ pub fn main() fails { std.sys.IoError } {
 }
 ```
 
-`std.sys.ColorDepth` names how many colors a terminal shows: `.Mono`, `.C16`, `.C256` or `.Truecolor`. The variants are ordered, so `depth >= .C256` asks for at least 256 colors. `std` doesn't detect the depth for you. The type is there so libraries agree on the names.
+`std.sys.ColorDepth` names how many colors a terminal shows: `.Mono`, `.C16`, `.C256` or `.Truecolor`. The variants are ordered, so `depth >= .C256` is true for 256 colors or more.
+
+`std` doesn't detect the depth for you. The type is there so libraries agree on the names.
 
 ## Piping into head
 
 When the program reading your output exits early, as `head` does, the next write to the pipe raises `SIGPIPE`. Blood leaves `SIGPIPE` as the program inherited it, which usually means the process ends at once, without running `defer` blocks.
 
-To finish quietly instead, call `std.sys.Process.ignore_sigpipe()` at the start of `main`. A write to a closed pipe then fails with `std.sys.IoError` of kind `BrokenPipe`. `std.sys.Stdio.write_out_or_broken_pipe(bytes)` turns that one error into `false`, so you can stop writing and exit normally. Any other write error still fails. The test layer `std.sys.Stdio.BrokenPipe` acts like a closed pipe:
+To finish quietly instead, call `std.sys.Process.ignore_sigpipe()` at the start of `main`. A write to a closed pipe then fails with `std.sys.IoError` of kind `BrokenPipe`.
+
+`std.sys.Stdio.write_out_or_broken_pipe(bytes)` turns that one error into `false`, so you can stop writing and exit normally. Any other write error still fails. The test layer `std.sys.Stdio.BrokenPipe` acts like a closed pipe:
 
 ```blood
 /// Prints each line, stopping when the reader goes away. Answers how many it printed.
@@ -420,7 +437,9 @@ The `std.sys.Tty` service talks to the terminal behind a descriptor. `std.sys.Ho
 
 A descriptor that isn't a terminal fails with an `IoError` whose code is `ENOTTY`, so piped output falls back to a fixed width.
 
-The calls take a `std.os.Fd`. For the standard streams, borrow the number with `std.os.from_raw` and hand it back with `std.os.into_raw`, so the stream isn't closed. Since 0.0.29, `from_raw` needs `std.os.Libc`, so the package declares `ffi: Ffi {}` in its [manifest](packages). `std` has no test layer for `Tty`, but a layer of your own is three functions:
+The calls take a `std.os.Fd`. For the standard streams, borrow the number with `std.os.from_raw` and hand it back with `std.os.into_raw`, so the stream isn't closed. Since 0.0.29, `from_raw` needs `std.os.Libc`, so the package declares `ffi: Ffi {}` in its [manifest](packages).
+
+`std` has no test layer for `Tty`, but a layer of your own is three functions:
 
 ```blood
 /// The width to wrap output to: the terminal's columns, or 80 when stdout is no terminal.
@@ -532,7 +551,9 @@ These go in `@cli.Command(...)` on a field:
 | `prescan` | Let `cli.prescan` read this option before the real parse |
 | `complete` | What the shell should offer |
 
-`name`, `about`, `version` and `after_help` go on the type. A variant takes `help`, `alias` and `root`. The compiler checks all of them. Two options with the same name won't compile, and neither will a `conflicts` that names no field.
+`name`, `about`, `version` and `after_help` go on the type. A variant takes `help`, `alias` and `root`.
+
+The compiler checks all of them. Two options with the same name won't compile, and neither will a `conflicts` that names no field.
 
 ### A group of flags as one enum
 

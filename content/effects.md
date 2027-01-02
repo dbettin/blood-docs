@@ -72,7 +72,9 @@ fn report() -> str needs { std.sys.Fs, std.sys.Clock } {
 }
 ```
 
-Usually only `main` and your tests use `provide` for system services. Every other function lists what it uses in `needs` and leaves the choice to its caller. When `main` lists a `std.sys` service in its `needs`, it gets the real layer. `std.tasks.Tasks` has no default layer, so `main` has to [provide a pool](structured-concurrency#running-tasks) for it.
+Usually only `main` and your tests use `provide` for system services. Every other function lists what it uses in `needs` and leaves the choice to its caller.
+
+When `main` lists a `std.sys` service in its `needs`, it gets the real layer. `std.tasks.Tasks` has no default layer, so `main` has to [provide a pool](structured-concurrency#running-tasks) for it.
 
 ### Which `main` gets the system services
 
@@ -211,7 +213,9 @@ Because of `default Greeter.Plain`, a `main` that `needs { Greeter }` gets that 
 
 In the other cases, and for a service with no default such as `std.tasks.Tasks`, leave the service out of `main`'s `needs` and provide the layer in its body. If you don't, the checker refuses the program with `service_wiring`.
 
-A composite layer, written `layer Name = { ... }`, gives a group of layers one name, so a test can provide them together. A signature can list one in `needs` too, which counts as listing every service its layers provide. Older code and some error messages call this a bundle and write `bundle Name = { ... }`. Both spellings work.
+A composite layer, written `layer Name = { ... }`, gives a group of layers one name, so a test can provide them together. A signature can list one in `needs` too, which counts as listing every service its layers provide.
+
+Older code and some error messages call this a bundle and write `bundle Name = { ... }`. Both spellings work.
 
 Layer names follow the pattern `Service.Kind`:
 

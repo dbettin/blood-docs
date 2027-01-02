@@ -3,11 +3,23 @@ title: Terminal UI
 description: The tui package draws full-screen and inline apps in a terminal, with focus, mouse support, ready-made widgets and tests that need no terminal.
 ---
 
-A `tui` app is built like a [`ui`](native-ui) app: a state value, a `draw` function that describes the screen for that state, and an update function that changes the state when a message arrives. The difference is the unit. `tui` lays everything out in whole character cells, so widths and gaps are integers. It has no C code and doesn't depend on `ui`, though it takes its colors and themes from `ui.tokens`.
+A `tui` app is built like a [`ui`](native-ui) app:
+
+- a state value
+- a `draw` function that describes the screen for that state
+- an update function that changes the state when a message arrives
+
+The difference is the unit. `tui` lays everything out in whole character cells, so widths and gaps are integers.
+
+It has no C code and doesn't depend on `ui`. It takes its colors and themes from `ui.tokens`.
 
 ## Setup
 
-`blood pkg add tui` changes nothing at first. It prints the `Dep` and `Grant` lines for you to paste in. Your `main` also uses the `terminal` package and a theme from `ui.tokens`, so list both as dependencies of your own. `terminal` then gets its capabilities on its own `Dep` line instead of a `Grant`, because Blood refuses a `Grant` for a package you depend on directly. The package also needs `ffi: Ffi {}`, because `main` reaches the terminal through foreign calls:
+`blood pkg add tui` changes nothing at first. It prints the `Dep` and `Grant` lines for you to paste in.
+
+Your `main` also uses the `terminal` package and a theme from `ui.tokens`, so list both as dependencies of your own. `terminal` then gets its capabilities on its own `Dep` line instead of a `Grant`. Blood refuses a `Grant` for a package you depend on directly.
+
+The package also needs `ffi: Ffi {}`, because `main` reaches the terminal through foreign calls:
 
 ```blood show title="package.blood"
 Package {
@@ -93,7 +105,13 @@ Focus starts on the first control that can take it, and Tab moves it along. Ente
 
 Any event that didn't send a message goes to `on_key`. If `on_key` returns `.None` for Ctrl-C, the app quits.
 
-`80, 24` is only the starting size. `tui.run` reads the terminal's size and follows it when it changes. `tui.RunConfig` has more settings. Set `alt_screen: false` and `inline_rows` to draw the app below the prompt instead of taking the whole screen. Mouse tracking is off in that mode. `kitty: false` turns off the kitty keyboard protocol, and `tick_ms` wakes the app on a timer.
+`80, 24` is only the starting size. `tui.run` reads the terminal's size and follows it when it changes.
+
+`tui.RunConfig` has more settings:
+
+- Set `alt_screen: false` and `inline_rows` to draw the app below the prompt instead of taking the whole screen. Mouse tracking is off in that mode.
+- `kitty: false` turns off the kitty keyboard protocol.
+- `tick_ms` wakes the app on a timer.
 
 A background task can feed results into the app:
 
@@ -127,7 +145,9 @@ A `tui.Box` hugs its content in both directions and stretches its children acros
 
 `min_width`, `max_width`, `min_height` and `max_height` set limits in cells. Reach for `v.width()` and `v.height()` only to switch between a narrow and a wide layout. They make every resize rebuild the frame.
 
-Plain groups need no key. A group with `focusable: true` or a `hover_background` gets an id from its position among its siblings. If a sibling before it can appear and disappear, use the keyed form, such as `v.col_keyed("list", ...)`, so focus and hover don't jump to a different group. `v.scroll`, `v.overlay`, `v.button`, `v.canvas` and `v.input_box` always take a key.
+Plain groups need no key. A group with `focusable: true` or a `hover_background` gets an id from its position among its siblings.
+
+If a sibling before it can appear and disappear, use the keyed form, such as `v.col_keyed("list", ...)`, so focus and hover don't jump to a different group. `v.scroll`, `v.overlay`, `v.button`, `v.canvas` and `v.input_box` always take a key.
 
 ## Leaves
 

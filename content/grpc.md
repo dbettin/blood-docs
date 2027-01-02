@@ -86,7 +86,12 @@ src/generated/greet/v1/greet.pb.blood
 src/generated/greet/v1/greet.grpc.blood
 ```
 
-The generated code lives in the namespace from the `package` line, here `greet.v1`. `greet.pb.blood` holds `HelloRequest` and `HelloReply`, each with `encode`, `decode` and the method paths such as `greet.v1.GREETER_SAY_HELLO.path`. `greet.grpc.blood` holds `GreeterClient`, the `GreeterServer` trait and `GreeterDispatcher`. Without `--grpc` you get messages only. Since 0.0.27 the client methods need `tls.Tls`, so regenerate sidecars made by an older `bproto`.
+The generated code lives in the namespace from the `package` line, here `greet.v1`:
+
+- `greet.pb.blood` holds `HelloRequest` and `HelloReply`, each with `encode`, `decode` and the method paths such as `greet.v1.GREETER_SAY_HELLO.path`.
+- `greet.grpc.blood` holds `GreeterClient`, the `GreeterServer` trait and `GreeterDispatcher`.
+
+Without `--grpc` you get messages only. Since 0.0.27 the client methods need `tls.Tls`, so regenerate sidecars made by an older `bproto`.
 
 Run `bproto check` with the same arguments in CI:
 
@@ -119,11 +124,15 @@ test "field 1 = 150 encodes as 08 96 01" {
 }
 ```
 
-Proto3 writers leave out fields that hold their default value. Decoding keeps fields it doesn't know in each message's `unknown`, so they survive a decode and encode. `proto.Options.standard()` caps a message at 4 MiB and nesting at 100 levels. Every decode failure is a `proto.Error` with the byte offset.
+Proto3 writers leave out fields that hold their default value. Decoding keeps fields it doesn't know in each message's `unknown`, so they survive a decode and encode.
+
+`proto.Options.standard()` caps a message at 4 MiB and nesting at 100 levels. Every decode failure is a `proto.Error` with the byte offset.
 
 ## Writing a server
 
-Implement the generated `GreeterServer` trait. Each method gets a `grpc.ServerContext` and fails with a `grpc.Status` to send an error. A unary method returns `.Some(reply)`. Each method also has a `_close` hook that runs once when the call ends, however it ends:
+Implement the generated `GreeterServer` trait. Each method gets a `grpc.ServerContext` and fails with a `grpc.Status` to send an error.
+
+A unary method returns `.Some(reply)`. Each method also has a `_close` hook that runs once when the call ends, however it ends:
 
 ```blood show
 pub struct Greeter {}
@@ -215,7 +224,9 @@ test "SayHello without a socket" {
 
 ## Calling a server
 
-A `grpc.Channel` is one HTTP/2 connection. Open it once, wrap it in the generated client and reuse it for every call. `cleartext` is the only way to get an unencrypted channel, and addresses such as `127.0.0.1` and `10.0.0.5` are refused until you add `.with_private_ips()`. A cleartext client provides `tls.Disabled`:
+A `grpc.Channel` is one HTTP/2 connection. Open it once, wrap it in the generated client and reuse it for every call.
+
+`cleartext` is the only way to get an unencrypted channel. Addresses such as `127.0.0.1` and `10.0.0.5` are refused until you add `.with_private_ips()`. A cleartext client provides `tls.Disabled`:
 
 ```blood show
 pub fn main() fails { grpc.Status, std.sys.IoError } {
@@ -249,7 +260,9 @@ There is no option to skip verification.
 
 ### Deadlines
 
-Every call has a deadline unless you remove it. The channel's default is 30 seconds (`with_default_timeout_ms` changes it, `without_default_timeout` removes it). For one call, use the `_with` form of the method and pass `grpc.CallOptions` with `with_timeout_ms`, `with_deadline_unix_ms` or their `_ns` versions. When the deadline passes, that call fails with `DeadlineExceeded`, and the channel keeps working for other calls.
+Every call has a deadline unless you remove it. The channel's default is 30 seconds (`with_default_timeout_ms` changes it, `without_default_timeout` removes it).
+
+For one call, use the `_with` form of the method and pass `grpc.CallOptions` with `with_timeout_ms`, `with_deadline_unix_ms` or their `_ns` versions. When the deadline passes, that call fails with `DeadlineExceeded`, and the channel keeps working for other calls.
 
 The deadline goes to the server as a `grpc-timeout` header of at most 8 digits and a unit. When a timeout doesn't fit, it's rounded up, so the server never sees a shorter deadline than you set:
 
@@ -262,7 +275,9 @@ test "grpc-timeout on the wire" {
 }
 ```
 
-`CallOptions` also takes `with_metadata(meta)` for request headers and `with_compression(...)` with `.Gzip`, `.Deflate` or `.Zstd`. Metadata keys are lowercase `[0-9a-z_.-]`. Binary values go under keys ending in `-bin`, added with `append_bytes`. The rest fail with `InvalidArgument`:
+`CallOptions` also takes `with_metadata(meta)` for request headers and `with_compression(...)` with `.Gzip`, `.Deflate` or `.Zstd`.
+
+Metadata keys are lowercase `[0-9a-z_.-]`. Binary values go under keys ending in `-bin`, added with `append_bytes`. The rest fail with `InvalidArgument`:
 
 ```blood
 test "metadata keys are checked" {
@@ -278,7 +293,9 @@ test "metadata keys are checked" {
 
 ## Streaming
 
-The schema above has all four kinds of call. The server methods below go inside the `impl greet.v1.GreeterServer for Greeter` block. A stream of replies goes through a `grpc.ServerSink`, and the method calls `ctx.finish(...)` when the stream is done. A method that returns without finishing leaves the call open.
+The schema above has all four kinds of call. The server methods below go inside the `impl greet.v1.GreeterServer for Greeter` block.
+
+A stream of replies goes through a `grpc.ServerSink`, and the method calls `ctx.finish(...)` when the stream is done. A method that returns without finishing leaves the call open.
 
 ```blood show
 fn rpc_countdown(mut h: Greeter, mut ctx: grpc.ServerContext, req: greet.v1.HelloRequest,

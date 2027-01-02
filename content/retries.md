@@ -3,7 +3,9 @@ title: Retries, backoff and cron
 description: The schedule package retries and repeats work with backoff, jitter and limits, and computes cron firing times. The ratelimit package caps how often a call goes through, and the pool package keeps connections and other resources for reuse.
 ---
 
-A `schedule.Schedule` describes how long to wait between attempts and when to stop. It's plain data with no clock inside, so you can build one once and reuse it. The runners, such as `schedule.retry`, sleep through `std.sys.Clock`, so a test that provides `std.sys.Clock.Test` runs them without waiting. The same package parses cron expressions.
+A `schedule.Schedule` describes how long to wait between attempts and when to stop. It's plain data with no clock inside, so you can build one once and reuse it.
+
+The runners, such as `schedule.retry`, sleep through `std.sys.Clock`, so a test that provides `std.sys.Clock.Test` runs them without waiting. The same package parses cron expressions.
 
 The `pool` package is separate. It keeps idle connections, or any other resource, for the next caller to reuse. The `ratelimit` package works the other way round: it caps how often you let a call through.
 
@@ -21,7 +23,13 @@ The HTTP client's `http.Client.Retry(config)` layer and `execute_with_retry` tak
 
 ## Retrying a failing call
 
-`schedule.retry(sched, seed, op)` calls `op(attempt)`, starting at attempt `0`. `op` returns a `Result`. On `.Ok` the value comes back at once. On `.Err` the runner sleeps for the schedule's next delay and calls `op` again. When the schedule stops, you get the last error. `seed` feeds the random numbers used for jitter, so the same seed gives the same delays.
+`schedule.retry(sched, seed, op)` calls `op(attempt)`, starting at attempt `0`. `op` returns a `Result`:
+
+- On `.Ok` the value comes back at once.
+- On `.Err` the runner sleeps for the schedule's next delay and calls `op` again.
+- When the schedule stops, you get the last error.
+
+`seed` feeds the random numbers used for jitter, so the same seed gives the same delays.
 
 ```blood
 fn flaky(attempt: u64) -> Result<str, str> {
@@ -188,7 +196,11 @@ To run a job, sleep until the next firing time with `std.sys.Clock.sleep` and lo
 
 ## Rate limiting
 
-A `ratelimit.Limiter` is a token bucket. Think of a ticket machine that prints a few tickets a second and holds at most `burst` of them: each request takes a ticket, and when none are left it waits or gets turned away. `Config.per_second(rate, burst)` sets both numbers. `Config.every(interval_ns, burst)` adds one ticket per interval instead, and `Config.unlimited()` lets everything through.
+A `ratelimit.Limiter` is a token bucket. Think of a ticket machine that prints a few tickets a second and holds at most `burst` of them: each request takes a ticket, and when none are left it waits or gets turned away.
+
+- `Config.per_second(rate, burst)` sets both numbers.
+- `Config.every(interval_ns, burst)` adds one ticket per interval instead.
+- `Config.unlimited()` lets everything through.
 
 Like the pool, a limiter has no clock. Every call takes the current time as `now_ns`, which you read from `std.sys.Clock.now()`, and a test can pass any number it likes:
 
@@ -204,7 +216,15 @@ test "two requests a second" {
 }
 ```
 
-`allow` returns a `bool`. `check` returns a `ratelimit.Decision`: `.Allowed`, `.Denied { retry_after_ns }` with how long to wait before the next ticket, or `.ExceedsBurst` for a request that needs more tickets than the bucket holds. `retry_after_ns` is the number to put in a `Retry-After` header. `allow_n` and `check_n` take a weight for a request that costs more than one ticket. `reserve(now_ns, max_wait_ns)` takes a ticket from the future instead of refusing: it returns `.Reserved(r)` with `r.wait_ns` to sleep before going ahead, or `.Denied` when the wait would be longer than `max_wait_ns`. Hand a reservation you didn't use back with `cancel`.
+`allow` returns a `bool`. `check` returns a `ratelimit.Decision`:
+
+- `.Allowed`.
+- `.Denied { retry_after_ns }` with how long to wait before the next ticket. `retry_after_ns` is the number to put in a `Retry-After` header.
+- `.ExceedsBurst` for a request that needs more tickets than the bucket holds.
+
+`allow_n` and `check_n` take a weight for a request that costs more than one ticket.
+
+`reserve(now_ns, max_wait_ns)` takes a ticket from the future instead of refusing. It returns `.Reserved(r)` with `r.wait_ns` to sleep before going ahead, or `.Denied` when the wait would be longer than `max_wait_ns`. Hand a reservation you didn't use back with `cancel`.
 
 To give each client its own bucket, use `ratelimit.KeyedLimiter`. Its methods take a key, such as an IP address or an API token. They fail with `ratelimit.Error.KeyLimitReached` when the config's `max_keys` cap is reached:
 
@@ -220,7 +240,9 @@ test "one bucket per client" {
 
 Call `retain_recent(now_ns)` now and then. It drops the keys whose buckets have filled back up and returns how many it dropped.
 
-When several tasks share a limiter, use `AtomicLimiter` for one bucket or `ShardedKeyedLimiter` for one per key. `AtomicLimiter` has the same methods as `Limiter`, but they don't take `mut` because the bucket is a single atomic counter. `ShardedKeyedLimiter` spreads its keys over shards that each have their own mutex. It's [linear](linear-types), so finish it with `release()`.
+When several tasks share a limiter, use `AtomicLimiter` for one bucket or `ShardedKeyedLimiter` for one per key. `AtomicLimiter` has the same methods as `Limiter`, but they don't take `mut` because the bucket is a single atomic counter.
+
+`ShardedKeyedLimiter` spreads its keys over shards that each have their own mutex. It's [linear](linear-types), so finish it with `release()`.
 
 ## Pooling connections and other resources
 
@@ -257,6 +279,10 @@ Every call takes the current time as `now_ns`, so the pool needs no clock. `Conf
 | `max_lifetime_ns` | Drops a resource this long after it was created, idle or not. `0` turns it off |
 | `max_keys` | For `KeyedPool`, how many keys can be active at once. `0` means no limit |
 
-Idle resources are reused newest first. Expired ones are set aside rather than dropped, because `T` may be linear. `evict_expired(now_ns)` returns them for you to close, and `close()` returns every idle one and makes later `acquire` calls fail with `Error.Closed`. To share a pool between tasks, keep it in a `std.sync.Shared<std.sync.Mutex<Pool<T>>>` and create resources outside the lock.
+Idle resources are reused newest first. Expired ones are set aside rather than dropped, because `T` may be linear.
+
+`evict_expired(now_ns)` returns them for you to close. `close()` returns every idle one and makes later `acquire` calls fail with `Error.Closed`.
+
+To share a pool between tasks, keep it in a `std.sync.Shared<std.sync.Mutex<Pool<T>>>` and create resources outside the lock.
 
 `pool.KeyedPool.new<K, T>(config, max_per_key)` is the same with a separate set of resources per key, such as one per host. `acquire(key, now_ns)` returns a `KeyedTicket`, and a key's bucket is removed once it has nothing in it.

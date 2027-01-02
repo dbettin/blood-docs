@@ -57,7 +57,9 @@ test "time a piece of work" {
 
 ## Random numbers and IDs
 
-For simulations and games, where the same seed should give the same numbers, make a fast generator with `std.rand.seeded(seed)`. `std.rand.below(n)` is different. It draws from the `std.sys.Random` service, which reads the operating system's random source. In a test, provide `std.sys.Random.Fixed` to get the same bytes every run:
+For simulations and games, where the same seed should give the same numbers, make a fast generator with `std.rand.seeded(seed)`.
+
+`std.rand.below(n)` is different. It draws from the `std.sys.Random` service, which reads the operating system's random source. In a test, provide `std.sys.Random.Fixed` to get the same bytes every run:
 
 ```blood
 test "random numbers" {
@@ -125,7 +127,9 @@ test "encodings" {
 }
 ```
 
-Base64 comes in four variants: `.Standard`, `.StandardNoPad`, `.Url` and `.UrlNoPad`. Base32 works the same way, with `base32_str`. When decoding fails, you get `std.Malformed`. For URLs, `std.url` has the parser, and `std.enc.push_percent_decode_lossy` decodes one percent-encoded component.
+Base64 comes in four variants: `.Standard`, `.StandardNoPad`, `.Url` and `.UrlNoPad`. Base32 works the same way, with `base32_str`. When decoding fails, you get `std.Malformed`.
+
+For URLs, `std.url` has the parser, and `std.enc.push_percent_decode_lossy` decodes one percent-encoded component.
 
 ## Big integers
 
@@ -139,7 +143,9 @@ test "big integers" {
 }
 ```
 
-Besides `mul` and `pow` it has `add`, `sub`, `div_rem`, `shl`, the bit operations, `parse_radix` and `to_str_radix`. `to_u64_checked` gets a plain number back. For exact decimals such as money, use the [`decimal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/decimal) package. For fractions there's [`rational`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/rational).
+Besides `mul` and `pow` it has `add`, `sub`, `div_rem`, `shl`, the bit operations, `parse_radix` and `to_str_radix`. `to_u64_checked` gets a plain number back.
+
+For exact decimals such as money, use the [`decimal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/decimal) package. For fractions there's [`rational`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/rational).
 
 ## Compression
 

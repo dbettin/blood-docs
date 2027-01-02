@@ -67,9 +67,15 @@ v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
 }
 ```
 
-`ui.Box` only controls layout: width and height (`.Hug`, `.Fill`, `.Fixed(n)`), `gap`, `align`, `justify` and padding. How an element looks goes in a `ui.Style`, which has background, border, radius, corner shape, font, color, opacity, shadows and transitions. To make a style from another one, write `ui.Style { bg: .Some(c), ..base }`. Register it for the frame with `v.style(...)`.
+`ui.Box` only controls layout: width and height (`.Hug`, `.Fill`, `.Fixed(n)`), `gap`, `align`, `justify` and padding.
 
-A style can also say how an element looks while the pointer is over it and while it's pressed. The hover fields are `hover_bg`, `hover_border`, `hover_color` and `hover_opacity`, and each has a `pressed_` twin. The pressed look also shows while the element has keyboard focus, and it falls back to the hover one when you leave it out. These fields only repaint. `draw` doesn't run again and the layout can't shift. A label inside a clickable row follows the row's hover when its style sets `inherit_hover: true`.
+How an element looks goes in a `ui.Style`, which has background, border, radius, corner shape, font, color, opacity, shadows and transitions. To make a style from another one, write `ui.Style { bg: .Some(c), ..base }`. Register it for the frame with `v.style(...)`.
+
+A style can also say how an element looks while the pointer is over it and while it's pressed. The hover fields are `hover_bg`, `hover_border`, `hover_color` and `hover_opacity`, and each has a `pressed_` twin.
+
+The pressed look also shows while the element has keyboard focus. It falls back to the hover one when you leave it out.
+
+These fields only repaint. `draw` doesn't run again and the layout can't shift. A label inside a clickable row follows the row's hover when its style sets `inherit_hover: true`.
 
 Reading `v.hovered()` in `draw` gives you the element under the pointer instead. It costs more, because every pointer move then rebuilds the frame.
 
@@ -130,9 +136,13 @@ v.key(ui.KeyIn.Escape, ui.Mods {}, .Close)
 
 `v.row_ix(i, ...)` and `v.col_ix(i, ...)` use a loop index as the group's key. Commands and tests find an element by its path of keys. If the list in this example sits in a group keyed `root`, its third row is `ui.key("root").child("list").index(2)`.
 
-`v.on_right_click(msg)` works like `v.on_click` for the right button. `v.on_drag(send)` calls `send` with each `ui.DragEvent` while the button is held: the start, every move (even outside the element), the end, or a cancel. Return `.Some(msg)` to send a message. Keyboard users can't drag, so give a dragged element a click or a key too. `v.on_input(send)` gets raw pointer and key events for the element that just closed.
+- `v.on_right_click(msg)` works like `v.on_click` for the right button.
+- `v.on_drag(send)` calls `send` with each `ui.DragEvent` while the button is held: the start, every move (even outside the element), the end, or a cancel. Return `.Some(msg)` to send a message. Keyboard users can't drag, so give a dragged element a click or a key too.
+- `v.on_input(send)` gets raw pointer and key events for the element that just closed.
 
-A shortcut fires only when exactly its modifiers are held. It gets the key before a focused text field does. On Linux and Windows, Ctrl counts as `cmd`, and Super or the Windows key counts as `ctrl`. `v.on_click` does nothing on a scroll container or a text field.
+A shortcut fires only when exactly its modifiers are held. It gets the key before a focused text field does. On Linux and Windows, Ctrl counts as `cmd`, and Super or the Windows key counts as `ctrl`.
+
+`v.on_click` does nothing on a scroll container or a text field.
 
 ## Commands and motion
 
@@ -165,7 +175,9 @@ You set most animation in the style:
 
 Apps follow the system's reduced-motion setting. `w.prefer(.Reduced)` turns reduced motion on.
 
-Since 0.0.28 a notched mouse wheel scrolls `v.scroll` and `v.list` smoothly. It used to jump a whole notch at once. Each step eases to its target and stops on a whole device pixel. A trackpad still scrolls exactly as far as the fingers move. With reduced motion on, the wheel jumps as before.
+Since 0.0.28 a notched mouse wheel scrolls `v.scroll` and `v.list` smoothly. It used to jump a whole notch at once. Each step eases to its target and stops on a whole device pixel.
+
+A trackpad still scrolls exactly as far as the fingers move. With reduced motion on, the wheel jumps as before.
 
 `ui.Input.Wheel` tells the app which kind of wheel it has. Its `notch` field says whether the delta came from a notched wheel, and `page` whether it scrolls a whole page.
 
@@ -199,7 +211,9 @@ test "a notch eases to its target and lands on a whole pixel" {
 }
 ```
 
-A touchpad can send a delta that looks like a whole notch in the middle of a swipe. `motion.WheelDeltaKind` tells the two apart: `step(now, whole)` returns `true` while every delta in the run has been a whole notch. Once a fraction arrives, the run stays precise until the wheel has been still for `motion.WHEEL_RUN_IDLE`, half a second. `reset()` starts over:
+A touchpad can send a delta that looks like a whole notch in the middle of a swipe. `motion.WheelDeltaKind` tells the two apart: `step(now, whole)` returns `true` while every delta in the run has been a whole notch.
+
+Once a fraction arrives, the run stays precise until the wheel has been still for `motion.WHEEL_RUN_IDLE`, half a second. `reset()` starts over:
 
 ```blood
 test "a run of wheel deltas stays precise once a fraction arrives" {
@@ -215,11 +229,15 @@ test "a run of wheel deltas stays precise once a fraction arrives" {
 
 ## What `draw` may do
 
-`ui` can call `draw` more than once for one frame: to find the element an event landed on, and again when `v.measure_text` meets text it hasn't measured yet. A frame takes at most four passes (`ui.engine.MAX_MEASURE_PASSES`). Keep `draw` to describing the screen. File and network access, state changes and random numbers belong in `on`. When something outside `on` changes what the window should show, call `w.invalidate()`.
+`ui` can call `draw` more than once for one frame: to find the element an event landed on, and again when `v.measure_text` meets text it hasn't measured yet. A frame takes at most four passes (`ui.engine.MAX_MEASURE_PASSES`).
+
+Keep `draw` to describing the screen. File and network access, state changes and random numbers belong in `on`. When something outside `on` changes what the window should show, call `w.invalidate()`.
 
 ## Skipping unchanged parts
 
-`draw` runs on every frame. If part of the screen depends on only a little data, wrap it in `v.memo(key, deps, body)`. That part is reused from the last frame, and `body` runs again only when `deps` changes. `body` has to be a plain `fn`. It can't capture local variables or use services, so everything it reads comes in through `deps`.
+`draw` runs on every frame. If part of the screen depends on only a little data, wrap it in `v.memo(key, deps, body)`. That part is reused from the last frame, and `body` runs again only when `deps` changes.
+
+`body` has to be a plain `fn`. It can't capture local variables or use services, so everything it reads comes in through `deps`.
 
 `deps` must implement `ui.Stamp`. These types do:
 
@@ -260,7 +278,13 @@ s.names.edit { mut ns => ns.push("cy") }
 
 ## Testing a UI
 
-A test can drive the whole app without opening a window. `ui.Scene.open` holds the app's layout. `ui.FakeShell {}` stands in for the GPU, and `ui.OutlineText {}` stands in for fonts. Here is a test for the checklist app:
+A test can drive the whole app without opening a window.
+
+- `ui.Scene.open` holds the app's layout.
+- `ui.FakeShell {}` stands in for the GPU.
+- `ui.OutlineText {}` stands in for fonts.
+
+Here is a test for the checklist app:
 
 ```blood show
 test "ticking the last item enables Publish" {
@@ -396,7 +420,12 @@ BLOOD=$(command -v blood) tools/ui-preview/build.sh view.blood target/view
 cd target/view && python3 -m http.server 8000
 ```
 
-The view file uses `namespace preview`. It defines a `Model` whose fields all have defaults, a `Msg` enum, and two functions: `pub fn draw(s: Model, mut v: ui.View<Msg>)` and `pub fn on(mut s: Model, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg>`. If you don't pass a file, the script builds [`switches.blood`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/tools/ui-preview/switches.blood), which is a good one to copy. Set `PREVIEW_HEIGHT` to give your own view a height in pixels.
+The view file uses `namespace preview`. It defines a `Model` whose fields all have defaults, a `Msg` enum, and two functions:
+
+- `pub fn draw(s: Model, mut v: ui.View<Msg>)`
+- `pub fn on(mut s: Model, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg>`
+
+If you don't pass a file, the script builds [`switches.blood`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/tools/ui-preview/switches.blood), which is a good one to copy. Set `PREVIEW_HEIGHT` to give your own view a height in pixels.
 
 The first build compiles `std` and the `ui` packages from source. With 0.0.24 on a 4-core Linux machine, that took 81 seconds. Later builds with the same inputs reuse the module.
 

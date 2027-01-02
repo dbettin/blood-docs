@@ -5,9 +5,19 @@ description: bgrep, bjq and the others stand in for tools you already use, such 
 
 The Blood team releases five command-line tools written in Blood. None of them uses `unsafe` code or C dependencies. Their source is in the repository's [`apps/`](https://github.com/anomalyco/blood/tree/HEAD/apps) folder (`bawk` is built from `apps/bawk2`).
 
-[blood-lang.org](https://blood-lang.org) published the benchmark numbers and feature lists on this page for earlier versions (bgrep 0.1.7, bfd 0.1.2, and 0.1.1 of the others). Those tool pages and the one-line install scripts no longer load. The numbers haven't been measured again for the current versions. Release notes are on the [changelog](changelog).
+[blood-lang.org](https://blood-lang.org) published the benchmark numbers and feature lists on this page for earlier versions (bgrep 0.1.7, bfd 0.1.2, and 0.1.1 of the others). Those tool pages and the one-line install scripts no longer load.
 
-Each tool installs with Homebrew, from the AUR on Arch Linux, or as an archive from Anomaly Releases. Archives exist for `linux-x64` (needs AVX2), `linux-x64-baseline` (any x86-64 CPU), `linux-arm64`, `macos-arm64` and `windows-x64`. Linux builds need glibc 2.34 or newer. To install bgrep, run one of these:
+The numbers haven't been measured again for the current versions. Release notes are on the [changelog](changelog).
+
+Each tool installs with Homebrew, from the AUR on Arch Linux, or as an archive from Anomaly Releases. Archives exist for these targets:
+
+- `linux-x64` (needs AVX2)
+- `linux-x64-baseline` (any x86-64 CPU)
+- `linux-arm64`
+- `macos-arm64`
+- `windows-x64`
+
+Linux builds need glibc 2.34 or newer. To install bgrep, run one of these:
 
 ```sh
 brew install anomalyco/tap/bgrep
@@ -93,7 +103,10 @@ hyperfine --warmup 3 'bfd "" . > /dev/null' 'fd "" . > /dev/null'
 ### Features & Limits
 
 - It supports all 9 `-t` types (`f`, `d`, `l`, `x`, `e`, `s`, `p`, `b`, `c`), `-e`, `-d`/`--min-depth`/`--exact-depth`, `.fdignore`/`.ignore`/`.gitignore`, `--tracked`, `-S`, `--changed-within`/`--changed-before`, `-x`/`-X`, `-p`, `-F`, `-g`, `-0`, `-a`.
-- It has no `-o`/`--owner` filter, and `-i`/smart case folds ASCII only. `-x` runs child commands one after another with piped output. `-c` highlights matched substrings instead of using `LS_COLORS`. Paths deeper than 256 levels warn and stop. Linux needs glibc 2.34+.
+- It has no `-o`/`--owner` filter, and `-i`/smart case folds ASCII only.
+- `-x` runs child commands one after another with piped output.
+- `-c` highlights matched substrings instead of using `LS_COLORS`.
+- Paths deeper than 256 levels warn and stop. Linux needs glibc 2.34+.
 
 ## bdu
 
@@ -151,7 +164,8 @@ jq  -c 'select(.status >= 400) | {id: .user.id, path, ms}' access.ndjson | shasu
 ### Features & Limits
 
 - It supports `as $x`, `reduce`, `foreach`, `def`, `= |= += -= *= /= //=`, `del`, `walk`, `@csv/@tsv/@json/@text/@base64/@uri/@html`, pure-Blood regex (`test`, `match`, `capture`, `sub`, `gsub`, `scan`), `group_by`, `sort_by`, `unique_by`, `transpose`, `combinations`, `-c -r --raw-output0 -j -S -s -R -n -e -M --unbuffered -f --arg --argjson --slurpfile --rawfile --args --jsonargs`.
-- It has no `paths`/`leaf_paths`/`getpath`/`setpath`, `input`/`inputs`, `env`/`$ENV`, `label`/`break` or `builtins`, and no `--stream`, `--seq`, `--tab`, `--indent`, `-a` or `-C`. Input must be strict RFC 8259 UTF-8. Queries nest to 64 levels and 512 containers. Linux needs glibc 2.34+.
+- It has no `paths`/`leaf_paths`/`getpath`/`setpath`, `input`/`inputs`, `env`/`$ENV`, `label`/`break` or `builtins`, and no `--stream`, `--seq`, `--tab`, `--indent`, `-a` or `-C`.
+- Input must be strict RFC 8259 UTF-8. Queries nest to 64 levels and 512 containers. Linux needs glibc 2.34+.
 
 ## bawk
 
@@ -179,7 +193,9 @@ mawk -F, '{ s += $3 } END { print s }' data.csv | shasum -a 256
 ### Features & Limits
 
 - It has the full POSIX awk grammar: `-F`, `-v`, `-f`, `--posix`, `-safe`, `BEGIN`/`END`, ranges, user functions, associative arrays, `getline`, `printf`, regex `RS`/`FS`, `match`/`sub`/`gsub`.
-- It has no `--csv` and none of the GNU-only extensions (`RT`, `PROCINFO`, `asort`, `gensub`, `FPAT`, `BEGINFILE`/`ENDFILE`). It runs on one thread, and field indices stop at 1,048,576. `-safe` blocks writes/pipes/`system()` but doesn't sandbox reads. Linux needs glibc 2.34+.
+- It has no `--csv` and none of the GNU-only extensions (`RT`, `PROCINFO`, `asort`, `gensub`, `FPAT`, `BEGINFILE`/`ENDFILE`).
+- It runs on one thread, and field indices stop at 1,048,576.
+- `-safe` blocks writes/pipes/`system()` but doesn't sandbox reads. Linux needs glibc 2.34+.
 
 ## More apps in the repository
 

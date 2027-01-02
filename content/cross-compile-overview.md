@@ -34,7 +34,10 @@ blood build app.main --target wasm32-wasi -o app.wasm
 
 `--target` also takes a triple, LLVM's full name for a target, such as `aarch64-unknown-linux-gnu`. A triple names the CPU, the vendor, the system and the C library. The musl targets have no short name, so you pass their triple.
 
-For a Linux server, choose between glibc and musl. A `linux-` program uses the glibc of the machine it runs on. Built on Debian 13, ours needed glibc 2.34 or newer, which rules out Ubuntu 20.04 and Debian 11. A musl program carries its C library inside it and runs on any Linux with the right CPU.
+For a Linux server, choose between glibc and musl:
+
+- A `linux-` program uses the glibc of the machine it runs on. Built on Debian 13, ours needed glibc 2.34 or newer, which rules out Ubuntu 20.04 and Debian 11.
+- A musl program carries its C library inside it and runs on any Linux with the right CPU.
 
 A name Blood doesn't know prints the full list:
 
@@ -47,7 +50,9 @@ supported: macos-arm64, macos-x64, linux-x64, linux-arm64, windows-x64, windows-
 
 ## What you need to install
 
-Every build needs Clang 16 or newer, which [Getting started](getting-started#install-blood) sets up for your system. Since Blood 0.0.30, arm64 targets other than Windows, such as Linux and macOS, need Clang 18 or newer, or Apple Clang 17. Windows arm64 still works with Clang 16. Linux, Windows and WebAssembly builds link with LLVM's `lld`: `ld.lld`, `lld-link` and `wasm-ld`. On top of that, each target needs its C library and startup files, the code that runs before `main`. [LLVM and Clang](llvm) explains what each tool does in a build.
+Every build needs Clang 16 or newer, which [Getting started](getting-started#install-blood) sets up for your system. Since Blood 0.0.30, arm64 targets other than Windows, such as Linux and macOS, need Clang 18 or newer, or Apple Clang 17. Windows arm64 still works with Clang 16.
+
+Linux, Windows and WebAssembly builds link with LLVM's `lld`: `ld.lld`, `lld-link` and `wasm-ld`. On top of that, each target needs its C library and startup files, the code that runs before `main`. [LLVM and Clang](llvm) explains what each tool does in a build.
 
 We built a hello-world program for each target from a Linux x86-64 machine and from a Mac with Apple silicon, both with Blood 0.0.26:
 
@@ -62,7 +67,9 @@ We built a hello-world program for each target from a Linux x86-64 machine and f
 | iOS and the other Apple devices | Fails: `no iphoneos SDK found` | Xcode |
 | `android-arm64` | The Android NDK (not tried) | The Android NDK (not tried) |
 
-A sysroot is a folder laid out like the target system's root, with its C headers and libraries in `usr/include` and `usr/lib`. Debian's cross packages put one in place for you. From a Mac, Blood's error for `linux-arm64` says to set `BLOOD_CC` to a Clang wrapper that passes `--sysroot`. We didn't try that.
+A sysroot is a folder laid out like the target system's root, with its C headers and libraries in `usr/include` and `usr/lib`. Debian's cross packages put one in place for you.
+
+From a Mac, Blood's error for `linux-arm64` says to set `BLOOD_CC` to a Clang wrapper that passes `--sysroot`. We didn't try that.
 
 When Blood can't find a piece, these variables point it there:
 
@@ -86,11 +93,15 @@ blood build app.main --target linux-arm64 -o app
 qemu-aarch64 -L /usr/aarch64-linux-gnu ./app
 ```
 
-The `14` is Debian 13's GCC version. Other releases use a different number. `-L` tells QEMU where to find the arm64 C library. If you install the cross packages after a failed build, the next build works without clearing anything.
+The `14` is Debian 13's GCC version. Other releases use a different number.
+
+`-L` tells QEMU where to find the arm64 C library. If you install the cross packages after a failed build, the next build works without clearing anything.
 
 ## Run what you built
 
-`blood run --target` builds the program and then starts it on your machine. It doesn't use an emulator. On Linux, a target your machine can't run stops with `Unknown error 8`. Build with `blood build` and start the program yourself:
+`blood run --target` builds the program and then starts it on your machine. It doesn't use an emulator.
+
+On Linux, a target your machine can't run stops with `Unknown error 8`. Build with `blood build` and start the program yourself:
 
 | Target | Run it with |
 |---|---|
@@ -143,7 +154,9 @@ export BLOOD_MUSL_SYSROOT=$PWD/musl
 blood build app.main --target x86_64-unknown-linux-musl -o app
 ```
 
-The result is a static x86-64 Linux program. Ours printed its line on Linux. Without the four GCC files, the link fails with `cannot open crtbeginT.o` and `unable to find library -lgcc`. If you have Linux machines to build on, such as a CI runner, building there takes none of this.
+The result is a static x86-64 Linux program. Ours printed its line on Linux.
+
+Without the four GCC files, the link fails with `cannot open crtbeginT.o` and `unable to find library -lgcc`. If you have Linux machines to build on, such as a CI runner, building there takes none of this.
 
 ## C code and C libraries
 

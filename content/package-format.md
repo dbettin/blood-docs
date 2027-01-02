@@ -3,7 +3,9 @@ title: Package format
 description: Every field in package.blood is optional except the name.
 ---
 
-A Blood package is a folder with a `package.blood` in it. The file holds the package's name, its dependencies and its capabilities: the kinds of system access, like files or the network, that its code may use. You don't have to edit it yourself every time. Commands like `blood pkg add` change it for you, and [Using packages](packages) explains them.
+A Blood package is a folder with a `package.blood` in it. The file holds the package's name, its dependencies and its capabilities. Capabilities are the kinds of system access, like files or the network, that its code may use.
+
+You don't have to edit it yourself every time. Commands like `blood pkg add` change it for you, and [Using packages](packages) explains them.
 
 ## All fields
 
@@ -101,7 +103,9 @@ Package {
 
 A name is 1 to 128 characters: ASCII letters, digits, `_`, `-`, and `.` between parts. Each part starts with a letter or `_`. A part can't be `_` alone or a Windows device name such as `con` or `nul`, because no file could have that name on Windows.
 
-A package you fetch with `.Blood` or `.Git` has stricter rules. Each part must match `[a-z][a-z0-9_]*`: lower-case ASCII letters, digits and `_`, starting with a letter. Its first part also can't be a name Blood reserves, such as `std`, `core`, `blood`, `cli`, `str` or `u64`. `blood pkg lock` refuses either one:
+A package you fetch with `.Blood` or `.Git` has stricter rules. Each part must match `[a-z][a-z0-9_]*`: lower-case ASCII letters, digits and `_`, starting with a letter.
+
+Its first part also can't be a name Blood reserves, such as `std`, `core`, `blood`, `cli`, `str` or `u64`. `blood pkg lock` refuses either one:
 
 ```text
 pkg: package.lock: a fetched package cannot be called 'Geo': its name must be lower-case ASCII words, like 'url' or 'url.parse'
@@ -220,7 +224,16 @@ ffi: Ffi {
 
 A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 
-A `Link` in `links` applies to the targets its `target` names. Leave `target` out for every target. Otherwise write `"apple"` for every Apple system, one system's lowercase name (`linux`, `macos`, `windows`, `wasm`, `ios`, `maccatalyst`, `tvos`, `visionos`, `watchos` or `android`), or one target's short name such as `"linux-arm64"`. A full triple like `"aarch64-unknown-linux-gnu"` fails with "'target' wants canonical target name 'linux-arm64'". Blood merges every entry that matches, in the order you wrote them. `blood rewrite --pass ffi-links --apply` moves the older sections into `links` for you.
+A `Link` in `links` applies to the targets its `target` names:
+
+- Leave `target` out for every target.
+- Write `"apple"` for every Apple system.
+- Write one system's lowercase name for that system: `linux`, `macos`, `windows`, `wasm`, `ios`, `maccatalyst`, `tvos`, `visionos`, `watchos` or `android`.
+- Write one target's short name, such as `"linux-arm64"`, for that target.
+
+A full triple like `"aarch64-unknown-linux-gnu"` fails with "'target' wants canonical target name 'linux-arm64'". Blood merges every entry that matches, in the order you wrote them.
+
+`blood rewrite --pass ffi-links --apply` moves the older sections into `links` for you.
 
 `crypto.awslc` and `tls.awslc` get AWS-LC from a prebuilt archive. A build for a target with no entry in `archives` stops with "declares no prebuilt native archive for target".
 
@@ -230,7 +243,13 @@ Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin th
 - `--frozen` and `BLOOD_OFFLINE=1` never download one.
 - Since 0.0.28, `blood --read-only-store test` and `build` still download them.
 
-`blood check` reads each `Archive` strictly. `target` must be the short name, so `"x86_64-unknown-linux-gnu"` fails with "'target' wants canonical target name 'linux-x64'". A `url` with a user name, a `?query` or a `#fragment` is refused. The `sha256` must be 64 lowercase hex digits, so a digest copied in capitals fails too. For a musl build, since 0.0.29, an archive's `target` is the full triple, `"x86_64-unknown-linux-musl"` or `"aarch64-unknown-linux-musl"`. `"linux-x64-musl"` fails with "is not a target".
+`blood check` reads each `Archive` strictly:
+
+- `target` must be the short name, so `"x86_64-unknown-linux-gnu"` fails with "'target' wants canonical target name 'linux-x64'".
+- A `url` with a user name, a `?query` or a `#fragment` is refused.
+- The `sha256` must be 64 lowercase hex digits, so a digest copied in capitals fails too.
+
+For a musl build, since 0.0.29, an archive's `target` is the full triple, `"x86_64-unknown-linux-musl"` or `"aarch64-unknown-linux-musl"`. `"linux-x64-musl"` fails with "is not a target".
 
 | `Link` field | Takes |
 |---|---|
@@ -241,9 +260,16 @@ Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin th
 | `frameworks` | Apple frameworks |
 | `ld_flags` | `-L`, `-Wl,-rpath,`, `-pthread`, `--export-memory` and `--allow-undefined`. In `windows` only, also `-Wl,/SUBSYSTEM:WINDOWS` and `-Wl,/DELAYLOAD:<name>.dll` |
 
-Blood refuses any other flag, because some compiler and linker flags can run code or write files. Write each flag as one string: `"-Iinclude"`, not `"-I", "include"`. Paths are relative to the package and can't leave it. The one exception: `-I`, `-L` and `-rpath` may name `/usr/include`, `/usr/lib`, their `/usr/local` versions, or Homebrew's under `/opt/homebrew`.
+Blood refuses any other flag, because some compiler and linker flags can run code or write files. Write each flag as one string: `"-Iinclude"`, not `"-I", "include"`.
 
-The two Windows linker flags are for desktop programs. `-Wl,/SUBSYSTEM:WINDOWS` builds a program that starts without a console window. `-Wl,/DELAYLOAD:<name>.dll` loads that DLL the first time the program calls into it, instead of at startup. The name must be a bare file name ending in `.dll`, such as `"-Wl,/DELAYLOAD:dwmapi.dll"`. Anywhere else, such as a `Link` for `linux` or for every target, Blood refuses both.
+Paths are relative to the package and can't leave it. The one exception: `-I`, `-L` and `-rpath` may name `/usr/include`, `/usr/lib`, their `/usr/local` versions, or Homebrew's under `/opt/homebrew`.
+
+The two Windows linker flags are for desktop programs:
+
+- `-Wl,/SUBSYSTEM:WINDOWS` builds a program that starts without a console window.
+- `-Wl,/DELAYLOAD:<name>.dll` loads that DLL the first time the program calls into it, instead of at startup. The name must be a bare file name ending in `.dll`, such as `"-Wl,/DELAYLOAD:dwmapi.dll"`.
+
+Anywhere else, such as a `Link` for `linux` or for every target, Blood refuses both.
 
 ## Windows executable details
 
@@ -275,7 +301,9 @@ Package {
 | `company` | Company name |
 | `copyright` | Copyright notice |
 
-Every field is optional, but one you write can't be empty, and each text is at most 512 UTF-16 code units. `windows` needs no `ffi` and no resource compiler. Other targets ignore it. A missing icon file fails the Windows link with `file not found`.
+Every field is optional, but one you write can't be empty, and each text is at most 512 UTF-16 code units.
+
+`windows` needs no `ffi` and no resource compiler. Other targets ignore it. A missing icon file fails the Windows link with `file not found`.
 
 ## Batch
 

@@ -40,7 +40,11 @@ Start with a sentence that makes sense alone, because `blood map` shows only tha
 
 To link to another definition, put its name in double brackets: `[[std.sys.Fs.read]]`. The standard library does this throughout. Check the spelling yourself, because the compiler doesn't check these names and won't report a typo.
 
-Describe parameters in the function's comment, because a `///` on a parameter is refused with `syntax_error: misplaced doc`. A `///` above `namespace` is accepted but no command shows it. Describe a package in its `README.md` instead. `//!` is read as an ordinary comment. Blood has no `/* */` comments at all.
+Describe parameters in the function's comment, because a `///` on a parameter is refused with `syntax_error: misplaced doc`.
+
+A `///` above `namespace` is accepted but no command shows it. Describe a package in its `README.md` instead.
+
+`//!` is read as an ordinary comment. Blood has no `/* */` comments at all.
 
 Code in a doc comment isn't compiled or run. Put examples you want checked in a [test](testing).
 
@@ -78,7 +82,9 @@ Add `--json` and the same commands print data you can turn into pages:
 blood --json show --docs shapes.Circle
 ```
 
-Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`. `blood --json map --sig --docs` lists every item in its `sigs` array. It keeps only the first sentence of each comment, though. It also skips the operations inside a service and the methods inside a trait; get those from `blood show --sig`.
+Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`.
+
+`blood --json map --sig --docs` lists every item in its `sigs` array. It keeps only the first sentence of each comment, though. It also skips the operations inside a service and the methods inside a trait; get those from `blood show --sig`.
 
 [`extract`](https://github.com/dbettin/blood-docs/tree/main/apps/extract) builds the [std](std) pages here this way.
 

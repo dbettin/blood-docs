@@ -7,13 +7,17 @@ Every example on this site was compiled and tested with Blood {{VERSION}}. The [
 
 Blood is pre-alpha. Until 1.0, any release can change the syntax, the APIs or the local cache format. Nothing promises compatibility between releases.
 
-Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `crypto`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages. Don't use them in production. For production TLS, put a proxy such as Caddy or nginx in front of a Blood server, or call an audited C library over [FFI](ffi).
+Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `crypto`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages.
+
+Don't use them in production. For production TLS, put a proxy such as Caddy or nginx in front of a Blood server, or call an audited C library over [FFI](ffi).
 
 ## Known bugs
 
 These bugs are still in blood 0.0.30.
 
-If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug. Later notes dropped it, but it's still there:
+If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1.
+
+The 0.0.19 notes listed this bug. Later notes dropped it, but it's still there:
 
 ```blood show
 let p = P { x: 1 }
@@ -45,7 +49,9 @@ For anything else, search the [open issues](https://github.com/anomalyco/blood/i
 
 ## How often Blood releases
 
-Blood's repository and website don't give a release schedule. Each compiler version is published once and never replaced. If a release is broken, the fix comes in a new version, as 0.0.25 fixed 0.0.24. The [official changelog](https://blood-lang.org/changelog.html) lists every compiler release with its highlights, breaking changes and SHA-256 checksums.
+Blood's repository and website don't give a release schedule. Each compiler version is published once and never replaced.
+
+If a release is broken, the fix comes in a new version, as 0.0.25 fixed 0.0.24. The [official changelog](https://blood-lang.org/changelog.html) lists every compiler release with its highlights, breaking changes and SHA-256 checksums.
 
 ## Downloads
 
@@ -56,9 +62,13 @@ Blood's repository and website don't give a release schedule. Each compiler vers
 | `blood-{{VERSION}}-linux-arm64.tar.gz` | Linux arm64 |
 | `blood-{{VERSION}}-windows-x86_64.zip` | Windows 10 or 11 x86-64 with AVX2. Experimental |
 
-On Linux you need glibc 2.27+ and Clang 16+, or Clang 18+ on arm64. The Mac archive needs Apple Clang 17+ (Xcode 16.3). musl isn't supported. On Windows, the compiler needs Clang 16+, `lld-link` and Visual Studio Build Tools with a Windows SDK. It stops with an illegal-instruction error on a CPU without AVX2 ([#3129](https://github.com/anomalyco/blood/issues/3129)).
+- On Linux you need glibc 2.27+ and Clang 16+, or Clang 18+ on arm64. musl isn't supported.
+- The Mac archive needs Apple Clang 17+ (Xcode 16.3).
+- On Windows, the compiler needs Clang 16+, `lld-link` and Visual Studio Build Tools with a Windows SDK. It stops with an illegal-instruction error on a CPU without AVX2 ([#3129](https://github.com/anomalyco/blood/issues/3129)).
 
-The [installer](getting-started#install-blood) picks the right archive. The [GitHub release](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}) also has `UPGRADE.md`, `api-diff.txt`, `api-sigs.tar.gz` (the `std` and package signatures) and `SHA256SUMS.txt`, with a checksum for each file. The archives are also on `anoma.ly/release`. They're built by private CI and aren't byte-for-byte reproducible.
+The [installer](getting-started#install-blood) picks the right archive. The [GitHub release](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}) also has `UPGRADE.md`, `api-diff.txt`, `api-sigs.tar.gz` (the `std` and package signatures) and `SHA256SUMS.txt`, with a checksum for each file.
+
+The archives are also on `anoma.ly/release`. They're built by private CI and aren't byte-for-byte reproducible.
 
 ## Upgrading
 
@@ -508,7 +518,9 @@ Open a release to see its main changes.
 <details class="rel">
 <summary><b>0.0.20</b> · 2026-12-23 · patch release</summary>
 
-0.0.20 fixed several memory-safety bugs in the ownership checker. It also stopped private traits and implementations you haven't imported from taking over method calls and `@derive` across packages or `std`. `blood update` gets releases only from `anoma.ly/release`. Command logging to `~/.blood/calls.jsonl` stays off unless you set `BLOOD_CALLS`.
+0.0.20 fixed several memory-safety bugs in the ownership checker. It also stopped private traits and implementations you haven't imported from taking over method calls and `@derive` across packages or `std`.
+
+`blood update` gets releases only from `anoma.ly/release`. Command logging to `~/.blood/calls.jsonl` stays off unless you set `BLOOD_CALLS`.
 
 | Change | What to do |
 |---|---|

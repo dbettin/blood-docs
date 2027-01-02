@@ -97,7 +97,9 @@ test "the careless lock is caught" {
 
 ## An airlock
 
-This example comes from blood-lang.org. Each door goes from Shut to Cleared to Open, then back to Shut. A door may leave Shut only while the other door isn't open. That rule isn't enough. Both doors can be cleared at the same time, and then each one opens.
+This example comes from blood-lang.org. Each door goes from Shut to Cleared to Open, then back to Shut. A door may leave Shut only while the other door isn't open.
+
+That rule isn't enough. Both doors can be cleared at the same time, and then each one opens.
 
 The `interlock` flag adds the missing rule: a cleared door stays put while the other door is open. With `interlock: true`, the test proves the doors are never both open, across all 8 reachable states.
 
@@ -287,7 +289,9 @@ test "a cap no trial reaches fails the run" {
 }
 ```
 
-The second test only draws attempts 0 to 4, so the delay never reaches 64. Its detail reads `backoff: sometimes 'at the cap' was never true across 64 evaluation(s) (seed=1, 64 trials)`. `rt.assert_all()` fails the test with every broken check, and `rt.summary()` lists each check's hits, like `sometimes at the cap: hits=64 true=30 false=34` for the first test. `rt.merge(other)` adds one tracker's observations to another.
+The second test only draws attempts 0 to 4, so the delay never reaches 64. Its detail reads `backoff: sometimes 'at the cap' was never true across 64 evaluation(s) (seed=1, 64 trials)`.
+
+`rt.assert_all()` fails the test with every broken check. `rt.summary()` lists each check's hits, like `sometimes at the cap: hits=64 true=30 false=34` for the first test. `rt.merge(other)` adds one tracker's observations to another.
 
 The tracker works with `simulate` and `simulate_with`. `explore` and `Spec.campaign` don't take one.
 

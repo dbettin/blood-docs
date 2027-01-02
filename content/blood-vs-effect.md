@@ -5,7 +5,9 @@ description: Blood's compiler does the effect and error tracking that Effect add
 
 Effect's main type, `Effect<A, E, R>`, records what a computation returns, how it can fail and which services it needs. In a Blood signature those are the return type, `fails` and `needs`.
 
-Because Effect is a library, it runs anywhere JavaScript does. It only sees code written as an `Effect`, though. Blood checks every function and compiles to native code. Blood is also pre-alpha, while Effect 4 is stable.
+Because Effect is a library, it runs anywhere JavaScript does. It only sees code written as an `Effect`, though.
+
+Blood checks every function and compiles to native code. Blood is also pre-alpha, while Effect 4 is stable.
 
 The Effect examples use Effect 4.2.2 and TypeScript 7.1 with `@effect/vitest`. The Blood examples use blood {{VERSION}}.
 
@@ -40,7 +42,9 @@ If your code is TypeScript, pick Effect. It's stable and runs in the browser and
 
 Effect's library is also much bigger than Blood's standard library. It has schema validation, an HTTP client and server, SQL, RPC and OpenTelemetry tracing. It even has software transactional memory.
 
-Blood is worth a look if you want the same guarantees without a library in every signature. Function bodies are plain code instead of generators. Tasks run on every core. The checks also cover functions that never touch the effect system. [Missing features](missing-features) lists what Blood doesn't have.
+Blood is worth a look if you want the same guarantees without a library in every signature. Function bodies are plain code instead of generators.
+
+Tasks run on every core. The checks also cover functions that never touch the effect system. [Missing features](missing-features) lists what Blood doesn't have.
 
 </div>
 
@@ -110,7 +114,9 @@ test "pick a layer" {
 
 TypeScript infers that `welcome` needs `Greeter`. In Blood you write `needs { Greeter }` yourself.
 
-The bigger difference is when the wiring happens. Effect keeps services in a map that travels with the fiber. It looks `Greeter` up when the code runs. Because of that, you can build a layer from config at startup, or swap one for a single request.
+The bigger difference is when the wiring happens. Effect keeps services in a map that travels with the fiber. It looks `Greeter` up when the code runs.
+
+Because of that, you can build a layer from config at startup, or swap one for a single request.
 
 Blood does the wiring while compiling: each service call becomes a direct call to its layer. Nothing is looked up at run time, but the layers in a `provide` are fixed in the source.
 
@@ -231,9 +237,13 @@ test "both errors reach the caller" {
 
 ## Defects and traps
 
-Effect calls an unexpected error a defect. You get one from an exception thrown inside `Effect.sync`, or by calling `Effect.die`. Defects stay out of `E`. Finalizers still run when one happens, and you can catch it with `Effect.catchCause` or `Effect.catchDefect`.
+Effect calls an unexpected error a defect. You get one from an exception thrown inside `Effect.sync`, or by calling `Effect.die`.
 
-A Blood [trap](errors#traps) stops the program. An index out of range traps, for example, and so does an integer overflow. A trap can't be caught, and it skips `defer`. For anything a correct program can run into, use a failure instead.
+Defects stay out of `E`. Finalizers still run when one happens, and you can catch it with `Effect.catchCause` or `Effect.catchDefect`.
+
+A Blood [trap](errors#traps) stops the program. An index out of range traps, for example, and so does an integer overflow.
+
+A trap can't be caught, and it skips `defer`. For anything a correct program can run into, use a failure instead.
 
 </div>
 
@@ -300,7 +310,9 @@ test "two at once, then a race" {
 
 `Effect.race` returns the first effect to succeed, like Blood's `race_ok`. Blood's `race` returns the first arm to finish, even if that arm failed; in Effect that's `Effect.raceFirst`. Both cancel the losers and wait for them to stop.
 
-The Effect test runs the program in a forked fiber. It has to, because `TestClock` stands still until the test calls `TestClock.adjust`. `Tasks.Deterministic` sleeps for real, in the same order on every run. If you don't want the test to wait, add `std.tasks.SimClock`.
+The Effect test runs the program in a forked fiber. It has to, because `TestClock` stands still until the test calls `TestClock.adjust`.
+
+`Tasks.Deterministic` sleeps for real, in the same order on every run. If you don't want the test to wait, add `std.tasks.SimClock`.
 
 ## Fibers and tasks
 
@@ -308,11 +320,15 @@ A fiber started with `Effect.forkChild` belongs to its parent and is interrupted
 
 A Blood `scope` waits for its tasks instead. You also have to join or cancel each one. The handle `fork` returns is [linear](linear-types), which means the compiler won't let you drop it without using it.
 
-Effect's fibers take turns on one JavaScript thread. They overlap while waiting but not while computing, unless you move the work to a worker. Blood's `PoolTasks` runs tasks on a pool of OS threads. For CPU work, [`par_map`](parallelism) splits it across cores.
+Effect's fibers take turns on one JavaScript thread. They overlap while waiting but not while computing, unless you move the work to a worker.
+
+Blood's `PoolTasks` runs tasks on a pool of OS threads. For CPU work, [`par_map`](parallelism) splits it across cores.
 
 ## Interruption
 
-Effect can interrupt a fiber between any two steps of an effect, and the fiber's code doesn't have to check for it. A long synchronous function inside one step still runs to the end. Blood's cancellation is cooperative: a task stops at its next `sleep`, wait or `is_cancelled` check. A loop with none of those runs to the end.
+Effect can interrupt a fiber between any two steps of an effect, and the fiber's code doesn't have to check for it. A long synchronous function inside one step still runs to the end.
+
+Blood's cancellation is cooperative: a task stops at its next `sleep`, wait or `is_cancelled` check. A loop with none of those runs to the end.
 
 </div>
 
@@ -320,7 +336,9 @@ Effect can interrupt a fiber between any two steps of an effect, and the fiber's
 
 ## Releasing resources
 
-`acquireRelease` pairs opening with closing. It adds `Scope` to the effect's requirements, and `Effect.scoped` closes the scope at the end. In Blood you make the connection a [linear](linear-types) type instead. The compiler then checks that the value from `Conn.open` reaches `Conn.close` exactly once. Writing `defer c.close()` makes that happen on every way out of the function.
+`acquireRelease` pairs opening with closing. It adds `Scope` to the effect's requirements, and `Effect.scoped` closes the scope at the end.
+
+In Blood you make the connection a [linear](linear-types) type instead. The compiler then checks that the value from `Conn.open` reaches `Conn.close` exactly once. Writing `defer c.close()` makes that happen on every way out of the function.
 
 <div class="vs">
 

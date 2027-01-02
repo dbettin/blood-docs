@@ -12,7 +12,9 @@ The compiler checks that line against the body and every function it calls. If y
 
 ## Services and layers
 
-A service is a set of operations, such as `std.sys.Fs` for files, that a function lists in `needs`. Whoever calls the function picks the implementation, which Blood calls a layer. Normally `main` provides the real disk. These tests provide `std.sys.MemFs`, which keeps files in memory:
+A service is a set of operations, such as `std.sys.Fs` for files, that a function lists in `needs`. Whoever calls the function picks the implementation, which Blood calls a layer.
+
+Normally `main` provides the real disk. These tests provide `std.sys.MemFs`, which keeps files in memory:
 
 ```blood
 pub fn load(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
@@ -37,7 +39,9 @@ You can declare a service of your own (for a database, say) and swap it out in t
 
 ## Failures and traps
 
-A missing file is a **failure**. It's listed in `fails`. The caller can pass it up with `?`, supply a fallback with `??`, or handle it with `try` and `catch`. An index out of range is different: it's a bug in your program, and Blood calls it a **trap**. The program stops and prints where it happened.
+A missing file is a **failure**. It's listed in `fails`. The caller can pass it up with `?`, supply a fallback with `??`, or handle it with `try` and `catch`.
+
+An index out of range is different: it's a bug in your program, and Blood calls it a **trap**. The program stops and prints where it happened.
 
 ## Package permissions
 

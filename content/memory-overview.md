@@ -3,7 +3,9 @@ title: Memory overview
 description: Blood has no garbage collector. Every value has an owner, and when the owner goes away, Blood frees the value. You never call free yourself.
 ---
 
-A value has one owner at a time. The first is the function that made it. The compiler keeps track of the owner and adds the code that frees the value. Code that would use the value after that doesn't compile.
+A value has one owner at a time. The first is the function that made it.
+
+The compiler keeps track of the owner and adds the code that frees the value. Code that would use the value after that doesn't compile.
 
 <figure class="ov" aria-label="The life of a list: made, borrowed, changed, moved and freed">
 <ol class="ov-steps"><li><b>Make</b><code>let xs = [1, 2]</code><span>This function owns the list</span></li><li><b>Borrow</b><code>total(xs)</code><span>The call may read it</span></li><li><b>Borrow to change</b><code>add(mut xs, 3)</code><span>Only this call can use it until it returns</span></li><li><b>Move</b><code>keep(move xs)</code><span>The call owns it now</span></li><li class="end"><b>Freed</b><span>Where its last owner ends</span></li></ol>
@@ -36,7 +38,9 @@ These are Rust's borrows and moves, without lifetimes to write. After `keep(move
 
 ## Linear types
 
-Some values need more than freeing: an open file has to be closed, and a task waited for. Their types are marked `linear`. A linear value is like a rental car: you have to return it, exactly once. Code that forgets to doesn't compile.
+Some values need more than freeing: an open file has to be closed, and a task waited for. Their types are marked `linear`.
+
+A linear value is like a rental car: you have to return it, exactly once. Code that forgets to doesn't compile.
 
 ## Arenas
 

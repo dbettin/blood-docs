@@ -42,7 +42,9 @@ A `workspace.blood` at the top of a project groups its packages. Members depend 
 Workspace { members: ["app", "pkg/*"] }
 ```
 
-A command run at the root covers every member unless you name what to check or test. Since 0.0.29, when you name one, `blood check`, `blood test` and `blood build` load only that member and what it depends on, so they finish sooner in a large workspace. If `blood build` then can't find a name that lives in a member it didn't load, it says which member.
+A command run at the root covers every member unless you name what to check or test.
+
+Since 0.0.29, when you name one, `blood check`, `blood test` and `blood build` load only that member and what it depends on. They finish sooner in a large workspace. If `blood build` then can't find a name that lives in a member it didn't load, it says which member.
 
 Keep programs and libraries in separate members. A member that another member lists in `deps` is a library.
 
@@ -184,7 +186,9 @@ Since 0.0.23, each release refuses a pin older than itself, and the command exit
 blood: ./package.blood pins Blood 0.0.29, which is older than the minimum allowed checkout pin 0.0.30; raise the pin, or set BLOOD_TOOLCHAIN=0.0.29 (or BLOOD_TOOLCHAIN=local) if you trust this checkout; to upgrade, run `BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.30 --from 0.0.29` (see `BLOOD_TOOLCHAIN=local blood guide upgrading`)
 ```
 
-To raise the pin, run `blood toolchain use {{VERSION}}`. Check the version you pass, because `blood toolchain use` writes an older one without complaint. Set `BLOOD_TOOLCHAIN` only for a checkout you trust. When the version changes, caches rebuild on their own.
+To raise the pin, run `blood toolchain use {{VERSION}}`. Check the version you pass, because `blood toolchain use` writes an older one without complaint.
+
+Set `BLOOD_TOOLCHAIN` only for a checkout you trust. When the version changes, caches rebuild on their own.
 
 ```sh
 blood toolchain use {{VERSION}}       # write the pin

@@ -38,9 +38,13 @@ test "gzip round trip" {
 The standard library, [`std`](std), covers JSON, gzip, Deflate and Zstandard, hashing, SHA-2 and other cryptography, UTF-8 text, paths, time, SIMD, tasks and channels, and the file, socket, process and clock services.
 
 > [!WARNING]
-> Packages marked *early* have had the least testing and use. Expect more bugs and API changes in them. Nobody has audited Blood's cryptography or TLS: `std.crypto`, BLAKE3 in `std.hash`, `tls`, `crypto`, `bls`, `kzg`, `merkle`, `secp256k1`, and anything built on them, such as `jwt`. Don't use them in production.
+> Packages marked *early* have had the least testing and use. Expect more bugs and API changes in them.
+>
+> Nobody has audited Blood's cryptography or TLS: `std.crypto`, BLAKE3 in `std.hash`, `tls`, `crypto`, `bls`, `kzg`, `merkle`, `secp256k1`, and anything built on them, such as `jwt`. Don't use them in production.
 
-Each package name links to its folder in the Blood repository at v{{VERSION}}, where most have a README. The groups and the *early* marks follow [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/pkg/README.md). The *alpha* marks come from the packages' own READMEs. A name with a dot, such as `sql.sqlite`, is a separate package that you add on its own.
+Each package name links to its folder in the Blood repository at v{{VERSION}}, where most have a README.
+
+The groups and the *early* marks follow [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/pkg/README.md). The *alpha* marks come from the packages' own READMEs. A name with a dot, such as `sql.sqlite`, is a separate package that you add on its own.
 
 ## Data formats
 

@@ -155,12 +155,16 @@ All of it happens when you run `blood check`, `blood test` or `blood build`. Not
 
 A borrow ends at its last use, as with Rust's non-lexical lifetimes.
 
-Rust checks each call against the signature of the function it calls. Blood reads the body instead. For each function it records what the result can point into and which parts of each `mut` argument the body changes. It checks every call against that record.
+Rust checks each call against the signature of the function it calls. Blood reads the body instead.
+
+For each function it records what the result can point into and which parts of each `mut` argument the body changes. It checks every call against that record.
 
 This is why Blood accepts a `mut` call that changes a field you aren't viewing ([Blood vs Rust](blood-vs-rust) has the example). It also means that changing a function's body can break its callers. Blood rechecks them in the same run, so you see the error at once, in the caller.
 
 > [!WARNING]
-> The checker is pre-alpha and still accepts some programs Rust refuses. One is `f(p, g(mut p))`, where `f` sees `p` after `g` changed it; Rust refuses the same call with E0502. [Known bugs](releases) has the example. The ownership page lists [other gaps](ownership#what-the-checker-refuses).
+> The checker is pre-alpha and still accepts some programs Rust refuses. One is `f(p, g(mut p))`, where `f` sees `p` after `g` changed it. Rust refuses the same call with E0502.
+>
+> [Known bugs](releases) has the example. The ownership page lists [other gaps](ownership#what-the-checker-refuses).
 
 ## Lifetimes
 
@@ -285,7 +289,9 @@ test "label borrows u" {
 
 A slice such as `s[0..1]` is a view even when the return type says `str`, so the caller's `s` stays locked. Add `.clone()` to hand back text the caller owns. As in Rust, a function can't return a view of its own local, and the compiler reports `view_escapes` ([rule 11](ownership-rules#11-returning-a-view)).
 
-There's no way to return a writable borrow of one element, as Rust does with `fn get_mut(&mut self) -> &mut T`. A function can return a writable slice: `Map.values_view_mut(mut m)` returns the map's values as a `[V]` you can write to. For a single element, change it through its place (`rows[i].n += 1`) or pass a closure, as `Map.update_or_insert` does.
+There's no way to return a writable borrow of one element, as Rust does with `fn get_mut(&mut self) -> &mut T`.
+
+A function can return a writable slice: `Map.values_view_mut(mut m)` returns the map's values as a `[V]` you can write to. For a single element, change it through its place (`rows[i].n += 1`) or pass a closure, as `Map.update_or_insert` does.
 
 ## References in structs
 

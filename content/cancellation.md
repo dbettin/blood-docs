@@ -125,7 +125,9 @@ test "one signal stops every worker" {
 }
 ```
 
-A `CancelSource` is linear. Each handle you make with `share()` must be given back with `CancelSource.close`, and the last `close` frees it. The compiler refuses a `close` while a token borrowed from that handle is still in use. `stop.is_cancelled()` reads the signal from the source itself.
+A `CancelSource` is linear. Each handle you make with `share()` must be given back with `CancelSource.close`, and the last `close` frees it.
+
+The compiler refuses a `close` while a token borrowed from that handle is still in use. `stop.is_cancelled()` reads the signal from the source itself.
 
 ## Cleanup after a cancel
 

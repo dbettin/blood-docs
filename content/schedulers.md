@@ -57,7 +57,9 @@ If a package lists its [capabilities](capabilities) in `caps`, it needs `.Schedu
 
 If the timing of one run breaks a test, every run breaks it the same way. A failing run prints a seed you can replay. Add `std.tasks.SimClock` and sleeps take no real time.
 
-Fibers exist only in Blood's VM. When a test provides `Deterministic` or `SimClock`, `blood test` runs it in the VM and refuses `--engine native` for it. A test that provides `PoolTasks` runs natively. [Simulation](simulation) goes further, with simulated files, network and clock.
+Fibers exist only in Blood's VM. When a test provides `Deterministic` or `SimClock`, `blood test` runs it in the VM and refuses `--engine native` for it.
+
+A test that provides `PoolTasks` runs natively. [Simulation](simulation) goes further, with simulated files, network and clock.
 
 A few functions in `std.tasks` talk to the fibers directly. In a built program they do nothing, or run the work straight away:
 
@@ -102,4 +104,6 @@ The Lab and the Run buttons build your program to WebAssembly and run it with a 
 
 The Lab also can't provide `PoolTasks`, because its programs get no `.Scheduler` capability. On these pages, an example that needs `blood test` or real threads says *run locally* instead of *run*.
 
-A channel that's too small is the easiest way to hit this. A test that sends 10 values through `Channel.new(4)` passes under `blood test` but stops after 5 seconds in the Lab. [Channels](channels-sync#channels-in-the-lab) has the program. `recv_timeout` and `WaitFlag.wait_cancel` can't block there either; with nothing ready they return at once.
+A channel that's too small is the easiest way to hit this. A test that sends 10 values through `Channel.new(4)` passes under `blood test` but stops after 5 seconds in the Lab. [Channels](channels-sync#channels-in-the-lab) has the program.
+
+`recv_timeout` and `WaitFlag.wait_cancel` can't block there either; with nothing ready they return at once.

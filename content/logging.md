@@ -118,7 +118,14 @@ test "quiet levels can be dropped" {
 }
 ```
 
-Each `provide` starts with an empty log. `records` returns everything in order, `events` and `spans` return one kind, `drain` returns everything and empties the log, and `clear` only empties it. Each record is a `std.log.Record`. Before 0.0.29 that type was `log.OwnedRecord` in `pkg/log`.
+Each `provide` starts with an empty log.
+
+- `records` returns everything in order.
+- `events` and `spans` return one kind.
+- `drain` returns everything and empties the log.
+- `clear` only empties it.
+
+Each record is a `std.log.Record`. Before 0.0.29 that type was `log.OwnedRecord` in `pkg/log`.
 
 `log.Ring` from `pkg/log` also collects records in a buffer that you read after the `provide` block ends. You have to close the buffer, and `defer` is the easy place to do it:
 
@@ -238,7 +245,9 @@ Every instrument is [linear](linear-types), so the compiler makes you `close()` 
 
 A name can be registered once. A second `counter` with the same name, or a name that isn't valid in Prometheus, fails with `metrics.Error`.
 
-To register an instrument you built yourself, call `metrics.Registry.register` with a name, help text and the instrument. Since 0.0.29 that one method takes any `metrics.Metric` and replaces the 20 `register_*` methods. `metrics.Registry.with_config` starts a registry from a `metrics.Registry.Config`, which puts a `prefix` and constant labels on every name. `prefix` is an `Option<str>`, and an empty prefix fails.
+To register an instrument you built yourself, call `metrics.Registry.register` with a name, help text and the instrument. Since 0.0.29 that one method takes any `metrics.Metric` and replaces the 20 `register_*` methods.
+
+`metrics.Registry.with_config` starts a registry from a `metrics.Registry.Config`, which puts a `prefix` and constant labels on every name. `prefix` is an `Option<str>`, and an empty prefix fails.
 
 ## Logging from a library
 

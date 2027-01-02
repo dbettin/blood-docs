@@ -3,7 +3,17 @@ title: Tools changelog
 description: bgrep, bfd, bdu, bjq and bawk have their own version numbers, separate from the compiler's.
 ---
 
-These are the main changes in each release of the [tools built in Blood](tools). The newest notes are shortened from each tool's own changelog: [bgrep](https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bgrep/CHANGELOG.md), [bfd](https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bfd/CHANGELOG.md), [bdu](https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bdu/CHANGELOG.md), [bjq](https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bjq/CHANGELOG.md) and [bawk](https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bawk2/CHANGELOG.md). The older notes are copied from blood-lang.org because that site no longer publishes them. Compiler changes are on the [changelog](changes).
+These are the main changes in each release of the [tools built in Blood](tools). The older notes are copied from blood-lang.org because that site no longer publishes them. Compiler changes are on the [changelog](changes).
+
+The newest notes are shortened from each tool's own changelog:
+
+<div class="ed-cards next-cards">
+<a class="ed-card off-site" href="https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bgrep/CHANGELOG.md"><b>bgrep</b><p>The full changelog of the ripgrep replacement.</p></a>
+<a class="ed-card off-site" href="https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bfd/CHANGELOG.md"><b>bfd</b><p>The full changelog of the fd replacement.</p></a>
+<a class="ed-card off-site" href="https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bdu/CHANGELOG.md"><b>bdu</b><p>The full changelog of the du replacement.</p></a>
+<a class="ed-card off-site" href="https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bjq/CHANGELOG.md"><b>bjq</b><p>The full changelog of the jq replacement.</p></a>
+<a class="ed-card off-site" href="https://github.com/anomalyco/blood/blob/v{{VERSION}}/apps/bawk2/CHANGELOG.md"><b>bawk</b><p>The full changelog of the awk replacement, kept in <code>apps/bawk2</code>.</p></a>
+</div>
 
 ## bgrep v0.1.9 (2026-12-15)
 

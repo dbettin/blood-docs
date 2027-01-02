@@ -133,7 +133,9 @@ Code on worker threads can call C only through a `shareable extern service`. Mar
 
 ## Calling Blood from C
 
-`@export("name")` gives a Blood function a C name. `blood build --emit cdylib --emit-header lib.h` makes a shared library and its header, and `--emit staticlib` makes a static one, for iOS too. When an exported function traps, it returns 0 instead of crashing the C program. C then reads `blood_last_trap_code()`:
+`@export("name")` gives a Blood function a C name. `blood build --emit cdylib --emit-header lib.h` makes a shared library and its header, and `--emit staticlib` makes a static one, for iOS too.
+
+When an exported function traps, it returns 0 instead of crashing the C program. C then reads `blood_last_trap_code()`:
 
 ```text
 $ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so

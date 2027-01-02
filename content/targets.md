@@ -15,7 +15,13 @@ blood build app.main --target wasm32-unknown -o app.wasm
 blood build app.main --target ios-arm64 --emit staticlib -o libapp.a
 ```
 
-`--emit` picks what comes out: `exe` (the default), `cdylib` for a shared library C can load, `staticlib`, `dylib`, or `ir` for LLVM IR. `dylib` is for [hot reload](#hot-reload). `--emit ir` writes a folder of `.ll` files with a `bootstrap.sh` that builds them with Clang.
+`--emit` picks what comes out:
+
+- `exe` is the default.
+- `cdylib` is a shared library C can load.
+- `staticlib` is a static archive.
+- `dylib` is an image for [hot reload](#hot-reload).
+- `ir` is LLVM IR. It writes a folder of `.ll` files with a `bootstrap.sh` that builds them with Clang.
 
 ## Hot reload
 
@@ -81,7 +87,9 @@ The same process runs both versions of `tick`:
 141
 ```
 
-We ran this on Linux x86-64 with Blood 0.0.26. Give each image a new file name, because `dlopen` returns the old image if that path is already loaded. The program and the images have to come from the same Blood version. If you leave out `--export-rt`, loading fails with an `undefined symbol` error. `--export-rt` doesn't work on Windows.
+We ran this on Linux x86-64 with Blood 0.0.26. Give each image a new file name, because `dlopen` returns the old image if that path is already loaded.
+
+The program and the images have to come from the same Blood version. If you leave out `--export-rt`, loading fails with an `undefined symbol` error. `--export-rt` doesn't work on Windows.
 
 To keep state between images, store it in [`std.hot`](ffi#keeping-blood-state-in-c) and pass the handle to each one. In our test, a counter changed by the first image kept its value in the second.
 
@@ -103,7 +111,9 @@ To keep state between images, store it in [`std.hot`](ffi#keeping-blood-state-in
 | `tvos-arm64`, `visionos-arm64`, `watchos-arm64` (and `-sim-` variants) | staticlib, ir | On macOS with Xcode |
 | `android-arm64` | exe, cdylib, staticlib, dylib, ir | Android NDK, API 28 or newer. `staticlib` since 0.0.29 |
 
-The musl targets have no short name; pass the triple. They build only static programs and archives. With `--emit cdylib` or `--emit dylib`, the link fails with "musl targets support static executables only". Windows and WebAssembly don't build static archives. Android does since 0.0.29.
+The musl targets have no short name; pass the triple. They build only static programs and archives. With `--emit cdylib` or `--emit dylib`, the link fails with "musl targets support static executables only".
+
+Windows and WebAssembly don't build static archives. Android does since 0.0.29.
 
 `wasm32` and `wasm32-unknown-unknown` mean `wasm32-unknown`. `wasi`, `wasip1` and `wasm32-wasip1` mean `wasm32-wasi`. `--target` also takes Linux triples with a vendor, as `clang -dumpmachine` prints them (`x86_64-redhat-linux-gnu`, `x86_64-alpine-linux-musl`), and Android triples with an API level of 28 or more (`aarch64-unknown-linux-android30`).
 
@@ -122,7 +132,9 @@ A triple without a version gets that oldest version. If a triple names an older 
 
 The results quoted here come from a test machine running blood 0.0.26 on Debian 13 x86-64 with Clang 19. Hosts and targets that weren't tried there are described from the Blood repository's [`docs/targets.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/targets.md) and [`docs/guide/ffi.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/ffi.md). [Cross-compile overview](cross-compile-overview) shows which targets build from Linux and from a Mac.
 
-`blood run --target` builds the program and then starts it directly. That fails when your machine can't execute the target. On the test machine, `blood run --target linux-arm64` and `--target wasm32-wasi` built the program and then stopped with `Unknown error 8`. Build with `blood build` instead and run the file yourself.
+`blood run --target` builds the program and then starts it directly. That fails when your machine can't execute the target.
+
+On the test machine, `blood run --target linux-arm64` and `--target wasm32-wasi` built the program and then stopped with `Unknown error 8`. Build with `blood build` instead and run the file yourself.
 
 ### Linux arm64
 
@@ -140,7 +152,9 @@ Since 0.0.30 this target needs Clang 18 or newer. With Clang 17 the build stops 
 error: [lower] rejected emit: found Clang 17 (`/usr/bin/clang-17`), but target `aarch64-unknown-linux-gnu` requires Clang/LLVM 18+ for AArch64 inline stack probes (`"probe-stack"="inline-asm"`); upgrade Clang or set `BLOOD_CC` to a supported driver (aarch64-unknown-linux-gnu)
 ```
 
-The `14` in `libgcc-14-dev-arm64-cross` is Debian 13's GCC version. Other releases use a different number. `-L` tells QEMU where the arm64 dynamic loader and C library are. On an arm64 machine, run `./app` directly. `--emit cdylib` and `--emit staticlib` worked the same way.
+The `14` in `libgcc-14-dev-arm64-cross` is Debian 13's GCC version. Other releases use a different number.
+
+`-L` tells QEMU where the arm64 dynamic loader and C library are. On an arm64 machine, run `./app` directly. `--emit cdylib` and `--emit staticlib` worked the same way.
 
 If you install the cross packages after a failed build, the next build finds them. Blood 0.0.21 kept using the failed linker command until you deleted its cache file. 0.0.26 checks again.
 
@@ -176,14 +190,27 @@ A package's `c_sources` are compiled against musl's headers too, instead of your
 
 ### WebAssembly
 
-Both WebAssembly targets need a Clang with the `wasm32` backend and `wasm-ld`. On Debian or Ubuntu, that's the `clang` and `lld` packages. Apple's Command Line Tools Clang has no `wasm32` backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. On Windows, `winget install LLVM.LLVM` or `scoop install llvm` installs both. Blood on Windows uses `BLOOD_WASM_LD` if it's set. Otherwise it takes the `wasm-ld.exe` next to the Clang that `BLOOD_CC` names, then `wasm-ld-23` or `wasm-ld` on `PATH`, then the usual LLVM, Visual Studio and Scoop folders. `--emit ir` needs neither.
+Both WebAssembly targets need a Clang with the `wasm32` backend and `wasm-ld`. `--emit ir` needs neither.
+
+- On Debian or Ubuntu, install the `clang` and `lld` packages.
+- On a Mac, Apple's Command Line Tools Clang has no `wasm32` backend. Install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them.
+- On Windows, `winget install LLVM.LLVM` or `scoop install llvm` installs both.
+
+Blood on Windows looks for `wasm-ld` in this order:
+
+1. `BLOOD_WASM_LD`, if it's set.
+2. The `wasm-ld.exe` next to the Clang that `BLOOD_CC` names.
+3. `wasm-ld-23` or `wasm-ld` on `PATH`.
+4. The usual LLVM, Visual Studio and Scoop folders.
 
 ```sh
 blood build app.main --target wasm32-wasi -o app.wasm
 wasmtime app.wasm
 ```
 
-In 0.0.26 a WASI program can print and do nothing else. Reading a file fails to link with `undefined symbol: open`, and the clock with `undefined symbol: __wasi_clock_time_get`. The program that `blood new` writes prints one line. It built and ran under wasmtime 52 and under Node 26's `node:wasi` module.
+In 0.0.26 a WASI program can print and do nothing else. Reading a file fails to link with `undefined symbol: open`, and the clock with `undefined symbol: __wasi_clock_time_get`.
+
+The program that `blood new` writes prints one line. It built and ran under wasmtime 52 and under Node 26's `node:wasi` module.
 
 `wasm32-unknown` builds a module with no imports, for a browser or any other host that calls its exports. [WebAssembly](webassembly) shows how to build one and call it from JavaScript.
 
@@ -191,9 +218,13 @@ Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18, which includes the Cla
 
 ### Windows
 
-The `windows-x64` and `windows-arm64` targets link with `lld-link` against Microsoft's C runtime and the Windows SDK libraries. On Windows, those come with Visual Studio Build Tools. Blood's [Windows guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/windows-bootstrap.md) lists what to install. For the Windows compiler archive, see [Getting started](getting-started#windows).
+The `windows-x64` and `windows-arm64` targets link with `lld-link` against Microsoft's C runtime and the Windows SDK libraries. On Windows, those come with Visual Studio Build Tools.
 
-From Linux, the link fails with `could not open 'msvcrt.lib'` until you supply those libraries. On the test machine they came from [xwin](https://github.com/Jake-Shadle/xwin), which asks you to accept Microsoft's license. Their folders go in `LIB`. Wine 10, from Debian's `wine64` package, ran the result:
+Blood's [Windows guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/windows-bootstrap.md) lists what to install. For the Windows compiler archive, see [Getting started](getting-started#windows).
+
+From Linux, the link fails with `could not open 'msvcrt.lib'` until you supply those libraries. On the test machine they came from [xwin](https://github.com/Jake-Shadle/xwin), which requires you to accept Microsoft's license.
+
+Their folders go in `LIB`. Wine 10, from Debian's `wine64` package, ran the result:
 
 ```sh
 xwin --accept-license --arch x86_64 splat --output ~/xwin
@@ -203,9 +234,13 @@ LIB="$X/crt/lib/x86_64;$X/sdk/lib/um/x86_64;$X/sdk/lib/ucrt/x86_64" \
 wine app.exe
 ```
 
-Name the output `app.exe` yourself. The test machine used xwin 0.10.0, which downloads Windows SDK 10.0.26100. Like every x86-64 target, `windows-x64` builds for AVX2 CPUs unless you set `BLOOD_CPU`. `windows-arm64` wasn't tried for these docs. Upstream describes it as cross-compiled and checked for its ABI, but never run on real hardware.
+Name the output `app.exe` yourself. The test machine used xwin 0.10.0, which downloads Windows SDK 10.0.26100. Like every x86-64 target, `windows-x64` builds for AVX2 CPUs unless you set `BLOOD_CPU`.
 
-A Windows program gets its file version from the package's `version`, so each part must be at most 65535. To give it an icon, product name and other file details, set [`windows`](package-format#windows-executable-details) in `package.blood`. For a desktop program that shouldn't open a console window, add `-Wl,/SUBSYSTEM:WINDOWS` to [`ffi.windows.ld_flags`](package-format#ffi-and-link). `-Wl,/DELAYLOAD:<name>.dll` is allowed there too.
+`windows-arm64` wasn't tried for these docs. Upstream describes it as cross-compiled and checked for its ABI, but never run on real hardware.
+
+A Windows program gets its file version from the package's `version`, so each part must be at most 65535. To give it an icon, product name and other file details, set [`windows`](package-format#windows-executable-details) in `package.blood`.
+
+For a desktop program that shouldn't open a console window, add `-Wl,/SUBSYSTEM:WINDOWS` to [`ffi.windows.ld_flags`](package-format#ffi-and-link). `-Wl,/DELAYLOAD:<name>.dll` is allowed there too.
 
 ### macOS and Apple devices
 

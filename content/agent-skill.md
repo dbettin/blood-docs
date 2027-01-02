@@ -23,7 +23,9 @@ description: Write, test and ship Blood code, or work on the Blood compiler. Use
 ---
 ```
 
-The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, with the version it matches named near the top; the 0.0.26 copy says `The v0.0.26 snapshot matches the syntax below`. Don't go by that line in the repository's file. At the v0.0.26 tag it still says `v0.0.25`.
+The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, with the version it matches named near the top; the 0.0.26 copy says `The v0.0.26 snapshot matches the syntax below`.
+
+Don't go by that line in the repository's file. At the v0.0.26 tag it still says `v0.0.25`.
 
 ## Install it
 
@@ -41,7 +43,9 @@ mkdir -p .agents/skills && cp -r "$S" .agents/skills/blood        # for this pro
 mkdir -p ~/.claude/skills && cp -r "$S" ~/.claude/skills/blood    # Claude Code, every project
 ```
 
-Copy the whole folder, because `SKILL.md` links to the files next to it. You can also take `skills/blood` from the repository at the matching tag (`git clone --depth 1 --branch v{{VERSION}} https://github.com/anomalyco/blood`), though that copy lacks the generated `std.sig` and `pkg.sig`. Use the tag. The main branch can be ahead of your compiler.
+Copy the whole folder, because `SKILL.md` links to the files next to it. You can also take `skills/blood` from the repository at the matching tag (`git clone --depth 1 --branch v{{VERSION}} https://github.com/anomalyco/blood`), though that copy lacks the generated `std.sig` and `pkg.sig`.
+
+Use the tag. The main branch can be ahead of your compiler.
 
 `blood new` also writes an `AGENTS.md` into every project. Most agents read that file without being told to:
 

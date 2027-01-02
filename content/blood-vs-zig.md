@@ -3,7 +3,9 @@ title: Blood vs Zig
 description: Blood frees memory for you and checks how you use it. In Zig, both are mostly up to you.
 ---
 
-Blood and Zig are both young languages without a garbage collector. Both avoid hidden allocations and hidden control flow. Where they differ most is memory mistakes. Zig catches some of them while the program runs. Blood tracks which variable owns each value and refuses to compile code that breaks its ownership rules.
+Blood and Zig are both young languages without a garbage collector. Both avoid hidden allocations and hidden control flow.
+
+Where they differ most is memory mistakes. Zig catches some of them while the program runs. Blood tracks which variable owns each value and refuses to compile code that breaks its ownership rules.
 
 The Zig examples were compiled with Zig 0.17.1 and the Blood examples with {{VERSION}}.
 
@@ -159,11 +161,15 @@ test "read the page size from a file" {
 
 </div>
 
-`Io` is an ordinary argument, though. A Zig function can have side effects without it: `std.debug.print` writes to stderr and doesn't take one. Blood checks the list. A function without `needs` can't reach a file or the clock, even through another function. Blood also uses these lists to limit what a package you depend on may do; see [Capabilities](capabilities).
+`Io` is an ordinary argument, though. A Zig function can have side effects without it: `std.debug.print` writes to stderr and doesn't take one.
+
+Blood checks the list. A function without `needs` can't reach a file or the clock, even through another function. Blood also uses these lists to limit what a package you depend on may do; see [Capabilities](capabilities).
 
 ## Errors
 
-Both put errors in the signature. Each has a short way to pass one up: `try` in Zig, `?` in Blood. A Zig error is only a name, though. In Blood it's a struct or an enum, so it can carry the path of the file or the text that was wrong.
+Both put errors in the signature. Each has a short way to pass one up: `try` in Zig, `?` in Blood.
+
+A Zig error is only a name, though. In Blood it's a struct or an enum, so it can carry the path of the file or the text that was wrong.
 
 <div class="vs">
 
@@ -211,7 +217,9 @@ If you write `!u64`, Zig infers the whole error set. In Blood you have to list t
 
 Both run ordinary functions at compile time, but Zig takes it further. In Zig, types are values. A generic is a function that takes a type and returns a new one.
 
-Blood has separate syntax for generics. Code that writes other code goes through [`@derive`](derive). That's less flexible, but in return Blood checks a generic function once against its bounds (the traits its type parameters must have). You see a mistake where the function is written.
+Blood has separate syntax for generics. Code that writes other code goes through [`@derive`](derive).
+
+That's less flexible, but in return Blood checks a generic function once against its bounds (the traits its type parameters must have). You see a mistake where the function is written.
 
 ## Overflow
 

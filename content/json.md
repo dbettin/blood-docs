@@ -63,7 +63,9 @@ If a key appears twice, `get_view` returns the last one and `get_first_view` the
 
 ## Building JSON
 
-`std.json.object()` returns an `ObjectBuilder`. `push(key, value)` adds a member and `finish()` gives the `Value`. Numbers come from `Value.from_i64`, `from_u64` and `from_f64` (`from_f64` gives `null` for NaN and infinity). An array is `.List` over a `std.buf` of values.
+`std.json.object()` returns an `ObjectBuilder`. `push(key, value)` adds a member and `finish()` gives the `Value`.
+
+Numbers come from `Value.from_i64`, `from_u64` and `from_f64` (`from_f64` gives `null` for NaN and infinity). An array is `.List` over a `std.buf` of values.
 
 `v.encode()` writes compact JSON. `std.json.encode_pretty(v)` indents two spaces a level, and `std.json.format_pretty(text)` does the same for JSON you already have as text.
 
@@ -111,7 +113,13 @@ test "pick fields out of a big array" {
 }
 ```
 
-`std.json.Pull` reads in one pass with a single offset. Unlike `Cursor`, it doesn't rescan a child value before handing it to you. You drive it: `enter_object` or `enter_array`, then `next_field_key` or `next_elem_kind` to move to the next value, then one `read_*`, `enter_*` or `skip_value` to consume it. `std.json.key_eq` compares a raw key without allocating.
+`std.json.Pull` reads in one pass with a single offset. Unlike `Cursor`, it doesn't rescan a child value before handing it to you. You drive it:
+
+1. Call `enter_object` or `enter_array`.
+2. Call `next_field_key` or `next_elem_kind` to move to the next value.
+3. Call one `read_*`, `enter_*` or `skip_value` to consume it.
+
+`std.json.key_eq` compares a raw key without allocating.
 
 ```blood
 test "pull the ids out of an array of objects" {
@@ -135,7 +143,13 @@ Both read NDJSON and concatenated JSON with `next_doc`. To read the same documen
 
 `std.json.Framer` takes bytes in whatever chunks a socket or file hands you and tells you when a complete top-level value has arrived. It doesn't build anything: you get the value's bytes and parse them with whichever reader fits.
 
-`feed(chunk)` returns `.Value { span, consumed }` for one finished value, `.NeedMore` when the chunk ended mid-value, or `.Invalid { at, reason }`. Call `feed` again on the rest of the chunk after `consumed` bytes. `f.value(chunk, span)` gives the value's bytes, whether it lay inside this chunk or was carried over from earlier ones. At end of stream, `finish()` returns the last value or `.Eof`.
+`feed(chunk)` returns one of these:
+
+- `.Value { span, consumed }` for one finished value. Call `feed` again on the rest of the chunk after `consumed` bytes.
+- `.NeedMore` when the chunk ended mid-value.
+- `.Invalid { at, reason }`.
+
+`f.value(chunk, span)` gives the value's bytes, whether it lay inside this chunk or was carried over from earlier ones. At end of stream, `finish()` returns the last value or `.Eof`.
 
 ```blood
 test "frame values split across chunks" {
@@ -162,7 +176,9 @@ test "frame values split across chunks" {
 }
 ```
 
-`reason` is a `std.json.FramerError`: `Syntax`, `Truncated` (the stream ended inside a value), `MaxDepth` or `ValueTooLarge`. The last two come from `std.json.FramerOptions`, which you pass to `Framer.with_options`. Set `max_value_bytes` when the input comes from someone you don't trust. An error sticks until `reset()`.
+`reason` is a `std.json.FramerError`: `Syntax`, `Truncated` (the stream ended inside a value), `MaxDepth` or `ValueTooLarge`. The last two come from `std.json.FramerOptions`, which you pass to `Framer.with_options`.
+
+Set `max_value_bytes` when the input comes from someone you don't trust. An error sticks until `reset()`.
 
 ```blood
 test "a framer reports a truncated stream" {
@@ -174,7 +190,13 @@ test "a framer reports a truncated stream" {
 
 ## Writing a stream
 
-`std.json.Writer` appends JSON to a byte buffer as you go, inserting the commas and escaping strings. `object` and `array` take a closure for the body; `field_str`, `field_i64` and the other `field_*` methods write one member, and `field` writes any `std.Json` value. `newline` separates NDJSON records. `finish` returns the text.
+`std.json.Writer` appends JSON to a byte buffer as you go, inserting the commas and escaping strings.
+
+- `object` and `array` take a closure for the body.
+- `field_str`, `field_i64` and the other `field_*` methods write one member.
+- `field` writes any `std.Json` value.
+- `newline` separates NDJSON records.
+- `finish` returns the text.
 
 ```blood
 test "write NDJSON records" {

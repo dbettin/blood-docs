@@ -5,7 +5,9 @@ description: Blood checks memory safety and package permissions at compile time.
 
 Blood is designed so that safe code can't corrupt memory. It's also designed so that a dependency can't reach your files or the network unless you let it.
 
-The checker is early pre-alpha, though. It still accepts some unsafe programs. Blood's authors also say not to use its cryptography or TLS in production. Most of these details come from Blood's [security policy](https://github.com/anomalyco/blood/blob/v{{VERSION}}/.github/SECURITY.md) for 0.0.26.
+The checker is early pre-alpha, though. It still accepts some unsafe programs.
+
+Blood's authors also say not to use its cryptography or TLS in production. Most of these details come from Blood's [security policy](https://github.com/anomalyco/blood/blob/v{{VERSION}}/.github/SECURITY.md) for 0.0.26.
 
 | Area | What Blood does | What it doesn't do |
 |---|---|---|
@@ -40,7 +42,9 @@ Blood's own TLS speaks TLS 1.3 only, with no TLS 1.2, and doesn't check whether 
 
 ## Using AWS-LC instead
 
-The `crypto` package (HMAC, PBKDF2, Argon2, Ed25519, AES-GCM, and since 0.0.29 RSA and ECDSA) and the `tls` package work through services, `crypto.Crypto` and `tls.Tls`. A service is an interface your code calls, and a layer is one implementation of it. Neither has a default layer, so whoever runs the program picks the backend with `provide`, and the code that hashes or encrypts doesn't change:
+The `crypto` package (HMAC, PBKDF2, Argon2, Ed25519, AES-GCM, and since 0.0.29 RSA and ECDSA) and the `tls` package work through services, `crypto.Crypto` and `tls.Tls`. A service is an interface your code calls, and a layer is one implementation of it.
+
+Neither has a default layer, so whoever runs the program picks the backend with `provide`, and the code that hashes or encrypts doesn't change:
 
 | Backend | Layers to provide | What it is |
 |---|---|---|
@@ -114,7 +118,9 @@ Each module has a secret key, a public key and, for the curves, a signature type
 - `crypto.p384.SecretKey`, `crypto.p384.PublicKey`, `crypto.p384.Signature`
 - `crypto.rsa.SecretKey` and `crypto.rsa.PublicKey`, with `crypto.rsa.Padding` and `crypto.rsa.Digest` to pick the scheme
 
-A secret key is linear: call `wipe` when you're done, and `defer` is the easy place to do it. A public key loads from raw coordinates with `from_xy` or `from_uncompressed`, or for RSA from its modulus and exponent with `from_components`. These types call nine new operations on the service, `Crypto.p256_sign`, `Crypto.p256_verify`, `Crypto.p256_public_key`, the same three for P-384 and `Crypto.rsa_sign`, `Crypto.rsa_verify` and `Crypto.rsa_public_key`. A layer of your own for `crypto.Crypto` has to provide them too.
+A secret key is linear: call `wipe` when you're done, and `defer` is the easy place to do it. A public key loads from raw coordinates with `from_xy` or `from_uncompressed`, or for RSA from its modulus and exponent with `from_components`.
+
+These types call nine new operations on the service, `Crypto.p256_sign`, `Crypto.p256_verify`, `Crypto.p256_public_key`, the same three for P-384 and `Crypto.rsa_sign`, `Crypto.rsa_verify` and `Crypto.rsa_public_key`. A layer of your own for `crypto.Crypto` has to provide them too.
 
 ```blood show
 fn sign_and_check(message: [u8]) -> bool needs { crypto.Crypto } fails { crypto.Error } {
@@ -132,7 +138,9 @@ test "P-256 signs and verifies" {
 }
 ```
 
-AWS-LC draws random numbers for these: ECDSA nonces, the PSS salt and RSA blinding. So since 0.0.29 a `Dep` on `crypto.awslc` needs `caps: [.Random]` next to `allow_ffi: true`. A key AWS-LC won't accept fails with `crypto.Error.InvalidKey`, new in 0.0.29. `crypto.Disabled` is a layer that refuses every call, for a program that should never sign or hash.
+AWS-LC draws random numbers for these: ECDSA nonces, the PSS salt and RSA blinding. So since 0.0.29 a `Dep` on `crypto.awslc` needs `caps: [.Random]` next to `allow_ffi: true`.
+
+A key AWS-LC won't accept fails with `crypto.Error.InvalidKey`, new in 0.0.29. `crypto.Disabled` is a layer that refuses every call, for a program that should never sign or hash.
 
 Since 0.0.27 the packages that open connections use these services too:
 
@@ -186,7 +194,13 @@ test "keys print redacted" {
 }
 ```
 
-For key material, `std.crypto.Secret<T>` goes further. It's [linear](linear-types), keeps the value in its own heap buffer and also prints as `<REDACTED>`, and you must end it with `wipe()`, which overwrites the memory. It doesn't lock the memory against swapping or core dumps. `Redacted` does none of this: it only stops accidental printing.
+For key material, `std.crypto.Secret<T>` goes further:
+
+- It's [linear](linear-types). You must end it with `wipe()`, which overwrites the memory.
+- It keeps the value in its own heap buffer.
+- It also prints as `<REDACTED>`.
+
+`Redacted` does none of this: it only stops accidental printing. `Secret<T>` doesn't lock the memory against swapping or core dumps.
 
 ## Windows
 

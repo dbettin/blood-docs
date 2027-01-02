@@ -44,9 +44,14 @@ blood build words.count_words --target wasm32-unknown-unknown --emit cdylib -o w
 
 With blood 0.0.21, this module is 3,880 bytes, or 1,773 after gzip. It has no imports, so you don't need a JavaScript glue file or a WASI shim to load it. Its exports are `memory`, your function, `blood_alloc` and `blood_free` for passing data in, `__wasm_call_ctors`, and `__blood_last_trap_ptr`.
 
-To build for WebAssembly you need `wasm-ld` and a Clang with the `wasm32` backend. Apple's Clang doesn't have that backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. On Windows, `winget install LLVM.LLVM` or `scoop install llvm` installs both; [Cross-compiling](targets#webassembly) says where Blood looks for `wasm-ld.exe`.
+To build for WebAssembly you need `wasm-ld` and a Clang with the `wasm32` backend.
 
-Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18 ([#307](https://github.com/anomalyco/blood/issues/307)). That range includes the Clang 18 that Ubuntu 24.04 ships. The fix is in 0.0.21. The module above was built with Clang 19; [Cross-compiling](targets#webassembly) has the setup.
+- Apple's Clang doesn't have that backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them.
+- On Windows, `winget install LLVM.LLVM` or `scoop install llvm` installs both. [Cross-compiling](targets#webassembly) says where Blood looks for `wasm-ld.exe`.
+
+Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18 ([#307](https://github.com/anomalyco/blood/issues/307)). That range includes the Clang 18 that Ubuntu 24.04 ships. The fix is in 0.0.21.
+
+The module above was built with Clang 19. [Cross-compiling](targets#webassembly) has the setup.
 
 ## Calling it from JavaScript
 
@@ -87,7 +92,10 @@ $ wasmtime app.wasm
 hello from wapp
 ```
 
-The binary is 3,201 bytes and imports only `fd_write` and `proc_exit`. In 0.0.26 the WASI target supports standard I/O through `std.sys.Stdio` and nothing else. Other system calls fail when the module is linked. Reading a file stops with `wasm-ld-19: error: lto.tmp: undefined symbol: open`, and calling `std.sys.Clock.now()` stops with `undefined symbol: __wasi_clock_time_get`.
+The binary is 3,201 bytes and imports only `fd_write` and `proc_exit`. In 0.0.26 the WASI target supports standard I/O through `std.sys.Stdio` and nothing else. Other system calls fail when the module is linked:
+
+- Reading a file stops with `wasm-ld-19: error: lto.tmp: undefined symbol: open`.
+- Calling `std.sys.Clock.now()` stops with `undefined symbol: __wasi_clock_time_get`.
 
 For anything more, build for `wasm32-unknown-unknown` and pass data through exports, as above. You can also put file and network access behind [services](effects) (interfaces your code lists in `needs`) and have the host provide them.
 
@@ -107,7 +115,9 @@ For engines without SIMD, set `BLOOD_CPU=generic` (or `BLOOD_CPU=-mno-simd128`, 
 
 ## Size compared with Rust
 
-Blood's WebAssembly benchmark runs six workloads (two CSV passes, regex, NDJSON, BLAKE3, SHA-256) in one module. The Rust version does the same work with Rust's best crates. Both have to return identical checksums before anything is measured. The upstream table was measured with Blood 0.0.18 and Rust 1.100.1:
+Blood's WebAssembly benchmark runs six workloads (two CSV passes, regex, NDJSON, BLAKE3, SHA-256) in one module. The Rust version does the same work with Rust's best crates.
+
+Both have to return identical checksums before anything is measured. The upstream table was measured with Blood 0.0.18 and Rust 1.100.1:
 
 | Build | Blood gzip | Rust gzip |
 |---|---:|---:|

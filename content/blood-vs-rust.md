@@ -35,7 +35,12 @@ The Rust examples were compiled with Rust 1.100.1 and the Blood examples with {{
 
 ## When to pick Rust
 
-Pick Rust for anything you have to ship or maintain. Its releases are stable and its cryptography libraries have been audited. Editors support it well, there's a crate for most jobs, and it runs on far more platforms. It also has trait objects, stored closures and operator overloading (Blood has none of these yet).
+Pick Rust for anything you have to ship or maintain.
+
+- Its releases are stable, and its cryptography libraries have been audited.
+- Editors support it well, and there's a crate for most jobs.
+- It runs on far more platforms.
+- It has trait objects, stored closures and operator overloading. Blood has none of these yet.
 
 Try Blood if you want side effects in your signatures or you're tired of waiting for `cargo check`, as long as you can live with your code breaking between releases. Read [Missing features](missing-features) before you start.
 
@@ -117,7 +122,11 @@ Rust also refuses a function that returns a borrow from one branch and changes t
 
 ## Cleanup
 
-Rust closes a file when its owner goes out of scope. Any error from closing it is lost. In Blood, files are [linear values](linear-types), which the compiler makes you finish exactly once. You close them yourself, usually with `defer`. If you forget, the program doesn't compile. Strings, lists and other ordinary values are freed automatically in both.
+Rust closes a file when its owner goes out of scope. Any error from closing it is lost.
+
+In Blood, files are [linear values](linear-types), which the compiler makes you finish exactly once. You close them yourself, usually with `defer`. If you forget, the program doesn't compile.
+
+Strings, lists and other ordinary values are freed automatically in both.
 
 </div>
 

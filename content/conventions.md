@@ -52,7 +52,9 @@ blood build price_check.main -o price-check
 
 Name the folders when you lint, because a bare `blood lint` also reports on the packages you fetched.
 
-The `apps/` folder comes from Blood's own repository. The style guide says nothing about it. It does have a rule for `pkg/`: only libraries meant for applications to use go there. A repository with a single package doesn't need a workspace at all.
+The `apps/` folder comes from Blood's own repository. The style guide says nothing about it.
+
+It does have a rule for `pkg/`: only libraries meant for applications to use go there. A repository with a single package doesn't need a workspace at all.
 
 ## Names
 
@@ -74,7 +76,13 @@ Unrelated libraries sit side by side at the top level, as `pkg/toml` and `pkg/re
 
 Start with one package and organize it with plain subfolders. A subfolder without a `package.blood` belongs to the package around it and keeps its namespace.
 
-Add a child package when part of the code needs something the rest shouldn't have to carry. That might be C code, a dependency some users won't want, or another [capability](capabilities) (a permission such as network access). Blood's `tls` works on bytes in memory. `tls.io` needs the network, so it's a separate package in `pkg/tls/io`.
+Add a child package when part of the code needs something the rest shouldn't have to carry, such as:
+
+- C code
+- a dependency some users won't want
+- another [capability](capabilities) (a permission such as network access)
+
+Blood's `tls` works on bytes in memory. `tls.io` needs the network, so it's a separate package in `pkg/tls/io`.
 
 ## Files
 

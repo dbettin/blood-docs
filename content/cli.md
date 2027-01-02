@@ -3,7 +3,11 @@ title: The blood command
 description: Every Blood tool is a verb of one program called blood.
 ---
 
-Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.30. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
+Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.30.
+
+- `blood VERB -h` or `blood help VERB` prints the flags for one verb.
+- `blood help` lists the everyday verbs.
+- `blood --help-all` or `blood help --all` lists every verb with its flags, grouped by task.
 
 ## All commands
 
@@ -46,7 +50,9 @@ Since 0.0.23 the store is outside your project, in `~/.cache/blood/v1/ws/` (`$XD
 
 A test whose code, dependencies and compiler haven't changed isn't run again. In Blood's own 3.6 million lines, checking a one-line change to a compiler function takes about 0.2 seconds. The [benchmarks](benchmarks#recheck) compare this with Cargo.
 
-`check`, `test` and `build` never change your files. `test --update` and `lint --fix` do change them, and tell you so. Run every verb in a folder that has a `package.blood` or `workspace.blood`, or below one. Outside a project, `check`, `test` and `build` exit 2 with `no_project`.
+`check`, `test` and `build` never change your files. `test --update` and `lint --fix` do change them, and tell you so.
+
+Run every verb in a folder that has a `package.blood` or `workspace.blood`, or below one. Outside a project, `check`, `test` and `build` exit 2 with `no_project`.
 
 ## check
 
@@ -152,7 +158,9 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 
 Overflow checks stay on in every mode.
 
-On Linux and macOS, a program built with `--asan` doesn't use the runtime's cache of freed blocks. That lets ASan report a read of a freed block. You don't need `BLOOD_RT_NOCACHE=1` for it, and `BLOOD_RT_NOCACHE=0` won't turn the cache back on. For a `--tsan` build you run yourself, set `BLOOD_RT_NOCACHE=1`.
+On Linux and macOS, a program built with `--asan` doesn't use the runtime's cache of freed blocks. That lets ASan report a read of a freed block.
+
+You don't need `BLOOD_RT_NOCACHE=1` for it, and `BLOOD_RT_NOCACHE=0` won't turn the cache back on. For a `--tsan` build you run yourself, set `BLOOD_RT_NOCACHE=1`.
 
 `blood build --std-store DIR` builds the standard library into an empty DIR, for trying out a changed `std`. Run that same `blood` in another project with `BLOOD_STD_STORE=DIR` to use it.
 
@@ -183,7 +191,9 @@ Each finding is either a `warning` or an `advice`. `blood lint` exits 1 if it fo
 { "allow": ["bool_param_flag"], "affine": ["app.Handle"], "lexicon": true }
 ```
 
-`allow` turns rules off; if it names a rule that doesn't exist, `blood lint` exits 2. `affine` lists types that are made only of copyable values but that you left without `@derive(Copy)` on purpose. `unmarked_copy` skips them. `lexicon: true` turns on the naming rules.
+- `allow` turns rules off. If it names a rule that doesn't exist, `blood lint` exits 2.
+- `affine` lists types that are made only of copyable values but that you left without `@derive(Copy)` on purpose. `unmarked_copy` skips them.
+- `lexicon: true` turns on the naming rules.
 
 ### Every lint
 
@@ -239,7 +249,9 @@ These are all the rules in 0.0.30, from `compiler/lint/types.blood`. `--fix` rew
 
 Since 0.0.27 the naming rules run only with `lexicon: true`, on public items outside the compiler's own `blood` namespace: `banned_knob_name`, `error_other_variant`, `endian_suffix_missing`, `retired_std_alias`, `lex_stutter_error` (warning), `lex_stutter_type`, `lex_banned_suffix`, `lex_of_prefix`, `lex_make_constructor` and `derive_output_concat` (warning).
 
-`banned_knob_name` wants names spelled out. It flags a name ending in `Opts` or `Cfg`, and since 0.0.28 also `Ctx`, `Ctrl` and `Err`. Since 0.0.28 it checks private types, services and traits as well as public ones. A private `struct RenderCtx` gets this advice:
+`banned_knob_name` wants names spelled out. It flags a name ending in `Opts` or `Cfg`, and since 0.0.28 also `Ctx`, `Ctrl` and `Err`.
+
+Since 0.0.28 it checks private types, services and traits as well as public ones. A private `struct RenderCtx` gets this advice:
 
 ```text
 main.blood:4:1: advice lint[banned_knob_name] (lx.RenderCtx): private struct `lx.RenderCtx` ends with `Ctx`; spell out `Context` | fix: rename `lx.RenderCtx` to end with `Context` instead of `Ctx`
@@ -372,7 +384,9 @@ To apply renames and rewrites you write yourself, put them in a file and run `bl
 
 ## load
 
-You mostly need `load` for large checkouts and CI, because other verbs read your edits on their own. `blood load DIR` records a checkout in the store and checks all of it. DIR is the package or workspace root, not a member's folder. `--stage-only` is quicker: it records the files without checking them.
+You mostly need `load` for large checkouts and CI, because other verbs read your edits on their own. `blood load DIR` records a checkout in the store and checks all of it.
+
+DIR is the package or workspace root, not a member's folder. `--stage-only` is quicker: it records the files without checking them.
 
 ## pkg
 
@@ -417,7 +431,9 @@ blood toolchain default {{VERSION}}    # make it the one ~/.blood/bin/blood runs
 blood toolchain list              # * marks the version you're running
 ```
 
-In a [pinned project](packages#compiler-version), `blood` switches to the pinned version automatically and downloads it if needed. Since 0.0.23, each release refuses a pin older than itself unless you set `BLOOD_TOOLCHAIN`. To raise the pin, run `blood toolchain use {{VERSION}}`. Downloads and `default` don't work on Windows yet.
+In a [pinned project](packages#compiler-version), `blood` switches to the pinned version automatically and downloads it if needed. Since 0.0.23, each release refuses a pin older than itself unless you set `BLOOD_TOOLCHAIN`.
+
+To raise the pin, run `blood toolchain use {{VERSION}}`. Downloads and `default` don't work on Windows yet.
 
 ## update
 

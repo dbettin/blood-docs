@@ -11,7 +11,9 @@ You don't change the code under test. It still declares `needs { std.sys.Fs }`, 
 
 ## Crashing the disk after a save
 
-`std.sim.SimDisk` is a simulated disk. `std.sys.SimFs` is a file system on top of it. Like a real disk, it can hold bytes you wrote but didn't flush, and renames whose folder wasn't flushed. `std.sim.Disk.crash(seed)` simulates a power cut. Flushed data always survives. For each unflushed write, the seed decides whether it's kept, lost or torn (partly written).
+`std.sim.SimDisk` is a simulated disk. `std.sys.SimFs` is a file system on top of it. Like a real disk, it can hold bytes you wrote but didn't flush, and renames whose folder wasn't flushed.
+
+`std.sim.Disk.crash(seed)` simulates a power cut. Flushed data always survives. For each unflushed write, the seed decides whether it's kept, lost or torn (partly written).
 
 These tests save a file with and without a flush. Then they cut the power and read what's left:
 
@@ -56,7 +58,9 @@ test "an in-place save can lose the file" {
 }
 ```
 
-After `save_in_place`, some seeds leave an empty file. That function truncates the file and writes it without a flush. `Fs.write_durable` instead writes a temporary file and flushes it, then renames it over the old one and flushes the folder. With that, every seed leaves the old text or the new.
+After `save_in_place`, some seeds leave an empty file. That function truncates the file and writes it without a flush.
+
+`Fs.write_durable` instead writes a temporary file and flushes it, then renames it over the old one and flushes the folder. With that, every seed leaves the old text or the new.
 
 ## Crashing at every step
 
@@ -106,11 +110,17 @@ test "every crash point" {
 }
 ```
 
-`setup` makes the starting files and `run` is the operation under test. `verify` returns whether a recovered disk is acceptable. For `write_durable` the sweep found 5 steps and ran 176 crash checks. Every one of them kept the old or the new text.
+- `setup` makes the starting files.
+- `run` is the operation under test.
+- `verify` returns whether a recovered disk is acceptable.
+
+For `write_durable` the sweep found 5 steps and ran 176 crash checks. Every one of them kept the old or the new text.
 
 `bad.first_bad()` returns the first step that failed. For `InPlace` it's `(0, true)`, which means even a crash after the operation finished lost data, because nothing was flushed.
 
-Inside `run`, a cut looks like a failed system call. The step at the cut fails with `std.sys.IoError` code 91, which prints as "Protocol wrong type for socket". Every write, sync or rename after it fails the same way. An `errdefer` that deletes a temp file can't touch the disk either, so `verify` sees what a real power cut would leave behind.
+Inside `run`, a cut looks like a failed system call. The step at the cut fails with `std.sys.IoError` code 91, which prints as "Protocol wrong type for socket".
+
+Every write, sync or rename after it fails the same way. An `errdefer` that deletes a temp file can't touch the disk either, so `verify` sees what a real power cut would leave behind.
 
 If `run` fails before any cut, there's nothing to sweep. `baseline()` returns false, `passed()` returns false and `checks()` returns 0. Check `baseline()` first when a sweep fails with no `first_bad()` step to look at.
 

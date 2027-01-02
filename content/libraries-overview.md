@@ -9,11 +9,15 @@ description: Blood comes with a standard library. The Blood project also keeps a
 
 ## Standard library
 
-You can use [`std`](std) in any program without adding it to your manifest. It has JSON, files, dates, hashing, gzip and tasks. Blood has no imports. Write the full name where you use it, as in `std.text.join(parts, ", ")`.
+You can use [`std`](std) in any program without adding it to your manifest. It has JSON, files, dates, hashing, gzip and tasks.
+
+Blood has no imports. Write the full name where you use it, as in `std.text.join(parts, ", ")`.
 
 ## First-party packages
 
-HTTP, SQL, native UI and regex are [first-party packages](batteries). The Blood project keeps them in the same repository as the compiler. `blood pkg add http` fetches the version that matches yours. Nobody has audited the cryptography and TLS ones yet.
+HTTP, SQL, native UI and regex are [first-party packages](batteries). The Blood project keeps them in the same repository as the compiler.
+
+`blood pkg add http` fetches the version that matches yours. Nobody has audited the cryptography and TLS ones yet.
 
 ## Community
 

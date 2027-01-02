@@ -119,11 +119,19 @@ There's no `v.iter()` or `m.iter()`, and no `first()` or `last()`:
 
 ## No lazy iterator chains
 
-There's no `.iter().map().filter()` chain that runs lazily. A struct can't hold a capturing closure yet, so `std.Iter` has no `Map` or `Filter` adapters. Use a comprehension `[f(x) for x in xs if keep(x)]`, a `for` loop, or `std.iter.filter_map_fold` to filter, transform and fold in one pass without an intermediate `Vec`. You can still [write your own iterator](iterators#writing-your-own-iterator) and walk it with `for`.
+There's no `.iter().map().filter()` chain that runs lazily. A struct can't hold a capturing closure yet, so `std.Iter` has no `Map` or `Filter` adapters. Use one of these instead:
+
+- a comprehension `[f(x) for x in xs if keep(x)]`
+- a `for` loop
+- `std.iter.filter_map_fold`, which filters, transforms and folds in one pass without an intermediate `Vec`
+
+You can still [write your own iterator](iterators#writing-your-own-iterator) and walk it with `for`.
 
 ## No String type
 
-There's no `String`, `&str` or `Substring`. [`str`](strings) is the owned UTF-8 string, and it stores up to 23 bytes inline without allocating. When you want to look at part of a string, use a `view str`. Build large text or binary data in a `std.bytes.Bytes`.
+There's no `String`, `&str` or `Substring`. [`str`](strings) is the owned UTF-8 string, and it stores up to 23 bytes inline without allocating.
+
+When you want to look at part of a string, use a `view str`. Build large text or binary data in a `std.bytes.Bytes`.
 
 ## No async runtime
 

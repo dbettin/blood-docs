@@ -84,7 +84,10 @@ test "a diagnostic as JSON" {
 }
 ```
 
-`stage` is written in lowercase, but `severity` keeps its capital letter. Empty optional fields are written as `null`. Two command outputs reuse parts of the schema: each finding of `blood --json lint` has a `span` shaped like `ws.FileSpan` (with its own lowercase `severity`), and `blood --json test --trace` reports the run's last steps as `ws.TraceStep` and its frames, with their locals, as `ws.TraceFrame`.
+`stage` is written in lowercase, but `severity` keeps its capital letter. Empty optional fields are written as `null`. Two command outputs reuse parts of the schema:
+
+- Each finding of `blood --json lint` has a `span` shaped like `ws.FileSpan` (with its own lowercase `severity`).
+- `blood --json test --trace` reports the run's last steps as `ws.TraceStep` and its frames, with their locals, as `ws.TraceFrame`.
 
 ## Typed holes
 
@@ -131,7 +134,9 @@ When a check fails while the program runs, Blood stops it at that operation inst
 | `host_depth_limit` | [Compile-time code](comptime#fixed-limits) nesting more than 4,096 calls. It reaches you as an `invalid_const_expression` error |
 | `host_memory_limit`, `host_step_limit` | Reserved names that nothing raises in 0.0.26 |
 
-Converting between integer types never traps. A value that doesn't fit wraps around: with `let n: i64 = -4`, `n.to_u64()` is 18446744073709551612. If you don't want that, limit the value first, for example with `std.num.max(n, 0).to_u64()` or `std.num.clamp(n, 0, 255).to_u8()`. Floats behave differently. A float converted to an integer stops at the type's smallest or largest value (NaN gives 0).
+Converting between integer types never traps. A value that doesn't fit wraps around: with `let n: i64 = -4`, `n.to_u64()` is 18446744073709551612. If you don't want that, limit the value first, for example with `std.num.max(n, 0).to_u64()` or `std.num.clamp(n, 0, 255).to_u8()`.
+
+Floats behave differently. A float converted to an integer stops at the type's smallest or largest value (NaN gives 0).
 
 | Situation | Exit status |
 |---|---|
