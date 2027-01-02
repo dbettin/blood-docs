@@ -149,9 +149,10 @@ window.BloodStage = (() => {
   }
 
   // The editor, its Run button and the output pane. onStart runs before a build, onDone after
-  // a program that exited with 0, with what it printed, and onRefused after the compiler refused
-  // the program, with its log. deps returns the packages the program adds, if any.
-  function program({ src, hl, button, out, status, mood, onStart, onDone, onRefused, deps }) {
+  // a program that exited with 0, with what it printed, onRefused after the compiler refused the
+  // program, with its log, and onTrap after a program that trapped. deps returns the packages the
+  // program adds, if any.
+  function program({ src, hl, button, out, status, mood, onStart, onDone, onRefused, onTrap, deps }) {
     const R = window.BloodRunner, type = typer(out)
     let runId = 0, busy = false
     const ed = R.editor(src, hl, go)
@@ -188,7 +189,7 @@ window.BloodStage = (() => {
       if (r.err) { out.textContent += (out.textContent ? '\n' : '') + r.err; out.classList.add('err') }
       if (!out.textContent) { out.classList.add('idle'); out.dataset.hint = 'The program printed nothing.' }
       status.textContent = `${r.code === 0 ? 'done' : `exited with ${r.code}`} · ${kb} KB wasm · ${Math.round(b.ms)} ms`
-      if (r.code === 0) { mood('happy'); onDone?.(out.textContent) } else mood('sad')
+      if (r.code === 0) { mood('happy'); onDone?.(out.textContent) } else { mood('sad'); if (r.code === 101) onTrap?.() }
       free()
     }
     button.addEventListener('click', go)

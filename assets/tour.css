@@ -390,3 +390,43 @@
   .tour-file.has-tabs button { padding: 0 8px; font-size: 12px; }
   .tour-file.has-tabs ~ .tour-acts .tour-reset { white-space: nowrap; }
 }
+
+/* The line under the output when a run earns a badge. Its drop hops in, as Hemo-chan does. */
+.tour-got { display: flex; align-items: center; gap: 10px; margin: 0 14px 12px; padding: 8px 12px; border: 1px solid var(--red-line); border-radius: var(--radius); background: var(--red-soft); color: var(--ink); font: 13px/1.4 var(--sans); }
+.tour-got[hidden] { display: none; }
+.tour-got svg { width: 14px; height: 19px; flex: none; fill: var(--red); }
+.tour-got b { font-weight: 600; color: var(--red-ink); }
+.tour-got button { margin-left: auto; padding: 0; border: 0; background: none; color: var(--red-ink); font: 13px var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.tour-got.pop { animation: tm-in .25s cubic-bezier(.2, .8, .2, 1); }
+.tour-got.pop svg { animation: tour-got-hop .7s cubic-bezier(.3, 1.6, .5, 1) .1s; }
+@keyframes tour-got-hop { 0% { transform: translateY(0) scale(1); } 30% { transform: translateY(-7px) scale(.9, 1.1); } 60% { transform: translateY(0) scale(1.15, .85); } 100% { transform: none; } }
+
+/* The lessons menu's two tabs, and its badges. An earned badge's drop is filled red with a
+   highlight; one still to earn is an outline. */
+.tm-tabs { display: flex; gap: 20px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+.tm-tabs button { padding: 10px 0 9px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--ink-3); font: 500 13.5px var(--sans); cursor: pointer; }
+.tm-tabs button:hover { color: var(--ink); }
+.tm-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
+.tm-badges { overflow-y: auto; padding: 12px 18px 16px; }
+.tm-badges[hidden], .tm-parts[hidden] { display: none; }
+.tm-badges h3 { margin: 18px 0 8px; font: 500 13.5px/1.4 var(--sans); color: var(--ink); }
+.tm-note { margin: 0 0 12px; font: 12.5px/1.5 var(--sans); color: var(--ink-3); }
+.tm-bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.tm-bgrid li { display: flex; gap: 11px; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.tm-bgrid li > svg { width: 20px; height: 28px; flex: none; fill: none; stroke: var(--line-2); stroke-width: 30; }
+.tm-bgrid li.on { border-color: var(--red-line); background: color-mix(in srgb, var(--red-soft) 60%, var(--panel)); }
+.tm-bgrid li.on > svg { fill: var(--red); stroke: var(--red); filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--red) 30%, transparent)); }
+.tm-bgrid b { display: block; font: 500 13.5px/1.35 var(--sans); color: var(--ink-2); }
+.tm-bgrid li.on b { color: var(--ink); }
+.tm-bgrid span:not(.sr-only) { display: block; margin-top: 2px; font: 12px/1.45 var(--sans); color: var(--ink-3); }
+.tm-bgrid.parts li { padding: 9px 12px; align-items: center; }
+.tm-bgrid.parts span:not(.sr-only) { display: none; }
+.tm-bgrid.parts li > svg { width: 14px; height: 20px; }
+.tm-codes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.tm-codes a { padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink); }
+.tm-codes a:hover { border-color: var(--red-line); text-decoration: none; }
+.tm-codes code { font: 12px var(--mono); background: none; border: 0; padding: 0; }
+.tm-reset { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.tm-reset button { padding: 0; border: 0; background: none; color: var(--ink-3); font: 12.5px var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tm-reset button:hover { color: var(--red-ink); }
+@media (prefers-reduced-motion: reduce) { .tour-got.pop, .tour-got.pop svg { animation: none; } }

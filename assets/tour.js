@@ -44,6 +44,12 @@
   const stepDone = (i, k) => passed.has(`${L[i].id}/${k + 1}`)
   const solved = (i) => steps(i).length > 0 && steps(i).every((_, k) => stepDone(i, k))
   const exerciseCount = L.filter((l) => l.exercise).length
+  // The rest of what badges need, kept beside them: the refusal codes seen, whether a program
+  // trapped, whether a refused lesson was then made to run, and the badges already announced.
+  let more = {}
+  try { more = JSON.parse(localStorage.getItem('tour-progress') || '{}') } catch {}
+  const progress = { codes: new Set(more.codes || []), trapped: !!more.trapped, fixed: !!more.fixed, told: new Set(more.told || []) }
+  const save = () => { try { localStorage.setItem('tour-progress', JSON.stringify({ codes: [...progress.codes], trapped: progress.trapped, fixed: progress.fixed, told: [...progress.told] })) } catch {} }
   // A step's answer is the lesson's program with the step's edits, each made once, in order.
   const answer = (i, k) => steps(i)[k].edits.reduce((c, [from, to]) => c.replace(from, to), original[i])
 
@@ -102,7 +108,7 @@
 
   const { ed, stop, clear } = S.program({
     src: $('learn-src'), hl: $('learn-hl'), button: $('learn-run'), out: $('learn-out'), status: $('learn-status'), mood: track.mood,
-    onStart: keep,
+    onStart: () => { keep(); got.hidden = true },
     onDone: (out) => {
       done.add(L[cur].id)
       try { localStorage.setItem('learn-done', JSON.stringify([...done])) } catch {}
@@ -110,9 +116,18 @@
       // The Go deeper list on the page shows this lesson ran.
       for (const a of lesson.querySelectorAll(`.tl-deep a[data-i="${cur}"]`)) a.classList.add('done')
       check((s) => s.prints && out.split('\n').includes(s.prints))
+      if (refusedIn === cur) progress.fixed = true
+      refusedIn = -1
+      award()
     },
+    onTrap: () => { progress.trapped = true; award() },
     // A refusal an exercise asked for is a good result, so Hemo-chan is happy about it.
-    onRefused: (log) => { if (check((s) => s.refused && log.includes(`rejected ${s.refused}`))) track.mood('happy') },
+    onRefused: (log) => {
+      for (const [, c] of log.matchAll(/\brejected ([a-z_]+)/g)) progress.codes.add(c)
+      refusedIn = cur
+      if (check((s) => s.refused && log.includes(`rejected ${s.refused}`))) track.mood('happy')
+      award()
+    },
   })
 
   // The exercise under the lesson's text: each step says what to change, or leaves that to the
@@ -149,6 +164,41 @@
     if (parts.at(-1)?.name !== esc(l.part)) parts.push({ name: esc(l.part), items: [] })
     parts.at(-1).items.push(`<span class="tm-num${up[i] < 0 ? '' : ' tm-sub'}">${label(i)}</span><span class="tm-title">${esc(l.title)}</span>${l.exercise ? '<i class="tm-ex" title="Exercise"></i>' : ''}<i class="tm-drop"></i>`)
   })
+  // Badges are worked out from the progress record each time, so a badge added later goes to
+  // everyone who already qualifies. Each is [id, name, what earns it, whether it's earned].
+  let refusedIn = -1
+  const partNames = [...new Set(L.map((l) => l.part))]
+  const inPart = (p) => L.map((_, i) => i).filter((i) => L[i].part === p)
+  const badges = () => [
+    ['first', 'First run', 'Run any program in the tour.', done.size > 0],
+    ['fixed', 'Refused, then fixed', 'The compiler refuses a lesson\'s program, and then you make it run.', progress.fixed],
+    ['exercise', 'First exercise', 'Finish every step of one exercise.', L.some((_, i) => solved(i))],
+    ['trap', 'Stopped at run time', 'A program traps: an overflow, a failed contract or an index past the end.', progress.trapped],
+    ['deep', 'Went deeper', 'Run every deep dive under one lesson.', mains.some((m) => kids[m].length > 0 && kids[m].every(ran))],
+    ['tour', 'Tour finished', 'Run every main lesson.', mains.every(ran)],
+    ...partNames.map((p) => [`part:${p}`, p, `Run every lesson in ${p} and finish its exercises.`, inPart(p).every((i) => ran(i) && (!steps(i).length || solved(i)))]),
+  ]
+  const DROP = '<svg viewBox="340 270 344 490" aria-hidden="true"><path d="M 494.75 307.37 A 20 20 0 0 1 529.25 307.37 L 648.24 509.99 A 158 158 0 1 1 375.76 509.99 Z"/></svg>'
+  // The line under the output when a run earns a badge; the next run clears it.
+  const got = Object.assign(document.createElement('div'), { className: 'tour-got', hidden: true })
+  got.setAttribute('role', 'status')
+  $('learn-out').after(got)
+  got.addEventListener('click', (e) => { if (e.target.closest('button')) { $('tour-pick').click(); showTab('badges') } })
+  // Badges already earned when the page loads, such as from lessons run before badges existed,
+  // count as announced.
+  function award(quiet = false) {
+    save()
+    const fresh = badges().filter(([id, , , on]) => on && !progress.told.has(id))
+    if (!fresh.length) return
+    for (const [id] of fresh) progress.told.add(id)
+    save()
+    if (quiet) return
+    got.innerHTML = `${DROP}<span>${fresh.length > 1 ? 'Badges' : 'Badge'}: <b>${fresh.map(([, n]) => esc(n)).join('</b>, <b>')}</b></span><button type="button">See badges</button>`
+    got.hidden = false
+    got.classList.remove('pop'); void got.offsetWidth; got.classList.add('pop')
+    track.mood('happy')
+  }
+
   S.menu($('tour-pick'), $('tour-menu'), 'Lessons', parts, (n) => { goto(order[n]); lesson.focus({ preventScroll: true }) }, (items) => {
     items.forEach((b, n) => {
       const i = order[n]
@@ -158,9 +208,53 @@
       b.setAttribute('aria-label', `${up[i] < 0 ? 'Lesson' : 'Deep dive'} ${label(i).replace(/^0/, '')}. ${L[i].title}${ran(i) ? ', ran' : ''}${solved(i) ? ', exercise done' : steps(i).length ? ', has an exercise' : ''}`)
       if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current')
     })
+    paintCount()
+    showTab('lessons')
+  })
+
+  function paintCount() {
     const m = mains.filter(ran).length
     $('tm-count').textContent = `${m} of ${mains.length} lessons, ${done.size - m} of ${deepCount} deep dives run, ${L.filter((_, i) => solved(i)).length} of ${exerciseCount} exercises done`
+  }
+
+  // The menu's second tab lists the badges, the refusal codes seen, and a way to start over.
+  const panel = document.querySelector('#tour-menu .tm-panel'), lessonList = panel.querySelector('.tm-parts')
+  panel.querySelector('.tm-head').insertAdjacentHTML('afterend', `<div class="tm-tabs" role="tablist" aria-label="Lessons or badges">
+    <button type="button" role="tab" data-tab="lessons">Lessons</button><button type="button" role="tab" data-tab="badges">Badges</button></div>`)
+  const badgeList = Object.assign(document.createElement('div'), { className: 'tm-badges' })
+  lessonList.after(badgeList)
+  function paintBadges() {
+    const bs = badges(), general = bs.filter(([id]) => !id.startsWith('part:')), partBs = bs.filter(([id]) => id.startsWith('part:'))
+    const card = ([, n, d, on]) => `<li class="${on ? 'on' : ''}">${DROP}<div><b>${esc(n)}</b><span>${esc(d)}</span></div><span class="sr-only">${on ? 'Earned.' : 'Not earned yet.'}</span></li>`
+    badgeList.innerHTML = `<p class="tm-note">Kept in this browser. Nothing is sent to the server.</p>
+      <ul class="tm-bgrid">${general.map(card).join('')}</ul>
+      <h3>Parts</h3><ul class="tm-bgrid parts">${partBs.map(card).join('')}</ul>
+      <h3>Refusals you've seen</h3>${progress.codes.size
+        ? `<p class="tm-codes">${[...progress.codes].sort().map((c) => `<a href="${docs}diagnostics.html#diagnostic-codes"><code>${esc(c)}</code></a>`).join('')}</p>`
+        : '<p class="tm-note">None yet. Each code the compiler refuses a program with shows up here.</p>'}
+      <p class="tm-reset"><button type="button">Reset progress</button></p>`
+  }
+  function showTab(t) {
+    for (const b of panel.querySelectorAll('.tm-tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === t))
+    lessonList.hidden = t !== 'lessons'
+    badgeList.hidden = t !== 'badges'
+    if (t === 'badges') { paintBadges(); panel.querySelector('[data-tab="badges"]').focus() }
+  }
+  panel.addEventListener('click', (e) => {
+    const t = e.target.closest('.tm-tabs [data-tab]')
+    if (t) { showTab(t.dataset.tab); return }
+    if (e.target.closest('.tm-reset button')) {
+      if (!confirm('Forget which lessons ran, the exercises you finished and your badges?')) return
+      for (const k of ['learn-done', 'tour-steps', 'tour-progress']) { try { localStorage.removeItem(k) } catch {} }
+      done.clear(); passed.clear(); progress.codes.clear(); progress.told.clear(); progress.trapped = progress.fixed = false
+      paintBadges(); paintTrack(); paintCount(); got.hidden = true
+      for (const b of lessonList.querySelectorAll('button.done, button.solved')) b.classList.remove('done', 'solved')
+      const box = lesson.querySelector('.tl-ex')
+      if (box) { box.innerHTML = exerciseHTML(cur); box.classList.remove('done', 'won') }
+      for (const a of lesson.querySelectorAll('.tl-deep a.done')) a.classList.remove('done')
+    }
   })
+  award(true)
 
   function render(i) {
     const l = L[i], m = up[i] < 0 ? i : up[i], deep = up[i] >= 0
