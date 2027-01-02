@@ -30,7 +30,7 @@ test "a test picks the environment" {
 
 From `main`, it reads the real environment. The test swaps in two with `provide`: one with `NAME` set and one empty.
 
-Anything that calls `greeting` has to list `std.sys.Env` in its own `needs` as well. [Effects](effects) explains layers and `provide`.
+Anything that calls `greeting` has to list `std.sys.Env` in its own `needs` as well. [Services](effects) explains layers, and [Providing layers](provide) explains `provide`.
 
 ## fails
 

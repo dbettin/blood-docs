@@ -1064,7 +1064,7 @@
   "part": "Errors and effects",
   "title": "Effects: needs",
   "doc": "effects",
-  "docTitle": "Effects",
+  "docTitle": "Services",
   "refs": [
    [
     "std.sys.Clock",
@@ -1102,10 +1102,10 @@
   "part": "Errors and effects",
   "title": "Your own services",
   "doc": "effects",
-  "docTitle": "Effects",
+  "docTitle": "Services",
   "refs": [
    [
-    "Layers in depth",
+    "Writing layers",
     "layers"
    ],
    [
@@ -1178,7 +1178,7 @@
   "part": "Errors and effects",
   "title": "Layers built on other services",
   "doc": "layers",
-  "docTitle": "Layers in depth",
+  "docTitle": "Writing layers",
   "refs": [
    [
     "Setup and cleanup",
@@ -1186,7 +1186,7 @@
    ],
    [
     "How provide orders layers",
-    "layers#how-provide-orders-layers"
+    "provide#how-provide-orders-layers"
    ]
   ],
   "text": [
@@ -1391,7 +1391,7 @@
    ],
    [
     "Where provide is allowed",
-    "layers#where-provide-is-allowed"
+    "provide#where-provide-is-allowed"
    ]
   ],
   "text": [
@@ -2976,7 +2976,7 @@
    ],
    [
     "Wrapping layers",
-    "layers#wrapping-layers"
+    "wrapping-layers"
    ],
    [
     "std.log",

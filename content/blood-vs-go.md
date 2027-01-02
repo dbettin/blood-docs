@@ -304,7 +304,7 @@ test "the caller sees which error" {
 
 ## Panics and traps
 
-Go panics on a nil pointer or an index out of range, and a deferred `recover` can stop the panic. A Blood [trap](errors#traps) stops the program. You can't catch it, and deferred code doesn't run.
+Go panics on a nil pointer or an index out of range, and a deferred `recover` can stop the panic. A Blood [trap](traps) stops the program. You can't catch it, and deferred code doesn't run.
 
 Integer overflow is a trap too. Adding 10 to a `uint8` holding 250 gives 4 in Go. In Blood the same sum stops the program in every build, unless the function is marked `@overflow(wrap)`.
 

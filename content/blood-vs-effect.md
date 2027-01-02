@@ -241,7 +241,7 @@ Effect calls an unexpected error a defect. You get one from an exception thrown 
 
 Defects stay out of `E`. Finalizers still run when one happens, and you can catch it with `Effect.catchCause` or `Effect.catchDefect`.
 
-A Blood [trap](errors#traps) stops the program. An index out of range traps, for example, and so does an integer overflow.
+A Blood [trap](traps) stops the program. An index out of range traps, for example, and so does an integer overflow.
 
 A trap can't be caught, and it skips `defer`. For anything a correct program can run into, use a failure instead.
 
@@ -395,7 +395,7 @@ Only Blood catches a connection used after it's closed; the error is `use_after_
 
 A `Layer` built with `Layer.effect` can acquire a resource, such as a database pool. It releases the resource when the program or test that provided it ends.
 
-In a Blood layer you write `let` and `defer` steps. The `let` steps run when the layer's `provide` block starts, and the `defer` steps run when it ends. [Layers in depth](layers#parameters-setup-and-cleanup) has an example.
+In a Blood layer you write `let` and `defer` steps. The `let` steps run when the layer's `provide` block starts, and the `defer` steps run when it ends. [Writing layers](layers#parameters-setup-and-cleanup) has an example.
 
 </div>
 

@@ -68,12 +68,12 @@ The tables hold all 68 words of the 0.0.30 lexer ([`kinds.blood`](https://github
 | [`try`](errors#try-and-catch) | Contextual | `try { ... } catch { ... }` handles failures. `try f()` turns one into a `Result` or `Option` |
 | [`catch`](errors#try-and-catch) | Contextual | Has an arm for each error, after `try { ... }` or after a call |
 | [`needs`](function-effects#needs) | Contextual | Lists the services a function uses, such as files or the clock |
-| [`provide`](effects#swap-a-service-in-a-test) | Contextual | Picks the layers for the services used inside its block |
+| [`provide`](provide) | Contextual | Picks the layers for the services used inside its block |
 | [`service`](effects#declaring-your-own-services) | Contextual | Declares a set of operations that layers implement |
 | [`layer`](layers) | Contextual | Declares one implementation of a service |
-| [`bundle`](effects#declaring-your-own-services) | Contextual | The older spelling of a composite layer, `bundle Name = { A, B }` |
-| [`default`](effects#declaring-your-own-services) | Contextual | `service Name default Layer` names the layer `main` gets from its `needs` |
-| [`shareable`](layers#services-that-cross-threads) | Contextual | `shareable service` lets worker threads call one layer at once |
+| [`bundle`](provide#composite-layers) | Contextual | The older spelling of a composite layer, `bundle Name = { A, B }` |
+| [`default`](effects#default-layers) | Contextual | `service Name default Layer` names the layer `main` gets from its `needs` |
+| [`shareable`](effects-callbacks#services-that-cross-threads) | Contextual | `shareable service` lets worker threads call one layer at once |
 | [`extern`](ffi#declaring-c-functions) | Contextual | `extern service` declares C functions |
 | [`requires`](function-effects#contracts) | Reserved | A rule the arguments must meet when the function is called |
 | [`ensures`](function-effects#contracts) | Reserved | A rule the function's result must meet |

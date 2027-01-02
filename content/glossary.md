@@ -69,7 +69,7 @@ Code the compiler runs during the build, such as a function called from a `const
 
 ### Composite layer
 
-A name for a group of layers, written `layer Quiet = { std.sys.Clock.Fixed, Greeter.Plain }`. `provide { Quiet }` provides all of them. Older code calls this a bundle. <span class="more">[Declaring your own services](effects#declaring-your-own-services) · [Effect: Merging layers](https://effect.website/docs/requirements-management/layers/#merging-layers)</span>
+A name for a group of layers, written `layer Quiet = { std.sys.Clock.Fixed, Greeter.Plain }`. `provide { Quiet }` provides all of them. Older code calls this a bundle. <span class="more">[Composite layers](provide#composite-layers) · [Effect: Merging layers](https://effect.website/docs/requirements-management/layers/#merging-layers)</span>
 
 ### Comprehension
 
@@ -109,7 +109,7 @@ Having the compiler write a trait's code for you. `@derive(Eq, Show)` above a ty
 
 ### Effect
 
-Anything a function does besides computing its result, such as reading a file or checking the clock. <span class="more">[Effects](effects) · [Dan Abramov: Algebraic effects for the rest of us](https://overreacted.io/algebraic-effects-for-the-rest-of-us/)</span>
+Anything a function does besides computing its result, such as reading a file or checking the clock. <span class="more">[Effects overview](effects-overview) · [Dan Abramov: Algebraic effects for the rest of us](https://overreacted.io/algebraic-effects-for-the-rest-of-us/)</span>
 
 ### Enum
 
@@ -277,7 +277,7 @@ A test that states a rule, which Blood checks against inputs it generates. <span
 
 ### provide
 
-A block that picks the layer for each service the code inside it uses, as in `provide { std.sys.MemFs } { ... }`. <span class="more">[How provide orders layers](layers#how-provide-orders-layers) · [Koka: Effect handlers](https://koka-lang.github.io/koka/doc/book.html#sec-handlers)</span>
+A block that picks the layer for each service the code inside it uses, as in `provide { std.sys.MemFs } { ... }`. <span class="more">[How provide orders layers](provide#how-provide-orders-layers) · [Koka: Effect handlers](https://koka-lang.github.io/koka/doc/book.html#sec-handlers)</span>
 
 ## R
 
@@ -301,7 +301,7 @@ The number that random inputs are made from. The same seed gives the same run, s
 
 ### Service
 
-A set of operations that a function lists in `needs`, such as `std.sys.Fs` for files. The function's caller decides how they're implemented by providing a layer. <span class="more">[Effects](effects) · [Will Richardson: Dependency injection is just effects](https://willhbr.net/2026/03/02/async-inject-and-effects/#dependency-injection-is-just-effects)</span>
+A set of operations that a function lists in `needs`, such as `std.sys.Fs` for files. The function's caller decides how they're implemented by providing a layer. <span class="more">[Services](effects) · [Will Richardson: Dependency injection is just effects](https://willhbr.net/2026/03/02/async-inject-and-effects/#dependency-injection-is-just-effects)</span>
 
 ### Shrinking
 
@@ -347,7 +347,7 @@ A set of functions a type can implement. A type with the `Ord` trait can be comp
 
 ### Trap
 
-A bug that stops the program and prints where, such as an index out of range. <span class="more">[Traps](errors#traps) · [Joe Duffy: Bugs aren't recoverable errors](https://joeduffyblog.com/2016/02/07/the-error-model/#bugs-arent-recoverable-errors)</span>
+A bug that stops the program and prints where, such as an index out of range. <span class="more">[Traps](traps) · [Joe Duffy: Bugs aren't recoverable errors](https://joeduffyblog.com/2016/02/07/the-error-model/#bugs-arent-recoverable-errors)</span>
 
 ### Triple
 
@@ -387,6 +387,6 @@ Several packages kept in one project, listed in `workspace.blood`. <span class="
 
 ### Wrapping layer
 
-A layer that sits on top of another layer of the same service and changes some of its operations. One can tag every line a library prints. Also called a wrapper or wrapped layer. <span class="more">[Wrapping layers](layers#wrapping-layers) · [Refactoring.Guru: The decorator pattern](https://refactoring.guru/design-patterns/decorator)</span>
+A layer that sits on top of another layer of the same service and changes some of its operations. One can tag every line a library prints. Also called a wrapper or wrapped layer. <span class="more">[Wrapping layers](wrapping-layers) · [Refactoring.Guru: The decorator pattern](https://refactoring.guru/design-patterns/decorator)</span>
 
 </div>

@@ -3,7 +3,7 @@ title: Logging and tracing
 description: Your code logs through the std.Log service. The program's main function decides where the output goes and in what format. The metrics package counts requests and timings for Prometheus.
 ---
 
-A function that logs lists `std.Log` in its `needs` and calls `std.Log.info` or one of its siblings. `std.Log` is a service: the caller picks its implementation by [providing](effects) layers for it. Those layers decide whether events go to a terminal, a JSON file, an OpenTelemetry collector, or a buffer that a test reads afterwards.
+A function that logs lists `std.Log` in its `needs` and calls `std.Log.info` or one of its siblings. `std.Log` is a service: the caller picks its implementation by [providing](provide) layers for it. Those layers decide whether events go to a terminal, a JSON file, an OpenTelemetry collector, or a buffer that a test reads afterwards.
 
 The simplest layer, `std.Log.Null`, drops every event. A `main` that only lists `needs { std.Log }` gets it by default. Inside a `provide` block, and in tests, you have to name a layer yourself; without one, the call is a `service_wiring` error.
 
@@ -69,7 +69,7 @@ $ BLOOD_LOG=debug blood run
 | `log.With(fields)` | Adds the same fields, such as a request ID, to every event inside it |
 | `otel.http.LogSink(queue, level)` | Batches events and spans and sends them to an OpenTelemetry collector over HTTP. It's in the separate [`otel.http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/otel/http) package, which replaced `log.otlp` in 0.0.26. Since 0.0.28 it sends `User-Agent: OTel-OTLP-Exporter-blood/0.0.28`, `otel.USER_AGENT`, unless you set that header yourself |
 
-You can write your own layer like these. [Wrapping layers](layers#wrapping-layers) shows how.
+You can write your own layer like these. [Wrapping layers](wrapping-layers) shows how.
 
 With `format: .Json`, the same run prints:
 

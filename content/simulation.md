@@ -7,7 +7,7 @@ Some bugs only show up when the power fails halfway through a save, or a reply a
 
 It has an in-memory [layer](effects) (an implementation a test can swap in for the real one) for `std.sys.Fs`, `Net`, `Clock`, `Random` and the rest of `std.sys`. Every choice those layers make comes from one seeded stream. That includes how long a packet takes and which bytes survive a crash.
 
-You don't change the code under test. It still declares `needs { std.sys.Fs }`, and the test picks the simulated layer by wrapping the call in [`provide`](effects).
+You don't change the code under test. It still declares `needs { std.sys.Fs }`, and the test picks the simulated layer by wrapping the call in [`provide`](provide).
 
 ## Crashing the disk after a save
 
