@@ -376,3 +376,17 @@
 /* In the lessons menu, a ring beside a lesson that has an exercise, filled green once it's done. */
 .tm-ex { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1.5px solid var(--line-2); background: center/9px no-repeat; }
 .tm-parts button.solved .tm-ex { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4 6.8 11 12 5.2' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* A lesson with other examples shows its programs as tabs in place of the file name. The open one
+   wears the file name's drop and sits on the editor's colour, like a file tab. */
+.tour-file.has-tabs { display: flex; align-items: stretch; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; margin: -6px 0 -6px -8px; align-self: stretch; }
+.tour-file.has-tabs::before { display: none; }
+.tour-file.has-tabs button { position: relative; flex: none; padding: 0 12px; border: 0; background: none; color: var(--ink-3); font: 13px var(--mono); cursor: pointer; border-radius: 6px 6px 0 0; transition: color .15s, background .15s; }
+.tour-file.has-tabs button:hover { color: var(--ink); }
+.tour-file.has-tabs button[aria-selected="true"] { color: var(--ink); background: var(--code-bg); box-shadow: inset 0 2px 0 var(--red); }
+.tour-file.has-tabs button[aria-selected="true"]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); background: var(--red); vertical-align: 1px; }
+.tour-file.has-tabs button:focus-visible { outline: 2px solid var(--red-line); outline-offset: -2px; }
+@media (max-width: 600px) {
+  .tour-file.has-tabs button { padding: 0 8px; font-size: 12px; }
+  .tour-file.has-tabs ~ .tour-acts .tour-reset { white-space: nowrap; }
+}

@@ -192,7 +192,27 @@
    "    std.sys.Stdio.write_out(\"0 to 10 adds up to $sum\\n\")?",
    "}"
   ],
-  "expect": "total: 21\neven squares: 3, last 36\n0 to 10 adds up to 55\n"
+  "expect": "total: 21\neven squares: 3, last 36\n0 to 10 adds up to 55\n",
+  "examples": [
+   {
+    "file": "fizzbuzz.blood",
+    "code": [
+     "fn label(n: u64) -> str {",
+     "    if n % 15 == 0 { return \"FizzBuzz\" }",
+     "    if n % 3 == 0 { return \"Fizz\" }",
+     "    if n % 5 == 0 { return \"Buzz\" }",
+     "    \"$n\"",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let line = \"\"",
+     "    for n in 1..=15u64 { line.push(\"${label(n)} \") }",
+     "    std.sys.Stdio.write_out(\"${line.trim()}\\n\")?",
+     "}"
+    ],
+    "expect": "1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz\n"
+   }
+  ]
  },
  {
   "id": "maps",
@@ -244,7 +264,28 @@
    "    }",
    "}"
   ],
-  "expect": "counts: the=3 cat=2 saw=1 dog=1 and=1 ran=1\nsorted: [and, cat, dog, ran, saw, the]\nagain: the\nagain: the\nagain: cat\n"
+  "expect": "counts: the=3 cat=2 saw=1 dog=1 and=1 ran=1\nsorted: [and, cat, dog, ran, saw, the]\nagain: the\nagain: the\nagain: cat\n",
+  "examples": [
+   {
+    "file": "word_counts.blood",
+    "code": [
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let text = \"to be or not to be that is the question\"",
+     "    let counts: Map<str, u64> = Map.new()",
+     "    for w in text.split(\" \") {",
+     "        counts.insert(w.clone(), (counts.lookup(w) ?? 0) + 1)",
+     "    }",
+     "    let longest = \"\"",
+     "    for (w, n) in counts.entries() {",
+     "        if n > 1 { std.sys.Stdio.write_out(\"$w appears $n times\\n\")? }",
+     "        if w.len() > longest.len() { longest = w.clone() }",
+     "    }",
+     "    std.sys.Stdio.write_out(\"longest word: $longest\\n\")?",
+     "}"
+    ],
+    "expect": "to appears 2 times\nbe appears 2 times\nlongest word: question\n"
+   }
+  ]
  },
  {
   "id": "closures",
@@ -441,6 +482,43 @@
     ],
     "prints": "triangle: 6"
    }
+  ],
+  "examples": [
+   {
+    "file": "traffic_light.blood",
+    "code": [
+     "@derive(Copy, Show)",
+     "pub enum Light { Red, Green, Yellow }",
+     "",
+     "fn next(l: Light) -> Light {",
+     "    match l {",
+     "        .Red => .Green",
+     "        .Green => .Yellow",
+     "        .Yellow => .Red",
+     "    }",
+     "}",
+     "",
+     "fn wait(l: Light) -> u64 {",
+     "    match l {",
+     "        .Red => 30",
+     "        .Green => 25",
+     "        .Yellow => 5",
+     "    }",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let l: Light = .Red",
+     "    let total: u64 = 0",
+     "    for _ in 0..4u64 {",
+     "        std.sys.Stdio.write_out(\"$l for ${wait(l)} s\\n\")?",
+     "        total += wait(l)",
+     "        l = next(l)",
+     "    }",
+     "    std.sys.Stdio.write_out(\"one cycle and a bit: $total s\\n\")?",
+     "}"
+    ],
+    "expect": "Light.Red for 30 s\nLight.Green for 25 s\nLight.Yellow for 5 s\nLight.Red for 30 s\none cycle and a bit: 90 s\n"
+   }
   ]
  },
  {
@@ -601,7 +679,30 @@
    "    std.sys.Stdio.write_out(\"${Rect { w: 2, h: 5 }.describe()}\\n\")?",
    "}"
   ],
-  "expect": "squares: 13\narea 10\n"
+  "expect": "squares: 13\narea 10\n",
+  "examples": [
+   {
+    "file": "largest.blood",
+    "code": [
+     "fn largest<T: std.Ord + Copy>(xs: [T]) -> Option<T> {",
+     "    if xs.len() == 0 { return .None }",
+     "    let best = xs[0]",
+     "    for x in xs { if x > best { best = x } }",
+     "    .Some(best)",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let scores: Vec<u64> = [12, 48, 7, 30]",
+     "    let temps: Vec<i64> = [-4, -11, -2]",
+     "    let none: Vec<u64> = []",
+     "    std.sys.Stdio.write_out(\"top score ${largest(scores) ?? 0}\\n\")?",
+     "    std.sys.Stdio.write_out(\"warmest ${largest(temps) ?? 0}\\n\")?",
+     "    std.sys.Stdio.write_out(\"empty list: ${largest(none) ?? 0}\\n\")?",
+     "}"
+    ],
+    "expect": "top score 48\nwarmest -2\nempty list: 0\n"
+   }
+  ]
  },
  {
   "id": "bounds",
@@ -797,7 +898,31 @@
    "    std.sys.Stdio.write_out(\"default: ${halve(900) ?? 0}\\n\")?",
    "}"
   ],
-  "expect": "5\n500 is too big\n21\ndefault: 0\n"
+  "expect": "5\n500 is too big\n21\ndefault: 0\n",
+  "examples": [
+   {
+    "file": "bank.blood",
+    "code": [
+     "@derive(Show)",
+     "pub struct Short { need: u64, have: u64 }",
+     "",
+     "fn withdraw(mut balance: u64, amount: u64) fails { Short } {",
+     "    if amount > balance { fail Short { need: amount, have: balance } }",
+     "    balance -= amount",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let balance: u64 = 100",
+     "    let asks: Vec<u64> = [30, 90, 50]",
+     "    for a in asks {",
+     "        let msg = try { withdraw(mut balance, a)?; \"took $a, left $balance\" } catch { e => \"refused: $e\" }",
+     "        std.sys.Stdio.write_out(\"$msg\\n\")?",
+     "    }",
+     "}"
+    ],
+    "expect": "took 30, left 70\nrefused: Short { need: 90, have: 70 }\ntook 50, left 20\n"
+   }
+  ]
  },
  {
   "id": "wrap",
@@ -851,7 +976,30 @@
    "    }",
    "}"
   ],
-  "expect": "total 8110\nConfigError { line: 2, why: bad digit at 1 }\nConfigError { line: 1, why: too big }\n"
+  "expect": "total 8110\nConfigError { line: 2, why: bad digit at 1 }\nConfigError { line: 1, why: too big }\n",
+  "examples": [
+   {
+    "file": "ages.blood",
+    "code": [
+     "pub struct BadAge { text: str }",
+     "",
+     "fn age(text: str) -> u64 fails { BadAge } {",
+     "    std.num.parse_u64(text.trim()) catch { _ => fail BadAge { text: text.clone() } }",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let inputs: Vec<str> = [\"34\", \" 7 \", \"forty\", \"120\"]",
+     "    let total: u64 = 0",
+     "    for t in inputs {",
+     "        let line = try { let a = age(t)?; total += a; \"ok: $a\" } catch { BadAge { text } => \"skipped '$text'\" }",
+     "        std.sys.Stdio.write_out(\"$line\\n\")?",
+     "    }",
+     "    std.sys.Stdio.write_out(\"sum of ages: $total\\n\")?",
+     "}"
+    ],
+    "expect": "ok: 34\nok: 7\nskipped 'forty'\nok: 120\nsum of ages: 161\n"
+   }
+  ]
  },
  {
   "id": "retry",
@@ -995,7 +1143,34 @@
    "    }",
    "}"
   ],
-  "expect": "hi ada, welcome\nHI bo!, welcome\n"
+  "expect": "hi ada, welcome\nHI bo!, welcome\n",
+  "examples": [
+   {
+    "file": "weather.blood",
+    "code": [
+     "pub service Weather {",
+     "    fn temp(city: str) -> i64;",
+     "}",
+     "",
+     "pub layer Weather.Fixed: Weather {",
+     "    fn temp(city: str) -> i64 { if city == \"Oslo\" { -3 } else { 18 } }",
+     "}",
+     "",
+     "fn advice(city: str) -> str needs { Weather } {",
+     "    let t = Weather.temp(city)",
+     "    if t < 5 { \"$city is $t C, take a coat\" } else { \"$city is $t C, no coat\" }",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    provide { Weather.Fixed } {",
+     "        std.sys.Stdio.write_out(\"${advice(\"Oslo\")}\\n\")?",
+     "        std.sys.Stdio.write_out(\"${advice(\"Lisbon\")}\\n\")?",
+     "    }",
+     "}"
+    ],
+    "expect": "Oslo is -3 C, take a coat\nLisbon is 18 C, no coat\n"
+   }
+  ]
  },
  {
   "id": "layers",
@@ -1297,6 +1472,29 @@
      ]
     ],
     "refused": "use_after_move"
+   }
+  ],
+  "examples": [
+   {
+    "file": "cart.blood",
+    "code": [
+     "fn add(mut cart: Vec<str>, item: str) {",
+     "    cart.push(item.clone())",
+     "}",
+     "",
+     "fn checkout(move cart: Vec<str>) -> str {",
+     "    \"paid for ${cart.len()} items\"",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let cart: Vec<str> = []",
+     "    add(mut cart, \"tea\")",
+     "    add(mut cart, \"bread\")",
+     "    std.sys.Stdio.write_out(\"in cart: ${cart.len()}\\n\")?",
+     "    std.sys.Stdio.write_out(\"${checkout(move cart)}\\n\")?",
+     "}"
+    ],
+    "expect": "in cart: 2\npaid for 2 items\n"
    }
   ]
  },
@@ -1610,6 +1808,34 @@
     ],
     "refused": "linear_not_consumed"
    }
+  ],
+  "examples": [
+   {
+    "file": "doors.blood",
+    "code": [
+     "pub linear struct Door { room: str }",
+     "",
+     "fn Door.open(move room: str) -> Door needs { std.sys.Stdio } {",
+     "    std.sys.Stdio.write_out(\"open $room\\n\") ?? ()",
+     "    Door { room }",
+     "}",
+     "",
+     "fn Door.shut(move d: Door) needs { std.sys.Stdio } {",
+     "    let Door { room } = move d",
+     "    std.sys.Stdio.write_out(\"shut $room\\n\") ?? ()",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let rooms: Vec<str> = [\"kitchen\", \"hall\"]",
+     "    for r in rooms {",
+     "        let d = Door.open(r.clone())",
+     "        defer d.shut()",
+     "        std.sys.Stdio.write_out(\"walk through the $r\\n\")?",
+     "    }",
+     "}"
+    ],
+    "expect": "open kitchen\nwalk through the kitchen\nshut kitchen\nopen hall\nwalk through the hall\nshut hall\n"
+   }
   ]
  },
  {
@@ -1646,7 +1872,31 @@
    "    }",
    "}"
   ],
-  "expect": "half of 80 is 40\n42: half is 21\n420: not a percent\n"
+  "expect": "half of 80 is 40\n42: half is 21\n420: not a percent\n",
+  "examples": [
+   {
+    "file": "stars.blood",
+    "code": [
+     "pub type Stars = u64 where self >= 1 && self <= 5",
+     "",
+     "fn bar(s: Stars) -> str {",
+     "    let out = \"\"",
+     "    for _ in 0..s { out.push(\"*\") }",
+     "    out",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    std.sys.Stdio.write_out(\"fixed: ${bar(3)}\\n\")?",
+     "    let reviews: Vec<u64> = [5, 0, 2, 9]",
+     "    for r in reviews {",
+     "        let msg = if Stars.check(r) is .Some(s) { bar(s) } else { \"not a rating\" }",
+     "        std.sys.Stdio.write_out(\"$r: $msg\\n\")?",
+     "    }",
+     "}"
+    ],
+    "expect": "fixed: ***\n5: *****\n0: not a rating\n2: **\n9: not a rating\n"
+   }
+  ]
  },
  {
   "id": "contracts",
@@ -1685,7 +1935,28 @@
    "    }",
    "}"
   ],
-  "expect": "3 and 10 are 7 apart\n7 people, 4 seats a car: 2 cars\n7 people, 3 seats a car: 3 cars\n"
+  "expect": "3 and 10 are 7 apart\n7 people, 4 seats a car: 2 cars\n7 people, 3 seats a car: 3 cars\n",
+  "examples": [
+   {
+    "file": "average.blood",
+    "code": [
+     "fn average(xs: [u64]) -> u64 requires xs.len() > 0 {",
+     "    let sum: u64 = 0",
+     "    for x in xs { sum += x }",
+     "    sum / xs.len()",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let weeks: Vec<Vec<u64>> = [[8, 6, 7], [10, 2], []]",
+     "    for w in weeks {",
+     "        let line = if w.len() > 0 { \"average ${average(w)} h\" } else { \"nothing to average\" }",
+     "        std.sys.Stdio.write_out(\"${w.len()} days: $line\\n\")?",
+     "    }",
+     "}"
+    ],
+    "expect": "3 days: average 7 h\n2 days: average 6 h\n0 days: nothing to average\n"
+   }
+  ]
  },
  {
   "id": "invariants",
@@ -2171,7 +2442,35 @@
    "    std.sys.Stdio.write_out(\"5 squared is ${SQUARES[5]}\\n\")?",
    "}"
   ],
-  "expect": "fib(90) = 2880067194370816120\n5 squared is 25\n"
+  "expect": "fib(90) = 2880067194370816120\n5 squared is 25\n",
+  "examples": [
+   {
+    "file": "primes.blood",
+    "code": [
+     "fn sieve() -> [bool; 100] {",
+     "    let prime: [bool; 100] = [true; 100]",
+     "    prime[0] = false",
+     "    prime[1] = false",
+     "    for i in 2..100u64 {",
+     "        if prime[i] {",
+     "            let j = i * i",
+     "            while j < 100 { prime[j] = false; j += i }",
+     "        }",
+     "    }",
+     "    prime",
+     "}",
+     "",
+     "const PRIME: [bool; 100] = sieve()",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let found = [i for i in 0..100u64 if PRIME[i]]",
+     "    std.sys.Stdio.write_out(\"${found.len()} primes below 100, last ${found[found.len() - 1]}\\n\")?",
+     "    std.sys.Stdio.write_out(\"is 91 prime? ${PRIME[91]}\\n\")?",
+     "}"
+    ],
+    "expect": "25 primes below 100, last 97\nis 91 prime? false\n"
+   }
+  ]
  },
  {
   "id": "tables",
@@ -2266,7 +2565,27 @@
    "    std.sys.Stdio.write_out(\"food $food, books $books\\n\")?",
    "}"
   ],
-  "expect": "food 12, books 35\n"
+  "expect": "food 12, books 35\n",
+  "examples": [
+   {
+    "file": "halves.blood",
+    "code": [
+     "fn sum(from: u64, to: u64) -> u64 {",
+     "    let s: u64 = 0",
+     "    for i in from..to { s += i }",
+     "    s",
+     "}",
+     "",
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let (low, high) = provide { std.tasks.Tasks.Deterministic } {",
+     "        all { sum(0, 500), sum(500, 1000) }",
+     "    }",
+     "    std.sys.Stdio.write_out(\"low $low + high $high = ${low + high}\\n\")?",
+     "}"
+    ],
+    "expect": "low 124750 + high 374750 = 499500\n"
+   }
+  ]
  },
  {
   "id": "cancel",
@@ -2463,7 +2782,33 @@
    "    std.sys.Stdio.write_out(\"received 1 to 10, total $total\\n\")?",
    "}"
   ],
-  "expect": "received 1 to 10, total 55\n"
+  "expect": "received 1 to 10, total 55\n",
+  "examples": [
+   {
+    "file": "squares.blood",
+    "code": [
+     "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+     "    let report = provide { std.tasks.Tasks.Deterministic } {",
+     "        let ch: std.sync.Channel<u64> = std.sync.Channel.new(0)",
+     "        let out = scope {",
+     "            let maker = fork {",
+     "                for i in 1..=5u64 { ch.send(i * i) }",
+     "                std.sync.Channel.close(ch)",
+     "            }",
+     "            let line = \"squares:\"",
+     "            while (try ch.recv()).ok() is .Some(v) { line.push(\" $v\") }",
+     "            std.tasks.Task.join_ok(move maker)",
+     "            line",
+     "        }",
+     "        std.sync.Channel.release(move ch)",
+     "        out",
+     "    }",
+     "    std.sys.Stdio.write_out(\"$report\\n\")?",
+     "}"
+    ],
+    "expect": "squares: 1 4 9 16 25\n"
+   }
+  ]
  },
  {
   "id": "sync",

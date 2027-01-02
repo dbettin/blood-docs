@@ -1,16 +1,17 @@
 namespace doctest
 
-const LESSONS: str = r#"[{"id":"enums","code":["enum E { A }","fn f() {}"],"expect":"a\n","exercise":[{"edits":[["A }","A, B }"]],"refused":"non_exhaustive_match"},{"edits":[["A }","A, B }"],["fn f","fn g"]],"prints":"b"},{"edits":[["nowhere","x"]],"refused":"x"}]},{"id":"hello","code":["fn main() {}"],"expect":"hi\n"}]"#
+const LESSONS: str = r#"[{"id":"enums","code":["enum E { A }","fn f() {}"],"expect":"a\n","exercise":[{"edits":[["A }","A, B }"]],"refused":"non_exhaustive_match"},{"edits":[["A }","A, B }"],["fn f","fn g"]],"prints":"b"},{"edits":[["nowhere","x"]],"refused":"x"}]},{"id":"hello","code":["fn main() {}"],"expect":"hi\n","examples":[{"file":"two.blood","code":["fn main() {","}"],"expect":"2\n"}]}]"#
 
-test "each exercise step is the lesson's code with its edits, after the lesson's own program" {
+test "a lesson's examples and exercise steps follow its own program" {
     let ps = tour_programs(LESSONS)?
-    assert ps.len() == 5
+    assert ps.len() == 6
     assert ps[0].name == "enums" && ps[0].expect == "a\n" && ps[0].refused == ""
     assert ps[1].name == "enums, exercise step 1" && ps[1].code == "enum E { A, B }\nfn f() {}" && ps[1].refused == "non_exhaustive_match"
     // Each step starts again from the lesson's code, so step 2 repeats step 1's edit.
     assert ps[2].code == "enum E { A, B }\nfn g() {}" && ps[2].prints == "b"
     assert ps[3].broken.contains("0 times")
     assert ps[4].name == "hello" && ps[4].broken == ""
+    assert ps[5].name == "hello, two.blood" && ps[5].code == "fn main() {\n}" && ps[5].expect == "2\n"
 }
 
 test "an edit has to match the code exactly once" {

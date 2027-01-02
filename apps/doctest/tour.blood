@@ -2,12 +2,12 @@ namespace doctest
 
 // The tour's programs, from data/tour-lessons.json. Each lesson's program is built the way the
 // tour builds it, for wasm32-wasip1 in a package granted only `.Stdio`, and run under wasmtime.
-// It has to print its `expect`. Each exercise step is the lesson's program with the step's edits,
+// It has to print its `expect`, and so does each of the lesson's other examples. Each exercise step is the lesson's program with the step's edits,
 // and it has to be refused with the step's code or print the step's line.
 
 /// One program to build: a lesson's own, or a lesson's program after an exercise step's edits.
 pub struct TourProgram {
-    /// `enums`, or `enums, exercise step 2`.
+    /// `enums`, `enums, traffic_light.blood` or `enums, exercise step 2`.
     pub name: str
     pub code: str
     /// The diagnostic code the build has to be refused with, or "".
@@ -39,8 +39,8 @@ pub fn apply_edits(code: str, edits: [(str, str)]) -> str fails { BadEdit } {
     out
 }
 
-/// The programs in `json`, the format of data/tour-lessons.json: each lesson's own, then one
-/// per step of its exercise.
+/// The programs in `json`, the format of data/tour-lessons.json: each lesson's own, its other
+/// examples, then one per step of its exercise.
 pub fn tour_programs(json: str) -> Vec<TourProgram> fails { std.json.Bad } {
     let out: Vec<TourProgram> = []
     let all = std.json.Cursor.new(json)
@@ -51,6 +51,13 @@ pub fn tour_programs(json: str) -> Vec<TourProgram> fails { std.json.Bad } {
         while cs.next_elem()? is .Some(c) { lines.push(c.as_str()?) }
         let code = std.text.join(lines, "\n")
         out.push(TourProgram { name: id.clone(), code: code.clone(), refused: "", prints: "", expect: l.opt_str("expect")? ?? "", broken: "" })
+        let examples = l.opt_field("examples")? ?? std.json.Cursor.new("[]")
+        while examples.next_elem()? is .Some(x) {
+            let xs: Vec<str> = []
+            let xc = x.field("code")?
+            while xc.next_elem()? is .Some(c) { xs.push(c.as_str()?) }
+            out.push(TourProgram { name: "$id, ${x.field("file")?.as_str()?}", code: std.text.join(xs, "\n"), refused: "", prints: "", expect: x.field("expect")?.as_str()?, broken: "" })
+        }
         let .Some(steps) = l.opt_field("exercise")? else { continue }
         let n: u64 = 0
         while steps.next_elem()? is .Some(s) {
