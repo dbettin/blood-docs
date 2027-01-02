@@ -3,6 +3,8 @@ title: Parameters and results
 description: A parameter is a read-only borrow unless it says mut or move. The caller writes the same word at the call.
 ---
 
+A parameter only reads the caller's value unless it's marked `mut` or `move`.
+
 ## Parameter modes
 
 | Parameter | The function gets | The caller writes |
@@ -11,7 +13,7 @@ description: A parameter is a read-only borrow unless it says mut or move. The c
 | `mut x: T` | A borrow it can change | `f(mut x)` |
 | `move x: T` | Ownership | `f(move x)` |
 
-The caller writes `mut` and `move` too, so you can tell from the call alone what it may change or take. Method calls are the exception: `v.push(1)` changes `v` without a `mut` in front of it.
+Because the caller writes `mut` and `move` too, you can tell from the call alone what the function may change or take. Method calls are the exception: `v.push(1)` changes `v` without a `mut` in front of it.
 
 ```blood
 pub fn bump(mut n: u64) { n += 1 }
@@ -34,7 +36,7 @@ test "no mut at the call" {
 }
 ```
 
-A `move` parameter takes the value. After the call, the caller's variable is gone, and reading it is refused with `use_after_move`. [Three ways to pass a value](ownership#three-ways-to-pass-a-value) has the details.
+A `move` parameter takes the value. After the call, the caller's variable is gone. Reading it again is refused with `use_after_move`, as in [Three ways to pass a value](ownership#three-ways-to-pass-a-value).
 
 ## Default arguments and options structs
 
@@ -89,11 +91,11 @@ test "a tuple result" {
 }
 ```
 
-For more than two or three values, return a struct with named fields. A result that may be missing is an `Option`. One that may fail goes in `fails`, as [Effects in signatures](function-effects#fails) shows.
+For more than two or three values, return a struct with named fields. A result that may be missing is an `Option`. For one that may fail, list the error in the function's [`fails`](function-effects#fails).
 
 ## Returning a view
 
-A function can return a view into one of its parameters, written `view T`. The caller's argument then stays borrowed for as long as it uses the result:
+A view reads a value someone else owns, without copying it. A function can return a view into one of its parameters, written `view T`. The caller's argument then stays borrowed for as long as it uses the result:
 
 ```blood
 pub fn longer(a: str, b: str) -> view str {
@@ -107,4 +109,6 @@ test "a returned view" {
 }
 ```
 
-`from { a }` on the return type limits which parameters the result may borrow from. A view of a local variable can't be returned, and the compiler refuses it with `view_escapes`. [Where views come from](views#returning-a-view) has the rules.
+`from { a }` on the return type limits which parameters the result may borrow from.
+
+A view of a local variable can't be returned, because the local is freed when the function ends. The compiler refuses it with [`view_escapes`](views#returning-a-view).

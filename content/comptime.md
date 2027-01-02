@@ -25,9 +25,9 @@ const TABLE: [u64; 4] = squares()
 test "constants" { assert FIB_50 == 12586269025 && TABLE[3] == 9 }
 ```
 
-Blood has no macro language and no constant-only subset. A lookup table or a parsed config file comes from an ordinary function like these. The compiler runs it in Blood's interpreter, the same [VM](llvm#engines) that `blood test --engine vm` uses. Since 0.0.23 it never compiles compile-time code to native code.
+You don't mark functions `const fn` the way you do in Rust, and there's no macro language. To build a lookup table or parse a config file during the build, write an ordinary function and call it from a `const`. The compiler runs it in its interpreter, the same [VM](llvm#engines) that `blood test --engine vm` uses.
 
-To keep builds reproducible, compile-time code can't use services. Those are the sets of operations a function lists in `needs` to reach files, the network or the clock.
+Compile-time code can't use services, the operations a function lists in `needs` to reach files, the network or the clock. That keeps builds reproducible.
 
 ## Budgets
 
@@ -38,7 +38,7 @@ The compiler stops compile-time code after 50 million steps or 1 million allocat
 const PRIMES: [u32; 100_000] = sieve()
 ```
 
-On an ordinary function, `@budget` is checked at run time instead, and going over traps. Tests use this to [check that a hot path doesn't allocate](testing#budgets-in-tests).
+On an ordinary function, `@budget` is checked at run time instead. Going over is a trap, which stops the program and prints where it happened. Tests use this to [check that a hot path doesn't allocate](testing#budgets-in-tests).
 
 | Limit | Counts |
 |---|---|
@@ -48,7 +48,10 @@ On an ordinary function, `@budget` is checked at run time instead, and going ove
 
 ### Fixed limits
 
-Two more limits apply to every `const`, and `@budget` can't raise them. Compile-time code can build at most 64 MiB of strings, buffers and other data in total, counting what it has already thrown away. Past that, the error says `VM byte cap spent (67108864)`. And calls can nest at most 4,096 deep, so deep recursion fails with `host_depth_limit`:
+Two more limits apply to every `const`, and `@budget` can't raise them:
+
+- Compile-time code can build at most 64 MiB of strings, buffers and other data in total, counting what it has already thrown away. Past that, the error says `VM byte cap spent (67108864)`.
+- Calls can nest at most 4,096 deep. Deeper recursion fails with `host_depth_limit`:
 
 ```blood refused=invalid_const_expression
 pub fn depth(n: u64) -> u64 { if n == 0 { 0 } else { 1 + depth(n - 1) } }
@@ -95,7 +98,9 @@ match std.os.target() {
 
 ### Code that exists on some systems
 
-`@target(os: ...)` marks code that only exists on the systems you list: `"linux"`, `"macos"`, `"windows"` or `"wasm"`. Repeat `os:` for more than one. It goes on an `extern service`, one of its operations, an [`@export` or `@c_fn`](ffi#exporting-blood-to-c) function, or a [test](testing). Ordinary code stays portable and branches on `std.os.target()`, and a `@target` test checks each branch on its own system:
+`@target(os: ...)` marks code that only exists on the systems you list: `"linux"`, `"macos"`, `"windows"` or `"wasm"`. Repeat `os:` for more than one. It goes on an `extern service`, one of its operations, an [`@export` or `@c_fn`](ffi#exporting-blood-to-c) function, or a [test](testing).
+
+Ordinary code stays portable and branches on `std.os.target()`. A `@target` test checks each branch on its own system:
 
 ```blood
 pub fn line_ending() -> str {

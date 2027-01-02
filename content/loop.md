@@ -1,9 +1,9 @@
 ---
 title: loop
-description: A loop runs until a break, and break value gives the whole loop that value.
+description: A loop runs until a break or a return. break value ends it and makes value the loop's value.
 ---
 
-`loop` repeats its body until a `break` or a `return`. The value after `break` becomes the value of the loop:
+`loop` repeats its body until a `break` or a `return`. The value after `break` is the value of the whole loop:
 
 ```blood
 test "loop" {
@@ -16,9 +16,9 @@ test "loop" {
 }
 ```
 
-A bare `break` gives `()`, and `continue` starts the next pass. Every `break` in one loop has to give the same type.
+A bare `break` makes the loop's value `()`. Every `break` in one loop has to carry the same type, and `continue` starts the next pass.
 
-A loop with no `break` and no `return` has no value type, and the compiler refuses it with `infinite_loop_without_type`:
+If a loop has no `break` and no `return`, the compiler can't give it a type. It refuses the loop with `infinite_loop_without_type`:
 
 ```blood refused=infinite_loop_without_type
 pub fn spin() -> u64 {

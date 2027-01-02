@@ -3,7 +3,9 @@ title: Operators
 description: Blood's arithmetic traps on overflow in every build, and its operators bind in nearly the same order as Rust's.
 ---
 
-Blood's operators work on built-in numbers, `bool`s and a few standard types. You can't overload them. Your own types get `==` once they have `Eq` and `<` once they have `Ord`. For anything else, write a method.
+Blood's operators work on built-in numbers, `bool`s and a few standard types. You can't overload them.
+
+Your own types get `==` once they have `Eq`, and `<` once they have `Ord`. For anything else, write a method.
 
 ```blood
 test "operators at work" {
@@ -19,7 +21,7 @@ test "operators at work" {
 }
 ```
 
-The tables cover every operator token in the 0.0.30 lexer, in [`kinds.blood`](https://github.com/anomalyco/blood/blob/v0.0.30/compiler/syntax/parse/token/kinds.blood), and the binding levels in [`grammar.blood`](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/syntax/parse/expr/grammar.blood). Each operator links to the page that covers it. Words that act like operators, such as `is` and `move`, are here too, and [Keywords](keywords) lists the rest of the reserved words.
+The tables hold every operator token in the 0.0.30 lexer ([`kinds.blood`](https://github.com/anomalyco/blood/blob/v0.0.30/compiler/syntax/parse/token/kinds.blood)), with the binding levels from [`grammar.blood`](https://github.com/anomalyco/blood/blob/v0.0.28/compiler/syntax/parse/expr/grammar.blood). Words that act like operators, such as `is` and `move`, are here too. The other reserved words are on [Keywords](keywords).
 
 ## Arithmetic
 
@@ -32,7 +34,9 @@ The tables cover every operator token in the 0.0.30 lexer, in [`kinds.blood`](ht
 | [`a % b`](basics#arithmetic-is-checked) | The remainder, with the sign of `a`: `-7 % 2` is `-1`. It works on floats too, so `7.5 % 2.0` is `1.5` |
 | [`-a`](basics#arithmetic-is-checked) | Negates a signed integer or a float. On an unsigned type it's refused with `invalid_operator` |
 
-A trap stops the program and prints the reason and the line, in debug and release builds alike. Both sides of an operator have to be the same type. `a + b` with `a: u32` and `b: u64` is refused with `type_mismatch`, and the error tells you to convert one side with `.to_u32()` or `.to_u64()`.
+A trap stops the program and prints the reason and the line, in debug and release builds alike.
+
+Both sides of an operator have to be the same type. `a + b` with `a: u32` and `b: u64` is refused with `type_mismatch`, and the error tells you to convert one side with `.to_u32()` or `.to_u64()`.
 
 `+` doesn't join text. Write `"${a}${b}"`, or `push` onto an owned copy ([Strings](basics#strings)).
 
@@ -98,7 +102,9 @@ test "pick what overflow does" {
 | [`a << n`](basics#bit-operations) | Shifts left. Bits pushed off the top are dropped, so `200u8 << 1` is `144` |
 | [`a >> n`](basics#bit-operations) | Shifts right. Signed integers keep their sign (`-7 >> 1` is `-4`), and unsigned ones fill with zeros |
 
-The shift count can be any integer type, as in `x << s` with `x: u64` and `s: u8`. A count as large as the type's width or larger traps with `shift_out_of_bounds`. Inside an `@overflow(wrap)` function the count is masked instead, so `x << 9` on a `u8` shifts by 1. Popcount, rotation and the rest are methods ([Bit operations](basics#bit-operations)).
+The shift count can be any integer type, as in `x << s` with `x: u64` and `s: u8`. A count as large as the type's width or larger traps with `shift_out_of_bounds`. Inside an `@overflow(wrap)` function the count is masked instead: `x << 9` on a `u8` shifts by 1.
+
+Popcount, rotation and the rest are methods ([Bit operations](basics#bit-operations)).
 
 ## Assignment
 
@@ -109,7 +115,9 @@ The shift count can be any integer type, as in `x << s` with `x: u64` and `s: u8
 | `x -= e` `x *= e` `x /= e` `x %= e` | The same for `-`, `*`, `/` and `%` |
 | `x &= e` `x \|= e` `x ^= e` `x <<= e` `x >>= e` | The same for the bitwise operators and shifts |
 
-An assignment's value is `()`, so `a = b = 0` is refused with `type_mismatch`. The left side of `+=` has to be a place: a variable, a field (`c.n += 1`) or an element (`v[i] += 1`), and not a call's result. There's no `++` or `--`. Write `n += 1`.
+An assignment's value is `()`, so `a = b = 0` is refused with `type_mismatch`. There's no `++` or `--`: write `n += 1`.
+
+The left side of `+=` has to be a place: a variable, a field (`c.n += 1`) or an element (`v[i] += 1`). A call's result isn't a place.
 
 ```blood
 pub struct Counter { hits: u64, flags: u8 }
@@ -136,7 +144,11 @@ test "compound assignment" {
 | [`xs[a..]`](strings#slicing-text) | From `a` to the end |
 | [`xs[..b]`](strings#slicing-text) | From the start up to `b` |
 
-A range is a value you can store, as in `let r = 0..n`, and `for i in r` walks it. Ranges don't chain: `0..3..4` is refused and asks you to add parentheses. A slice traps if it runs past the end, or if it cuts a `str` inside a multi-byte character. Ranges don't work as patterns, so `1..=5 =>` is refused. Use a guard, `n if n >= 1 && n <= 5 =>`.
+A range is a value you can store, as in `let r = 0..n`, and `for i in r` walks it. Ranges don't chain: `0..3..4` is refused, and the error suggests parentheses.
+
+A slice traps if it runs past the end, or if it cuts a `str` inside a multi-byte character.
+
+Ranges don't work as patterns, so `1..=5 =>` is refused. Use a guard instead: `n if n >= 1 && n <= 5 =>`.
 
 ## Errors and missing values
 
@@ -146,11 +158,13 @@ A range is a value you can store, as in `let r = 0..n`, and `for i in r` walks i
 | [`a ?? b`](errors#fallbacks-with) | `a`'s value, or `b` when `a` fails or is `.None`. Groups to the right, so `a ?? b ?? c` tries each in turn |
 | [`f() catch { ... }`](errors#catch-after-one-call) | Handles `f`'s failures with an arm for each error. It has to start on the line `f()` ends on |
 
-`?` goes right after the call or value it unwraps. `catch` and `??` bind more loosely than every other operator except ranges and `=`. So `a ?? 0 == 2` means `a ?? (0 == 2)`, and the compiler refuses it with a hint to add parentheses. Write `(a ?? 0) == 2`.
+`?` goes right after the call or value it unwraps.
+
+`catch` and `??` bind more loosely than every other operator except ranges and `=`. `a ?? 0 == 2` means `a ?? (0 == 2)`, and the compiler refuses it with a hint to add parentheses. Write `(a ?? 0) == 2`.
 
 ## Borrowing and moving
 
-Blood has no `&` and no `*`. Passing `x` lends it for reading, and a word in front of the argument asks for more. Writing `&x` is refused with "Blood has no `&`".
+Blood has no `&` and no `*`: writing `&x` is refused with "Blood has no `&`". Passing `x` lends it for reading. To let the function change it or keep it, put `mut` or `move` in front of the argument.
 
 | Write | What it does |
 |---|---|
@@ -253,7 +267,7 @@ test "precedence" {
 
 ## Coming from Rust or C
 
-These differ in behavior, not only in spelling:
+These look the same in Rust or C but behave differently in Blood:
 
 | Rust or C | Blood |
 |---|---|
@@ -264,7 +278,7 @@ These differ in behavior, not only in spelling:
 | `!x` flips an integer's bits in Rust and C | `!` takes a `bool`. Use `~x` |
 | C's `-x` works on unsigned types | Refused. Negate a signed type, or use [`x.wrapping_neg()`](std-num#std-u8-wrapping_neg) |
 | C promotes mixed integer types, and Rust refuses them | Arithmetic refuses them. A comparison widens the narrower of two unsigned types |
-| C allows `a = b = 0` | `=` gives `()`, as in Rust |
+| C allows `a = b = 0` | `=` has the value `()`, as in Rust |
 | A shift past the width is undefined in C and masked in Rust's release builds | Traps with `shift_out_of_bounds` |
 
 These don't exist, and each one gets a syntax error that names the replacement:

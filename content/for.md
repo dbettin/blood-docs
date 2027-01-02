@@ -33,7 +33,7 @@ While `for x in mut xs` runs, the loop body can't touch `xs` through another pat
 
 ## What for can walk
 
-`for` takes a range, an array, a slice, a `Vec` or any value that implements [`std.Iter`](iterators). Other collections have a method that gives one of those:
+`for` takes a range, an array, a slice, a `Vec` or any value that implements [`std.Iter`](iterators). Other collections have a method that returns one of those:
 
 | To walk | Write |
 |---|---|
@@ -47,7 +47,7 @@ There's no `enumerate` and no `rev`. Loop over the indexes when you need them, a
 
 ## Patterns in for
 
-After `for` comes a pattern that can't miss. A tuple or a struct can be taken apart right where it's bound:
+The name after `for` can be any pattern that always matches, so you can take a tuple or a struct apart right there:
 
 ```blood
 test "for takes a pattern" {
@@ -58,7 +58,7 @@ test "for takes a pattern" {
 }
 ```
 
-[Patterns in let and for](patterns#patterns-in-let-and-for) has a struct example. A `for` loop gives `()`, unless it breaks with a value.
+A struct comes apart the same way, as in [Patterns in let and for](patterns#patterns-in-let-and-for).
 
 ## for else
 
@@ -84,7 +84,7 @@ test "for else" {
 
 ## A value from for
 
-`break value` inside a `for` makes the loop give that value. The `else` gives the value for a loop that runs out of items first:
+A `for` loop's value is `()` unless it ends with `break value`. Then `value` is the loop's value, and the `else` supplies one for a loop that runs out of items first:
 
 ```blood
 pub fn first_over(xs: [u64], limit: u64) -> u64 {
@@ -98,7 +98,7 @@ test "a for loop with a value" {
 }
 ```
 
-Without the `else`, the compiler refuses `break x` with `for_break_value_without_else`, because nothing would give the value when no item is over the limit:
+Without the `else`, the compiler refuses `break x` with `for_break_value_without_else`, because the loop would have no value when no item is over the limit:
 
 ```blood refused=for_break_value_without_else
 pub fn first_over(xs: [u64], limit: u64) -> u64 {

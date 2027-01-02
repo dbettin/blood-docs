@@ -1,6 +1,6 @@
 ---
 title: Pattern matching
-description: The compiler refuses a match that misses a case.
+description: Patterns test a value and take it apart in match, is, let else, let and for. The compiler refuses a match that misses a case.
 ---
 
 A pattern describes the shape of a value. Blood checks a value against it and pulls out the parts it names. The compiler makes sure a `match` covers every case.
@@ -12,10 +12,10 @@ You can use a pattern in any of these places. [Kinds of pattern](#kinds-of-patte
 | Where | Looks like | Can it miss? |
 |---|---|---|
 | [`match`](#match) | `match s { .Dot => 0, .Circle(r) => r }` | Yes, but the arms together must cover every value |
-| [`is`](#is) | `if o is .Some(v) { v } else { 0 }` | Yes, it gives `false` |
+| [`is`](#is) | `if o is .Some(v) { v } else { 0 }` | Yes, then it's `false` |
 | [`while`](#while-is) | `while (try stack.pop()).ok() is .Some(x) { .. }` | Yes, the loop stops |
 | [`let else`](#let-else) | `let .Some(v) = o else { return 0 }` | Yes, the `else` runs |
-| [`let assert`](#let-assert) | `let assert .Some(v) = o` | Yes, the program traps |
+| [`let assert`](#let-assert) | `let assert .Some(v) = o` | Yes, the program stops |
 | [`let` and `for`](#patterns-in-let-and-for) | `let (a, b) = pair`, `for (k, v) in pairs` | No |
 | [Comprehensions](comprehensions) | `[v for o in xs if o is .Some(v)]` | The `if` can, the `for` pattern can't |
 | [`catch`](errors#try-and-catch) | `catch { NotFound { .. } => 0 }` | Yes, but the arms must cover every failure |
@@ -48,11 +48,15 @@ test "match" {
 }
 ```
 
-`match` is an expression: you can return its value or bind it with `let`. [Control flow](control-flow#what-each-form-gives) lists the other forms that give values.
+`match` is an expression: you can return its value or bind it with `let`, the same as [`if`, `loop` and `try ... catch`](control-flow#what-each-form-gives).
 
 ## Kinds of pattern
 
-A pattern can test the value, take it apart into names, or both. `match` and `let else` take every kind below. `is` and `while` take all but a tuple or a struct, and those still work inside a variant, as in `o is .Some((1, _))`. A plain `let` or `for` takes only patterns that can't miss.
+A pattern can test the value, take it apart into names, or both. Not every place takes every kind:
+
+- `match` and `let else` take every kind below.
+- `is` and `while` take all but a tuple or a struct. Those still work inside a variant, as in `o is .Some((1, _))`.
+- A plain `let` or `for` takes only patterns that can't miss.
 
 ### Wildcards and names
 
@@ -95,7 +99,7 @@ test "literal patterns" {
 
 ### Constants
 
-A `const` name in a pattern compares against the constant's value, as `LIMIT =>` does here. Inside braces the rule differs, as [Struct and variant fields](#struct-and-variant-fields) explains.
+A `const` name in a pattern compares against the constant's value, as `LIMIT =>` does here. Inside braces, a short field name binds instead of comparing ([Struct and variant fields](#struct-and-variant-fields)).
 
 ```blood
 pub const LIMIT: u64 = 10
@@ -112,11 +116,22 @@ test "const patterns" { assert at_limit(10) && !at_limit(9) }
 
 ### Variants
 
-`.Empty` matches a variant with no data. The leading dot means "a variant of the type being matched", and the full path `Shape.Empty` works too. A variant with data takes patterns for it. You can write them by position, `.Circle(r)`, even when the variant names its fields, or by name, `.Rect { w, h }`.
+`.Empty` matches a variant with no data. The leading dot means "a variant of the type being matched", and the full path `Shape.Empty` works too.
+
+A variant with data takes a pattern for each part. You can write them by position, `.Circle(r)`, even when the variant names its fields, or by name, `.Rect { w, h }`.
 
 ### Struct and variant fields
 
-Inside braces, `w` alone binds the field `w` to a name `w`. `w: width` binds it to `width` instead. `w: 2` matches only when the field is 2. `..` skips the fields you don't name. A struct takes the same patterns in `match` and `let`, written with its type name, as in `Size { w, .. }`.
+Inside braces, each field takes one of these:
+
+| Pattern | What it does |
+|---|---|
+| `w` | Binds the field `w` to a name `w` |
+| `w: width` | Binds the field `w` to `width` instead |
+| `w: 2` | Matches only when the field is 2 |
+| `..` | Skips the fields you don't name |
+
+A struct takes the same patterns in `match` and `let`, written with its type name, as in `Size { w, .. }`.
 
 ```blood
 pub enum Shape {
@@ -149,7 +164,9 @@ test "field patterns" {
 }
 ```
 
-A short field name binds even if a constant has the same name. `{ LIMIT }` makes a new local called `LIMIT` and matches anything. To compare the field with the constant, write `{ LIMIT: LIMIT }`. Before 0.0.26 the short form compared, and nothing warns you about the change.
+A short field name binds even if a constant has the same name. `{ LIMIT }` makes a new local called `LIMIT` and matches anything. To compare the field with the constant, write `{ LIMIT: LIMIT }`.
+
+Before 0.0.26 the short form compared, and nothing warns you about the change. If older code writes `{ LIMIT }` to mean a comparison, change it to `{ LIMIT: LIMIT }`.
 
 ### Tuples
 
@@ -157,7 +174,7 @@ A short field name binds even if a constant has the same name. `{ LIMIT }` makes
 
 ### Nested patterns
 
-Any pattern can sit inside another. `.Some(.Some(3))` tests both layers and the number at once, and `Outer { inner: Size { w, h } }` reaches two structs down.
+Any pattern can sit inside another. `.Some(.Some(3))` checks both `Option`s and the number inside, and `Outer { inner: Size { w, h } }` reaches two structs down.
 
 ### Alternatives
 
@@ -165,7 +182,9 @@ Any pattern can sit inside another. `.Some(.Some(3))` tests both layers and the 
 
 ### Guards
 
-A guard is the `if ...` after a pattern in a `match` arm, as in `.Rect { w, h } if w == h`. The arm runs only if the pattern fits and the guard is true. A guard can only read. If it assigns, moves, fails or calls a function that has `needs`, the compiler refuses it with `invalid_pattern_guard`.
+A guard is the `if ...` after a pattern in a `match` arm, as in `.Rect { w, h } if w == h`. The arm runs only if the pattern fits and the guard is true.
+
+A guard can only read. If it assigns, moves, fails or calls a function that has `needs`, the compiler refuses it with `invalid_pattern_guard`.
 
 ### Missing patterns
 
@@ -223,7 +242,7 @@ test "while is" {
 }
 ```
 
-A pattern that binds a view of a number, `bool` or `()` binds a plain copy instead, so the borrow ends at the match ([views of numbers and bools](views#views-of-numbers-and-bools)):
+`get_view` returns a view: a read-only look into the map that copies nothing, and while you use it the map can't change. A pattern that would bind a view of a number, a `bool` or `()` binds a plain copy instead ([views of numbers and bools](views#views-of-numbers-and-bools)). That's why `bump` can call `counts.insert` inside the `if`:
 
 ```blood
 pub fn bump(mut counts: Map<str, u64>, word: str) {
@@ -309,7 +328,9 @@ test "what is can test" {
 }
 ```
 
-`is` doesn't take a tuple or a struct. `(a, b) is (.Some(_), .Some(_))` is refused with `invalid_operator`. Put the tuple in a `match` instead: `match (a, b) { (.Some(x), .Some(y)) => x + y, _ => 0 }`. `is` binds tighter than `&&`, `||` and `??`, and looser than `==`.
+`is` doesn't take a tuple or a struct. `(a, b) is (.Some(_), .Some(_))` is refused with `invalid_operator`. Put the tuple in a `match` instead: `match (a, b) { (.Some(x), .Some(y)) => x + y, _ => 0 }`.
+
+`is` binds tighter than `&&`, `||` and `??`, and looser than `==`.
 
 ## let else
 
@@ -329,7 +350,7 @@ test "let else" {
 
 ## let assert
 
-`let assert` binds a pattern you're sure fits. If it doesn't, the program stops with the trap `assertion_failed`, the same as a false `assert`:
+`let assert` binds a pattern you're sure fits. If it doesn't, the program traps with `assertion_failed`, the same as a false `assert`. A trap is how Blood stops on a bug: the program prints the reason and the line, then ends.
 
 ```blood
 pub fn port_of(addr: str) -> u64 {
@@ -366,7 +387,7 @@ test "let and for take patterns" {
 }
 ```
 
-A variant can miss. `let .Some(v) = o` is refused with `refutable_let`, so add an `else` or use `match`:
+A variant can miss, and `let .Some(v) = o` is refused with `refutable_let`. Add an `else` or use `match`:
 
 ```blood refused=refutable_let
 pub fn unwrap(o: Option<u64>) -> u64 {
@@ -487,4 +508,4 @@ test "owned copies from a generic Vec" {
 
 ## Derive instead of matching by hand
 
-Two `match` statements you write yourself over the same enum can drift apart. Comparison, hashing, printing and encoding are mechanical, so [`@derive`](derive) them instead.
+Comparison, hashing, printing and encoding are mechanical code over every field and variant. Two `match` statements you write by hand over the same enum can drift apart. [`@derive(Eq, Hash, Show)`](derive) generates that code from the type instead.

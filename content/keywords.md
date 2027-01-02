@@ -18,7 +18,7 @@ test "contextual words are ordinary names" {
 }
 ```
 
-The tables list all 68 words of the 0.0.30 lexer, in [`kinds.blood`](https://github.com/anomalyco/blood/blob/v0.0.30/compiler/syntax/parse/token/kinds.blood), grouped by what they're for. Each word links to the page that covers it. Symbols such as `??`, `..` and `+=` are on [Operators](operators).
+The tables hold all 68 words of the 0.0.30 lexer ([`kinds.blood`](https://github.com/anomalyco/blood/blob/v0.0.30/compiler/syntax/parse/token/kinds.blood)), grouped by what they're for. Symbols such as `??`, `..` and `+=` are on [Operators](operators).
 
 ## Declarations
 
@@ -44,10 +44,10 @@ The tables list all 68 words of the 0.0.30 lexer, in [`kinds.blood`](https://git
 
 | Word | Kind | What it does |
 |---|---|---|
-| [`if`](if) | Reserved | Runs a branch when a condition holds, and gives its value. Also starts a `match` guard |
+| [`if`](if) | Reserved | Runs a branch when a condition holds, and has that branch's value. Also starts a `match` guard |
 | [`else`](if) | Reserved | The other branch of an `if`, the value of a `for` that doesn't break, and `let ... else` |
-| [`match`](patterns#match) | Reserved | Runs the first arm whose pattern fits, and gives its value |
-| [`is`](patterns#is) | Contextual | Tests a value against a pattern and gives a `bool` |
+| [`match`](patterns#match) | Reserved | Runs the first arm whose pattern fits, and has that arm's value |
+| [`is`](patterns#is) | Contextual | Tests a value against a pattern. The test is a `bool` |
 | [`_`](patterns#wildcards-and-names) | Reserved | A pattern that matches anything and binds nothing |
 | [`while`](while) | Reserved | Loops while a condition holds, or while a pattern fits |
 | [`loop`](loop) | Reserved | Repeats until a `break` or `return`, and can carry state |
@@ -67,7 +67,7 @@ The tables list all 68 words of the 0.0.30 lexer, in [`kinds.blood`](https://git
 | [`fail`](errors#declare-what-can-fail) | Contextual | Raises one of those errors |
 | [`try`](errors#try-and-catch) | Contextual | `try { ... } catch { ... }` handles failures. `try f()` turns one into a `Result` or `Option` |
 | [`catch`](errors#try-and-catch) | Contextual | Has an arm for each error, after `try { ... }` or after a call |
-| [`needs`](function-effects#needs) | Contextual | Lists the services a function uses |
+| [`needs`](function-effects#needs) | Contextual | Lists the services a function uses, such as files or the clock |
 | [`provide`](effects#swap-a-service-in-a-test) | Contextual | Picks the layers for the services used inside its block |
 | [`service`](effects#declaring-your-own-services) | Contextual | Declares a set of operations that layers implement |
 | [`layer`](layers) | Contextual | Declares one implementation of a service |
@@ -77,7 +77,7 @@ The tables list all 68 words of the 0.0.30 lexer, in [`kinds.blood`](https://git
 | [`extern`](ffi#declaring-c-functions) | Contextual | `extern service` declares C functions |
 | [`requires`](function-effects#contracts) | Reserved | A rule the arguments must meet when the function is called |
 | [`ensures`](function-effects#contracts) | Reserved | A rule the function's result must meet |
-| [`assert`](testing#writing-a-test) | Contextual | Checks a `bool`. A false one fails a test, or traps outside one |
+| [`assert`](testing#writing-a-test) | Contextual | Checks a `bool`. A false one fails a test, or traps (stops the program) outside one |
 
 ## Values, ownership and types
 
@@ -100,7 +100,7 @@ The tables list all 68 words of the 0.0.30 lexer, in [`kinds.blood`](https://git
 |---|---|---|
 | [`scope`](structured-concurrency#scope-and-fork) | Contextual | A block that waits for every task forked inside it |
 | [`fork`](structured-concurrency#scope-and-fork) | Contextual | Starts a task inside a `scope` and returns its handle |
-| [`all`](structured-concurrency#all) | Contextual | `all { a, b }` runs both at once and gives both results |
+| [`all`](structured-concurrency#all) | Contextual | `all { a, b }` runs both at once and returns both results |
 | [`race`](structured-concurrency#race-and-race-ok) | Contextual | Runs its arms at once and keeps the first to finish |
 | [`race_ok`](structured-concurrency#race-and-race-ok) | Contextual | Like `race`, but keeps the first arm that succeeds |
 | [`with_timeout`](cancellation#with-timeout) | Contextual | Cancels its block if it runs longer than the time given |
@@ -113,7 +113,7 @@ The tables list all 68 words of the 0.0.30 lexer, in [`kinds.blood`](https://git
 
 ## Reserved but unused
 
-These words do nothing in 0.0.30. Each belongs to syntax Blood removed or doesn't have, and the compiler keeps it so that old or borrowed code gets an error that names the replacement.
+These words do nothing in 0.0.30. Each belongs to syntax Blood removed or never had. The compiler still knows them so that old code, or code copied from another language, gets an error that names the replacement.
 
 | Word | Kind | Write instead |
 |---|---|---|
@@ -125,4 +125,6 @@ These words do nothing in 0.0.30. Each belongs to syntax Blood removed or doesn'
 | `String` | Contextual | `str` |
 | `Substring` | Contextual | `view str`, or a slice of a `str` such as `s[2..]` |
 
-A function signature takes no `where`, either. Its bounds go on the type parameter: `fn f<T: std.Ord>`. Attributes such as `@derive` and `@inline` aren't keywords. They're names after `@`, listed on [Function attributes](function-attributes) and [Attributes](comptime#attributes).
+A function signature takes no `where` either: its bounds go on the type parameter, as in `fn f<T: std.Ord>`.
+
+Attributes such as `@derive` and `@inline` aren't keywords. They're names after `@`, listed on [Function attributes](function-attributes) and [Attributes](comptime#attributes).

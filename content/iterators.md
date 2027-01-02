@@ -3,7 +3,9 @@ title: Iterators
 description: for can walk any value with a next method. Vec's map, filter and fold build their results right away, because Blood has no lazy iterator chains yet.
 ---
 
-`for` walks slices, arrays and `Vec`s directly. Anything else it walks is an iterator: a value that implements `std.Iter<T>`. Its `next` returns `.Some(item)` for each step and `.None` when it's done. Ranges such as `0..4` and `s.chars()` are iterators.
+`for` walks slices, arrays and `Vec`s directly. Anything else it walks is an iterator: a value that implements `std.Iter<T>`.
+
+An iterator's `next` method returns `.Some(item)` for each step and `.None` when it's done. Ranges such as `0..4` are iterators, and so is `s.chars()`.
 
 ## Writing your own iterator
 
@@ -44,15 +46,15 @@ test "map, filter and fold" {
 }
 ```
 
-| Method | Gives |
+| Method | Returns |
 |---|---|
 | `map`, `filter` | A new `Vec` |
 | `fold(init)` | One value built from every item |
 | `any`, `all` | A `bool` |
 | `count` | How many items pass |
 | `find`, `find_index` | The first item that passes, or its index, as an `Option` |
-| `for_each` | `()`. It runs the closure on each item |
-| `retain` | `()`. It drops the items that fail, in place |
+| `for_each` | `()`, after running the closure on each item |
+| `retain` | `()`, after dropping the items that fail from the `Vec` itself |
 
 Each of `map` and `filter` builds a whole new `Vec`. To filter and transform in one pass, use a [comprehension](comprehensions).
 
@@ -68,4 +70,4 @@ test "filter, map and fold in one pass" {
 }
 ```
 
-[Missing features](missing-features#no-iterators-on-collections) lists what to write in place of `iter()`, `first()` and the other methods Rust programmers reach for.
+Rust's `iter()`, `first()` and similar methods don't exist yet. [Missing features](missing-features#no-iterators-on-collections) lists what to write in their place.

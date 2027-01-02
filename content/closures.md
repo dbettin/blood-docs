@@ -49,11 +49,11 @@ test "captures" {
 }
 ```
 
-The closure in `scale` reads `factor`, and the one passed to `for_each` adds to `total`. Inside a closure, `return` ends only that call of the closure ([return inside a closure](early-return#return-inside-a-closure)). `break` and `continue` can't reach a loop outside it ([break inside a closure](break-continue#break-inside-a-closure)).
+Inside a closure, `return` ends only that call of the closure ([return inside a closure](early-return#return-inside-a-closure)). `break` and `continue` can't reach a loop outside it ([break inside a closure](break-continue#break-inside-a-closure)).
 
 ## Second-class closures
 
-You can pass a closure straight into a call. You can't store one in a variable or a struct field yet. Since it can't be stored, a closure never outlives the call it's passed to, and Blood can check closures without lifetimes.
+You can pass a closure straight into a call, but you can't store one in a variable or a struct field yet. Because of that, a closure never outlives the call it's passed to. That's what lets Blood check closures without lifetimes.
 
 ```blood refused="unsupported closure"
 test "stored closure" {
@@ -62,6 +62,6 @@ test "stored closure" {
 }
 ```
 
-A closure that captures nothing and can't fail can be stored where a `fn(...)` type is expected. [Function types](function-types) lists the types a parameter can give a closure.
+A parameter says what closure it takes with a [function type](function-types), such as `u64 -> u64`. A closure that captures nothing and can't fail can also be stored where a `fn(...)` type is expected.
 
-You can't write `fails` on a closure literal. Instead, the function that takes the callback writes `fails E` on the closure type. That passes the closure's failures on to the caller, and `?` works inside the closure. [Callbacks that fail](function-types#callbacks-that-fail) has an example.
+You can't write `fails` on a closure literal. Instead, the function that takes the callback writes `fails E` on the closure type, as in [Callbacks that fail](function-types#callbacks-that-fail). The closure's failures then pass on to the caller, and `?` works inside the closure.

@@ -3,7 +3,9 @@ title: Generic functions
 description: A generic function works for every type that has the operations its bounds name, such as <T: std.Ord>.
 ---
 
-The `T` in `largest` is a type parameter. Its bound, `std.Ord + std.Copy`, limits `T` to types that can be compared and copied. Each name in a bound is a trait. A trait lists functions a type must have; `std.Ord`, for example, requires one that compares two values.
+The `T` in `largest` below is a type parameter. Its bound, `std.Ord + std.Copy`, limits `T` to types that can be compared and copied.
+
+Each name in a bound is a [trait](generics-traits): a list of functions a type must have. `std.Ord`, for example, requires one that compares two values.
 
 ```blood
 pub fn largest<T: std.Ord + std.Copy>(xs: [T]) -> Option<T> {
@@ -31,6 +33,6 @@ Write a bound right after the parameter's name, as in `<T: std.Ord + std.Copy>`.
 pub fn largest<T>(xs: [T]) -> T where T: std.Ord { xs[0] }
 ```
 
-A plain `<T>` on a function means `T` can be dropped without being used up. To take [linear](linear-types) values too, write `<T: ?Discard>`, as [Generic code and linear values](generics-traits#generic-code-and-linear-values) shows. Some library functions also want `std.Storable`, and a generic caller has to [repeat that bound](generics-traits#forwarding-a-storable-bound).
+A plain `<T>` on a function means `T` can be dropped without being used up. A [linear](linear-types) value is one the compiler makes you use up exactly once. To accept those too, write [`<T: ?Discard>`](generics-traits#generic-code-and-linear-values).
 
-[Generics and traits](generics-traits) covers generic types, and the traits you can use as bounds.
+Some library functions also want `std.Storable`, and a generic caller has to [repeat that bound](generics-traits#forwarding-a-storable-bound).

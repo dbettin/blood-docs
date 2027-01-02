@@ -10,7 +10,7 @@ An attribute starts with `@` and goes above the item it changes. These are the o
 | `@inline`, `@inline(always)`, `@inline(never)` | Suggests, forces or prevents inlining | [Inlining hints](#inlining-hints) |
 | `@cold` | Marks a rarely taken path | [Inlining hints](#inlining-hints) |
 | `@overflow(wrap)` | Arithmetic in the function wraps instead of trapping | [Wrapping arithmetic](#wrapping-arithmetic) |
-| `@budget(...)` | Limits the function's steps, heap allocations or buffer copies. Going over traps | [Budgets in tests](testing#budgets-in-tests) |
+| `@budget(...)` | Limits the function's steps, heap allocations or buffer copies. Going over the limit stops the program with a trap | [Budgets in tests](testing#budgets-in-tests) |
 | `@export("name")`, `@c_fn` | Makes the function callable from C | [Exporting Blood to C](ffi#exporting-blood-to-c) |
 | `@target(os: ...)` | The function exists only on the systems listed | [Code that exists on some systems](comptime#code-that-exists-on-some-systems) |
 
@@ -18,7 +18,7 @@ An attribute starts with `@` and goes above the item it changes. These are the o
 
 ## Inlining hints
 
-`@inline` suggests inlining, `@inline(always)` forces it and `@inline(never)` prevents it. `@cold` marks a rarely taken path, such as an error report, so the compiler keeps it out of the hot code:
+`@inline` suggests inlining, `@inline(always)` forces it and `@inline(never)` prevents it. `@cold` marks a rarely taken path, such as an error report. The compiler keeps that code away from the hot code:
 
 ```blood
 @inline
@@ -33,11 +33,11 @@ test "hints don't change results" {
 }
 ```
 
-[Performance](performance) has more on tuning.
+To see whether a hint helps, measure it with a profile or a benchmark ([Performance](performance)).
 
 ## Wrapping arithmetic
 
-`+`, `-` and `*` trap on overflow in every build. Inside a function marked `@overflow(wrap)`, they wrap around instead:
+`+`, `-` and `*` trap on overflow in every build: the program stops and prints where it happened. Inside a function marked `@overflow(wrap)`, they wrap around instead:
 
 ```blood
 @overflow(wrap)
