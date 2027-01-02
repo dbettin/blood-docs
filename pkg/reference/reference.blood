@@ -38,7 +38,7 @@ priv fn scanned_rev(listings: [listing.Listing], repo: str) -> str {
 }
 
 /// `repo` at `rev` in `dir`, with its dependencies fetched. A clone already at `rev` is kept.
-priv fn checkout(repo: str, rev: str, dir: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, vials_docs.gen.Failed } {
+priv fn checkout(repo: str, rev: str, dir: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, vials_docs.gen.Error } {
     let marker = std.path.join(dir, ".vials-docs-rev")
     if std.sys.Fs.exists(marker)? && (std.sys.Fs.read_text(marker) ?? "") == rev { return }
     vials_docs.gen.fresh_dir(dir)?
@@ -88,8 +88,8 @@ pub fn gen_api(site: str, work: str) -> str needs { std.sys.Fs, std.sys.Process,
             let examples = site_examples(if std.sys.Fs.exists(from)? { std.path.join(from, "examples/api/$repo") } else { std.path.join(std.path.join(site, ".."), "examples/api/$repo") }, dir)?
             vials_docs.gen.generate(dir, out, vials_docs.gen.Options { repo: "https://github.com/$repo", rev: rev.clone(), examples, known: known.clone() })?
         } catch {
-            vials_docs.gen.Failed { why } => {
-                std.sys.Stdio.eprintln("extract api: $repo: $why")
+            vials_docs.gen.Error { message } => {
+                std.sys.Stdio.eprintln("extract api: $repo: $message")
                 continue
             }
             std.sys.IoError { kind, path } => {

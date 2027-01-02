@@ -27,7 +27,7 @@ pub fn topic(line: str) -> Option<Topic> {
 }
 
 /// Writes gen/agents/blood-guide.md under `root`; returns the summary line.
-pub fn gen_guide(root: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, vials_docs.gen.Failed } {
+pub fn gen_guide(root: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, vials_docs.gen.Error } {
     let version = vials_docs.gen.trim(vials_docs.gen.run_blood(["--version"], ".", true)?)
     let topics: Vec<Topic> = []
     for line in vials_docs.gen.run_blood(["guide", "list"], ".", true)?.split("\n") {

@@ -68,8 +68,8 @@ pub fn run(command: Command) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.En
             std.sys.Stdio.eprintln("extract: bad JSON at byte $at: expected $expected")
             1
         }
-        vials_docs.gen.Failed { why } => {
-            std.sys.Stdio.eprintln("extract: $why")
+        vials_docs.gen.Error { message } => {
+            std.sys.Stdio.eprintln("extract: $message")
             1
         }
     }
