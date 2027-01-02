@@ -29,7 +29,7 @@
 - The tour has 26 short lessons, from `main` to channels and property tests, and 28 deep dives for readers who want more on a topic. Each one has a program you can edit and run in the browser as WebAssembly.
 - Some lessons have a second program in a tab beside `main.blood`, and some have an exercise that the tour checks when you run it. Badges in the lessons menu mark what you've done, such as a first exercise or a whole part. Your progress and badges stay in your browser.
 - The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The Lab works the same way.
-- Other sites can put a Lab on their own pages with one script. [Embed the Lab](https://blooddocs.dev/embed-lab.html) has the snippets.
+- Other sites can put a Lab on their own pages with one script. [Embed the Lab](https://lab.blooddocs.dev/embed) has the snippets.
 - The whole standard library is generated from the compiler and searchable down to single functions.
 - Reference pages cover the `blood` command, the package format and the changelog. On the changelog you pick a release to see what changed.
 - Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. [`/mcp.html`](https://blooddocs.dev/mcp.html) has the setup.
@@ -128,13 +128,13 @@ Run and the stylesheets work because they come from the same server. The tour's 
 
 ### The embedded Lab
 
-Other sites load `assets/embed-1.js`, which puts `/embed.html` in an iframe: the Lab without the docs around it. On any name but the Lab's, `/embed.html` moves to the first name in `PLAY_HOSTS`, so its builds go to the Lab's own server.
+Other sites load `assets/embed-1.js`, which puts `/embed.html` in an iframe: the Lab without the docs around it. On any name but the Lab's, `/embed.html` moves to the first name in `PLAY_HOSTS`, so its builds go to the Lab's own server. `/embed` is the Embed the Lab page. `embed-1.js` loads only `/embed.html`, so the page and the frame don't clash on the Lab's name. The other names send `/embed` and `/embed-lab.html`, the page's old address, to the Lab's `/embed`.
 
 Every file the server sends says only its own origin may frame it. `/embed.html` is the exception: any page may frame it, and it has a content security policy of its own. `embed-1.js` comes with CORS, so that a browser can check the integrity hash sites pin it with.
 
 `POST /api/build` answers 403 when a browser's `Sec-Fetch-Site` says the page that sent it is on another origin. The Lab, the tour, the API pages and the embedded Lab all build from their own origin. curl and other tools send no `Sec-Fetch-Site`.
 
-Don't edit `assets/embed-1.js`, because sites pin it by its SHA-384. `render` stops when the file no longer matches `EMBED_SRI` in `apps/render/site.blood`. Put a new version in `embed-2.js`, and add it to `content/embed-lab.md`.
+Don't edit `assets/embed-1.js`, because sites pin it by its SHA-384. `render` stops when the file no longer matches `EMBED_SRI` in `apps/render/site.blood`. Put a new version in `embed-2.js`, and add it to `content/embed.md`.
 
 ## Keeping up with Blood
 

@@ -60,6 +60,13 @@ test "search wants every word, honours the limit and decodes entities" {
     assert read[0].title == "std.sys.Fs.read"
 }
 
+test "a hit on another host name keeps its address and its page" {
+    let docs = Docs { pages: [page_of("embed", "# Embed the Lab\n\n## Options\n\nThemes and titles.\n")], sections: [], entries: [entry("Options", "Embed the Lab", "https://lab.blooddocs.dev/embed#options", "")], llms: "" }
+    let hits = search(docs, "options", 5)
+    assert hits.len() == 1 && hits[0].url == "https://lab.blooddocs.dev/embed#options"
+    assert hits[0].page == "embed" && hits[0].section == "options" && hits[0].excerpt == "Themes and titles."
+}
+
 test "page_slug accepts known slugs in three spellings" {
     let docs = sample()
     for name in ["effects", "effects.md", "effects.html", "/effects.html", "effects.html#the-idea", " effects "] {
