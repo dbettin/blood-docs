@@ -411,7 +411,37 @@
    "    std.sys.Stdio.write_out(\"empty: ${area(.Empty)}\\n\")?",
    "}"
   ],
-  "expect": "circle: 12\nrect: 6\nempty: 0\n"
+  "expect": "circle: 12\nrect: 6\nempty: 0\n",
+  "exercise": [
+   {
+    "do": "Add `Triangle { b: u64, h: u64 }` to `Shape` and run it.",
+    "edits": [
+     [
+      "    Empty\n}",
+      "    Triangle { b: u64, h: u64 }\n    Empty\n}"
+     ]
+    ],
+    "refused": "non_exhaustive_match"
+   },
+   {
+    "do": "Add an arm for `.Triangle { b, h }` that returns `b * h / 2`, then print the area of `.Triangle { b: 3, h: 4 }`.",
+    "edits": [
+     [
+      "    Empty\n}",
+      "    Triangle { b: u64, h: u64 }\n    Empty\n}"
+     ],
+     [
+      "        .Empty => 0\n",
+      "        .Triangle { b, h } => b * h / 2\n        .Empty => 0\n"
+     ],
+     [
+      "    std.sys.Stdio.write_out(\"empty",
+      "    std.sys.Stdio.write_out(\"triangle: ${area(.Triangle { b: 3, h: 4 })}\\n\")?\n    std.sys.Stdio.write_out(\"empty"
+     ]
+    ],
+    "prints": "triangle: 6"
+   }
+  ]
  },
  {
   "id": "guards",
@@ -472,7 +502,18 @@
    "    for e in events { std.sys.Stdio.write_out(\"${describe(e)}\\n\")? }",
    "}"
   ],
-  "expect": "escape\ncapital letter\nkey 49\ncorner click\nclick at 4,7\nbutton 5\nignored\n"
+  "expect": "escape\ncapital letter\nkey 49\ncorner click\nclick at 4,7\nbutton 5\nignored\n",
+  "exercise": [
+   {
+    "edits": [
+     [
+      ".Click { button: .None, .. } | .Quit",
+      ".Quit"
+     ]
+    ],
+    "refused": "non_exhaustive_match"
+   }
+  ]
  },
  {
   "id": "option",
@@ -623,7 +664,27 @@
    "    std.sys.Stdio.write_out(\"tag: ${Tag { text: \"stable\" }.label()}\\n\")?",
    "}"
   ],
-  "expect": "newest: <v2.0>\ntag: #stable\n"
+  "expect": "newest: <v2.0>\ntag: #stable\n",
+  "exercise": [
+   {
+    "edits": [
+     [
+      "@derive(Eq, Ord)",
+      "@derive(Eq)"
+     ]
+    ],
+    "refused": "trait_impl"
+   },
+   {
+    "edits": [
+     [
+      "    fn label(s: Self) -> str { \"#${s.text}\" }\n",
+      ""
+     ]
+    ],
+    "prints": "tag: <stable>"
+   }
+  ]
  },
  {
   "id": "container",
@@ -686,7 +747,18 @@
    "    std.sys.Stdio.write_out(\"job: ${(jobs.pop() ?? Job { id: 0 }).id}\\n\")?",
    "}"
   ],
-  "expect": "[ a b ] kept c: false\npop: b\njob: 7\n"
+  "expect": "[ a b ] kept c: false\npop: b\njob: 7\n",
+  "exercise": [
+   {
+    "edits": [
+     [
+      "(jobs.pop() ?? Job { id: 0 }).id",
+      "jobs.show()"
+     ]
+    ],
+    "refused": "trait_impl"
+   }
+  ]
  },
  {
   "id": "errors",
@@ -1214,7 +1286,19 @@
    "    std.sys.Stdio.write_out(\"consumed ${n}\\n\")?",
    "}"
   ],
-  "expect": "tags: 2\nconsumed 2\n"
+  "expect": "tags: 2\nconsumed 2\n",
+  "exercise": [
+   {
+    "do": "Call `add_tag(mut tags, \"blue\")` after `consume(move tags)`.",
+    "edits": [
+     [
+      "    let n = consume(move tags)\n",
+      "    let n = consume(move tags)\n    add_tag(mut tags, \"blue\")\n"
+     ]
+    ],
+    "refused": "use_after_move"
+   }
+  ]
  },
  {
   "id": "borrow",
@@ -1264,7 +1348,27 @@
    "    std.sys.Stdio.write_out(\"$old is now ${g.name}\\n\")?",
    "}"
   ],
-  "expect": "tetris has 10 points\ntetris is now snake\n"
+  "expect": "tetris has 10 points\ntetris is now snake\n",
+  "exercise": [
+   {
+    "edits": [
+     [
+      "    advance(mut g)\n",
+      "    let _ = rename(mut g, \"x\".clone())\n"
+     ]
+    ],
+    "refused": "live_view"
+   },
+   {
+    "edits": [
+     [
+      "    g.name = to\n",
+      ""
+     ]
+    ],
+    "refused": "mut_place_empty"
+   }
+  ]
  },
  {
   "id": "places",
@@ -1316,7 +1420,18 @@
    "    std.sys.Stdio.write_out(\"Box<u64> here: ${std.mem.size_of<Box<u64>>()} bytes\\n\")?",
    "}"
   ],
-  "expect": "22 bytes, heap allocations: 0\narena sum 2000, heap allocations: 0\nBox<u64> here: 4 bytes\n"
+  "expect": "22 bytes, heap allocations: 0\narena sum 2000, heap allocations: 0\nBox<u64> here: 4 bytes\n",
+  "exercise": [
+   {
+    "edits": [
+     [
+      "\"twenty-two bytes long\"",
+      "\"twenty-three bytes long\""
+     ]
+    ],
+    "prints": "24 bytes, heap allocations: 1"
+   }
+  ]
  },
  {
   "id": "linear",
@@ -1356,7 +1471,18 @@
    "    std.sys.Stdio.write_out(\"closed ticket ${later.close()}\\n\")?",
    "}"
   ],
-  "expect": "closed ticket 7\nclosed ticket 8\n"
+  "expect": "closed ticket 7\nclosed ticket 8\n",
+  "exercise": [
+   {
+    "edits": [
+     [
+      "${later.close()}",
+      "${later.id}"
+     ]
+    ],
+    "refused": "linear_not_consumed"
+   }
+  ]
  },
  {
   "id": "resources",
@@ -1409,7 +1535,18 @@
    "    }",
    "}"
   ],
-  "expect": "opened 3, closed [1, 2, 3]\nclosed spare 9\n"
+  "expect": "opened 3, closed [1, 2, 3]\nclosed spare 9\n",
+  "exercise": [
+   {
+    "edits": [
+     [
+      "    let closed:",
+      "    std.sys.Stdio.write_out(\"$n open\\n\")?\n    let closed:"
+     ]
+    ],
+    "refused": "linear_not_consumed"
+   }
+  ]
  },
  {
   "id": "defer",
@@ -1462,7 +1599,18 @@
    "    save(5) ?? ()",
    "}"
   ],
-  "expect": "take db\nsaved 1\nrelease db\ntake db\nrelease db\n"
+  "expect": "take db\nsaved 1\nrelease db\ntake db\nrelease db\n",
+  "exercise": [
+   {
+    "edits": [
+     [
+      "    defer l.release()\n",
+      ""
+     ]
+    ],
+    "refused": "linear_not_consumed"
+   }
+  ]
  },
  {
   "id": "refinement",

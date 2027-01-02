@@ -1,0 +1,140 @@
+namespace doctest
+
+// The tour's programs, from data/tour-lessons.json. Each lesson's program is built the way the
+// tour builds it, for wasm32-wasip1 in a package granted only `.Stdio`, and run under wasmtime.
+// It has to print its `expect`. Each exercise step is the lesson's program with the step's edits,
+// and it has to be refused with the step's code or print the step's line.
+
+/// One program to build: a lesson's own, or a lesson's program after an exercise step's edits.
+pub struct TourProgram {
+    /// `enums`, or `enums, exercise step 2`.
+    pub name: str
+    pub code: str
+    /// The diagnostic code the build has to be refused with, or "".
+    pub refused: str
+    /// The line the program has to print, or "".
+    pub prints: str
+    /// The whole output the program has to print, or "" for an exercise step.
+    pub expect: str
+    /// Why this program can't be built as written, such as an edit whose text isn't in the
+    /// lesson's code, or "".
+    pub broken: str
+}
+
+/// An exercise edit whose text isn't in the code exactly once.
+pub struct BadEdit {
+    pub times: u64
+    pub text: str
+}
+
+/// `code` with each (from, to) in `edits` applied in order. An edit's `from` has to be in the
+/// code exactly once.
+pub fn apply_edits(code: str, edits: [(str, str)]) -> str fails { BadEdit } {
+    let out = code.clone()
+    for (from, to) in edits {
+        let times = out.split(from).len() - 1
+        if times != 1 { fail BadEdit { times, text: from.clone() } }
+        out = out.replace(from, to)
+    }
+    out
+}
+
+/// The programs in `json`, the format of data/tour-lessons.json: each lesson's own, then one
+/// per step of its exercise.
+pub fn tour_programs(json: str) -> Vec<TourProgram> fails { std.json.Bad } {
+    let out: Vec<TourProgram> = []
+    let all = std.json.Cursor.new(json)
+    while all.next_elem()? is .Some(l) {
+        let id = l.field("id")?.as_str()?
+        let lines: Vec<str> = []
+        let cs = l.field("code")?
+        while cs.next_elem()? is .Some(c) { lines.push(c.as_str()?) }
+        let code = std.text.join(lines, "\n")
+        out.push(TourProgram { name: id.clone(), code: code.clone(), refused: "", prints: "", expect: l.opt_str("expect")? ?? "", broken: "" })
+        let .Some(steps) = l.opt_field("exercise")? else { continue }
+        let n: u64 = 0
+        while steps.next_elem()? is .Some(s) {
+            n += 1
+            let edits: Vec<(str, str)> = []
+            let es = s.field("edits")?
+            while es.next_elem()? is .Some(e) { edits.push((e.index(0)?.as_str()?, e.index(1)?.as_str()?)) }
+            let refused = s.opt_str("refused")? ?? ""
+            let prints = s.opt_str("prints")? ?? ""
+            let (edited, broken) = try {
+                let c = apply_edits(code, edits)?
+                (c, if (refused == "") == (prints == "") { "a step needs one of refused and prints" } else { "" })
+            } catch {
+                BadEdit { times, text } => ("", "the edit's text is in the code $times times, not once: $text"),
+            }
+            out.push(TourProgram { name: "$id, exercise step $n", code: edited, refused, prints, expect: "", broken })
+        }
+    }
+    out
+}
+
+/// What went wrong with `p`, or "" when it passed. `built` is whether the build succeeded, `log`
+/// the compiler's output when it didn't, and `out` and `status` what the program printed and its
+/// exit status when it ran.
+pub fn tour_problem(p: TourProgram, built: bool, log: str, out: str, status: i64) -> str {
+    if p.broken != "" { return p.broken.clone() }
+    if p.refused != "" {
+        if built { return "built, but it should be refused with ${p.refused}" }
+        if !log.contains("rejected ${p.refused}") { return "refused, but not with ${p.refused}:\n$log" }
+        return ""
+    }
+    if !built { return "refused:\n$log" }
+    if status != 0 { return "exited with $status after printing:\n$out" }
+    if p.prints != "" {
+        for line in out.split("\n") { if line == p.prints { return "" } }
+        return "didn't print the line `${p.prints}`:\n$out"
+    }
+    if out != p.expect { return "printed:\n${out}instead of:\n${p.expect}" }
+    ""
+}
+
+/// Builds `p` in the package at `dir` as the tour does: `blood check`, then a wasm32-wasip1
+/// build, then a run under `wasmtime`. Returns what went wrong, or "".
+priv fn check_tour_program(p: TourProgram, dir: str, blood: str, wasmtime: str) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    if p.broken != "" { return p.broken.clone() }
+    std.sys.write_text(std.path.join(dir, "main.blood"), manual.play_main(p.code))?
+    let wasm = std.path.join(dir, "play.wasm")
+    if std.sys.Fs.exists(wasm)? { std.sys.Fs.remove(wasm)? }
+    for step in manual.play_steps([]) {
+        let r = run_blood(blood, step.split(" "), dir)
+        if !r.ok { return tour_problem(p, false, manual.clean_log(r.out), "", 0) }
+    }
+    let cmd = std.sys.command(wasmtime)
+    for a in ["run", "-W", "timeout=5s", "play.wasm"] { std.sys.arg(mut cmd, a) }
+    std.sys.in_dir(mut cmd, dir)
+    std.sys.timeout(mut cmd, 30_000_000_000)
+    let (out, status): (str, i64) = try {
+        let o = std.sys.Process.run(cmd)?
+        (o.stdout.clone(), 0)
+    } catch {
+        std.sys.Nonzero { output } => (output.stdout.clone(), match output.status { .Code { code } => code.to_i64(), _ => -1 }),
+        std.sys.IoError { kind, .. } => return "can't run $wasmtime: ${std.text.show(kind)}",
+    }
+    tour_problem(p, true, "", out, status)
+}
+
+/// Builds and runs every tour program in data/tour-lessons.json under `$WASMTIME`, or
+/// `wasmtime`. Returns the number that failed.
+pub fn verify_tour(root: str, work: str, blood: str) -> u64 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let wasmtime = std.sys.Env.var_non_empty("WASMTIME") ?? "wasmtime"
+    let programs = tour_programs(std.sys.Fs.read_text(std.path.join(root, "data/tour-lessons.json"))?)?
+    let dir = std.path.join(work, "tour")
+    std.sys.Fs.make_dir_all(dir)?
+    std.sys.write_text(std.path.join(dir, "package.blood"), manual.play_manifest([], []))?
+    let failures: u64 = 0
+    let steps: u64 = 0
+    for p in programs {
+        if p.refused != "" || p.prints != "" { steps += 1 }
+        let problem = check_tour_program(p, dir, blood, wasmtime)?
+        if problem != "" {
+            failures += 1
+            std.sys.Stdio.write_out("✗ tour ${p.name}: $problem\n")?
+        }
+    }
+    std.sys.Stdio.write_out("tour: ${programs.len() - failures}/${programs.len()} programs as expected, $steps of them exercise steps\n")?
+    failures
+}

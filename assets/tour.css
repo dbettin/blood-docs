@@ -340,3 +340,39 @@
   .lab-bar { padding: 14px 16px 6px; }
   .tour-foot.lab-foot .keys-hint { justify-self: start; margin: 4px 16px 20px; }
 }
+
+/* The exercise under a lesson: a card with a drop that fills when every step has passed, and a
+   box per step that fills green when the run did what the step says. */
+.tl-ex { position: relative; margin-top: 26px; padding: 14px 16px 8px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel); transition: border-color .3s, background .3s; }
+.tl-ex.done { border-color: var(--red-line); background: color-mix(in srgb, var(--red-soft) 55%, var(--panel)); }
+.tl-ex-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.tl-ex h2 { margin: 0; font: 500 14px/1.2 var(--sans); color: var(--ink-2); }
+.tl-ex-state { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); }
+.tl-ex.done .tl-ex-state { color: var(--red-ink); }
+.tl-ex-drop { width: 11px; height: 11px; margin: 0 2px 0 4px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); border: 1.5px solid var(--line-2); transition: background .3s, border-color .3s; }
+.tl-ex.done .tl-ex-drop { background: var(--red); border-color: var(--red); }
+.tl-ex ol { list-style: none; margin: 0; padding: 0; }
+.tl-ex li { display: flex; gap: 12px; padding: 10px 0 8px; border-top: 1px dashed var(--line); }
+.tl-ex li:first-child { border-top: 0; }
+.tour-lesson .tl-ex p { margin: 0; font-size: 15px; line-height: 1.65; }
+.tl-ex li.done p { color: var(--ink-2); }
+.tl-ex-box { flex: none; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%; border: 1.5px solid var(--line-2); background: var(--panel) center/12px no-repeat; }
+.tl-ex li.done .tl-ex-box { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4 6.8 11 12 5.2' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.tl-ex li.fresh .tl-ex-box { animation: tl-ex-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.tl-ex li.fresh p { animation: tl-ex-glow 1.2s ease-out; }
+.tl-ex-ans { margin-left: 2px; padding: 0; border: 0; background: none; color: var(--red-ink); font: 13px var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tl-ex-ans:hover { color: var(--red); }
+/* The last step: the card's drop bounces and splashes, like Hemo-chan's after a good run. */
+.tl-ex.won .tl-ex-drop { animation: tl-ex-drop .6s cubic-bezier(.3, 1.6, .5, 1); }
+.tl-ex.won::after { content: ""; position: absolute; left: 20px; top: 20px; width: 6px; height: 6px; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 -18px 0 -1px var(--red), 16px -10px 0 -1px var(--red), 18px 6px 0 -1px var(--red), -14px -12px 0 -1px var(--red), -16px 6px 0 -1px var(--red), 4px 18px 0 -1px var(--red);
+  animation: tl-ex-splash .7s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes tl-ex-pop { 0% { transform: scale(.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes tl-ex-glow { from { background: var(--ok-soft); } to { background: transparent; } }
+@keyframes tl-ex-drop { 0% { transform: rotate(45deg) scale(1); } 40% { transform: rotate(45deg) scale(1.7); } 100% { transform: rotate(45deg) scale(1); } }
+@keyframes tl-ex-splash { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .tl-ex li.fresh .tl-ex-box, .tl-ex li.fresh p, .tl-ex.won .tl-ex-drop { animation: none; } .tl-ex.won::after { display: none; } }
+
+/* In the lessons menu, a ring beside a lesson that has an exercise, filled green once it's done. */
+.tm-ex { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1.5px solid var(--line-2); background: center/9px no-repeat; }
+.tm-parts button.solved .tm-ex { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4 6.8 11 12 5.2' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
