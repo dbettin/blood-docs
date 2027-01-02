@@ -196,6 +196,7 @@
     got.innerHTML = `${DROP}<span>${fresh.length > 1 ? 'Badges' : 'Badge'}: <b>${fresh.map(([, n]) => esc(n)).join('</b>, <b>')}</b></span><button type="button">See badges</button>`
     got.hidden = false
     got.classList.remove('pop'); void got.offsetWidth; got.classList.add('pop')
+    const out = $('learn-out'); out.scrollTop = out.scrollHeight
     track.mood('happy')
   }
 
