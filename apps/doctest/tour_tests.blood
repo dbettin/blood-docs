@@ -1,0 +1,33 @@
+namespace doctest
+
+const LESSONS: str = r#"[{"id":"enums","code":["enum E { A }","fn f() {}"],"expect":"a\n","exercise":[{"edits":[["A }","A, B }"]],"refused":"non_exhaustive_match"},{"edits":[["A }","A, B }"],["fn f","fn g"]],"prints":"b"},{"edits":[["nowhere","x"]],"refused":"x"}]},{"id":"hello","code":["fn main() {}"],"expect":"hi\n"}]"#
+
+test "each exercise step is the lesson's code with its edits, after the lesson's own program" {
+    let ps = tour_programs(LESSONS)?
+    assert ps.len() == 5
+    assert ps[0].name == "enums" && ps[0].expect == "a\n" && ps[0].refused == ""
+    assert ps[1].name == "enums, exercise step 1" && ps[1].code == "enum E { A, B }\nfn f() {}" && ps[1].refused == "non_exhaustive_match"
+    // Each step starts again from the lesson's code, so step 2 repeats step 1's edit.
+    assert ps[2].code == "enum E { A, B }\nfn g() {}" && ps[2].prints == "b"
+    assert ps[3].broken.contains("0 times")
+    assert ps[4].name == "hello" && ps[4].broken == ""
+}
+
+test "an edit has to match the code exactly once" {
+    let times = try { apply_edits("a a", [("a", "b")])?; 0 } catch { BadEdit { times, .. } => times }
+    assert times == 2
+    assert apply_edits("a b", [("a", "c"), ("c b", "d")])? == "d"
+}
+
+test "a refused step needs its own code, and a printing step needs its line" {
+    let refused = TourProgram { name: "s", code: "", refused: "live_view", prints: "", expect: "", broken: "" }
+    assert tour_problem(refused, false, "[access] rejected live_view: n still reads g.name", "", 0) == ""
+    assert tour_problem(refused, false, "[check] rejected type_mismatch: live_view", "", 0).starts_with("refused, but not with live_view")
+    assert tour_problem(refused, true, "", "", 0).starts_with("built, but")
+    let prints = TourProgram { name: "s", code: "", refused: "", prints: "tag: <stable>", expect: "", broken: "" }
+    assert tour_problem(prints, true, "", "newest: <v2.0>\ntag: <stable>\n", 0) == ""
+    assert tour_problem(prints, true, "", "tag: <stable>x\n", 0).starts_with("didn't print")
+    let lesson = TourProgram { name: "l", code: "", refused: "", prints: "", expect: "a\n", broken: "" }
+    assert tour_problem(lesson, true, "", "a\n", 0) == ""
+    assert tour_problem(lesson, true, "", "a\n", 1).starts_with("exited with 1")
+}

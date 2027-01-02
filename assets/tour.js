@@ -30,6 +30,15 @@
   }
   let done = new Set()
   try { done = new Set(JSON.parse(localStorage.getItem('learn-done') || '[]')) } catch {}
+  // Exercise steps that passed, as `enums/1`, kept in this browser beside the lessons that ran.
+  let passed = new Set()
+  try { passed = new Set(JSON.parse(localStorage.getItem('tour-steps') || '[]')) } catch {}
+  const steps = (i) => L[i].exercise || []
+  const stepDone = (i, k) => passed.has(`${L[i].id}/${k + 1}`)
+  const solved = (i) => steps(i).length > 0 && steps(i).every((_, k) => stepDone(i, k))
+  const exerciseCount = L.filter((l) => l.exercise).length
+  // A step's answer is the lesson's program with the step's edits, each made once, in order.
+  const answer = (i, k) => steps(i)[k].edits.reduce((c, [from, to]) => c.replace(from, to), original[i])
 
   // Main lessons are numbered 1 to 26. A deep lesson names its main lesson in `under`, follows it in
   // the list, and is numbered from it: 10.1, 10.2.
@@ -72,17 +81,56 @@
   const track = window.TourTrack($('learn-track'), mains.map((i) => L[i].title), 'Lesson', (n) => goto(mains[n - 1]), mains.map((i) => kids[i].length))
   const paintTrack = () => track.paint(rank(cur), (n) => ran(mains[n]), (n, k) => ran(kids[mains[n]][k]), up[cur] < 0 ? rank(cur) : label(cur).replace(/^0/, ''), L[cur].title)
 
+  // Marks the current lesson's steps that `pass` accepts. Returns whether any step passed just now.
+  function check(pass) {
+    const fresh = []
+    steps(cur).forEach((s, k) => { if (!stepDone(cur, k) && pass(s)) fresh.push(k) })
+    if (!fresh.length) return false
+    for (const k of fresh) passed.add(`${L[cur].id}/${k + 1}`)
+    try { localStorage.setItem('tour-steps', JSON.stringify([...passed])) } catch {}
+    paintExercise(fresh)
+    return true
+  }
+
   const { ed, stop, clear } = S.program({
     src: $('learn-src'), hl: $('learn-hl'), button: $('learn-run'), out: $('learn-out'), status: $('learn-status'), mood: track.mood,
     onStart: () => { drafts[cur] = ed.get(); keep() },
-    onDone: () => {
+    onDone: (out) => {
       done.add(L[cur].id)
       try { localStorage.setItem('learn-done', JSON.stringify([...done])) } catch {}
       paintTrack()
       // The Go deeper list on the page shows this lesson ran.
       for (const a of lesson.querySelectorAll(`.tl-deep a[data-i="${cur}"]`)) a.classList.add('done')
+      check((s) => s.prints && out.split('\n').includes(s.prints))
     },
+    // A refusal an exercise asked for is a good result, so Hemo-chan is happy about it.
+    onRefused: (log) => { if (check((s) => s.refused && log.includes(`rejected ${s.refused}`))) track.mood('happy') },
   })
+
+  // The exercise under the lesson's text: each step says what to change, or leaves that to the
+  // text above it, and what the compiler or the program does then. Steps that passed just now
+  // (`fresh`) get a short pop, and the whole card when it's the last one.
+  function exerciseHTML(i, fresh = []) {
+    const all = solved(i)
+    return `<div class="tl-ex-head"><i class="tl-ex-drop" aria-hidden="true"></i><h2>Exercise</h2><span class="tl-ex-state">${all ? 'done' : `${steps(i).filter((_, k) => stepDone(i, k)).length} of ${steps(i).length}`}</span></div>
+      <ol>${steps(i).map((s, k) => {
+        const ok = stepDone(i, k)
+        const goal = s.refused ? `The compiler refuses it with \`${s.refused}\`.` : `It prints \`${s.prints}\`.`
+        return `<li class="${ok ? 'done' : ''}${fresh.includes(k) ? ' fresh' : ''}"><span class="tl-ex-box" aria-hidden="true"></span><p>${s.do ? `${inline(s.do, docs)} ` : ''}${inline(goal, docs)}<span class="sr-only">${ok ? ' Done.' : ' Not done yet.'}</span>${ok ? '' : ` <button type="button" class="tl-ex-ans" data-k="${k}">Show answer</button>`}</p></li>`
+      }).join('')}</ol>`
+  }
+  const said = Object.assign(document.createElement('p'), { id: 'tl-ex-said', className: 'sr-only' })
+  said.setAttribute('role', 'status')
+  document.body.append(said)
+  function paintExercise(fresh) {
+    const box = lesson.querySelector('.tl-ex')
+    if (!box) return
+    const all = solved(cur)
+    box.innerHTML = exerciseHTML(cur, fresh)
+    box.classList.toggle('done', all)
+    if (all && !S.still.matches) { box.classList.remove('won'); void box.offsetWidth; box.classList.add('won') }
+    said.textContent = all ? 'Exercise done.' : 'Exercise step done.'
+  }
 
   // The list of lessons, by part, with each deep lesson under its main one and a filled drop for
   // each one that ran. The menu numbers its buttons in this order.
@@ -91,18 +139,19 @@
   order.forEach((i) => {
     const l = L[i]
     if (parts.at(-1)?.name !== esc(l.part)) parts.push({ name: esc(l.part), items: [] })
-    parts.at(-1).items.push(`<span class="tm-num${up[i] < 0 ? '' : ' tm-sub'}">${label(i)}</span><span class="tm-title">${esc(l.title)}</span><i class="tm-drop"></i>`)
+    parts.at(-1).items.push(`<span class="tm-num${up[i] < 0 ? '' : ' tm-sub'}">${label(i)}</span><span class="tm-title">${esc(l.title)}</span>${l.exercise ? '<i class="tm-ex" title="Exercise"></i>' : ''}<i class="tm-drop"></i>`)
   })
   S.menu($('tour-pick'), $('tour-menu'), 'Lessons', parts, (n) => { goto(order[n]); lesson.focus({ preventScroll: true }) }, (items) => {
     items.forEach((b, n) => {
       const i = order[n]
       b.classList.toggle('done', ran(i))
+      b.classList.toggle('solved', solved(i))
       b.classList.toggle('deep', up[i] >= 0)
-      b.setAttribute('aria-label', `${up[i] < 0 ? 'Lesson' : 'Deep dive'} ${label(i).replace(/^0/, '')}. ${L[i].title}${ran(i) ? ', ran' : ''}`)
+      b.setAttribute('aria-label', `${up[i] < 0 ? 'Lesson' : 'Deep dive'} ${label(i).replace(/^0/, '')}. ${L[i].title}${ran(i) ? ', ran' : ''}${solved(i) ? ', exercise done' : steps(i).length ? ', has an exercise' : ''}`)
       if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current')
     })
     const m = mains.filter(ran).length
-    $('tm-count').textContent = `${m} of ${mains.length} lessons, ${done.size - m} of ${deepCount} deep dives run`
+    $('tm-count').textContent = `${m} of ${mains.length} lessons, ${done.size - m} of ${deepCount} deep dives run, ${L.filter((_, i) => solved(i)).length} of ${exerciseCount} exercises done`
   })
 
   function render(i) {
@@ -116,6 +165,7 @@
         <h1>${esc(l.title)}</h1>
       </div><span class="tl-big${deep ? ' sub' : ''}" aria-hidden="true">${label(i)}</span></header>
       ${l.text.map((p) => `<p>${inline(p, docs)}</p>`).join('')}
+      ${steps(i).length ? `<section class="tl-ex${solved(i) ? ' done' : ''}" aria-label="Exercise">${exerciseHTML(i)}</section>` : ''}
       ${dive}
       <nav class="tl-more" aria-label="Read more"><h2>Read more</h2><ul>${links.map(([t, s, main]) =>
         `<li${main ? ' class="main"' : ''}><a href="${href(s)}">${/^[a-z][\w.:-]*( [a-z][\w-]*)?$/.test(t) ? `<code>${esc(t)}</code>` : esc(t)}</a></li>`).join('')}</ul></nav>`
@@ -155,6 +205,13 @@
     }, 140)
   }
 
+  lesson.addEventListener('click', (e) => {
+    const b = e.target.closest('.tl-ex-ans')
+    if (!b) return
+    ed.set(answer(cur, +b.dataset.k)); drafts[cur] = ed.get(); keep()
+    resetBtn.disabled = drafts[cur] === original[cur]
+    $('learn-run').focus()
+  })
   resetBtn.addEventListener('click', () => { drafts[cur] = original[cur]; keep(); const c = cur; cur = -1; show(c); $('learn-src').focus() })
   $('learn-src').addEventListener('input', () => { resetBtn.disabled = ed.get() === original[cur] })
   const step = (d) => { const to = d > 0 ? after(cur) : before(cur); if (to >= 0) goto(to); else if (d > 0) location.href = 'https://lab.blooddocs.dev/' }

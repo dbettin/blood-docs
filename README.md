@@ -48,7 +48,7 @@ The tools that build, check and serve the site are written in Blood, as one work
 ```sh
 blood test                               # the tools' own tests
 blood lint                               # lint the tools and examples, as CI does
-blood run doctest.main                   # compile and test every example, writes verified.json
+blood run doctest.main                   # compile and test every example and tour program, writes verified.json
 blood run render.main                    # write the site to dist/
 blood run server.main -- site 4321 dist # serve the site, the Lab and MCP
 ```
@@ -58,7 +58,7 @@ blood run server.main -- site 4321 dist # serve the site, the Lab and MCP
 | `pkg/manual` | Sidebar order, the changelog's data and the Lab's package, shared by the others |
 | `pkg/chrome` | The frame around every page. Vials uses it with its own top bar links, sidebar and footer |
 | `apps/render` | The pages, search index, per-page Markdown, `llms.txt`, `sitemap.xml` and the View source copies in `source/` |
-| `apps/doctest` | Compiles every example and runs its tests |
+| `apps/doctest` | Compiles every example and runs its tests. It also runs each tour program and checks each exercise step |
 | `apps/extract` | `std`, `packages`, `api`, `guide` and `runnable`: the pages in `gen/`, Blood's own package pages in `gen/pkg/`, and `data/runnable.json` |
 | `examples` | The API reference's examples, one file per page, as Blood that builds and runs: `blood run examples.std_time.main` |
 | `apps/upgrade` | Looks for a new Blood release and updates the site for it |

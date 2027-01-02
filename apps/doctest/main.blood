@@ -1,6 +1,7 @@
 namespace doctest
 
-// Compiles every Blood code block in content/ and runs its tests with the installed `blood`.
+// Compiles every Blood code block in content/ and runs its tests with the installed `blood`, then
+// builds and runs the tour's programs and exercise steps (tour.blood).
 // Checked blocks share one package; each refused block gets its own package and must fail
 // `blood check` with the diagnostic code its fence names. Writes verified.json for the build.
 
@@ -429,6 +430,7 @@ priv fn verify(only: str) -> u8 needs { std.sys.Host } fails { std.sys.IoError, 
     let results = Results { ids: [], values: [] }
     let Some(checked_failures) = verify_checked(blocks, work, root, blood, mut results)? else { return 2 }
     let failures = checked_failures + verify_refused(blocks, work, blood, mut results)?
+    let tour_failures = if only == "" || only == "tour" { verify_tour(root, work, blood)? } else { 0 }
 
     let file = std.path.join(root, "verified.json")
     let merged = if only != "" { previous_results(file) } else { Results { ids: [], values: [] } }
@@ -438,14 +440,14 @@ priv fn verify(only: str) -> u8 needs { std.sys.Host } fails { std.sys.IoError, 
     std.sys.write_text(file, verified_json(version, at, merged.ids, merged.values)?)?
     let total = results.ids.len()
     say("${total - failures}/$total blocks verified with $version")?
-    if failures > 0 { 1 } else { 0 }
+    if failures + tour_failures > 0 { 1 } else { 0 }
 }
 
-/// Compiles and tests the docs' code blocks, and writes verified.json.
+/// Compiles and tests the docs' code blocks, writes verified.json, and checks the tour's programs.
 @derive(cli.Command)
 @cli.Command(name: "doctest", after_help: "Exits 0 when every block passes, 1 when some fail, and 2 when blood itself could not run them.")
 pub struct Args {
-    @cli.Command(positional: true, value_name: "PAGE", help: "Only the page with this slug, such as basics")
+    @cli.Command(positional: true, value_name: "PAGE", help: "Only the page with this slug, such as basics, or tour for the tour's programs")
     pub page: Option<str>
 }
 
