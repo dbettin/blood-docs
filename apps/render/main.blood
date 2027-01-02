@@ -18,13 +18,13 @@ priv fn public_url(slug: str) -> str {
 }
 
 /// The files in assets/ a page can ask for. web.build gives each a name with its hash.
-priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "keys.js", "source.js", "news.js", "hemo.js", "hemo.wasm", "hemo-mark.png", "lab-embed.js"] }
+priv fn scripts() -> Vec<str> { ["site.js", "search.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "keys.js", "source.js", "news.js", "hemo.js", "hemo.wasm", "hemo-mark.png", "lab-embed.js"] }
 
-/// The files of a page that runs `names` after site.js, then keys.js, the keyboard shortcuts,
+/// The files of a page that runs `names` after site.js and search.js, then keys.js, the keyboard shortcuts,
 /// source.js, the View source dialog, and news.js, the popup about a new release. `js` maps each script and Hemo-chan's files to their hashed
 /// URLs.
 priv fn files(css: str, js: Map<str, str>, names: [str]) -> chrome.Assets {
-    let all: Vec<str> = [js.lookup("site.js") ?? ""]
+    let all: Vec<str> = [js.lookup("site.js") ?? "", js.lookup("search.js") ?? ""]
     for name in names { all.push(js.lookup(name) ?? "") }
     all.push(js.lookup("keys.js") ?? "")
     all.push(js.lookup("source.js") ?? "")
@@ -106,10 +106,12 @@ pub fn home_body(home: str, logo: str) -> str {
 
 /// A page that fills the window and has no sidebar: the tour or the playground. `pages/SLUG.html`
 /// is its body, `tail` goes after it, and `docs` is the address of the docs that the tour's links
-/// use when another host name serves it. The Lab's footer takes the docs footer's icons and badge.
+/// use when another host name serves it. The Lab's footer takes the docs footer's icons and badge,
+/// and both top bars the suite switcher and the docs' search.
 priv fn app_page(root: str, shell: chrome.Shell, a: chrome.Assets, logo: str, docs: str, tail: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let html = read_text(std.path.join(std.path.join(root, "pages"), "${shell.current}.html"))?
     let body = html.replace("{{VERSION}}", shell.version).replace("{{DOCS}}", docs).replace("{{LOGO}}", logo).replace("{{HEMO_MARK}}", a.hemo_mark)
+        .replace("{{SUITE}}", vials_docs.suite_switch(if shell.current == "tour" { "tour" } else { "lab" }, if shell.current == "tour" { "tour" } else { "lab" })).replace("{{SEARCH_ICON}}", chrome.SEARCH_ICON)
         .replace("{{GITHUB_ICON}}", chrome.GITHUB_ICON).replace("{{ISSUE_ICON}}", chrome.ISSUE_ICON).replace("{{VIALS_BADGE}}", vials_docs.BADGE)
     let page = "$body$tail"
     chrome.bare(shell, a) { v => raw(mut v, page) }
@@ -206,7 +208,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         if page.slug == "vials-docs" { shell.issues = "https://github.com/dbettin/blood-root/issues/new" }
         if page.slug == "tour" || page.slug == "playground" {
             let is_tour = page.slug == "tour"
-            let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "keys.js", "source.js"] } else { ["runner.js", "stage.js", "play.js", "keys.js", "source.js"] }
+            let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "search.js", "keys.js", "source.js"] } else { ["runner.js", "stage.js", "play.js", "search.js", "keys.js", "source.js"] }
             let app_js: Vec<str> = []
             for name in names { app_js.push(js.lookup(name) ?? "") }
             let a = chrome.Assets { dir: "/assets/", css: [css.clone(), tour_css.clone()], scripts: app_js, hemo_mark: js.lookup("hemo-mark.png") ?? "", hemo_js: js.lookup("hemo.js") ?? "", hemo_wasm: js.lookup("hemo.wasm") ?? "" }
