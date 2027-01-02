@@ -27,6 +27,8 @@ pub struct Shell {
     /// The word after the logo in the top bar, and the site's name and tagline in the footer.
     pub brand: str = "docs"
     pub foot_name: str = "Unofficial Blood docs"
+    /// The site's key in the Blood Docs suite, such as "vials", which the top bar's switcher marks.
+    pub suite: str = "docs"
     pub tagline: str = ""
     /// An SVG the top bar draws where Hemo-chan stands, such as Vials' vial, or "" for Hemo-chan.
     pub mark: str = ""
@@ -318,9 +320,8 @@ priv fn top_bar(mut v: web.View<()>, s: Shell, hemo_mark: str, logo: str) {
                 raw(mut v, logo)
             }
         }
-        // The site's word after the logo opens the switcher to the other Blood Docs sites. `brand`
-        // is also its key in the suite: "docs" here, "vials" on Vials.
-        raw(mut v, vials_docs.suite_switch(s.brand, s.brand))
+        // The site's word after the logo opens the switcher to the other Blood Docs sites.
+        raw(mut v, vials_docs.suite_switch(s.suite, s.brand))
         v.span { v => v.class("unofficial"); v.attr("title", "Not affiliated with the Blood language project"); v.text("unofficial") }
         v.el("button") { v =>
             v.class("search-btn"); v.attr("type", "button"); v.attr("aria-label", s.search_label)
