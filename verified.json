@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)",
-  "at": "2027-01-02T00:12:14.448Z",
+  "at": "2027-01-02T00:26:18.731Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -1247,6 +1247,11 @@
       "kind": "check",
       "tests": 1
     },
+    "ownership-rules-0bb67126aa": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "ownership-rules-b856f41738": {
       "ok": true,
       "kind": "check",
@@ -1308,11 +1313,6 @@
       "tests": 1
     },
     "ownership-eac32b34c8": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "ownership-4c2966b5fd": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2473,6 +2473,13 @@
         "use_after_move"
       ]
     },
+    "ownership-rules-4ce6b318c5": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "live_view"
+      ]
+    },
     "ownership-rules-f96004bec2": {
       "ok": true,
       "kind": "refused",
@@ -2548,13 +2555,6 @@
       "kind": "refused",
       "codes": [
         "use_after_move"
-      ]
-    },
-    "ownership-9d799aba23": {
-      "ok": true,
-      "kind": "refused",
-      "codes": [
-        "live_view"
       ]
     },
     "parameters-7bf0e9d82d": {

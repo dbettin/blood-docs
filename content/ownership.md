@@ -59,31 +59,7 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 When you write `let w = v[0]`, `w` is a view of `v[0]`: a read-only borrow that you keep in a variable. Nothing is copied. Slices such as `s[1..4]` are views too. [Views](views) covers every way to get one, return one and keep one.
 
-You can't change something while you still need a view of it. Once you've used the view for the last time you can, even if the block hasn't ended:
-
-```blood
-pub fn first_len(mut v: Vec<str>) -> u64 {
-    let w = v[0]
-    let n = w.len()
-    v.push("x")          // fine: w is never used again
-    n
-}
-
-test "loan ends at last use" {
-    let v: Vec<str> = ["abc"]
-    assert first_len(mut v) == 3
-}
-```
-
-If you use `w` after the push, the compiler refuses the push. Adding an element can move the whole list to new memory, which would leave `w` pointing at freed memory:
-
-```blood refused=live_view
-pub fn first_len(mut v: Vec<str>) -> u64 {
-    let w = v[0]
-    v.push("x")
-    w.len()
-}
-```
+You can't change something while you still need a view of it. The view ends at its last use, not at the end of the block, so a change after that is fine. [Rule 3](ownership-rules#3-changing-a-value-you-have-a-view-of) shows a `push` that compiles and one that's refused with `live_view`.
 
 ## Copies are explicit
 
