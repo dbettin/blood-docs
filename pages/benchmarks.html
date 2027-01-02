@@ -53,7 +53,8 @@
       </div>
     </div>
     <div class="table-wrap rc-table"></div>
-    <p class="fine">These times are provisional: one to three runs in a row on a shared VM, without <code>bbench</code>. The packages form a single chain, so an edit in the middle makes Cargo check 26 crates one after another, and it's <code>cargo check</code> being timed, which isn't what rust-analyzer does in an editor. In Blood's own compiler, 1.58 million lines, a body edit rechecks in a median of 143 ms.</p>
+    <p class="fine">These times are provisional: one to three runs in a row on a shared VM, without <code>bbench</code>. The packages form a single chain, so an edit in the middle makes Cargo check 26 crates one after another. The timer runs <code>cargo check</code>, which isn't what rust-analyzer does in an editor.</p>
+    <p class="fine">In Blood's own compiler, 1.58 million lines, a body edit rechecks in a median of 143 ms.</p>
   </section>
 
   <section class="band" id="all">
@@ -106,6 +107,7 @@
     </dl>
 
     <p class="fine">The results and scripts are in <a href="https://github.com/anomalyco/blood-benchmarks" target="_blank" rel="noopener">anomalyco/blood-benchmarks<span class="ext">↗</span></a>, and <a href="https://github.com/anomalyco/blood-benchmarks/blob/main/METHODOLOGY.md" target="_blank" rel="noopener">METHODOLOGY.md<span class="ext">↗</span></a> has the full rules. Running 25 of the 42 suites yourself also needs a checkout of the Blood repository.</p>
-    <p class="fine">The grep numbers are <a href="https://blood-lang.org/bgrep" target="_blank" rel="noopener">bgrep<span class="ext">↗</span></a> against ripgrep 14.1.0. The project's newer grep suite only accepts ripgrep 16 or later. In the tools group, bjq runs against jq and jaq, and bawk against gawk and mawk. To time your own code, see <a href="performance.html">Performance</a>.</p>
+    <p class="fine">The grep numbers are <a href="https://blood-lang.org/bgrep" target="_blank" rel="noopener">bgrep<span class="ext">↗</span></a> against ripgrep 14.1.0. The project's newer grep suite only accepts ripgrep 16 or later.</p>
+    <p class="fine">In the tools group, bjq runs against jq and jaq, and bawk against gawk and mawk. To time your own code, see <a href="performance.html">Performance</a>.</p>
   </section>
 </main>
