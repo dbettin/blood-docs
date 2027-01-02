@@ -108,7 +108,7 @@ On macOS and Linux you can put this `#!` line at the top of the script, mark the
 #!/usr/bin/env -S blood run
 ```
 
-In a script, `std.os.args()[0]` is the first argument after `--`. It isn't the script's name. Reading the arguments needs `std.sys.Env`.
+`std.os.args()[0]` is the first argument after `--`, not the script's name. A built program works the same way: its own name is never in the list. Reading the arguments needs `std.sys.Env`.
 
 A script sees only `std`. `blood run file.blood` doesn't load the packages of the project around it, even when `package.blood` lists them, so a call such as `csv.count_rows` fails with `unbound_name: csv`.
 

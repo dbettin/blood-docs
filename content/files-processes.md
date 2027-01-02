@@ -48,7 +48,40 @@ test "save and load settings" {
 
 If the program crashes, none of these write calls leaves a half-written file behind. `write_atomic` skips the flush, which saves time on files you rewrite often, such as caches. Use it only where losing the last write in a power cut doesn't matter.
 
-Paths are plain `str` values. `std.path.join(a, b)` joins two of them with the right separator. For a file name that may not be valid UTF-8, each call has an `_os` version that takes a `std.path.OsPath`.
+For a file name that may not be valid UTF-8, use the `_os` calls, such as `Fs.read_os` and `Fs.open_os`. They take a `std.path.OsPath` instead of a `str`.
+
+## Working with paths
+
+A path is a plain `str`, and `std.path` takes it apart and puts it back together. These calls split on `/` on every system, Windows included:
+
+```blood
+test "take a path apart" {
+    let p = std.path.join("logs/2027", "app.log.gz")
+    assert p == "logs/2027/app.log.gz"
+    assert std.path.parent(p)? == "logs/2027"
+    assert std.path.file_name(p)? == "app.log.gz"
+    assert std.path.extension(p)? == "gz"
+    assert std.path.with_extension(p, "txt")? == "logs/2027/app.log.txt"
+    assert std.path.with_extension(p, "")? == "logs/2027/app.log"
+    assert std.path.normalize("src/./lib/../main.blood") == "src/main.blood"
+    assert std.path.relative("/repo/docs", "/repo/src/a.blood") == "../src/a.blood"
+}
+```
+
+| Call | Returns | Fails with `std.NotFound` when |
+|---|---|---|
+| `join(a, b)` | `a/b`. If `b` starts with `/`, only `b` | Never |
+| `parent(p)` | Everything before the last `/`. A bare name such as `notes.txt` gives `""` | `p` is empty or `/` |
+| `file_name(p)` | The last part of `p` | `p` is empty or `/`, or ends in `.` or `..` |
+| `extension(p)` | The text after the last `.` in the file name. A dotfile such as `.bashrc` has none | There's no extension |
+| `with_extension(p, ext)` | `p` with its extension swapped for `ext`. An empty `ext` removes it | `p` has no file name |
+| `normalize(p)` | `p` with each `.` removed and each `..` folded into the part before it | Never |
+| `relative(base, p)` | The path from the folder `base` to `p`. Equal paths give `"."` | Never |
+| `is_abs(p)` | `true` if `p` starts with `/` | Never |
+
+`normalize` and `relative` work on the text alone and never read the disk. If `lib` in `src/lib/..` is a symlink, the folder the real path leads to can differ from the one `normalize` returns.
+
+Windows paths with `\` and drive letters need the `_in` version of a call, with `std.path.host_flavor()` as the first argument. It's `.Windows` when you build for Windows and `.Posix` everywhere else. `std.path.join_in(.Windows, "C:\\data", "x")` is `C:\data\x`, while plain `join` gives `C:\data/x`.
 
 ## Handling a missing file
 
@@ -363,7 +396,18 @@ test "standard input and output" {
 }
 ```
 
-`std.sys.Env.var(name)` reads an environment variable as an `Option`, and `std.os.args()` returns the command line. For anything more than a couple of arguments, use [the `cli` library](command-line-apps).
+`std.sys.Env.var(name)` reads an environment variable as an `Option`.
+
+`std.os.args()` returns the program's arguments as a `Vec<str>`. The program's own name isn't in it, so index 0 is the first argument (`std.sys.Env.arg(i)` reads one as an `Option`). A built program and `blood run` get the same list from a `main` that prints `"args: ${std.os.args()}"`:
+
+```sh
+$ ./report --since 2027-01-01
+args: [--since, 2027-01-01]
+$ blood run -- --since 2027-01-01
+args: [--since, 2027-01-01]
+```
+
+For the program's own path, call `std.sys.Process.self_path()`. For anything more than a couple of arguments, use [the `cli` library](command-line-apps).
 
 ### Reading lines
 

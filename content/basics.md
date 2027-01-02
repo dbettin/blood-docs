@@ -351,6 +351,31 @@ test "a tagged string that fails" {
 
 `$$` is still a literal dollar sign. A tagged string has no raw form, because `r"..."` takes no tag. A tag of your own is a builder type plus a `begin` function marked `@interpolator` ([Writing your own tag](strings#writing-your-own-tag)).
 
+### Reading a URL
+
+`std.url.parse` splits a URL into its parts and fails with `std.Malformed` if the text isn't a URL. It follows the rules browsers use (the WHATWG URL standard): the scheme and host come back in lower case, a default port is dropped, and `..` is folded out of the path.
+
+```blood
+test "the parts of a URL" {
+    let u = std.url.parse("HTTPS://ada@Example.com:8443/docs/../api?tag=a%20b&page=2#top")?
+    assert u.scheme == "https"
+    assert u.userinfo == "ada"
+    assert u.host == "example.com"
+    assert u.port == .Some(8443)
+    assert u.path == "/api"
+    assert u.fragment == .Some("top")
+
+    let query = u.query ?? ""
+    assert std.url.query_param(query, "tag")? == "a b"
+    assert (std.url.query_param(query, "sort") ?? "newest") == "newest"
+    assert std.url.parse("https://example.com:443/")?.port is .None
+}
+```
+
+`query` and `fragment` are `.None` when the URL has no `?` or `#`. `query_param` returns the first value of a key, decoded, and fails with `std.NotFound` if the key isn't there. To read every key, pass the query to `std.url.QueryParams.parse`.
+
+`std.url.resolve(base, link)` follows a link the way a browser does: `resolve("https://example.com/docs/intro", "../api")` gives `https://example.com/api`. `std.url.encode_component(mut s, text)` appends `text` to `s`, percent-encoded for use as one part of a path or query.
+
 ## Visibility
 
 Mark what other packages may use with `pub`, and what stays inside with `priv`.

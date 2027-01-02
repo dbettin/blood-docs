@@ -76,6 +76,44 @@ The rule is a `bool` expression over `self`. For unsigned integers, the checker 
 > [!NOTE]
 > A refined `str` has no `.check()` yet. You also can't reach the `str` methods through the refined type. Build values with `T(s)`.
 
+### Matching on a refined value
+
+A `match` on a refinement type has to cover only the values its rule allows. A `Stars` is 1 to 5, so these arms cover every case and need no `_`:
+
+```blood
+pub type Stars = u8 where self >= 1 && self <= 5
+
+pub fn label(s: Stars) -> str {
+    match s {
+        1 | 2 => "poor"
+        3 => "fine"
+        4 | 5 => "good"
+    }
+}
+
+test "every rating has a label" {
+    assert label(1) == "poor"
+    assert label(3) == "fine"
+    assert label(5) == "good"
+}
+```
+
+Leave out a value the rule allows and the checker refuses the `match`:
+
+```blood refused=non_exhaustive_match
+pub type Stars = u8 where self >= 1 && self <= 5
+
+pub fn label(s: Stars) -> str {
+    match s {
+        1 | 2 => "poor"
+        3 => "fine"
+        4 => "good"
+    }
+}
+```
+
+This works only on unsigned integers. A `match` on `i64 where self >= -1 && self <= 1` still needs a `_` arm. An arm with an `if` guard doesn't count toward the values it covers, and Blood has no range patterns such as `4..=5`, so list each value with `|`.
+
 ## Contracts on functions
 
 Both clauses go between the signature and the body. In `ensures`, the closure's parameter is the result:
