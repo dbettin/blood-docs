@@ -71,7 +71,7 @@ kbd { font: 11px/1 var(--mono); border: 1px solid var(--line-2); border-bottom-w
 .logo-face { fill: #140306; }
 .logo-eyes { transform-box: fill-box; transform-origin: center; animation: lt-blink 5s infinite; }
 @media (prefers-reduced-motion: reduce) { .logo-eyes { animation: none; } }
-.brand-docs { font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); border-left: 1px solid var(--line-2); padding-left: 10px; }
+.topbar .suite { margin-left: -8px; }
 .search-btn { display: flex; align-items: center; gap: 10px; margin-left: 18px; min-width: 240px; padding: 7px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-3); font: 13px var(--mono); cursor: pointer; }
 .search-btn:hover { border-color: var(--line-2); color: var(--ink-2); }
 .search-btn span { flex: 1; text-align: left; }
@@ -459,7 +459,7 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
   /* dvh: Safari's 100vh reaches behind its toolbar, which would hide the last links. */
   .sidebar { position: fixed; z-index: 40; top: var(--top); left: 0; width: 290px; height: calc(100dvh - var(--top)); overscroll-behavior: contain; background: var(--bg); transform: translateX(-100%); transition: transform .2s; }
   body.nav-open .sidebar { transform: none; box-shadow: var(--shadow); }
-  .search-btn { min-width: 0; margin-left: auto; }
+  .search-btn { flex: none; min-width: 0; margin-left: auto; }
   .search-btn span, .search-btn kbd, .top-links a { display: none; }
   .top-links { margin-left: 0; gap: 10px; }
   .content { padding: 30px 20px 60px; }
@@ -468,7 +468,6 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
   .hero h1 { font-size: 17px; }
   .explainer { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .pager { grid-template-columns: 1fr; }
-  .brand-docs { display: none; }
 }
 
 /* Benchmarks page */

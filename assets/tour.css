@@ -7,7 +7,8 @@
 
 /* Bar */
 .tour-bar { position: relative; z-index: 20; height: var(--bar); flex: none; display: flex; align-items: center; gap: 16px; padding: 0 22px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); }
-.tour-name { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); border-left: 1px solid var(--line-2); padding-left: 12px; }
+.tour-bar .suite { margin-left: -6px; }
+.tour-bar .search-btn { min-width: 200px; margin-left: 4px; }
 .tour-pick { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 360px; margin-left: 6px; padding: 7px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font: 13px var(--mono); cursor: pointer; }
 .tour-pick:hover, .tour-pick[aria-expanded="true"] { border-color: var(--line-2); background: var(--panel-2); }
 .tp-num { font: 500 14px/1 var(--mono); color: var(--red-ink); }
@@ -254,8 +255,8 @@
 @media (max-width: 1000px) {
   .tour-bar { gap: 10px; padding: 0 12px 0 16px; }
   .tour-links { display: none; }
-  /* The playground's name is its heading, so it stays for screen readers. */
-  .tour-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tour-bar .search-btn { min-width: 0; margin-left: 0; }
+  .tour-bar .search-btn span, .tour-bar .search-btn kbd { display: none; }
   .tour-pick { flex: 1; max-width: none; margin-left: 4px; }
   .theme-btn { margin-left: auto; }
   .src-btn { margin-left: auto; }
