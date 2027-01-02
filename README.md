@@ -97,7 +97,7 @@ To run the server on its own, build a binary once with `blood build server.main 
 
 The MCP server's `run_code` and `run_lesson` tools run the compiled program with [wasmtime](https://wasmtime.dev), from `$WASMTIME` or `wasmtime` on the `PATH`. Without it, they compile the program and return a message that they can't run it. `deploy/setup.sh` installs a pinned wasmtime next to the server.
 
-`apps/server` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
+`apps/server` uses the [Bloody MCP SDK](https://mcp.blooddocs.dev), pinned to a commit from its `main` branch.
 
 Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine. Pages on those hosts can call it from a browser.
 

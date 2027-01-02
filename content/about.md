@@ -81,7 +81,7 @@ Both speak the 2026-07-28 version of the [MCP specification](https://modelcontex
 ## Dave's MCP projects
 
 <div class="about-cards">
-<a class="code" href="https://github.com/dbettin/bloody-mcp" target="_blank" rel="noopener"><b>Bloody MCP</b><span>An SDK for MCP servers and clients in Blood, on the 2026-07-28 spec. This site's MCP servers use it.</span><small>github.com/dbettin/bloody-mcp</small></a>
+<a class="code" href="https://mcp.blooddocs.dev" target="_blank" rel="noopener"><b>Bloody MCP</b><span>An SDK for MCP servers and clients in Blood, on the 2026-07-28 spec. This site's MCP servers use it.</span><small>mcp.blooddocs.dev</small></a>
 <a class="mail" href="https://mcpbits.substack.com" target="_blank" rel="noopener"><b>MCP Bits</b><span>A weekly newsletter on accepted SEPs, SDK releases and security fixes.</span><small>mcpbits.substack.com</small></a>
 <a class="board" href="https://mcpspecyet.org" target="_blank" rel="noopener"><b>MCP spec yet?</b><span>Every MCP feature by stage, from open SEP to core spec, and the official SDKs that support it.</span><small>mcpspecyet.org</small></a>
 <a class="book" href="https://vials.blooddocs.dev/docs/" target="_blank" rel="noopener"><b>Vials Docs</b><span>API docs for any Blood project, like <code>cargo doc</code>. This site's std and package pages come from it. <code>vials-docs mcp</code> serves them to an agent.</span><small>vials.blooddocs.dev/docs</small></a>
@@ -89,6 +89,6 @@ Both speak the 2026-07-28 version of the [MCP specification](https://modelcontex
 
 ## How it's built
 
-The programs that build the pages, test the samples and serve the site are all written in Blood. The MCP servers use Dave's [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp). Only the scripts that run in your browser are JavaScript.
+The programs that build the pages, test the samples and serve the site are all written in Blood. The MCP servers use Dave's [Bloody MCP SDK](https://mcp.blooddocs.dev). Only the scripts that run in your browser are JavaScript.
 
 The site's [source](https://github.com/dbettin/blood-docs) is under the MIT license. The standard library's reference text, the release notes and Hemo-chan (the drop with a face) come from the Blood project, which also uses MIT.
