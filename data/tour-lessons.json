@@ -122,8 +122,10 @@
    ]
   ],
   "text": [
-   "`len()` on a `str` counts bytes. `café` has length 5 because `é` takes two bytes, but `chars()` yields four. A slice such as `word[a..b]` takes byte offsets too. `is_char_boundary(i)` tells you whether `i` sits between two characters.",
-   "`std.text.grapheme_count` counts what a reader sees as one letter, such as `e` plus a combining accent. For bytes that may not be valid UTF-8, `std.text.from_utf8_lossy` replaces each bad sequence with U+FFFD, while `std.text.from_utf8` fails with `std.Malformed`. Change `word[0..3]` to `word[0..4]` and run it again. The slice traps because offset 4 is inside `é`, and the program exits with code 101 after printing one line."
+   "`len()` on a `str` counts bytes. `café` has length 5 because `é` takes two bytes, but `chars()` yields four.",
+   "A slice such as `word[a..b]` takes byte offsets too. `is_char_boundary(i)` tells you whether `i` sits between two characters.",
+   "`std.text.grapheme_count` counts what a reader sees as one letter, such as `e` plus a combining accent. For bytes that may not be valid UTF-8, `std.text.from_utf8_lossy` replaces each bad sequence with U+FFFD, while `std.text.from_utf8` fails with `std.Malformed`.",
+   "Change `word[0..3]` to `word[0..4]` and run it again. The slice traps because offset 4 is inside `é`, and the program exits with code 101 after printing one line."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
@@ -214,8 +216,10 @@
    ]
   ],
   "text": [
-   "A `Map` lists its entries in the order you inserted them, until you call `remove`. `entries()` returns them as a `Vec` of `(key, value)` copies. When you need keys sorted by `std.Ord`, use `std.BTreeMap`. `Set.insert` returns `false` when the value was already there.",
-   "`insert` takes the key by `move` because the map keeps it. Here `w` is only a borrow of an item in `words`. `.clone()` gives the map its own copy. Remove the `.clone()` from `counts.insert(w.clone(), n + 1)` and the compiler refuses it with `convention_mismatch`."
+   "A `Map` lists its entries in the order you inserted them, until you call `remove`. `entries()` returns them as a `Vec` of `(key, value)` copies.",
+   "When you need keys sorted by `std.Ord`, use `std.BTreeMap`. `Set.insert` returns `false` when the value was already there.",
+   "`insert` takes the key by `move` because the map keeps it. Here `w` is only a borrow of an item in `words`. `.clone()` gives the map its own copy.",
+   "Remove the `.clone()` from `counts.insert(w.clone(), n + 1)` and the compiler refuses it with `convention_mismatch`."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
@@ -297,8 +301,10 @@
    ]
   ],
   "text": [
-   "A closure can read the locals around it, as `x * factor` reads `factor`. It can change them too: the `for_each` closure adds to `c`. Blood allows this because a closure can't be stored. It never outlives the call it was passed to.",
-   "`Counter.add` is a method because its name starts with the type and its first parameter is a `Counter`. A method call changes its receiver without `mut` at the call site. A plain call needs it: without the `mut` in `bump(mut n)` the compiler refuses the call with `convention_mismatch`. Change `f: u64 -> u64` to `f: fn(u64) -> u64` and the build fails with `unsupported closure`, because a `fn` pointer can only hold a closure that captures nothing."
+   "A closure can read the locals around it, as `x * factor` reads `factor`. It can change them too: the `for_each` closure adds to `c`.",
+   "Blood allows this because a closure can't be stored. It never outlives the call it was passed to.",
+   "`Counter.add` is a method because its name starts with the type and its first parameter is a `Counter`. A method call changes its receiver without `mut` at the call site. A plain call needs it: without the `mut` in `bump(mut n)` the compiler refuses the call with `convention_mismatch`.",
+   "Change `f: u64 -> u64` to `f: fn(u64) -> u64` and the build fails with `unsupported closure`, because a `fn` pointer can only hold a closure that captures nothing."
   ],
   "code": [
    "pub struct Counter { hits: u64 }",
@@ -429,8 +435,10 @@
    ]
   ],
   "text": [
-   "Patterns nest. `at: (0, 0)` matches a tuple field against two literals. `button: .Some(1) | .Some(2)` tries two alternatives inside one field. A bare field name such as `code` binds the value, while `code: 27` compares it.",
-   "A guard is the `if` after a pattern. When it's false, `match` tries the next arm. That's how code 49 with shift reaches the plain `.Key` arm. Change `.Click { button: .None, .. } | .Quit` to `.Quit` and the compiler refuses `describe` with `non_exhaustive_match`, because no arm covers a click without a button."
+   "Patterns nest. `at: (0, 0)` matches a tuple field against two literals.",
+   "`button: .Some(1) | .Some(2)` tries two alternatives inside one field. A bare field name such as `code` binds the value, while `code: 27` compares it.",
+   "A guard is the `if` after a pattern. When it's false, `match` tries the next arm. That's how code 49 with shift reaches the plain `.Key` arm.",
+   "Change `.Click { button: .None, .. } | .Quit` to `.Quit` and the compiler refuses `describe` with `non_exhaustive_match`, because no arm covers a click without a button."
   ],
   "code": [
    "pub enum Event {",
@@ -576,8 +584,10 @@
    ]
   ],
   "text": [
-   "`<T: Label + std.Ord>` asks for two traits: `>` in `newest` comes from `std.Ord` and `label()` from `Label`. `Version` gets `std.Ord` from `@derive(Ord)`. The derived order compares `major` first, then `minor`. Take `Ord` out of the derive and the call `newest(vs)` is refused with `trait_impl`.",
-   "`Version` keeps the default `label` from the trait. `Tag` writes its own, and that body replaces the default for `Tag` only. Delete the `fn label` line inside `impl Label for Tag` and run it again. The last line becomes `tag: <stable>`."
+   "`<T: Label + std.Ord>` asks for two traits: `>` in `newest` comes from `std.Ord` and `label()` from `Label`. `Version` gets `std.Ord` from `@derive(Ord)`. The derived order compares `major` first, then `minor`.",
+   "Take `Ord` out of the derive and the call `newest(vs)` is refused with `trait_impl`.",
+   "`Version` keeps the default `label` from the trait. `Tag` writes its own, and that body replaces the default for `Tag` only.",
+   "Delete the `fn label` line inside `impl Label for Tag` and run it again. The last line becomes `tag: <stable>`."
   ],
   "code": [
    "pub trait Label {",
@@ -637,8 +647,10 @@
    ]
   ],
   "text": [
-   "A generic struct gets methods like any other type, with `<T>` written on each one. `push` takes `x` by `move` because the stack keeps it. `Vec.pop` fails with `NotFound` on an empty list. `try` and `.ok()` turn that failure into the `Option` that `Stack.pop` returns.",
-   "A method can add a bound of its own, as `show` does with `T: Show` so it can put `$x` in a string. `push` and `pop` work for any `T`. A `Stack<Job>` is fine as long as nothing calls `show` on it. Change `(jobs.pop() ?? Job { id: 0 }).id` to `jobs.show()` and the compiler refuses it with `trait_impl`: no impl of `std.Show` for `Job`."
+   "A generic struct gets methods like any other type, with `<T>` written on each one. `push` takes `x` by `move` because the stack keeps it.",
+   "`Vec.pop` fails with `NotFound` on an empty list. `try` and `.ok()` turn that failure into the `Option` that `Stack.pop` returns.",
+   "A method can add a bound of its own, as `show` does with `T: Show` so it can put `$x` in a string. `push` and `pop` work for any `T`. A `Stack<Job>` is fine as long as nothing calls `show` on it.",
+   "Change `(jobs.pop() ?? Job { id: 0 }).id` to `jobs.show()` and the compiler refuses it with `trait_impl`: no impl of `std.Show` for `Job`."
   ],
   "code": [
    "pub struct Stack<T> { items: Vec<T>, limit: u64 }",
@@ -791,8 +803,10 @@
    ]
   ],
   "text": [
-   "The `schedule` package does this with `schedule.retry(sched, seed, op)`. It needs the `.Clock` capability, and the tour's package doesn't have it. This loop does the same work by hand. `std.sys.Clock.sleep` goes through the clock service. Under `std.sys.Clock.Test` a sleep moves the fake clock forward and returns at once.",
-   "`std.sys.Clock.Test.reading()` returns how far the fake clock has moved, in nanoseconds. A test can check the exact delays without waiting for any of them. Change `with_backoff(5)` to `with_backoff(3)` and run it again. The last line becomes `gave up after 300 ms`, because the loop doesn't sleep after its final attempt."
+   "The `schedule` package does this with `schedule.retry(sched, seed, op)`. It needs the `.Clock` capability, and the tour's package doesn't have it. This loop does the same work by hand.",
+   "`std.sys.Clock.sleep` goes through the clock service. Under `std.sys.Clock.Test` a sleep moves the fake clock forward and returns at once.",
+   "`std.sys.Clock.Test.reading()` returns how far the fake clock has moved, in nanoseconds. A test can check the exact delays without waiting for any of them.",
+   "Change `with_backoff(5)` to `with_backoff(3)` and run it again. The last line becomes `gave up after 300 ms`, because the loop doesn't sleep after its final attempt."
   ],
   "code": [
    "pub struct Busy {}",
@@ -929,7 +943,8 @@
    ]
   ],
   "text": [
-   "A layer can list other services in its own `needs`. `Cache.OnDb` needs `Db`. `provide` builds `Db.Memory` first and drops it last, whatever order the list is in. A layer's `let` lines run when the block starts. Its `defer` lines run when the block ends.",
+   "A layer can list other services in its own `needs`. `Cache.OnDb` needs `Db`. `provide` builds `Db.Memory` first and drops it last, whatever order the list is in.",
+   "A layer's `let` lines run when the block starts. Its `defer` lines run when the block ends.",
    "A `provide` block has a value: the value of its last line. `v` holds what `Cache.get` returned, and it's printed after both layers have closed. Remove `, Db.Memory(\"users\")` from the `provide` list and the build is refused with `missing_provider`, because nothing provides `Db` for `Cache.OnDb`."
   ],
   "code": [
@@ -990,7 +1005,8 @@
   ],
   "text": [
    "`save_all` lists `std.sys.Fs` in `needs` and can't tell which layer it gets. `std.sys.MemFs` keeps files in memory. `std.sim.SimDisk` with `std.sys.SimFs` is a simulated disk that fails on purpose once you call `std.sim.Disk.faults`.",
-   "With `eio_at: 2`, the second write fails with `EIO`, here on `/out/1.txt`. A test reaches the error path of `save_all` this way without a broken disk. Change `eio_at: 2` to `eio_at: 0` and both lines print `saved 3 files`. A value of 0 turns that fault off."
+   "With `eio_at: 2`, the second write fails with `EIO`, here on `/out/1.txt`. A test reaches the error path of `save_all` this way without a broken disk.",
+   "Change `eio_at: 2` to `eio_at: 0` and both lines print `saved 3 files`. A value of 0 turns that fault off."
   ],
   "code": [
    "fn save_all(names: [str]) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {",
@@ -1046,7 +1062,8 @@
   ],
   "text": [
    "A package can use only the capabilities its manifest grants, such as `.Fs` for files or `.Net` for sockets. A package you depend on gets none until you list them. The tour builds every program in a package that is granted only `.Stdio`.",
-   "`config` needs `std.sys.Fs`. Here `main` gives it `MemFs`, a file system in memory, which needs no capability. Remove the `provide` block but keep the line inside it, then add `std.sys.Fs` to the `needs` of `main`. The build is refused because the package doesn't declare `.Fs`."
+   "`config` needs `std.sys.Fs`. Here `main` gives it `MemFs`, a file system in memory, which needs no capability.",
+   "Remove the `provide` block but keep the line inside it, then add `std.sys.Fs` to the `needs` of `main`. The build is refused because the package doesn't declare `.Fs`."
   ],
   "code": [
    "fn config() -> str needs { std.sys.Fs } {",
@@ -1084,7 +1101,8 @@
   ],
   "text": [
    "Inside `provide { std.sys.MemFs }`, every `std.sys.Fs` call works on files held in memory. Each `provide` starts with an empty file system and drops it when the block ends. `Fs.list` returns `DirEntry` values, and the `len` of a `Stat` is the size in bytes.",
-   "A failed call raises `std.sys.IoError`, whose `kind` says why. `load_or_default` turns `NotFound` into a default and passes any other kind on with `_ => ?`. Change `.NotFound` to `.Denied` and run it again. The missing file now reaches `_ => ?`. `main` fails after printing `theme = dark`, and the program exits with status 1."
+   "A failed call raises `std.sys.IoError`, whose `kind` says why. `load_or_default` turns `NotFound` into a default and passes any other kind on with `_ => ?`.",
+   "Change `.NotFound` to `.Denied` and run it again. The missing file now reaches `_ => ?`. `main` fails after printing `theme = dark`, and the program exits with status 1."
   ],
   "code": [
    "fn load_or_default(path: str) -> str needs { std.sys.Fs } fails { std.Malformed, std.sys.IoError } {",
@@ -1130,8 +1148,10 @@
    ]
   ],
   "text": [
-   "The tour's package is granted `.Stdio` and nothing else. `Clock.Fixed` and `Random.Fixed` read no real clock or entropy, and providing them needs no capability. `Random.Fixed` always draws from the same stream. The ticket number is 535 on every run.",
-   "`scratch_len` has no `needs`, yet it uses files. `MemFs` touches no disk. The signature still tells the caller that nothing outside the process changes. Change `std.sys.Clock.Fixed` to `std.sys.Clock.Live` and the build is refused with `service_wiring`, because the package doesn't declare `.Clock`."
+   "The tour's package is granted `.Stdio` and nothing else. `Clock.Fixed` and `Random.Fixed` read no real clock or entropy, and providing them needs no capability.",
+   "`Random.Fixed` always draws from the same stream. The ticket number is 535 on every run.",
+   "`scratch_len` has no `needs`, yet it uses files. `MemFs` touches no disk. The signature still tells the caller that nothing outside the process changes.",
+   "Change `std.sys.Clock.Fixed` to `std.sys.Clock.Live` and the build is refused with `service_wiring`, because the package doesn't declare `.Clock`."
   ],
   "code": [
    "fn ticket() -> str needs { std.sys.Clock, std.sys.Random } fails { std.os.Errno } {",
@@ -1218,7 +1238,8 @@
    ]
   ],
   "text": [
-   "`let n = g.name` makes `n` a view: it reads `g.name` without owning it. The compiler tracks which fields each function writes. Since `advance` only writes `score`, the call `advance(mut g)` is allowed while `n` is still in use. `rename` moves `name` out of a `mut` parameter and puts a new value back before it returns.",
+   "`let n = g.name` makes `n` a view: it reads `g.name` without owning it. The compiler tracks which fields each function writes.",
+   "Since `advance` only writes `score`, the call `advance(mut g)` is allowed while `n` is still in use. `rename` moves `name` out of a `mut` parameter and puts a new value back before it returns.",
    "Change `advance(mut g)` to `let _ = rename(mut g, \"x\".clone())` and run it. The compiler refuses `main` with `live_view`, because `rename` writes the field that `n` still reads. Delete the line `g.name = to` instead and `rename` is refused with `mut_place_empty`: a `mut` parameter has to hold a value again when the function ends."
   ],
   "code": [
@@ -1267,8 +1288,10 @@
    ]
   ],
   "text": [
-   "A `str` stores up to 23 bytes inside its own 24 bytes, with no heap allocation. `std.perf.heap_allocs()` counts the allocations made so far on the current thread. The program reads it into `made` before printing, because building the output line allocates too. `provide { std.mem.Arena }` gives the block an arena, one chunk of memory that is freed all at once when the block ends.",
-   "Slices taken from the arena don't show up in `heap_allocs`. The tour builds for 32-bit WebAssembly. A `Box<u64>` is one 4-byte pointer here and 8 bytes on a 64-bit machine. Change `\"twenty-two bytes long\"` to `\"twenty-three bytes long\"`: at 24 bytes the text no longer fits inline and the first line prints `heap allocations: 1`."
+   "A `str` stores up to 23 bytes inside its own 24 bytes, with no heap allocation. `std.perf.heap_allocs()` counts the allocations made so far on the current thread.",
+   "The program reads it into `made` before printing, because building the output line allocates too. `provide { std.mem.Arena }` gives the block an arena, one chunk of memory that is freed all at once when the block ends.",
+   "Slices taken from the arena don't show up in `heap_allocs`. The tour builds for 32-bit WebAssembly. A `Box<u64>` is one 4-byte pointer here and 8 bytes on a 64-bit machine.",
+   "Change `\"twenty-two bytes long\"` to `\"twenty-three bytes long\"`: at 24 bytes the text no longer fits inline and the first line prints `heap allocations: 1`."
   ],
   "code": [
    "fn sum_of_doubles(n: u64) -> u64 {",
@@ -1357,8 +1380,10 @@
    ]
   ],
   "text": [
-   "`Vec.drain_with(move pool)` uses up the list and hands each item to the closure with `move`. The closure has to use up each `Conn` in turn. An `Option` holding a linear value is linear too. `if move spare is .Some(c)` consumes it, while `if spare is` only borrows and fails with `linear_not_consumed`.",
-   "Every `?` is a way out of `main`. The compiler checks the linear values left on each one. Add the line `std.sys.Stdio.write_out(\"$n open\\n\")?` just above `let closed` and run it. The build fails with `linear_not_consumed` for `pool`, since a failed write would leave `main` with three connections open."
+   "`Vec.drain_with(move pool)` uses up the list and hands each item to the closure with `move`. The closure has to use up each `Conn` in turn.",
+   "An `Option` holding a linear value is linear too. `if move spare is .Some(c)` consumes it, while `if spare is` only borrows and fails with `linear_not_consumed`.",
+   "Every `?` is a way out of `main`. The compiler checks the linear values left on each one.",
+   "Add the line `std.sys.Stdio.write_out(\"$n open\\n\")?` just above `let closed` and run it. The build fails with `linear_not_consumed` for `pool`, since a failed write would leave `main` with three connections open."
   ],
   "code": [
    "pub linear struct Conn { id: u64 }",
@@ -1536,8 +1561,10 @@
    ]
   ],
   "text": [
-   "Blood has no `where` clause on a struct; writing one is a `syntax_error`. To keep a rule on a struct, give the field a refinement type. Writing `level: 170` in the literal fails the build with `contract_violation_static`. To store a plain `u64` in the field, `louder` converts it with `Percent(next)`, a check that traps if the rule fails; a bare `next` is a `type_mismatch` even inside the `if`.",
-   "`nth` states its bound with `requires`. A call the compiler can't prove safe is checked when it runs. Change `0..steps.len()` to `0..4u64` and run it again. Three lines print before the fourth call breaks the `requires` and the program stops with `[exit 101]`."
+   "Blood has no `where` clause on a struct; writing one is a `syntax_error`. To keep a rule on a struct, give the field a refinement type.",
+   "Writing `level: 170` in the literal fails the build with `contract_violation_static`. To store a plain `u64` in the field, `louder` converts it with `Percent(next)`, a check that traps if the rule fails; a bare `next` is a `type_mismatch` even inside the `if`.",
+   "`nth` states its bound with `requires`. A call the compiler can't prove safe is checked when it runs.",
+   "Change `0..steps.len()` to `0..4u64` and run it again. Three lines print before the fourth call breaks the `requires` and the program stops with `[exit 101]`."
   ],
   "code": [
    "pub type Percent = u64 where self <= 100",
@@ -1625,8 +1652,10 @@
    ]
   ],
   "text": [
-   "`backoff` needs a clock and random numbers. `run` provides both from `std.sim`. `SimClock` is a virtual clock whose `sleep` moves time forward instead of waiting. `SimRandom` draws from the tape that `std.sim.Env.seed` fills from the seed.",
-   "Seed 7 gives 787 ms both times. The run takes no real time. This program lists single layers because `std.sim.SimHost` would swap in every service at once, `Stdio` included. Remove `, std.sim.SimRandom` and run it again: the build fails with `service_wiring`, because nothing in `run` provides the `std.sys.Random` that `backoff` needs."
+   "`backoff` needs a clock and random numbers. `run` provides both from `std.sim`.",
+   "`SimClock` is a virtual clock whose `sleep` moves time forward instead of waiting. `SimRandom` draws from the tape that `std.sim.Env.seed` fills from the seed.",
+   "Seed 7 gives 787 ms both times. The run takes no real time. This program lists single layers because `std.sim.SimHost` would swap in every service at once, `Stdio` included.",
+   "Remove `, std.sim.SimRandom` and run it again: the build fails with `service_wiring`, because nothing in `run` provides the `std.sys.Random` that `backoff` needs."
   ],
   "code": [
    "// Waits 100 ms, then 200, then 400, each plus up to 50 ms of jitter.",
@@ -1728,8 +1757,10 @@
    ]
   ],
   "text": [
-   "A generator is an ordinary function that takes `mut t: std.Tape` and builds a value from its draws. `gen_cart` calls `gen_line` for each element of `t.vec(4)`. A tape is a list of numbers that the draws read in order. `std.Tape.replaying` builds the cart those exact numbers describe.",
-   "When a test fails, `blood test` shrinks the draws toward 0. `std.tape.zeros()` shows where that ends, here an empty cart. `uint_span(1, 5)` maps a draw of 0 to 1, the smallest quantity that makes sense. Change `t.uint_span(1, 5)` to `t.pick(5)` and run it again: the replayed cart now holds `Line { qty: 0, cents: 99 }`."
+   "A generator is an ordinary function that takes `mut t: std.Tape` and builds a value from its draws. `gen_cart` calls `gen_line` for each element of `t.vec(4)`.",
+   "A tape is a list of numbers that the draws read in order. `std.Tape.replaying` builds the cart those exact numbers describe.",
+   "When a test fails, `blood test` shrinks the draws toward 0. `std.tape.zeros()` shows where that ends, here an empty cart. `uint_span(1, 5)` maps a draw of 0 to 1, the smallest quantity that makes sense.",
+   "Change `t.uint_span(1, 5)` to `t.pick(5)` and run it again: the replayed cart now holds `Line { qty: 0, cents: 99 }`."
   ],
   "code": [
    "@derive(Show)",
@@ -1776,8 +1807,10 @@
    ]
   ],
   "text": [
-   "In a project, `verify.spec(model).explore(...)` from the `verify` package visits every state a model can reach. The tour can't load `verify`. This `explore` runs the same breadth-first search on the airlock by hand, storing each state as `inner * 3 + outer`. Breadth-first order means the first bad state comes with the shortest path to it.",
-   "With the interlock, the search runs out of new states after 8 without both doors open. `verify` reports that result as `Proved`. Without it, four moves in one exact order open both doors. Delete the line that starts `if d == 1` and run it again: both lines print `both open: start, inner, outer, inner, outer`."
+   "In a project, `verify.spec(model).explore(...)` from the `verify` package visits every state a model can reach. The tour can't load `verify`.",
+   "This `explore` runs the same breadth-first search on the airlock by hand, storing each state as `inner * 3 + outer`. Breadth-first order means the first bad state comes with the shortest path to it.",
+   "With the interlock, the search runs out of new states after 8 without both doors open. `verify` reports that result as `Proved`. Without it, four moves in one exact order open both doors.",
+   "Delete the line that starts `if d == 1` and run it again: both lines print `both open: start, inner, outer, inner, outer`."
   ],
   "code": [
    "// A door goes 0 (shut) to 1 (cleared) to 2 (open) and back to 0.",
@@ -1874,8 +1907,10 @@
    ]
   ],
   "text": [
-   "Options in `@std.Json(...)` change the encoder and decoder that `@derive(std.Json)` writes. On the type, `rename_all: \"camelCase\"` turns `job_id` into `jobId`. `omit_empty` leaves `note` out of the output while it's `None`. `alias` and `default` let through decoded text that calls the creator `owner` and has no `retries`.",
-   "The decoder skips keys the type doesn't have, such as `priority`. Add `deny_unknown_fields` after `\"camelCase\"` in the type's options and run it again. Now `decode` fails and the program prints `that JSON doesn't fit Job`. For a config file that's usually what you want, since a misspelled key would otherwise be ignored."
+   "Options in `@std.Json(...)` change the encoder and decoder that `@derive(std.Json)` writes. On the type, `rename_all: \"camelCase\"` turns `job_id` into `jobId`.",
+   "`omit_empty` leaves `note` out of the output while it's `None`. `alias` and `default` let through decoded text that calls the creator `owner` and has no `retries`.",
+   "The decoder skips keys the type doesn't have, such as `priority`.",
+   "Add `deny_unknown_fields` after `\"camelCase\"` in the type's options and run it again. Now `decode` fails and the program prints `that JSON doesn't fit Job`. For a config file that's usually what you want, since a misspelled key would otherwise be ignored."
   ],
   "code": [
    "@derive(std.Json)",
@@ -1923,8 +1958,10 @@
    ]
   ],
   "text": [
-   "`@derive(std.Name)` gives each enum variant a lowercase name. `@std.Name(text: ...)` picks one by hand. `@derive(Show)` lets a struct go inside `${...}` and prints each field through its own `Show`. A field marked `@std.Show(show: masked)` is printed by `masked` instead, a function that gets the field's value and the string to append to.",
-   "CSV, TOML, YAML and XML each need one of Blood's own packages, added with a command like `blood pkg add csv`. The tour can't load them. Remove `@std.Show(show: masked) ` and run it again: the last line prints `password: open sesame`. A custom printer keeps a field like that out of logs."
+   "`@derive(std.Name)` gives each enum variant a lowercase name. `@std.Name(text: ...)` picks one by hand.",
+   "`@derive(Show)` lets a struct go inside `${...}` and prints each field through its own `Show`. A field marked `@std.Show(show: masked)` is printed by `masked` instead, a function that gets the field's value and the string to append to.",
+   "CSV, TOML, YAML and XML each need one of Blood's own packages, added with a command like `blood pkg add csv`. The tour can't load them.",
+   "Remove `@std.Show(show: masked) ` and run it again: the last line prints `password: open sesame`. A custom printer keeps a field like that out of logs."
   ],
   "code": [
    "@derive(std.Name, Copy)",
@@ -2010,8 +2047,10 @@
    ]
   ],
   "text": [
-   "`CRC` is the 256-entry lookup table for the CRC-32C checksum. The compiler runs `crc_table` once during the build and stores the result in the program. At run time `crc32c` only looks up entries. Its result matches `std.hash.crc32c`.",
-   "A mistake in a `const` shows up when you build. Change `0..256u64` to `0..257u64` and the build fails with `invalid_const_expression: bounds_check`, because `t[256]` is past the end. Compile-time code stops after 50 million steps unless `@budget(max_steps: ...)` raises the limit. The tour doesn't build programs that use `@budget`."
+   "`CRC` is the 256-entry lookup table for the CRC-32C checksum. The compiler runs `crc_table` once during the build and stores the result in the program.",
+   "At run time `crc32c` only looks up entries. Its result matches `std.hash.crc32c`.",
+   "A mistake in a `const` shows up when you build.",
+   "Change `0..256u64` to `0..257u64` and the build fails with `invalid_const_expression: bounds_check`, because `t[256]` is past the end. Compile-time code stops after 50 million steps unless `@budget(max_steps: ...)` raises the limit. The tour doesn't build programs that use `@budget`."
   ],
   "code": [
    "// One entry per byte value for CRC-32C (polynomial 0x82F63B78).",
@@ -2103,8 +2142,10 @@
    ]
   ],
   "text": [
-   "Cancelling a `scope` sets one flag for all of its tasks. A task stops at its next `sleep` or channel wait, where `sleep` fails with `std.tasks.Cancelled`. `std.tasks.scope_token()` returns the flag of the innermost `scope`. `Task.cancel` sets that same flag, because Blood has no way to cancel one task alone.",
-   "`with_timeout` cancels its block when time runs out and fails with `std.tasks.Timeout`. In the browser each `fork` runs to the end before the next line starts. A timer can't cut a running block short there, but a limit of 0 fails at once without running the block. Delete the line with `scope_token().cancel()` and run it again: the second line prints `orders loaded`."
+   "Cancelling a `scope` sets one flag for all of its tasks. A task stops at its next `sleep` or channel wait, where `sleep` fails with `std.tasks.Cancelled`.",
+   "`std.tasks.scope_token()` returns the flag of the innermost `scope`. `Task.cancel` sets that same flag, because Blood has no way to cancel one task alone.",
+   "`with_timeout` cancels its block when time runs out and fails with `std.tasks.Timeout`. In the browser each `fork` runs to the end before the next line starts. A timer can't cut a running block short there, but a limit of 0 fails at once without running the block.",
+   "Delete the line with `scope_token().cancel()` and run it again: the second line prints `orders loaded`."
   ],
   "code": [
    "fn fetch(name: str) -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {",
@@ -2160,8 +2201,10 @@
    ]
   ],
   "text": [
-   "`std.tasks.par_map` cuts a list into one run per pool thread and returns one result per item, in the original order. `for_n_bounded(n, max, f)` does the same for the numbers `0..n` on at most `max` workers. `par_for_chunks_mut` gives each worker its own slice of one array, numbered `i`. No lock is needed because the checker proves the slices don't overlap.",
-   "In the browser all of this runs on one thread, where `width()` returns 1. On a real machine `PoolTasks` spreads the same work over every core. Change `std.tasks.Tasks.Deterministic` to `std.tasks.PoolTasks` and the build is refused with `service_wiring`. A thread pool needs the `.Scheduler` capability, but the tour grants only `.Stdio`."
+   "`std.tasks.par_map` cuts a list into one run per pool thread and returns one result per item, in the original order. `for_n_bounded(n, max, f)` does the same for the numbers `0..n` on at most `max` workers.",
+   "`par_for_chunks_mut` gives each worker its own slice of one array, numbered `i`. No lock is needed because the checker proves the slices don't overlap.",
+   "In the browser all of this runs on one thread, where `width()` returns 1. On a real machine `PoolTasks` spreads the same work over every core.",
+   "Change `std.tasks.Tasks.Deterministic` to `std.tasks.PoolTasks` and the build is refused with `service_wiring`. A thread pool needs the `.Scheduler` capability, but the tour grants only `.Stdio`."
   ],
   "code": [
    "fn cost(qty: u64) -> u64 { qty * 3 }",
@@ -2296,8 +2339,10 @@
    ]
   ],
   "text": [
-   "A `Mutex` keeps a value behind a lock. `m.with { mut n => ... }` holds the lock while its block runs. An `Atomic` holds a number that tasks change without a lock. A `fork` may borrow both from outside its `scope` because they are `Shareable`, the types the checker lets several threads touch at once.",
-   "The deposit of 500 fails inside `with`. The mutex is unlocked before `TooMuch` reaches the caller: `try_with` returns `.Some` here, where a held lock gives `.None`. `Mutex.into_inner` ends the linear mutex and hands back the value. Change `500` to `50` and run it again: the line ends with `balance 115`."
+   "A `Mutex` keeps a value behind a lock. `m.with { mut n => ... }` holds the lock while its block runs.",
+   "An `Atomic` holds a number that tasks change without a lock. A `fork` may borrow both from outside its `scope` because they are `Shareable`, the types the checker lets several threads touch at once.",
+   "The deposit of 500 fails inside `with`. The mutex is unlocked before `TooMuch` reaches the caller: `try_with` returns `.Some` here, where a held lock gives `.None`. `Mutex.into_inner` ends the linear mutex and hands back the value.",
+   "Change `500` to `50` and run it again: the line ends with `balance 115`."
   ],
   "code": [
    "pub struct TooMuch { by: u64 }",
@@ -2389,8 +2434,10 @@
    ]
   ],
   "text": [
-   "`@derive(cli.Command)` turns each field of a struct into an option for `cli.parse` to fill from a list of words. `cli.run` reads the real arguments in a built program, but it needs `.Env` and `.Process` in the package's `caps`. The tour grants neither. The program passes the words in itself, as a test does.",
-   "`cli.describe` builds the parser's spec. `with_error_style` switches it to one-line errors. A bad line fails with `cli.Usage`, whose `code` is 2 for a mistake and 0 for `--help`. Change `--cout` to `--count` and run it again: the last run prints `hello, ana` three times."
+   "`@derive(cli.Command)` turns each field of a struct into an option for `cli.parse` to fill from a list of words. `cli.run` reads the real arguments in a built program, but it needs `.Env` and `.Process` in the package's `caps`.",
+   "The tour grants neither. The program passes the words in itself, as a test does.",
+   "`cli.describe` builds the parser's spec. `with_error_style` switches it to one-line errors. A bad line fails with `cli.Usage`, whose `code` is 2 for a mistake and 0 for `--help`.",
+   "Change `--cout` to `--count` and run it again: the last run prints `hello, ana` three times."
   ],
   "code": [
    "/// Greet people.",
@@ -2444,8 +2491,10 @@
    ]
   ],
   "text": [
-   "A function that logs lists `std.Log` in its `needs` and leaves the choice of sink to `main`. The `log` package has ready-made sinks, but the tour can't load `log`. `Lines` is a sink written by hand on top of `std.Log.Null`. The `..` passes every operation it leaves out down to that layer.",
-   "Before `std.Log.debug` builds an event it calls `enabled`. When that returns false, `emit` never runs. Each field keeps its type: `.Uint(\"cents\", 2500)` reaches `emit` as a number. Change `Lines(.Info)` to `Lines(.Debug)` and run it again: each charge also prints `debug card checked brand=visa`."
+   "A function that logs lists `std.Log` in its `needs` and leaves the choice of sink to `main`. The `log` package has ready-made sinks, but the tour can't load `log`.",
+   "`Lines` is a sink written by hand on top of `std.Log.Null`. The `..` passes every operation it leaves out down to that layer.",
+   "Before `std.Log.debug` builds an event it calls `enabled`. When that returns false, `emit` never runs. Each field keeps its type: `.Uint(\"cents\", 2500)` reaches `emit` as a number.",
+   "Change `Lines(.Info)` to `Lines(.Debug)` and run it again: each charge also prints `debug card checked brand=visa`."
   ],
   "code": [
    "layer Lines(min: std.log.Level): std.Log needs { std.Log, std.sys.Stdio } {",
@@ -2503,8 +2552,10 @@
    ]
   ],
   "text": [
-   "`std.time.utc` turns a `Timestamp` into a `DateTime`, whose `date` field is a calendar `Date`. `add_months` clamps to the last day of a shorter month. `Timer` reads the time from the `std.sys.Clock` service. `Clock.Test` is a fake clock that moves only when you call `advance`.",
-   "The tour has no real clock or random source. `std.rand.seeded(7)` gives the same numbers on every run and every machine. Keep it to games and tests: tokens should come from `std.sys.Random.bytes`. Change `seeded(7)` to `seeded(8)` and run it again: the deck becomes `[5, 1, 4, 2, 3]`."
+   "`std.time.utc` turns a `Timestamp` into a `DateTime`, whose `date` field is a calendar `Date`. `add_months` clamps to the last day of a shorter month.",
+   "`Timer` reads the time from the `std.sys.Clock` service. `Clock.Test` is a fake clock that moves only when you call `advance`.",
+   "The tour has no real clock or random source. `std.rand.seeded(7)` gives the same numbers on every run and every machine. Keep it to games and tests: tokens should come from `std.sys.Random.bytes`.",
+   "Change `seeded(7)` to `seeded(8)` and run it again: the deck becomes `[5, 1, 4, 2, 3]`."
   ],
   "code": [
    "fn due_date(start: str) -> str fails { std.Malformed } {",
