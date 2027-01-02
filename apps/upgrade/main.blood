@@ -20,8 +20,8 @@ priv const REPO: str = "https://github.com/anomalyco/blood"
 priv const MAX_COMMITS: u64 = 300
 priv const MINUTE: u64 = 60_000_000_000
 
-/// Something the run can't go on without. `why` is for the log.
-pub struct Stopped { pub why: str }
+/// Something the run can't go on without. `message` is for the log.
+pub struct Error { pub message: str }
 
 /// What a command printed, and whether it exited with 0.
 pub struct Ran { pub ok: bool, pub out: str, pub err: str }
@@ -98,12 +98,12 @@ priv fn run_in(cwd: str, argv: [str], extra: [(str, str)], minutes: u64) -> Ran 
     }
 }
 
-/// The program's output, or `Stopped` with the last line of its errors.
-priv fn need(cwd: str, argv: [str], extra: [(str, str)], minutes: u64) -> str needs { std.sys.Process, std.sys.Env } fails { Stopped } {
+/// The program's output, or `Error` with the last line of its errors.
+priv fn need(cwd: str, argv: [str], extra: [(str, str)], minutes: u64) -> str needs { std.sys.Process, std.sys.Env } fails { Error } {
     let r = run_in(cwd, argv, extra, minutes)
     if r.ok { return r.out }
     let lines = r.err.trim().split("\n")
-    fail Stopped { why: "${argv[0]} failed: ${lines[lines.len() - 1]}" }
+    fail Error { message: "${argv[0]} failed: ${lines[lines.len() - 1]}" }
 }
 
 priv fn download(url: str) -> Option<str> needs { std.sys.Process, std.sys.Env } {
@@ -112,14 +112,14 @@ priv fn download(url: str) -> Option<str> needs { std.sys.Process, std.sys.Env }
 }
 
 /// The newest published release, from where GitHub's "latest" link leads.
-priv fn newest_release() -> str needs { std.sys.Process, std.sys.Env } fails { Stopped } {
+priv fn newest_release() -> str needs { std.sys.Process, std.sys.Env } fails { Error } {
     let url = need(".", ["curl", "-sS", "--retry", "2", "--max-time", "60", "-o", "/dev/null", "-w", "%{redirect_url}", "$REPO/releases/latest"], [], 5)?
-    let .Some(v) = version_of_url(url) else { fail Stopped { why: "GitHub named no latest release: $url" } }
+    let .Some(v) = version_of_url(url) else { fail Error { message: "GitHub named no latest release: $url" } }
     v
 }
 
 /// Clones Blood's commits and tags, without files, or fetches the new ones.
-priv fn fetch_history(git_dir: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, Stopped } {
+priv fn fetch_history(git_dir: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, Error } {
     if !std.sys.Fs.exists(git_dir)? {
         let _ = need(".", ["git", "clone", "-q", "--bare", "--single-branch", "--filter=tree:0", REPO, git_dir.clone()], [], 10)?
     }
@@ -128,10 +128,10 @@ priv fn fetch_history(git_dir: str) needs { std.sys.Fs, std.sys.Process, std.sys
 }
 
 /// The branch's commits that `version` doesn't have.
-priv fn unreleased(git_dir: str, version: str) -> manual.Unreleased needs { std.sys.Process, std.sys.Env } fails { Stopped } {
+priv fn unreleased(git_dir: str, version: str) -> manual.Unreleased needs { std.sys.Process, std.sys.Env } fails { Error } {
     let branch = need(git_dir, ["git", "symbolic-ref", "--short", "HEAD"], [], 1)?.trim()
     let head = read_log(need(git_dir, ["git", "log", "-1", "--format=%H%x09%cs%x09%s", "HEAD"], [], 1)?)
-    if head.is_empty() { fail Stopped { why: "no commits on $branch" } }
+    if head.is_empty() { fail Error { message: "no commits on $branch" } }
     // A release is cut on its own branch, with some fixes copied there under the same title.
     let copied: Set<str> = Set.new()
     for c in read_log(need(git_dir, ["git", "log", "--format=%H%x09%cs%x09%s", "HEAD..v$version"], [], 1)?) { let _ = copied.insert(c.title.clone()) }
@@ -146,7 +146,7 @@ priv fn unreleased(git_dir: str, version: str) -> manual.Unreleased needs { std.
 }
 
 /// What's in `folder` at a tag, with each entry's hash.
-priv fn listing(git_dir: str, version: str, folder: str) -> Map<str, str> needs { std.sys.Process, std.sys.Env } fails { Stopped } {
+priv fn listing(git_dir: str, version: str, folder: str) -> Map<str, str> needs { std.sys.Process, std.sys.Env } fails { Error } {
     let out: Map<str, str> = Map.new()
     for line in need(git_dir, ["git", "ls-tree", "v$version:$folder"], [], 5)?.lines() {
         // 040000 tree 5c1d...	http
@@ -173,7 +173,7 @@ pub fn new_modules(before: Map<str, str>, now: Map<str, str>) -> Vec<str> {
 
 /// The release's notes and what changed in std and Blood's packages since `before`, the release
 /// ahead of it ("" for the first). `.None` while its files aren't uploaded.
-priv fn read_release(git_dir: str, version: str, date: str, before: str) -> Option<manual.Release> needs { std.sys.Process, std.sys.Env } fails { Stopped } {
+priv fn read_release(git_dir: str, version: str, date: str, before: str) -> Option<manual.Release> needs { std.sys.Process, std.sys.Env } fails { Error } {
     let .Some(notes) = download("$REPO/releases/download/v$version/UPGRADE.md") else { return .None }
     let r = manual.Release { version: version.clone(), date: date.clone(), notes, has_diff: false, added: [], changed: [], removed: [], new_std: [], libraries: [], inside: [] }
     let .Some(diff) = download("$REPO/releases/download/v$version/api-diff.txt") else { return .None }
@@ -188,7 +188,7 @@ priv fn read_release(git_dir: str, version: str, date: str, before: str) -> Opti
 }
 
 /// Every release up to `newest`, newest first, reusing those in `known`.
-priv fn releases(git_dir: str, newest: str, known: [manual.Release]) -> Vec<manual.Release> needs { std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Stopped } {
+priv fn releases(git_dir: str, newest: str, known: [manual.Release]) -> Vec<manual.Release> needs { std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Error } {
     let out: Vec<manual.Release> = []
     let tags = need(git_dir, ["git", "for-each-ref", "--format=%(refname:short) %(creatordate:short)", "refs/tags/v*"], [], 1)?
     for line in tags.lines() {
@@ -255,7 +255,7 @@ priv fn keep_only(dir: str, keep: [str]) needs { std.sys.Fs } fails { std.sys.Io
 }
 
 /// Installs `version`'s compiler under STATE and returns its path.
-priv fn install(state: str, version: str) -> str needs { std.sys.Process, std.sys.Env } fails { Stopped } {
+priv fn install(state: str, version: str) -> str needs { std.sys.Process, std.sys.Env } fails { Error } {
     let root = std.path.join(state, "blood")
     let installer = std.path.join(state, "install.sh")
     let _ = need(".", ["curl", "-fsSL", "--retry", "2", "--max-time", "60", "-o", installer.clone(), "$REPO/raw/HEAD/tools/install/install.sh"], [], 5)?
@@ -373,7 +373,7 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
 
 /// Installs `version`, regenerates what the site takes from the compiler and runs every example,
 /// all on a copy of `site`. Returns "" once the copy's results are in `site`, or why not.
-priv fn apply(site: str, state: str, tools: str, version: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, Stopped } {
+priv fn apply(site: str, state: str, tools: str, version: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, Error } {
     let blood = install(state, version)?
 
     let work = std.path.join(state, "work")
@@ -410,7 +410,7 @@ priv fn apply(site: str, state: str, tools: str, version: str) -> str needs { st
 }
 
 /// Builds the site into a new folder and points STATE/dist at it. Keeps the build before it.
-priv fn publish(site: str, state: str, tools: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Clock } fails { std.sys.IoError, Stopped } {
+priv fn publish(site: str, state: str, tools: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Clock } fails { std.sys.IoError, Error } {
     let builds = std.path.join(state, "builds")
     std.sys.Fs.make_dir_all(builds)?
     let name = "${std.time.wall_ns() / 1_000_000_000}"
@@ -433,7 +433,7 @@ priv fn text_or_empty(path: str) -> str needs { std.sys.Fs } {
 }
 
 /// One run. Returns what it did, for the log.
-pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad, Stopped } {
+pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError, std.Malformed, std.json.Bad, Error } {
     std.sys.Fs.make_dir_all(state)?
     let git_dir = std.path.join(state, "blood.git")
     let file = std.path.join(site, "data/releases.json")
@@ -444,7 +444,7 @@ pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.
     let newest = newest_release()?
     fetch_history(git_dir)?
     let found = releases(git_dir, newest, known)?
-    if found.is_empty() { fail Stopped { why: "no release has notes" } }
+    if found.is_empty() { fail Error { message: "no release has notes" } }
     // A release can be announced before all its files are up; the next run gets it.
     let newest = found[0].version.clone()
 
@@ -510,8 +510,8 @@ pub fn run(args: Args, exe: str) -> u8 needs { std.sys.Fs, std.sys.Process, std.
         say(update(site, state, tools)?)
         0
     } catch {
-        Stopped { why } => {
-            say("stopped: $why")
+        Error { message } => {
+            say("stopped: $message")
             1
         }
         std.sys.IoError { kind, path } => {

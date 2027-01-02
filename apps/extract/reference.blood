@@ -95,7 +95,7 @@ pub fn area(file: str) -> str {
 }
 
 /// Writes gen/std/ under `root` from the compiler run in `project`; returns the summary line.
-pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.json.Bad, vials_docs.gen.Failed } {
+pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.json.Bad, vials_docs.gen.Error } {
     let version = vials_docs.gen.trim(vials_docs.gen.run_blood(["--version"], project, true)?).split(" (")[0].clone()
     let raw = vials_docs.gen.run_blood(["--json", "map", "--sig", "--docs", "std.*", "bind.*", "cli.*", "ws.*", "--limit", "100000"], project, false)?
     let g = vials_docs.gen.group(vials_docs.gen.add_members(vials_docs.gen.read_items(raw)?, project)?, { x => area_page("std", x) }, Map.new())

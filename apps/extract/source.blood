@@ -5,7 +5,7 @@ namespace extract
 priv const BLOOD_REPO: str = "https://github.com/anomalyco/blood"
 
 /// Downloads std's source at `tag` into the empty folder `dir`, reads it and removes the folder.
-pub fn fetch_source(tag: str, dir: str) -> vials_docs.gen.Source needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, vials_docs.gen.Failed } {
+pub fn fetch_source(tag: str, dir: str) -> vials_docs.gen.Source needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, vials_docs.gen.Error } {
     vials_docs.gen.fresh_dir(dir)?
     defer { let _ = std.sys.Fs.remove_tree(dir) ?? () }
     let _ = vials_docs.gen.run_tool("curl", ["-fsSL", "--retry", "2", "--max-time", "300", "-o", "source.tar.gz", "$BLOOD_REPO/archive/refs/tags/$tag.tar.gz"], dir, false)?

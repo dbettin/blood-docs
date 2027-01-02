@@ -111,7 +111,7 @@ pub fn link_target(target: str, dir: str, tag: str) -> str {
 
 /// Writes gen/pkg/ under the repository `root` from the checkout `repo` of Blood's
 /// repository at the tag of the `blood` that runs; returns the summary line.
-pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, vials_docs.gen.Failed } {
+pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, vials_docs.gen.Error } {
     let version = vials_docs.gen.trim(vials_docs.gen.run_blood(["--version"], repo, true)?).split(" (")[0].replace("blood ", "")
     let tag = "v$version"
     // One folder at a time: mapping all of pkg/ at once needs more memory than this machine has.
