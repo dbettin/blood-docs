@@ -18,7 +18,7 @@ priv fn public_url(slug: str) -> str {
 }
 
 /// The files in assets/ a page can ask for. web.build gives each a name with its hash.
-priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "keys.js", "source.js", "news.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
+priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "keys.js", "source.js", "news.js", "hemo.js", "hemo.wasm", "hemo-mark.png", "lab-embed.js"] }
 
 /// The files of a page that runs `names` after site.js, then keys.js, the keyboard shortcuts,
 /// source.js, the View source dialog, and news.js, the popup about a new release. `js` maps each script and Hemo-chan's files to their hashed
@@ -265,6 +265,10 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     if std_ref is .Some(r) {
         for item in r.items { index.push(Entry { t: item.0.clone(), s: "Standard library", u: item.1.clone(), x: item.2.clone() }) }
     }
+    // The Lab that other sites put in an iframe: its own page, without the frame around the docs.
+    let embed_css = ws.add_asset("embed.css", std.path.join(assets, "embed.css"))?
+    let embed = read_text(std.path.join(std.path.join(root, "pages"), "embed.html"))?
+    ws.add_raw("embed.html", embed.replace("{{SITE_CSS}}", css).replace("{{EMBED_CSS}}", embed_css).replace("{{RUNNER_JS}}", js.lookup("runner.js") ?? "").replace("{{EMBED_JS}}", js.lookup("lab-embed.js") ?? "").replace("{{LAB}}", manual.LAB_URL).replace("{{VERSION}}", version))
     ws.add_raw("assets/search.json", search_json(index))
     ws.add_raw("version.txt", "$version\n")
     for page in pages {
@@ -319,6 +323,12 @@ pub fn run(args: Args) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
     let root = args.root.clone()
     let dist = args.dist.clone() ?? std.path.join(root, "dist")
     let docs = std.sys.Env.var_non_empty("DOCS_URL") ?? ORIGIN
+    // A site that pinned the embed script would stop loading it if it changed.
+    let sri = integrity(std.sys.Fs.read(std.path.join(root, EMBED_SCRIPT)) ?? [])
+    if sri != EMBED_SRI {
+        std.sys.Stdio.eprintln("render: $EMBED_SCRIPT is $sri, not $EMBED_SRI. Sites pin it by that hash, so put changes in a new file, such as embed-2.js.")
+        return 1
+    }
     try {
         let n = build(root, dist, if docs.ends_with("/") { docs[0..docs.len() - 1].clone() } else { docs })?
         std.sys.Stdio.write_out("built $n pages and the home page into $dist/\n")?

@@ -1,0 +1,42 @@
+/* The Lab inside another site's page (embed.html), over site.css's colours, fonts and editor.
+   Without `le-fit` the frame has the height its page gave it, and the editor takes what's left.
+   With it, the editor is as tall as the program and lab-embed.js tells the page its height. */
+html, body { height: 100%; background: transparent; }
+body.lab-embed { margin: 0; font-size: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.le { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.le-fit, .le-fit body { height: auto; }
+.le-fit .le { height: auto; }
+
+.le-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 5px 8px 5px 14px; border-bottom: 1px solid var(--line); background: var(--bg-2); font: 12px var(--mono); color: var(--ink-3); }
+.le-file::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); background: var(--red); vertical-align: 1px; }
+.le-acts { display: flex; align-items: center; gap: 14px; }
+.le-reset { background: none; border: 0; padding: 4px 2px; font: 12px var(--mono); color: var(--ink-2); cursor: pointer; }
+.le-reset:hover { color: var(--red-ink); }
+.le-open { font: 12px var(--mono); color: var(--ink-2); }
+.le-open:hover { color: var(--red-ink); text-decoration: none; }
+.le-run { padding: 7px 16px; font-size: 13.5px; cursor: pointer; }
+.le-run:disabled { opacity: .55; cursor: progress; }
+
+.le-editor { flex: 1 1 auto; min-height: 96px; }
+.le-fit .le-editor { flex: none; }
+
+.le-output { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; max-height: 45%; border-top: 1px solid var(--line); background: var(--bg-2); }
+.le-fit .le-output { max-height: none; }
+.le-cap { padding: 7px 14px 0; font: 12px var(--mono); color: var(--ink-3); }
+.le-status { margin-left: 6px; }
+.le-out { flex: 1; min-height: 0; padding: 6px 14px 12px; }
+.le-fit .le-out { max-height: 320px; }
+
+.le-foot { margin: 0; padding: 6px 14px; border-top: 1px solid var(--line); font: 11px/1.5 var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.le-foot a { color: var(--ink-2); }
+
+/* A finger needs a bigger target than a pointer, and a phone has little room for the footer. */
+@media (hover: none) and (pointer: coarse) {
+  .le-run { padding: 10px 18px; }
+  .le-reset, .le-open { padding: 10px 4px; }
+}
+@media (max-width: 420px) {
+  .le-acts { gap: 10px; }
+  .le-editor pre, .le-editor textarea { padding: 12px 12px; font-size: 13px; }
+}

@@ -22,6 +22,11 @@ test "slugify and uri_component match build.mjs" {
     assert vials_docs.text.uri_component("let s = \"ü\" + (x)*~!_.-\n") == "let%20s%20%3D%20%22%C3%BC%22%20%2B%20(x)*~!_.-%0A"
 }
 
+test "integrity is sha384- and the base64 of the SHA-384" {
+    // openssl dgst -sha384 -binary | base64, for "abc"
+    assert integrity("abc") == "sha384-ywB1P0WjXou1oD1pmsZQBycsMqsO3tFjGotgWkP/W+2AhgcroefMI1i67KE0yCWn"
+}
+
 test "plain flattens HTML for the search index" {
     assert vials_docs.text.plain("<p>a &lt;b&gt;\n <code>c</code> &amp;lt; &#39;</p>") == "a <b> c &lt; '"
 }
