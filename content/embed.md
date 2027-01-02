@@ -14,9 +14,11 @@ Paste this into your page's HTML. The program becomes a small Lab with a Run but
         crossorigin="anonymous" defer></script>
 ```
 
-That's the whole setup. Put your own program in the `<pre>`, and write `&lt;` for `<` and `&amp;` for `&`. For more Labs, add more `<pre data-blood-lab>` blocks. One script serves them all.
+That's the whole setup. Put your own program in the `<pre>`, writing `&lt;` for `<` and `&amp;` for `&` as in any HTML.
 
-When a reader presses Run, the Lab's server compiles the program with Blood {{VERSION}}. It then runs in the reader's browser.
+For more Labs, add more `<pre data-blood-lab>` blocks. The page needs the script only once.
+
+When a reader presses Run, the Lab's server compiles the program with Blood {{VERSION}}. The program then runs in the reader's browser as WebAssembly.
 
 ## Options
 
@@ -41,7 +43,7 @@ If prose splits your program into several blocks, as on [Blood by Example](https
 </table>
 ```
 
-The program is every `<pre>` inside, in order. A "Run in the Blood Lab" button with the class `blood-lab-run` goes after the element and opens the Lab in its place.
+The program is every `<pre>` inside, in order. A "Run in the Blood Lab" button (class `blood-lab-run`) goes after the element. Pressing it opens the Lab in the button's place.
 
 ## Without the script
 
@@ -58,9 +60,10 @@ The frame keeps the height you give it. Add `&theme=light` or `&theme=dark` to t
 
 ## Security and limits
 
-- The Lab is a frame from lab.blooddocs.dev. It can't read your page, cookies or storage, and your page can't read it. It stores nothing and only tells your page its height.
-- The `integrity` hash stops a browser from running a changed script. `embed-1.js` never changes; a new version will be `embed-2.js`. You can also serve a copy from your own site.
-- The program travels after `#`, which browsers don't send to servers. The Lab's server sees it only when a reader presses Run.
+- The Lab is a frame from lab.blooddocs.dev, and the browser keeps it apart from your site. It can't read your page, its cookies or its storage. The one message it sends your page is its height.
+- The `integrity` hash stops a browser from running a changed script. `embed-1.js` never changes (a new version would be `embed-2.js`). You can also serve a copy from your own site.
+- The program travels after `#` in the frame's address. Browsers don't send that part to servers, so the Lab's server sees the program only when a reader presses Run.
 - A program runs in a Web Worker for up to 5 seconds and can only print. Files, the network, threads and C need [Blood on your computer](https://blooddocs.dev/getting-started.html).
-- The server builds one program at a time, with up to four waiting, and answers "busy" past that. It takes builds only from the Lab's own pages, so call it through the Lab rather than from your scripts.
+- The server builds one program at a time, with up to four waiting. Past that, a reader who presses Run sees "The compiler is busy with other programs."
+- Only the Lab's own pages can ask for a build: `/api/build` returns 403 to any other site.
 - If your site sends a Content Security Policy, add `https://lab.blooddocs.dev` to `frame-src` and to `script-src`.

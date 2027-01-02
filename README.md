@@ -128,7 +128,7 @@ Run and the stylesheets work because they come from the same server. The tour's 
 
 ### The embedded Lab
 
-Other sites load `assets/embed-1.js`, which puts `/embed.html` in an iframe: the Lab without the docs around it. On any name but the Lab's, `/embed.html` moves to the first name in `PLAY_HOSTS`, so its builds go to the Lab's own server. `/embed` is the Embed the Lab page, on the Lab's name too, so `embed-1.js` loads `/embed.html` and nothing else. The other names send `/embed` and `/embed-lab.html`, the page's old address, to the Lab's `/embed`.
+Other sites load `assets/embed-1.js`, which puts `/embed.html` in an iframe: the Lab without the docs around it. On any name but the Lab's, `/embed.html` moves to the first name in `PLAY_HOSTS`, so its builds go to the Lab's own server. `/embed` is the Embed the Lab page. `embed-1.js` loads only `/embed.html`, so the page and the frame don't clash on the Lab's name. The other names send `/embed` and `/embed-lab.html`, the page's old address, to the Lab's `/embed`.
 
 Every file the server sends says only its own origin may frame it. `/embed.html` is the exception: any page may frame it, and it has a content security policy of its own. `embed-1.js` comes with CORS, so that a browser can check the integrity hash sites pin it with.
 
