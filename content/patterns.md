@@ -223,7 +223,7 @@ test "while is" {
 }
 ```
 
-A pattern that binds a view of a number, `bool` or `()` binds a plain copy instead, so the borrow ends at the match ([views of numbers and bools](ownership#views-of-numbers-and-bools)):
+A pattern that binds a view of a number, `bool` or `()` binds a plain copy instead, so the borrow ends at the match ([views of numbers and bools](views#views-of-numbers-and-bools)):
 
 ```blood
 pub fn bump(mut counts: Map<str, u64>, word: str) {

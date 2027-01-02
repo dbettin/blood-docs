@@ -43,32 +43,7 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 ## 3. Changing a value you have a view of
 
-You can't change `v` while you still need a view into it. Once you've used the view for the last time, `v` is free again, even in the middle of a block. Here `w` isn't used after `w.len()`, so the `push` is allowed:
-
-```blood
-pub fn early(mut v: Vec<str>) -> u64 {
-    let w = v[0]
-    let n = w.len()
-    v.push("x")
-    n
-}
-
-test "the push comes after the last use of w" {
-    let v: Vec<str> = ["tetris", "go"]
-    assert early(mut v) == 6
-    assert v.len() == 3
-}
-```
-
-If you move the `push` above `w.len()`, the compiler refuses it. `push` may move the elements somewhere else, and then `w` would point at freed memory.
-
-```blood refused=live_view
-pub fn late(mut v: Vec<str>) -> u64 {
-    let w = v[0]
-    v.push("x")
-    w.len()
-}
-```
+You can't change `v` while you still need a view into it. Once you've used the view for the last time, `v` is free again, even in the middle of a block. [Ownership](ownership#views) shows both sides: a `push` after the last use of the view compiles, and a `push` before it is refused with `live_view`, because `push` may move the elements and leave the view pointing at freed memory.
 
 ## 4. A view of one field leaves the others free
 

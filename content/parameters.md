@@ -107,4 +107,4 @@ test "a returned view" {
 }
 ```
 
-`from { a }` on the return type limits which parameters the result may borrow from. A view of a local variable can't be returned, and the compiler refuses it with `view_escapes`. [Where views come from](ownership#where-views-come-from) has the rules.
+`from { a }` on the return type limits which parameters the result may borrow from. A view of a local variable can't be returned, and the compiler refuses it with `view_escapes`. [Where views come from](views#returning-a-view) has the rules.

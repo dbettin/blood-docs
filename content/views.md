@@ -63,7 +63,25 @@ test "a view as a result and in a field" {
 
 `Window` gets no lifetime parameter. A `Vec` of views is spelled `Vec<view T>`. Fill one from a function such as `split_views`; pushing a plain parameter into it is refused with `convention_mismatch` ([rule 14](ownership-rules#14-keeping-views-in-a-vec)).
 
-A view of a number, `bool` or `()` turns into a plain copy as soon as a pattern, `??` or `?` reads it, and the borrow ends there. [Views of numbers and bools](ownership#views-of-numbers-and-bools) shows when it stays a view.
+## Views of numbers and bools
+
+A pattern, or `??` and `?` on an `Option` or other enum, copies a view of `()`, a `bool`, an integer or a float into a plain value. The borrow ends right there, so you can change the map in the next line:
+
+```blood
+pub fn bump(mut counts: Map<str, u64>, word: str) {
+    let n = counts.get_view(word) ?? 0
+    counts.insert(word.clone(), n + 1)
+}
+
+test "scalar views become values" {
+    let counts: Map<str, u64> = Map.new()
+    bump(mut counts, "a")
+    bump(mut counts, "a")
+    assert (counts.get_view("a") ?? 0u64) == 2
+}
+```
+
+The value stays a view when you ask for one: a `let n: view u64` annotation, an expected type of `view u64`, a binding that is lent on as a view, or `for x in mut xs`. Refined types such as `std.text.Char`, `str`, slices and `@derive(Copy)` structs stay views too.
 
 ## While you use a view
 
@@ -83,7 +101,20 @@ Use `s` before the `push`, or copy it first, and the function compiles. The chec
 
 A function can return a view of its arguments, but never of its own locals. Returning a view of a local is refused with `view_escapes`, because the local is freed when the function ends.
 
-While the caller uses the result, it treats every argument as borrowed. `from { a }` on the return type limits what the body may return, and the compiler holds the body to it. In 0.0.30 it doesn't free the other arguments at the call site: changing `b` while you still use the result of `first(a, b)` is refused. You must write `from` on a [service](references#lifetimes) operation or a trait method, where callers can't see the body.
+```blood
+pub fn longer(a: str, b: str) -> view str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+test "returned view" {
+    let x = "short"
+    let y = "much longer"
+    let l = longer(x, y)
+    assert l == "much longer"
+}
+```
+
+The arguments a result may point into are its origins. While the caller uses the result, it treats every argument as borrowed. `from { a }` on the return type limits what the body may return, and the compiler holds the body to it. In 0.0.30 it doesn't free the other arguments at the call site: changing `b` while you still use the result of `first(a, b)` is refused. You must write `from` on a [service](references#lifetimes) operation or a trait method, where callers can't see the body.
 
 ## Owned copies
 

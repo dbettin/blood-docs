@@ -247,7 +247,7 @@ A value that may be missing: `.Some(3)` or `.None`. Blood uses it where other la
 
 ### Origin
 
-The place a view points into. The compiler works this out, so you never write a lifetime as you would in Rust. <span class="more">[Where views come from](ownership#where-views-come-from) · [The Rust Book: Lifetimes](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html)</span>
+The place a view points into. The compiler works this out, so you never write a lifetime as you would in Rust. <span class="more">[Returning a view](views#returning-a-view) · [The Rust Book: Lifetimes](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html)</span>
 
 ### Overflow
 
