@@ -252,6 +252,25 @@ test "keep the outcome" {
 | `r.ok()`, `r.err()` | An `Option` with the value, or with the error |
 | `r.map_err(f)` | The same result with its error changed by `f` |
 
+A function can also return a `Result` itself, when the error is a plain value you'd rather not declare as an error type. Build one with `.Ok` and `.Err`. Inside a function that returns the same `Result`, `?` unwraps an `.Ok` and returns an `.Err` straight to the caller:
+
+```blood
+pub fn half(n: u64) -> Result<u64, str> {
+    if n % 2 == 1 { return .Err("odd") }
+    .Ok(n / 2)
+}
+
+pub fn quarter(n: u64) -> Result<u64, str> {
+    let h = half(n)?
+    half(h)
+}
+
+test "return a Result" {
+    assert quarter(8) == .Ok(2)
+    assert quarter(6) == .Err("odd")
+}
+```
+
 Use `Option` when a missing value needs no explanation, such as a search that finds nothing. Use `fails` when the caller will want the reason.
 
 ## Vec and slices
@@ -261,6 +280,20 @@ Use `Option` when a missing value needs no explanation, such as a search that fi
 | `[T; N]` | A fixed-size array stored inline |
 | `Vec<T>` | A list that owns its items and can grow |
 | `[T]` | A slice: part of an array or `Vec`, borrowed without copying |
+
+An array has a length fixed in its type. `[0; 5]` fills one with five zeros, and arrays nest for a grid. `to_vec()` copies one into a `Vec`:
+
+```blood
+test "fixed-size arrays" {
+    let a: [i64; 5] = [0; 5]
+    a[4] = 100
+    let grid: [[i64; 3]; 2] = [[1, 2, 3], [4, 5, 6]]
+    grid[1][2] = 60
+    assert grid[1][2] == 60 && a.len() == 5
+    let v: Vec<i64> = a.to_vec()
+    assert "$v" == "[0, 0, 0, 0, 100]"
+}
+```
 
 If a function only reads a list, give it a `[T]` parameter. Callers can pass an array, a `Vec` or part of either:
 
@@ -362,6 +395,14 @@ test "look up and collect" {
     let seen: Set<str> = Set.new()
     assert seen.insert("tea")
     assert !seen.insert("tea")
+}
+```
+
+Blood has no map literal. `[]` is an empty `Map`, but a literal with entries is refused with `syntax_error`. Start from `Map.new()` and call `insert`:
+
+```blood refused=syntax_error
+test "no map literal" {
+    let m: Map<str, u64> = ["a": 1]
 }
 ```
 
