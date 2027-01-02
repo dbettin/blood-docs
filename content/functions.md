@@ -72,6 +72,6 @@ Give them different names, such as `show_u64` and `show_str`, or write one [gene
 
 ## main
 
-A program starts at `pub fn main()`. It returns `()` or a `u8` exit status, and it reads its command line with `std.os.args()`.
+A program starts at `pub fn main()`. It returns `()` or a `u8` exit status, and it reads its arguments with `std.os.args()`, which leaves out the program's name.
 
 If a failure reaches `main` uncaught, the program prints `blood failure:` and [exits with 1](errors#main-and-exit-codes). When `main` lists a `std.sys` service in its `needs`, it gets the real implementation ([which main gets the system services](effects#which-main-gets-the-system-services)).
