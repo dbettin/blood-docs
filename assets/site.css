@@ -462,6 +462,8 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
   .search-btn { flex: none; min-width: 0; margin-left: auto; }
   .search-btn span, .search-btn kbd, .top-links a { display: none; }
   .top-links { margin-left: 0; gap: 10px; }
+  /* The suite switcher's caret needs the room: this keeps the bar inside a 360px phone. */
+  .topbar { gap: 8px; padding: 0 12px; }
   .content { padding: 30px 20px 60px; }
   .hero, .band { padding: 44px 20px; }
   .hero-logo { font-size: 50px; }
