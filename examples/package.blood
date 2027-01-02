@@ -7,6 +7,6 @@ Package {
     deps: [
         Dep { name: "csv", source: .Blood }
         Dep { name: "jsonrpc", source: .Blood }
-        Dep { name: "bloody", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "116a4e7478073f9880771daad06704a18a0fa59e", path: "pkg/bloody" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "f1c73af1db77cced8bfd706894c9c635de3e73a4", path: "pkg/bloody" }, caps: [.Clock, .Random, .Scheduler] }
     ]
 }

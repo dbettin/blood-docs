@@ -6,14 +6,14 @@ Package {
     src: "."
     entry: "server.main"
     deps: [
-        Dep { name: "vials_docs.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "f4afc7b5041921116a333ee29c5e7bad62b58f4a", path: "pkg/vials_docs/text" }, caps: [] }
+        Dep { name: "vials_docs.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "771841d1dae64b9407b1365d113c44ed6d90d720", path: "pkg/vials_docs/text" }, caps: [] }
         Dep { name: "manual" }
         Dep { name: "chrome" }
-        Dep { name: "vials_docs", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "f4afc7b5041921116a333ee29c5e7bad62b58f4a", path: "pkg/vials_docs" }, caps: [] }
-        Dep { name: "vials_docs.mcp", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "f4afc7b5041921116a333ee29c5e7bad62b58f4a", path: "pkg/vials_docs/mcp" }, caps: [.Clock, .Fs, .Random, .Scheduler] }
-        Dep { name: "bloody", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "116a4e7478073f9880771daad06704a18a0fa59e", path: "pkg/bloody" }, caps: [.Clock, .Random, .Scheduler] }
-        Dep { name: "bloody.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "116a4e7478073f9880771daad06704a18a0fa59e", path: "pkg/bloody/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "bloody.stdio", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "116a4e7478073f9880771daad06704a18a0fa59e", path: "pkg/bloody/stdio" }, caps: [.Clock, .Process, .Random, .Scheduler, .Stdio] }
+        Dep { name: "vials_docs", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "771841d1dae64b9407b1365d113c44ed6d90d720", path: "pkg/vials_docs" }, caps: [] }
+        Dep { name: "vials_docs.mcp", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "771841d1dae64b9407b1365d113c44ed6d90d720", path: "pkg/vials_docs/mcp" }, caps: [.Clock, .Fs, .Random, .Scheduler] }
+        Dep { name: "bloody", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "f1c73af1db77cced8bfd706894c9c635de3e73a4", path: "pkg/bloody" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "f1c73af1db77cced8bfd706894c9c635de3e73a4", path: "pkg/bloody/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "bloody.stdio", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "f1c73af1db77cced8bfd706894c9c635de3e73a4", path: "pkg/bloody/stdio" }, caps: [.Clock, .Process, .Random, .Scheduler, .Stdio] }
         Dep { name: "jsonrpc", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         // The site talks plain HTTP behind its proxy, so its TLS layer refuses every connection.
