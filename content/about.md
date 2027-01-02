@@ -19,7 +19,7 @@ These are unofficial docs for the [Blood programming language](https://blood-lan
 <div class="ed-cards next-cards">
 <a class="ed-card" href="introduction.html"><b>Introduction</b><p>Start here to read what Blood is.</p></a>
 <a class="ed-card" href="tour.html"><b>Tour</b><p>Take the tour if you'd rather run code than read about it.</p></a>
-<a class="ed-card" href="./#video"><b>One-minute video</b><p>The video on the home page shows the site at work.</p></a>
+<a class="ed-card" href="https://video.blooddocs.dev/"><b>One-minute video</b><p>The video at video.blooddocs.dev shows the Blood Docs suite at work.</p></a>
 <a class="ed-card" href="std.html"><b>Standard library</b><p>Every public item in <code>std</code>, each linked to its source on GitHub.</p></a>
 </div>
 

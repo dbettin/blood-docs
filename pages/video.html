@@ -1,0 +1,36 @@
+<main id="main" class="content video-page">
+  <section class="band video-band" aria-labelledby="video-h">
+    <div class="band-head">
+      <h2 id="video-h">Blood Docs in a minute</h2>
+      <p class="sub">The Blood Docs suite, recorded from the live sites: the language docs, the tour, the Lab, Vials and an agent that runs Blood through the docs MCP server.</p>
+    </div>
+    <div class="video-pick" role="group" aria-label="Which cut">
+      <button class="chip" type="button" data-cut="wide" aria-pressed="true">Wide</button>
+      <button class="chip" type="button" data-cut="tall" aria-pressed="false">Vertical</button>
+    </div>
+    <video class="site-video" id="suite-video" controls playsinline preload="metadata" width="1920" height="1080" poster="assets/video/blood-docs-poster.jpg" src="assets/video/blood-docs.mp4">
+      <a href="assets/video/blood-docs.mp4">Download the video</a> (MP4).
+    </video>
+    <p class="video-note">Download the <a href="assets/video/blood-docs.mp4" download>wide</a> or <a href="assets/video/blood-docs-vertical.mp4" download>vertical</a> MP4. Music written in Blood with <a href="https://github.com/anomalyco/blood-sound" target="_blank" rel="noopener">blood-sound</a>. Hemo-chan is a character from Blood's website.</p>
+  </section>
+</main>
+<script>
+(() => {
+  const v = document.getElementById('suite-video')
+  const buttons = [...document.querySelectorAll('.video-pick [data-cut]')]
+  const cuts = {
+    wide: ['assets/video/blood-docs.mp4', 'assets/video/blood-docs-poster.jpg', 1920, 1080],
+    tall: ['assets/video/blood-docs-vertical.mp4', 'assets/video/blood-docs-vertical-poster.jpg', 1080, 1920],
+  }
+  const pick = (cut, play) => {
+    const [src, poster, w, h] = cuts[cut]
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.cut === cut))
+    v.classList.toggle('tall', cut === 'tall')
+    v.poster = poster; v.width = w; v.height = h; v.src = src
+    if (play) v.play()
+  }
+  for (const b of buttons) b.addEventListener('click', () => { if (b.getAttribute('aria-pressed') !== 'true') pick(b.dataset.cut, !v.paused) })
+  // A phone held upright gets the vertical cut first.
+  if (matchMedia('(max-aspect-ratio: 3/4)').matches) pick('tall', false)
+})()
+</script>

@@ -305,6 +305,11 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     // The server sends this for any address it has no file for, at any depth, so its links start at /.
     ws.add_html("/404.html", chrome.frame(chrome.Shell { title: "Page not found · Blood docs", description: "", current: "", version: version.clone(), docs: "/", packages: if manual.PACKAGES_URL.contains("://") { manual.PACKAGES_URL } else { "/${manual.PACKAGES_URL}" }, llms: "/llms.txt" }, files(css, js, []), logo, nav, titles) { v => raw(mut v, NOT_FOUND_BODY) }, web.build.PageOptions { in_sitemap: false })
 
+    // The video of the suite, the home page of its own host name, so its links go to the docs.
+    let video = read_text(std.path.join(std.path.join(root, "pages"), "video.html"))?
+    let video_shell = chrome.Shell { title: "Blood Docs in a minute", description: "A one-minute video of the Blood Docs suite: the docs, the tour, the Lab, Vials and the MCP server.", current: "", url: manual.VIDEO_URL, version: version.clone(), body_class: "home", brand: "video", suite: "video", docs: "$ORIGIN/", home: "$ORIGIN/", llms: "$ORIGIN/llms.txt" }
+    ws.add_html("/video.html", chrome.frame(video_shell, files(css, js, []), logo, nav, titles) { v => raw(mut v, video) })
+
     let rep = ws.build()?
     let large = write_sources(root, dist, sources)?
     large.push("assets/search.json")
