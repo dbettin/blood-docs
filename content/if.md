@@ -1,6 +1,6 @@
 ---
 title: if and else
-description: An if gives back the value of the branch that runs. It does the job of a ternary operator, which Blood doesn't have.
+description: An if has the value of the branch that runs. Blood has no ternary operator, and if does its job.
 ---
 
 The value of an `if` is the last expression of the branch that runs:
@@ -18,13 +18,13 @@ test "if" {
 }
 ```
 
-The braces are required. Parentheses around the condition are optional. There's no `cond ? a : b`. The compiler refuses it and suggests `if cond { a } else { b }`.
+The braces are required, and parentheses around the condition are optional. Blood has no `cond ? a : b`. The compiler refuses it and suggests `if cond { a } else { b }`.
 
 The condition has to be a `bool`. `if n { ... }` with a number is refused with `type_mismatch`. Compare it instead: `if n != 0`.
 
 ## Testing a pattern
 
-To test a value against a pattern, write `is` in the condition. The names the pattern binds exist inside the branch:
+To test a value against a pattern, write [`is`](patterns#is) in the condition. The names the pattern binds exist inside the branch:
 
 ```blood
 pub fn double_or_zero(x: Option<u64>) -> u64 {
@@ -37,11 +37,11 @@ test "if is" {
 }
 ```
 
-Rust's `if let .Some(v) = x` is a syntax error, and the message tells you to write `is`. [is](patterns#is) has the rules for what `is` binds and where.
+Rust's `if let .Some(v) = x` is a syntax error, and the message tells you to write `is`.
 
 ## Branches must agree
 
-Every branch of an `if` or `match` has to give the same type. An `if` without `else` gives `()`, so it can't be the value of a function that returns a number. The compiler refuses this with `type_mismatch`:
+Every branch of an `if` or `match` has to have the same type. An `if` without `else` has the type `()`, so it can't be the last line of a function that returns a number. The compiler refuses this with `type_mismatch`:
 
 ```blood refused=type_mismatch
 pub fn bonus(score: u64) -> u64 {
@@ -61,4 +61,4 @@ test "if as a statement" {
 }
 ```
 
-When a closure call sits in the condition, wrap it in parentheses: `if (xs.any { x => x > 0 }) { ... }`. [Closures in conditions](control-flow#closures-in-conditions) shows why.
+When a closure call sits in the condition, wrap it in parentheses: `if (xs.any { x => x > 0 }) { ... }`. Without them, the parser takes the closure's `{` for the start of the branch ([closures in conditions](control-flow#closures-in-conditions)).

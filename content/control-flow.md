@@ -1,9 +1,9 @@
 ---
 title: Control flow
-description: An if, a match or a loop gives back a value. You can put any of them on the right of let.
+description: In Blood, if, match and loop are expressions. You can put any of them on the right of let.
 ---
 
-Almost everything in Blood gives back a value. A block's value is its last expression. A function body is a block too, so a function returns its last line without `return`. You can put an `if`, `match`, `loop` or `try ... catch` on the right of `let`:
+In Blood, `if`, `match`, `loop` and `try ... catch` are expressions, so you can put any of them on the right of `let`. A plain `{ }` block is one too, and its value is its last expression. A function body is a block, which is why most functions end without `return`:
 
 ```blood
 pub fn size(n: u64) -> str {
@@ -39,7 +39,7 @@ test "everything gives a value" {
 }
 ```
 
-`break i` gives the loop its value. A bare `break` or `return`, an assignment and a `while` loop all give `()`. A `;` after the last expression doesn't change the value: `{ 5u64; }` is still a `u64`.
+`break i` ends the loop and makes `i` its value. A bare `break` makes it `()`, and a `while` loop or an assignment is always `()`. A `;` after the last expression changes nothing: `{ 5u64; }` is still a `u64`.
 
 ## What each form gives
 
@@ -60,7 +60,7 @@ test "everything gives a value" {
 | `all { a, b }` | Both results, as a tuple | [Tasks](structured-concurrency#all) |
 | `return`, `fail`, `break`, `continue` | None. They leave before anything needs a value | [Early return](early-return) |
 
-`defer` and `errdefer` run code when a block ends. They're on [their own page](defer).
+[`defer` and `errdefer`](defer) run cleanup code when a block ends.
 
 ## Closures in conditions
 
@@ -74,4 +74,4 @@ test "a closure in an if" {
 }
 ```
 
-Blood has no `goto`, no labeled loops and no `do ... while`. [break and continue](break-continue#leaving-nested-loops) shows what to write instead of a labeled `break`.
+Blood has no `goto`, no labeled loops and no `do ... while`. To leave two loops at once, [put them in a function and `return`](break-continue#leaving-nested-loops).

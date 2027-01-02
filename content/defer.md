@@ -27,7 +27,11 @@ test "defer and errdefer" {
 }
 ```
 
-`errdefer` runs only when the block fails, and the cleanup you give it can't fail. A trap stops the program on the spot, so neither `defer` nor `errdefer` runs after one. [Errors](errors#cleanup) has an example that closes a file with `defer`. For values the compiler makes you use up, see [Linear types](linear-types).
+`errdefer` runs only when the block fails. The cleanup you give it can't fail itself.
+
+Neither one runs after a trap. A trap is how Blood stops on a bug, such as an index out of range, and the program ends right there.
+
+[Closing a file](errors#cleanup) is a full `defer` example. If you want the compiler to insist that a value gets cleaned up, make it [linear](linear-types).
 
 ## defer in a loop
 

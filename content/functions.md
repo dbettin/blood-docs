@@ -3,7 +3,7 @@ title: Defining functions
 description: You can tell from a function's signature which arguments it may change or take, and which errors it can raise.
 ---
 
-A Blood function declares in its first line which services it uses and which errors it can raise, so a caller can see both without reading the body.
+The first line of a Blood function lists the errors it can raise and the services it uses. (A service is how code reaches the outside, such as `std.sys.Fs` for files.) A caller can see both without reading the body.
 
 ## Signatures
 
@@ -40,7 +40,7 @@ test "the last expression is the result" {
 }
 ```
 
-Use `return` to leave early. [Early return](early-return) has the other ways out.
+Use `return` to leave early. `fail`, `?` and `let else` also [leave a function early](early-return).
 
 ## Calling functions
 
@@ -72,4 +72,6 @@ Give them different names, such as `show_u64` and `show_str`, or write one [gene
 
 ## main
 
-A program starts at `pub fn main()`. It returns `()` or a `u8` exit status, and it reads its command line with `std.os.args()`. [main and exit codes](errors#main-and-exit-codes) shows what happens when a failure reaches it. [Which main gets the system services](effects#which-main-gets-the-system-services) has the rules for its `needs`.
+A program starts at `pub fn main()`. It returns `()` or a `u8` exit status, and it reads its command line with `std.os.args()`.
+
+If a failure reaches `main` uncaught, the program prints `blood failure:` and [exits with 1](errors#main-and-exit-codes). When `main` lists a `std.sys` service in its `needs`, it gets the real implementation ([which main gets the system services](effects#which-main-gets-the-system-services)).

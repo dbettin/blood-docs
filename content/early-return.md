@@ -3,7 +3,7 @@ title: Early return
 description: A function returns its last expression. return, fail, ? and let else leave it sooner.
 ---
 
-A function gives back its last expression, so `return` is only for leaving early:
+A function returns its last expression, so you only need `return` to leave early:
 
 ```blood
 pub fn grade(score: u64) -> str {
@@ -17,7 +17,7 @@ test "return early" {
 }
 ```
 
-A bare `return` gives `()`, for a function with no return type.
+A bare `return` leaves a function that has no return type.
 
 | You write | It leaves the function | Used for |
 |---|---|---|

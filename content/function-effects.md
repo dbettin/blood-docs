@@ -1,6 +1,6 @@
 ---
 title: Effects in signatures
-description: needs lists the outside services a function uses, fails lists the errors it can raise, and requires and ensures state rules the compiler checks.
+description: A function's signature lists the outside services it uses and the errors it can raise. It can also state conditions on its arguments and result that Blood checks.
 ---
 
 A function's signature says what it does besides computing its result. A caller reads it there and doesn't have to read the body, or the bodies of everything it calls.
@@ -26,7 +26,11 @@ test "a test picks the environment" {
 }
 ```
 
-The caller decides which implementation, or layer, the service gets. `main` gets the real environment. The test uses `provide` to give `greeting` a fixed environment, then an empty one. A function that calls `greeting` has to list `std.sys.Env` in its own `needs`. [Effects](effects) has the full story.
+`greeting` doesn't pick where its variables come from. Its caller picks a layer, which is one implementation of the service.
+
+From `main`, it reads the real environment. The test swaps in two with `provide`: one with `NAME` set and one empty.
+
+Anything that calls `greeting` has to list `std.sys.Env` in its own `needs` as well. [Effects](effects) explains layers and `provide`.
 
 ## fails
 
@@ -50,7 +54,7 @@ test "fails" {
 }
 ```
 
-`?` passes the failure up to `label`'s caller, and `??` replaces it with a fallback. A test infers its own `fails` list. [Errors](errors) covers `try`, `catch` and the rest.
+`?` passes the failure up to `label`'s caller, and `??` replaces it with a fallback. To handle it in place, wrap the call in [`try ... catch`](errors). A test infers its own `fails` list.
 
 When `needs` and `fails` are both there, `needs` comes first: `-> u64 needs { std.sys.Fs } fails { std.sys.IoError }`.
 
@@ -68,4 +72,6 @@ test "contracts" {
 }
 ```
 
-A broken `requires` traps with `requires_violation` and names the caller. A broken `ensures` traps with `ensures_violation` and names the function. [Contracts on functions](refinement-contracts#contracts-on-functions) has the limits.
+When a contract doesn't hold, the program traps: it stops and prints where it happened. A broken `requires` traps with `requires_violation` and names the caller. A broken `ensures` traps with `ensures_violation` and names the function.
+
+Contracts work on free functions, but [not yet on trait methods](refinement-contracts#contracts-on-functions), service operations or layers.

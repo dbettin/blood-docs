@@ -1,6 +1,6 @@
 ---
 title: break and continue
-description: break leaves the loop it's written in, and can give that loop a value. continue starts the loop's next pass.
+description: break leaves the innermost loop and can carry a value out of it. continue starts the loop's next pass.
 ---
 
 `break` ends the innermost loop. `continue` skips the rest of the body and starts the next pass:
@@ -21,17 +21,17 @@ Both work in `for`, `while` and `loop`.
 
 ## break with a value
 
-`break value` makes the loop give `value`. A bare `break` gives `()`.
+`break value` ends the loop and makes `value` its value. A bare `break` makes it `()`.
 
 | Loop | `break value` |
 |---|---|
-| `loop` | Gives the loop `value`. See [loop](loop) |
-| `for` | Gives the loop `value` when the `for` has an `else`. See [A value from for](for#a-value-from-for) |
-| `while` | Refused with `loop_break_type_mismatch`, because a `while` always gives `()` |
+| `loop` | Allowed. See [loop](loop) |
+| `for` | Allowed when the `for` has an `else`, which supplies the value if the loop never breaks. See [A value from for](for#a-value-from-for) |
+| `while` | Refused with `loop_break_type_mismatch`, because a `while` is always `()` |
 
 ## continue with values
 
-In a `loop` that carries state, `continue(a, b)` starts the next pass with new values for the state. It has to pass every value, in order. See [Loops that carry state](loop#loops-that-carry-state).
+In a [`loop` that carries state](loop#loops-that-carry-state), `continue(a, b)` starts the next pass with new values for the state. It has to pass every value, in order.
 
 ## Leaving nested loops
 
@@ -77,4 +77,4 @@ test "break from a closure" {
 }
 ```
 
-Use a `for` loop over `ys` instead. `return` inside a closure leaves only the closure, as [Early return](early-return#return-inside-a-closure) shows.
+Use a `for` loop over `ys` instead. `return` is allowed in a closure, but it [leaves only the closure](early-return#return-inside-a-closure).

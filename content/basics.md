@@ -3,7 +3,7 @@ title: Basics
 description: Most of Blood's syntax fits in one table. Each row links to the page that explains it.
 ---
 
-A Blood file holds functions, types and tests side by side, with no imports and no semicolons at the ends of lines.
+A Blood file holds functions, types and tests side by side. You don't write imports, and a line doesn't need a semicolon at the end.
 
 ## Syntax summary
 
@@ -18,8 +18,8 @@ A Blood file holds functions, types and tests side by side, with no imports and 
 | [Method](methods) | `fn Point.sum(p: Point) -> u64 { ... }` | Call it as `p.sum()` |
 | [Enum](types#enums) | `enum Shape { Dot, Circle(u64) }` | Each variant can carry its own data |
 | [Match](patterns) | `match s { .Dot => 0, .Circle(r) => r }` | The compiler refuses a match that misses a case |
-| [Condition](if) | `if n > 9 { "big" } else { "small" }` | It gives back a value |
-| [Pattern test](patterns#is) | `if x is .Some(v) { v } else { 0 }` | Gives a `bool`, and `v` exists inside the branch |
+| [Condition](if) | `if n > 9 { "big" } else { "small" }` | It has a value, like a Rust `if` |
+| [Pattern test](patterns#is) | `if x is .Some(v) { v } else { 0 }` | `x is .Some(v)` is a `bool`, and `v` exists inside the branch |
 | [Loop](for) | `for x in xs { total += x }` | Borrows each item and leaves the list as it was |
 | [Comprehension](comprehensions) | `[x * 2 for x in xs if x > 1]` | Builds a new `Vec` from a loop and a filter |
 | [List and map](std#collections) | `let xs: Vec<u64> = [1, 2]` | `Vec` is the list, and `Map` and `Set` need no import either |
@@ -74,7 +74,9 @@ test "Line.total multiplies" {
 
 Paths use dots, never `::`. A function named `Line.total` whose first parameter is a `Line` is a method, called as `line.total(3)`. Constructors follow the same pattern: `T.new`, `T.with_capacity(n)`, `T.from_*`, and `T.open` for a resource.
 
-Blood has only `//` and `///` comments; `/* */` is a syntax error. A statement ends at the end of its line. You can write `;`, but you only need it to put two statements on one line. An empty block is `{}`.
+Comments are `//` and `///` only. `/* */` is a syntax error.
+
+A statement ends at the end of its line. You need `;` only to put two statements on one line. An empty block is `{}`.
 
 ## Variables
 
@@ -124,7 +126,7 @@ test "no type for the literal" {
 }
 ```
 
-To fix it, annotate the binding (`let count: u64 = 3`) or put a suffix on the literal (`3u64`). Most of the time the surrounding code decides and you write neither, so `x + 1` and `v.push(4)` work as they are. Underscores group digits, as in `16_777_216`.
+To fix it, annotate the binding (`let count: u64 = 3`) or put a suffix on the literal (`3u64`). Usually the surrounding code decides and you write neither: `x + 1` and `v.push(4)` compile as they are.
 
 ```blood
 test "number literals" {
@@ -138,11 +140,13 @@ test "number literals" {
 }
 ```
 
-Integers can be hex (`0x`), octal (`0o`) or binary (`0b`). Any integer suffix from `u8` to `i64` works. Floats take `f32` or `f64`. A literal too big for its type, such as `256u8`, is a compile error.
+Integers can be hex (`0x`), octal (`0o`) or binary (`0b`). Underscores group digits, as in `16_777_216`.
 
-A character literal such as `'\n'` or `','` is an integer that takes its type from where you use it, so you can compare a `u8` with `','` directly. There's no `b'x'`.
+Any integer suffix from `u8` to `i64` works, and floats take `f32` or `f64`. A literal too big for its type, such as `256u8`, is a compile error.
 
-Since 0.0.21 a character literal can be any Unicode scalar. One outside ASCII needs a `u32`, though. `let c: u32 = 'é'` gives 233, and the same literal in a `u8` is refused with `literal_out_of_range`.
+A character literal such as `'\n'` or `','` is an integer. It takes its type from where you use it, which lets you compare a `u8` with `','` directly. There's no `b'x'`.
+
+Since 0.0.21 a character literal can be any Unicode scalar, but one outside ASCII needs a `u32`. `let c: u32 = 'é'` is 233. The same literal in a `u8` is refused with `literal_out_of_range`.
 
 ### Arithmetic is checked
 
@@ -163,7 +167,7 @@ test "checked and wrapping arithmetic" {
 | Fail with `std.Overflow` instead of trapping | `checked_add` |
 | Stop at the limit | `saturating_add` |
 
-`??` binds loosely, so put the `??` expression in parentheses before you compare it, as the test does.
+`??` binds more loosely than `==`. Put the `??` expression in parentheses before you compare it, as the test does.
 
 `/` truncates toward zero. `%` takes the sign of the left operand.
 
@@ -182,7 +186,9 @@ test "conversions" {
 }
 ```
 
-An integer conversion keeps the low bits and never traps. If a value might not fit, check it before you convert. Converting a float to an integer truncates toward zero and saturates at the type's limits (NaN becomes 0). [Conversions](conversions) covers text, bytes and your own types.
+An integer conversion keeps the low bits and never traps. If a value might not fit, check it before you convert.
+
+Converting a float to an integer truncates toward zero and saturates at the type's limits (NaN becomes 0). Text, bytes and your own types convert with other methods, listed on [Conversions](conversions).
 
 Comparing unsigned integers of different widths works without a conversion: `i < x` with `i: u32` and `x: u64` widens `i`. Arithmetic never widens implicitly.
 
@@ -192,7 +198,7 @@ Comparing unsigned integers of different widths works without a conversion: `i <
 
 ### Fused multiply-add
 
-The compiler never fuses `a * b + c` into one instruction, in any build mode. It rounds twice, so a float result is the same on every target. When you want a single rounding, or the hardware FMA instruction, call `std.f64.fma(a, b, c)` (or `std.f32.fma`):
+The compiler never fuses `a * b + c` into one instruction, in any build mode. Because it always rounds twice, a float result is the same on every target. When you want a single rounding, or the hardware FMA instruction, call `std.f64.fma(a, b, c)` (or `std.f32.fma`):
 
 ```blood
 test "fma rounds once" {
@@ -204,11 +210,13 @@ test "fma rounds once" {
 
 ## Operators
 
-Blood's operators bind in nearly the same order as Rust's, and arithmetic traps on overflow in every build. Only built-in types work with `+` and the other arithmetic operators. Your own types get `==` once they have `Eq` and `<` once they have `Ord`. [Operators](operators) has every operator and the full precedence table.
+Blood's operators bind in nearly the same order as Rust's. [Operators](operators) lists every one, with the precedence table and the few places Blood differs from Rust and C.
+
+You can't overload operators. `+` and the other arithmetic operators work only on built-in types. Your own types get `==` once they have `Eq`, and `<` once they have `Ord`.
 
 ## Expressions
 
-`if`, `match` and `loop` give back values in Blood. A block's value is its last expression, and a function returns its last line without `return`:
+In Blood, `if`, `match`, `loop` and `try ... catch` are [expressions](control-flow), so you can put any of them on the right of `let`. A plain `{ }` block is one too, and its value is its last expression. A function body is a block, which is why most functions end without `return`:
 
 ```blood
 test "if gives a value" {
@@ -218,11 +226,9 @@ test "if gives a value" {
 }
 ```
 
-[Control flow](control-flow) lists what each form gives, with a page for each one.
-
 ## Strings
 
-`str` is UTF-8 text. `$name` inserts a variable and `${expr}` any expression whose type implements `Show`:
+[`str`](strings) is UTF-8 text. `$name` inserts a variable and `${expr}` any expression whose type implements `Show`:
 
 ```blood
 pub struct User { name: str, age: u64 }
@@ -285,11 +291,11 @@ test "building text" {
 }
 ```
 
-A `str` of up to 23 bytes is stored inline and never allocates. [Strings](strings) covers the rest of the string API.
+A `str` of up to 23 bytes is stored inline and never allocates.
 
 ### Tagged strings
 
-A name right before the opening quote makes a tagged string: `tag"..."` or `tag"""..."""`. The tag decides what each `$value` becomes, so it can escape the value, check it, or keep it apart from the text. The text you write is passed through as trusted.
+A name right before the opening quote makes a tagged string: `tag"..."` or `tag"""..."""`. Each `$value` in it is a hole, and the tag decides what the hole becomes. The text you write around the holes is passed through as trusted.
 
 | Tag | Builds | Holes become | Fails with |
 |---|---|---|---|
@@ -298,7 +304,7 @@ A name right before the opening quote makes a tagged string: `tag"..."` or `tag"
 | `sql"..."` | A query | Bound parameters, see [SQL](sql#parameters-in-sql-strings) | Never. Errors surface when the query runs |
 | `html"..."` | `html.Html` | Escaped for where they appear | Never. `html.strict"..."` fails with `html.Error` |
 
-`sql` and `html` come from packages. A plain `"https://.../$name"` doesn't encode `name`, so use `std.url` for URLs you pass to the [HTTP client](http#calling-other-apis).
+`sql` and `html` come from packages. A plain `"https://.../$name"` doesn't encode `name`. Build the URLs you pass to the [HTTP client](http#calling-other-apis) with `std.url`.
 
 ```blood
 test "tagged strings escape their holes" {
@@ -314,7 +320,7 @@ test "tagged strings escape their holes" {
 }
 ```
 
-To read or build a query string, use `std.url.QueryParams`, new in 0.0.29. It keeps keys in order, allows repeats, and decodes and encodes for you:
+To read or build a query string, use `std.url.QueryParams`, new in 0.0.29. It keeps keys in order and allows a key more than once. `parse` decodes the text and `to_str` encodes it:
 
 ```blood
 test "a query string" {
@@ -329,7 +335,7 @@ test "a query string" {
 
 `set` replaces every value a key has, and `append` adds one more. `std.enc.percent_encode(bytes, .Component)` encodes one part by hand.
 
-A tag that can fail reports the error when the string is complete, so `?`, `??`, `try` and `catch` apply to the whole tagged string. Since 0.0.26, a postfix `catch` adds the `?` for you:
+A tag that can fail reports its error once the whole string is built. `?`, `??`, `try` and `catch` apply to the tagged string as a unit. Since 0.0.26 you can put `catch` straight after the string, without `?`:
 
 ```blood
 test "a tagged string that fails" {
@@ -343,7 +349,7 @@ test "a tagged string that fails" {
 }
 ```
 
-`$$` is still a literal dollar sign, and there's no raw form: `r"..."` takes no tag. To make a tag of your own, see [Writing your own tag](strings#writing-your-own-tag).
+`$$` is still a literal dollar sign. A tagged string has no raw form, because `r"..."` takes no tag. A tag of your own is a builder type plus a `begin` function marked `@interpolator` ([Writing your own tag](strings#writing-your-own-tag)).
 
 ## Visibility
 
@@ -362,7 +368,9 @@ An item with neither keyword is public today. That will change, so mark new item
 
 Other packages can't construct a struct that has a `priv` field or update it, and they can't read or write that field. (Reading has been refused since 0.0.22.) Files in the same package and namespace can call each other's `priv` functions by their short name.
 
-Since 0.0.29, `@sealed` closes a type without hiding it. Other packages can read a sealed struct's `pub` fields, but they can't build one, update it with `..` or take it apart in a pattern, so every value comes from your own functions. Nobody outside can implement a sealed trait or provide a layer for a sealed service:
+Since 0.0.29, `@sealed` closes a type without hiding it. Other packages can read a sealed struct's `pub` fields. They can't build one, update it with `..` or take it apart in a pattern, which leaves your own functions as the only way to make one.
+
+On a trait or a service, `@sealed` stops other packages from adding implementations. Nobody outside can implement a sealed trait or provide a layer, which is an implementation, for a sealed service:
 
 ```blood show
 @sealed
@@ -382,6 +390,8 @@ An `impl` has no `pub` or `priv` of its own: other packages see it when they can
 
 ## Names
 
-Types, variants, traits and services are `UpperCamelCase`. Everything else is `snake_case`.
+Types, variants, traits and services are `UpperCamelCase`. Everything else is `snake_case`. Blood's own code follows the conventions on the [style page](style).
 
-Some words are reserved and can't be used as names, such as `fn`, `match` and `test`. Write `r#name` to use one anyway, as in `std.r#test`. Others, such as `needs`, `from` and `all`, are keywords only where the grammar expects them. [Keywords](keywords) lists every one, with what it means. The [style page](style) has the naming conventions Blood's own code follows.
+Some words are reserved and can't be used as names, such as `fn`, `match` and `test`. Write `r#name` to use one anyway, as in `std.r#test`.
+
+Other words, such as `needs`, `from` and `all`, are keywords only where the grammar expects them. [Keywords](keywords) lists every one, with what it means.

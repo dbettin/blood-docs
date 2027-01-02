@@ -38,7 +38,7 @@ A callback parameter can be passed on to another function that takes the same ty
 
 ## Callbacks that fail
 
-A closure literal can't say `fails`. The function that takes it writes `fails E` on the parameter's type, and `fails E` on its own signature. `E` is whatever the caller's closure raises, so the caller decides what can fail:
+A closure literal can't say `fails`. The function that takes it writes `fails E` on the parameter's type and again on its own signature. `E` stands for whatever the caller's closure raises:
 
 ```blood
 pub fn sum_by(xs: [str], f: str -> u64 fails E) -> u64 fails E {
@@ -59,7 +59,7 @@ test "a callback that can fail" {
 
 ## Callbacks that use services
 
-A closure type has no `needs` clause, and it doesn't need one. A closure you pass to a function can call any [service](effects) the calling code has, and it uses the layers that code's `provide` set up. The same goes for a named function with `needs`, passed where a closure type is expected:
+A closure type has no `needs` clause. A closure can call any [service](effects) (files, the clock and other outside access) that the code creating it can call. It uses whichever implementation that code picked with `provide`. The same goes for a named function with `needs`, passed where a closure type is expected:
 
 ```blood
 pub fn sum_lengths(xs: [str], f: str -> u64) -> u64 {
@@ -79,7 +79,12 @@ test "callbacks use the caller's services" {
 }
 ```
 
-`sum_lengths` never mentions `std.sys.Clock`, and its callers don't have to wrap it. Two cases are stricter. A callback that `par_map` or `par_for` runs on other threads gets only the services marked `shareable`. And a closure can't allocate in the [arena](ownership-rules#12-slices-made-in-an-arena) of a `provide { Arena }` around it unless the function it's passed to is `@inline`. The compiler refuses that with `service_wiring`.
+`sum_lengths` never mentions `std.sys.Clock`, and its callers don't have to wrap it.
+
+Threads and arenas are stricter:
+
+- A callback that `par_map` or `par_for` runs on other threads gets only the services marked `shareable`.
+- A closure can't allocate in the [arena](ownership-rules#12-slices-made-in-an-arena) of a `provide { Arena }` around it unless the function it's passed to is `@inline`. The compiler refuses that with `service_wiring`.
 
 ## Function pointers
 

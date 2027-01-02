@@ -1,6 +1,6 @@
 ---
 title: while
-description: A while loop runs its body as long as its condition holds. It always gives (). To end a loop with a result, use loop.
+description: A while loop runs its body as long as its condition holds. Its value is always (), so use loop when you need a result.
 ---
 
 `while` checks its condition before each pass and stops when the condition is false:
@@ -21,7 +21,9 @@ Inside the body, `break` leaves the loop and `continue` starts the next pass.
 
 ## while with a pattern
 
-The condition can test a pattern with `is`, and the loop stops at the first value that doesn't fit. Here `stack.pop()` fails with `NotFound` on an empty stack. `try` turns that into a `Result`, and `.ok()` turns the `Result` into an `Option`:
+The condition can test a pattern with [`is`](patterns#while-is). The loop stops at the first value that doesn't fit.
+
+Here `stack.pop()` fails with `NotFound` once the stack is empty. `(try stack.pop()).ok()` turns that failure into `.None`, which ends the loop:
 
 ```blood
 test "while is" {
@@ -32,11 +34,9 @@ test "while is" {
 }
 ```
 
-[while is](patterns#while-is) has more on what the pattern binds.
-
 ## while has no value
 
-A `while` loop always gives `()`, so `break` inside one can't carry a value. The compiler refuses `break n` here with `loop_break_type_mismatch`:
+A `while` loop's value is always `()`, so `break` inside one can't carry a value. The compiler refuses `break n` here with `loop_break_type_mismatch`:
 
 ```blood refused=loop_break_type_mismatch
 test "a value from while" {
@@ -48,4 +48,4 @@ test "a value from while" {
 }
 ```
 
-Write it as a [`loop`](loop) and test the condition yourself, or keep the result in a variable declared before the loop. `while` takes no `else` either. That belongs to [`for`](for#a-value-from-for).
+Write it as a [`loop`](loop) and test the condition yourself, or keep the result in a variable declared before the loop. `while` can't take an `else` either. Only [`for`](for#a-value-from-for) has one.
