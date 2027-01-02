@@ -123,3 +123,14 @@ test "each glossary entry links the other terms it mentions, but not itself" {
     assert out.contains("<p>An arena of <a class=\"gl\" href=\"#heap\"")
     assert out.contains("<p>Heap memory, unlike an <a class=\"gl\" href=\"#arena\"")
 }
+
+test "the Lab's and the tour's top bars link the Reference page, not the std library" {
+    provide { std.sys.SystemFs } {
+        for page in ["pages/playground.html", "pages/tour.html"] {
+            let html = std.sys.Fs.read_text(page)?
+            let bar = std.text.split_once(html, "</nav>")?.before
+            assert bar.contains("reference.html\"") && bar.contains(">Reference</a>")
+            assert !bar.contains("std.html") && !bar.contains("Std lib")
+        }
+    }
+}
