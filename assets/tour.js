@@ -179,10 +179,25 @@
     ...partNames.map((p) => [`part:${p}`, p, `Run every lesson in ${p} and finish its exercises.`, inPart(p).every((i) => ran(i) && (!steps(i).length || solved(i)))]),
   ]
   const DROP = '<svg viewBox="340 270 344 490" aria-hidden="true"><path d="M 494.75 307.37 A 20 20 0 0 1 529.25 307.37 L 648.24 509.99 A 158 158 0 1 1 375.76 509.99 Z"/></svg>'
-  // The line under the output when a run earns a badge; the next run clears it.
+  // The line under the output when a run earns a badge. It fades out after a few seconds, or
+  // when the next run starts, and waits while the pointer or focus is on it.
   const got = Object.assign(document.createElement('div'), { className: 'tour-got', hidden: true })
   got.setAttribute('role', 'status')
   $('learn-out').after(got)
+  let gotT
+  const fadeGot = () => {
+    clearTimeout(gotT)
+    gotT = setTimeout(() => {
+      if (got.matches(':hover, :focus-within')) return
+      got.classList.add('fade')
+      gotT = setTimeout(() => { got.hidden = true; got.classList.remove('fade') }, 400)
+    }, 6000)
+  }
+  const holdGot = () => { clearTimeout(gotT); got.classList.remove('fade') }
+  got.addEventListener('pointerenter', holdGot)
+  got.addEventListener('focusin', holdGot)
+  got.addEventListener('pointerleave', fadeGot)
+  got.addEventListener('focusout', fadeGot)
   got.addEventListener('click', (e) => { if (e.target.closest('button')) { $('tour-pick').click(); showTab('badges') } })
   // Badges already earned when the page loads, such as from lessons run before badges existed,
   // count as announced.
@@ -195,7 +210,8 @@
     if (quiet) return
     got.innerHTML = `${DROP}<span>${fresh.length > 1 ? 'Badges' : 'Badge'}: <b>${fresh.map(([, n]) => esc(n)).join('</b>, <b>')}</b></span><button type="button">See badges</button>`
     got.hidden = false
-    got.classList.remove('pop'); void got.offsetWidth; got.classList.add('pop')
+    got.classList.remove('pop', 'fade'); void got.offsetWidth; got.classList.add('pop')
+    fadeGot()
     const out = $('learn-out'); out.scrollTop = out.scrollHeight
     track.mood('happy')
   }
