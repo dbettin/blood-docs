@@ -1,9 +1,9 @@
 ---
 title: Types
-description: The types almost every Blood program uses, from numbers and Option to Vec and Map, and how to define your own with struct and enum.
+description: Most Blood code is built from a dozen types that are always in scope. When none of them fits, you declare your own with struct or enum.
 ---
 
-You don't import any of the types in this table. You define your own with `struct` and `enum`.
+You never import the types in this table.
 
 <div class="glance">
 
@@ -30,6 +30,8 @@ You don't import any of the types in this table. You define your own with `struc
 
 ## Structs
 
+A struct gives a name to a group of values that travel together, such as a row from a file or the settings for a server. A field can have a default after `=`:
+
 ```blood
 pub struct Row {
     name: str
@@ -50,13 +52,13 @@ test "building structs" {
 }
 ```
 
-A literal can leave out any field that has a default. `..a` fills in the rest from `a`, and moves out the fields that aren't `Copy`. `Row { name }` is short for `Row { name: name }`. Separate fields with newlines or commas.
+A literal can leave out any field that has a default. `..a` fills in the rest from `a`, and moves out the fields that aren't `Copy`. `Row { name }` is short for `Row { name: name }`. Separate fields with newlines or commas. When building a value takes more than filling in fields, write a [constructor](methods#constructors) such as `Row.new(name)`.
 
 A struct can't contain itself. Put the inner one in a `Vec` or a [`Box`](#box). An `Option<Row>` field doesn't help, because it still holds a whole `Row`.
 
 ## Enums
 
-A variant can carry data in a tuple, in named fields, or not at all:
+Use an enum when a value is exactly one of a few cases, such as a parsed command or the state of a connection. Each variant can carry its own data, in a tuple or in named fields, or none:
 
 ```blood
 pub enum Event {
@@ -119,6 +121,8 @@ An enum is one variant at a time. That state can't exist:
 
 ## Tuples
 
+A tuple holds a few values without a type name. It's handy for returning two results from a function. Once the values need names, make a struct.
+
 ```blood
 pub fn min_max(a: u64, b: u64) -> (u64, u64) {
     if a < b { (a, b) } else { (b, a) }
@@ -134,7 +138,7 @@ test "tuples" {
 
 ## Option
 
-Blood has no null. A value that might be missing has the type `Option<T>`, and before you use what's inside, the compiler makes you say what happens when there's nothing:
+Blood has no null. A value that might be missing has the type `Option<T>`. Before you use what's inside, the compiler makes you say what happens when there's nothing:
 
 ```blood
 pub fn nickname(name: str) -> Option<str> {
@@ -220,7 +224,7 @@ test "null in JSON" {
 
 ## Result
 
-Blood functions list their errors in [`fails`](errors) rather than returning a `Result`. To keep the outcome of a call in a variable, put `try` in front of it:
+Blood functions list their errors in [`fails`](errors) instead of returning a `Result`. You meet `Result` when you want to keep a call's outcome in a variable and look at it later. Put `try` in front of the call:
 
 ```blood
 @derive(Show)
@@ -278,7 +282,7 @@ test "a list and part of it" {
 }
 ```
 
-`xs[9]` would stop the program. `get_view` returns an `Option` instead, and lends the item in place as an `Option<view T>`. To keep it after the list changes, call `cloned()` to get an `Option<T>` you own. `Map.get_view` works the same way, while `Map.lookup` already returns a copy. `[]` is an empty `Vec`, `Map` or `Set`, whichever the type says.
+An index past the end, such as `xs[9]` on a short list, stops the program. `get_view` returns `.None` instead. It lends the item in place as an `Option<view T>`. Call `cloned()` on it to get an `Option<T>` you can keep after the list changes. `Map.get_view` works the same way, and `Map.lookup` returns a copy. `[]` is an empty `Vec`, `Map` or `Set`, whichever the type says.
 
 ```blood
 test "keep a copy of what you looked at" {
@@ -310,7 +314,7 @@ test "slice helpers" {
 
 ### A list that is never empty
 
-A `std.NonEmptyVec<T>` always holds at least one item, so `first` and `last` return the item itself. Build one with `one(x)`, `filled(n, x)`, or `from_vec`, which gives the `Vec` back in `.Err` when it's empty. `pop` returns `.None` rather than remove the last item:
+A `std.NonEmptyVec<T>` always holds at least one item. Its `first` and `last` return the item itself, with no `Option` to unwrap. Build one with `one(x)`, `filled(n, x)`, or `from_vec`, which gives the `Vec` back in `.Err` when it's empty. `pop` returns `.None` rather than remove the last item:
 
 ```blood
 pub fn latest(readings: std.NonEmptyVec<u64>) -> u64 { readings.last() }
@@ -330,7 +334,7 @@ test "a list that is never empty" {
 }
 ```
 
-`get_masked(i)` and `set_masked(i, x)` use the index `i & (len - 1)`, which is always in range. That's `i % len` only when the length is a power of two, so use them for a ring buffer of 4, 8 or 16 slots:
+`get_masked(i)` and `set_masked(i, x)` use the index `i & (len - 1)`, which is always in range. That equals `i % len` only when the length is a power of two. Use them for a ring buffer of 4, 8 or 16 slots:
 
 ```blood
 test "a ring buffer of four slots" {
@@ -343,6 +347,8 @@ test "a ring buffer of four slots" {
 ```
 
 ## Map and Set
+
+A `Map` finds a value by its key, such as a user by name or a count by word. A `Set` is the keys alone, for asking whether you've seen something before.
 
 ```blood
 test "look up and collect" {
@@ -362,7 +368,7 @@ test "look up and collect" {
 `Set.insert` returns `true` only when the value is new. `Map` keeps insertion order until you remove a key. For an order that survives removals, use `std.OrderedMap`.
 
 > [!WARNING]
-> `Map` and `Set` hash without a random seed. That keeps them fast and their order repeatable, but someone who picks the keys can make lookups slow. For keys from users or the network, use [`std.SecureMap`](#securemap).
+> `Map` and `Set` hash without a random seed. They're fast and their order repeats from run to run. Someone who chooses the keys can still make lookups slow. For keys from users or the network, use [`std.SecureMap`](#securemap).
 
 ### SecureMap
 
@@ -382,7 +388,7 @@ The `http` package doesn't put request headers in a map. It scans them in order,
 
 ### Combining maps
 
-These build a new `Map` from others. They take the maps by `move` and reuse their keys and values. Clone a map first if you still need it.
+These build a new `Map` from others. They take the maps by `move` and reuse their keys and values. Clone a map first if you still need the original.
 
 | Write | To get |
 |---|---|
@@ -427,7 +433,7 @@ Each closure parameter needs `move`. Without it the closure is refused with `con
 
 ## Other collections
 
-`std.BTreeMap<K, V>` and `std.BTreeSet<T>` keep their keys sorted by `Ord`. Use them to read keys in order, take the smallest or largest, or ask for a range with `std.Bound`:
+`std.BTreeMap<K, V>` and `std.BTreeSet<T>` keep their keys sorted by `Ord`. Reach for them when you read keys in order, want the smallest or largest key, or need a range with `std.Bound`:
 
 ```blood
 test "keys in order" {
@@ -469,7 +475,7 @@ test "the biggest job first" {
 
 ## Box
 
-A `Box<T>` owns one value on the heap. On 64-bit targets the box is an 8-byte handle. You need one for a struct that contains its own type, like this linked list:
+A `Box<T>` owns one value on the heap. The box itself is an 8-byte handle on 64-bit targets. You need one when a struct contains its own type, as in this linked list:
 
 ```blood
 pub struct Node { n: u64, next: Option<Box<Node>> = .None }
@@ -491,7 +497,7 @@ test "a list of two nodes" {
 
 ## Ordering
 
-`cmp` compares two values and returns `.Less`, `.Equal` or `.Greater`. To sort by your own rule, return one from the closure:
+`cmp` compares two values and returns `.Less`, `.Equal` or `.Greater`. You'll mostly use it to sort by your own rule, returning an `Ordering` from the closure:
 
 ```blood
 test "longest first" {
@@ -505,7 +511,7 @@ test "longest first" {
 
 ## Copy, affine and linear
 
-You choose how a type behaves on assignment where you declare it:
+Every type is one of three kinds. You pick the kind where you declare the type, and it decides what `let b = a` does:
 
 | Kind | Declared with | On assignment |
 |---|---|---|
@@ -517,11 +523,11 @@ You choose how a type behaves on assignment where you declare it:
 
 ## Layout
 
-`std.mem.size_of<T>()` and `std.mem.align_of<T>()` report a type's layout. `@align(N)` raises its alignment, `@repr(C)` gives it C's layout, and `@derive(std.SoA)` stores each field in a column of its own. See [FFI](ffi) and [Performance](performance).
+You rarely need to think about layout. `std.mem.size_of<T>()` and `std.mem.align_of<T>()` report it. `@repr(C)` gives a struct C's layout for [FFI](ffi). `@align(N)` raises its alignment, and `@derive(std.SoA)` stores each field in a column of its own for [faster loops](performance).
 
 ## Common error types
 
-Many `fails` lists include one of these:
+You'll see these in the `fails` lists of std functions:
 
 | Error | Means |
 |---|---|

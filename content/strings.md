@@ -75,7 +75,7 @@ test "number formats" {
 }
 ```
 
-`std.text.fmt_quoted(s)` puts text in double quotes and escapes what's inside, which is handy in error messages.
+`std.text.fmt_quoted(s)` puts text in double quotes and escapes what's inside. In an error message, it shows a stray space or an empty string that would otherwise be invisible.
 
 ## Comparing
 
@@ -141,7 +141,7 @@ test "change" {
 }
 ```
 
-`upper` and `lower` handle letters in any script. `ascii_lower_str` and `ascii_upper_str` touch only `A` to `Z`, which is what you want for file extensions and header names. `strip_prefix` fails with `std.NotFound` when the prefix isn't there. [Unicode](unicode#case) lists where `upper` differs from full Unicode rules, such as `ß`.
+`upper` and `lower` handle letters in any script. `ascii_lower_str` and `ascii_upper_str` touch only `A` to `Z`. Use them for file extensions and header names. `strip_prefix` fails with `std.NotFound` when the prefix isn't there. [Unicode](unicode#case) lists where `upper` differs from full Unicode rules, such as `ß`.
 
 ## Parsing numbers
 

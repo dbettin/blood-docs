@@ -3,7 +3,7 @@ title: Unicode
 description: A str always holds valid UTF-8, and every offset into one counts bytes.
 ---
 
-Every `str` in Blood holds valid UTF-8, and every number that points into one counts bytes. That covers `s.len()`, `s.byte(i)`, the ends of `s[a..b]` and the offsets `find` returns.
+Every `str` in Blood holds valid UTF-8. Every number that points into one counts bytes. That includes `s.len()`, `s.byte(i)`, the ends of `s[a..b]` and the offsets `find` returns.
 
 ASCII text has one byte per character. The difference only shows once a string holds `é`, `日` or an emoji.
 
@@ -266,7 +266,7 @@ A character literal is a plain `u32`, so a function that takes a `std.text.Char`
 
 ## Decoding bytes
 
-Bytes from a file, a socket or C become a `str` only after a UTF-8 check. `std.text.from_utf8` fails with `std.Malformed` on bytes that aren't valid UTF-8, including encoded surrogates, overlong forms and a sequence cut off at the end. `std.text.from_utf8_lossy` replaces each bad sequence with U+FFFD instead. [Text](strings#utf-8) has more on both, and on reading files.
+Bytes from a file, a socket or C become a `str` only after a UTF-8 check. `std.text.from_utf8` fails with `std.Malformed` on bytes that aren't valid UTF-8, including encoded surrogates, overlong forms and a sequence cut off at the end. `std.text.from_utf8_lossy` replaces each bad sequence with U+FFFD instead. [Strings](strings#utf-8) has more on both, and on reading files.
 
 ```blood
 pub fn check(bytes: Vec<u8>) -> str {
