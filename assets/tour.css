@@ -395,6 +395,7 @@
 /* The line under the output when a run earns a badge. Its drop hops in, as Hemo-chan does. */
 .tour-got { flex: none; display: flex; align-items: center; gap: 10px; margin: 0 14px 12px; padding: 8px 12px; border: 1px solid var(--red-line); border-radius: var(--radius); background: var(--red-soft); color: var(--ink); font: 13px/1.4 var(--sans); }
 .tour-got[hidden] { display: none; }
+.tour-got.fade { opacity: 0; transition: opacity .4s ease-in; }
 /* The line takes its own room: on a wide screen the output row grows by its height, so the
    output keeps its size and its last line stays in view. */
 @media (min-width: 1001px) { .tour-code:has(.tour-got:not([hidden])) { grid-template-rows: minmax(0, 1fr) minmax(222px, calc(32% + 52px)); } }
@@ -433,4 +434,4 @@
 .tm-reset { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .tm-reset button { padding: 0; border: 0; background: none; color: var(--ink-3); font: 12.5px var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .tm-reset button:hover { color: var(--red-ink); }
-@media (prefers-reduced-motion: reduce) { .tour-got.pop, .tour-got.pop svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tour-got.pop, .tour-got.pop svg { animation: none; } .tour-got.fade { transition: none; } }
