@@ -178,6 +178,21 @@ pub fn by_topic(md: str) -> str {
     std.text.join(out, "\n")
 }
 
+/// The script other sites load to put the Lab on their pages. They pin it by its hash, so it
+/// never changes: a new version is a new file.
+pub const EMBED_SCRIPT: str = "assets/embed-1.js"
+/// EMBED_SCRIPT's `integrity` value, which the Embed the Lab page shows as `{{EMBED_SRI}}`.
+pub const EMBED_SRI: str = "sha384-eTGFHXC8Q03E4ZpHjdz2uaOPnc93RO2+NSNTA8TTLQO14SxJfnl0JCgsdcPssF9/"
+
+/// The Subresource Integrity value for a file's bytes, `sha384-` and the base64 of its SHA-384,
+/// which a page puts in a `<script integrity>` to pin the file.
+pub fn integrity(bytes: [u8]) -> str {
+    let digest = std.crypto.sha384(bytes)
+    let out = std.Vec.filled(std.enc.base64_encoded_len(48, .Standard), 0u8)
+    let n = std.enc.base64_encode_into(digest, .Standard, mut out)
+    "sha384-${std.text.from_utf8_lossy(out.view_of()[0..n])}"
+}
+
 /// Every page in sidebar order. `nav` already holds the std reference section.
 pub fn load_pages(root: str, nav: [manual.Section], version: str) -> Vec<Page> needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let gen = std.path.join(root, "gen")
@@ -197,7 +212,7 @@ pub fn load_pages(root: str, nav: [manual.Section], version: str) -> Vec<Page> n
                 std.sys.Stdio.eprintln("missing content/$slug.md")
                 continue
             }
-            let (meta, body) = frontmatter(read_text(file)?.replace("{{VERSION}}", version))
+            let (meta, body) = frontmatter(read_text(file)?.replace("{{VERSION}}", version).replace("{{EMBED_SRI}}", EMBED_SRI))
             let modules = std.path.join(gen, "std/modules.md")
             if slug == "std" && exists(modules) { body = "${by_topic(read_text(modules)?)}\n$body" }
             if slug == "reference" && exists(modules) { body = "$body\n${reference_lists(root, read_text(modules)?)?}" }

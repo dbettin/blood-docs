@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Blood Lab</title>
+<link rel="stylesheet" href="{{SITE_CSS}}">
+<link rel="stylesheet" href="{{EMBED_CSS}}">
+<script src="{{RUNNER_JS}}"></script>
+<script src="{{EMBED_JS}}"></script>
+</head>
+<body class="lab-embed">
+<main class="le" aria-label="Blood Lab">
+  <div class="le-bar">
+    <span class="le-file">main.blood</span>
+    <span class="le-acts">
+      <button class="le-reset" id="le-reset" type="button" hidden title="Undo your changes to this program">Reset</button>
+      <a class="le-open" id="le-open" href="{{LAB}}" target="_blank" rel="noopener" title="Open this program in the Blood Lab">Lab<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens this program in the full Lab, in a new tab)</span></a>
+      <button class="btn primary le-run" id="le-run" type="button" title="Compile and run (⌘↵ or Ctrl+Enter)">Run</button>
+    </span>
+  </div>
+  <div class="play-editor le-editor"><pre aria-hidden="true"><code id="le-hl"></code></pre><textarea id="le-src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Blood source"></textarea></div>
+  <section class="le-output" id="le-output" aria-label="Output" hidden>
+    <div class="le-cap">output <span class="le-status" id="le-status" role="status"></span></div>
+    <pre class="play-out le-out" id="le-out" aria-live="polite"></pre>
+  </section>
+  <p class="le-foot"><a href="{{LAB}}" target="_blank" rel="noopener">Blood Lab</a> · compiled with Blood {{VERSION}} on blooddocs.dev, run in your browser</p>
+</main>
+</body>
+</html>
