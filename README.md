@@ -27,6 +27,7 @@
 
 - 272 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
 - The tour has 26 short lessons, from `main` to channels and property tests, and 28 deep dives for readers who want more on a topic. Each one has a program you can edit and run in the browser as WebAssembly.
+- Some lessons have a second program in a tab beside `main.blood`, and some have an exercise that the tour checks when you run it. Your progress stays in your browser.
 - The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The Lab works the same way.
 - Other sites can put a Lab on their own pages with one script. [Embed the Lab](https://blooddocs.dev/embed-lab.html) has the snippets.
 - The whole standard library is generated from the compiler and searchable down to single functions.

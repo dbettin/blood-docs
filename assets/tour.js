@@ -19,14 +19,21 @@
   const lesson = $('learn-lesson'), code = $('learn-code')
   const resetBtn = $('learn-reset'), prev = $('learn-prev'), next = $('learn-next')
   const original = L.map((l) => l.code.join('\n'))
-  // Edits last until the tab closes; reset code puts the lesson's program back.
-  let saved = {}
-  try { saved = JSON.parse(sessionStorage.getItem('tour-drafts') || '{}') } catch {}
-  const drafts = L.map((l, i) => saved[l.id] ?? original[i])
+  // A lesson's programs: its own `main.blood`, then its other examples, each a tab over the editor.
+  const progs = L.map((l, i) => [{ file: 'main.blood', code: original[i] }, ...(l.examples || []).map((x) => ({ file: x.file, code: x.code.join('\n') }))])
+  const keyOf = (i, t) => t ? `${L[i].id}/${progs[i][t].file}` : L[i].id
+  // Edits last until the tab closes; reset code puts the program back.
+  let drafts = {}
+  try { drafts = JSON.parse(sessionStorage.getItem('tour-drafts') || '{}') } catch {}
+  const draft = (i, t) => drafts[keyOf(i, t)] ?? progs[i][t].code
+  // The lesson and tab whose program the editor holds, which lag `cur` while a lesson slides in.
+  let shown = -1, tab = 0
   const keep = () => {
-    const d = {}
-    L.forEach((l, i) => { if (drafts[i] !== original[i]) d[l.id] = drafts[i] })
-    try { sessionStorage.setItem('tour-drafts', JSON.stringify(d)) } catch {}
+    if (shown >= 0) {
+      const k = keyOf(shown, tab)
+      if (ed.get() === progs[shown][tab].code) delete drafts[k]; else drafts[k] = ed.get()
+    }
+    try { sessionStorage.setItem('tour-drafts', JSON.stringify(drafts)) } catch {}
   }
   let done = new Set()
   try { done = new Set(JSON.parse(localStorage.getItem('learn-done') || '[]')) } catch {}
@@ -83,6 +90,7 @@
 
   // Marks the current lesson's steps that `pass` accepts. Returns whether any step passed just now.
   function check(pass) {
+    if (tab !== 0) return false
     const fresh = []
     steps(cur).forEach((s, k) => { if (!stepDone(cur, k) && pass(s)) fresh.push(k) })
     if (!fresh.length) return false
@@ -94,7 +102,7 @@
 
   const { ed, stop, clear } = S.program({
     src: $('learn-src'), hl: $('learn-hl'), button: $('learn-run'), out: $('learn-out'), status: $('learn-status'), mood: track.mood,
-    onStart: () => { drafts[cur] = ed.get(); keep() },
+    onStart: keep,
     onDone: (out) => {
       done.add(L[cur].id)
       try { localStorage.setItem('learn-done', JSON.stringify([...done])) } catch {}
@@ -171,9 +179,8 @@
         `<li${main ? ' class="main"' : ''}><a href="${href(s)}">${/^[a-z][\w.:-]*( [a-z][\w-]*)?$/.test(t) ? `<code>${esc(t)}</code>` : esc(t)}</a></li>`).join('')}</ul></nav>`
     ;[...lesson.children].forEach((c, n) => c.style.setProperty('--i', n))
     lesson.scrollTop = 0
-    ed.set(drafts[i])
-    resetBtn.disabled = drafts[i] === original[i]
-    clear('Press Run to compile this program to WebAssembly and run it here.')
+    shown = i
+    open(0)
     prev.disabled = before(i) < 0
     const nx = after(i)
     next.querySelector('span').textContent = nx < 0 ? 'Lab' : deep && up[nx] < 0 ? `Lesson ${rank(nx)}` : 'Next'
@@ -182,11 +189,42 @@
     document.title = `${l.title} · Tour · Blood docs`
   }
 
+  // The tabs over the editor, when the lesson has examples besides its own program.
+  const files = document.querySelector('.tour-file')
+  function paintTabs() {
+    const ps = progs[shown]
+    files.classList.toggle('has-tabs', ps.length > 1)
+    if (ps.length < 2) { files.removeAttribute('role'); files.textContent = 'main.blood'; return }
+    files.setAttribute('role', 'tablist'); files.setAttribute('aria-label', 'Programs')
+    files.innerHTML = ps.map((p, t) => `<button type="button" role="tab" data-t="${t}" aria-selected="${t === tab}" tabindex="${t === tab ? 0 : -1}">${esc(p.file)}</button>`).join('')
+  }
+  // Puts program t of the shown lesson in the editor.
+  function open(t) {
+    tab = t
+    ed.set(draft(shown, t))
+    resetBtn.disabled = ed.get() === progs[shown][t].code
+    clear(t ? 'Another program on this lesson\'s topic. Press Run to compile it to WebAssembly and run it here.' : 'Press Run to compile this program to WebAssembly and run it here.')
+    paintTabs()
+  }
+  files.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-t]')
+    if (!b || +b.dataset.t === tab) return
+    keep(); stop(); open(+b.dataset.t)
+    files.querySelector(`[data-t="${tab}"]`).focus()
+  })
+  files.addEventListener('keydown', (e) => {
+    if (!files.classList.contains('has-tabs') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    e.preventDefault()
+    const n = progs[shown].length
+    keep(); stop(); open((tab + (e.key === 'ArrowRight' ? 1 : n - 1)) % n)
+    files.querySelector(`[data-t="${tab}"]`).focus()
+  })
+
   // Shows lesson n, sliding in from the side we're travelling towards.
   function show(n) {
     if (n === cur) return
     const dir = cur < 0 ? 0 : Math.sign(n - cur), from = cur
-    if (cur >= 0) { drafts[cur] = ed.get(); keep() }
+    keep()
     cur = n
     stop()
     paintTrack()
@@ -208,17 +246,19 @@
   lesson.addEventListener('click', (e) => {
     const b = e.target.closest('.tl-ex-ans')
     if (!b) return
-    ed.set(answer(cur, +b.dataset.k)); drafts[cur] = ed.get(); keep()
-    resetBtn.disabled = drafts[cur] === original[cur]
+    keep(); stop()
+    if (tab !== 0) open(0)
+    ed.set(answer(cur, +b.dataset.k)); keep()
+    resetBtn.disabled = false
     $('learn-run').focus()
   })
-  resetBtn.addEventListener('click', () => { drafts[cur] = original[cur]; keep(); const c = cur; cur = -1; show(c); $('learn-src').focus() })
-  $('learn-src').addEventListener('input', () => { resetBtn.disabled = ed.get() === original[cur] })
+  resetBtn.addEventListener('click', () => { stop(); ed.set(progs[shown][tab].code); keep(); open(tab); $('learn-src').focus() })
+  $('learn-src').addEventListener('input', () => { resetBtn.disabled = ed.get() === progs[shown][tab].code })
   const step = (d) => { const to = d > 0 ? after(cur) : before(cur); if (to >= 0) goto(to); else if (d > 0) location.href = 'https://lab.blooddocs.dev/' }
   prev.addEventListener('click', () => step(-1))
   next.addEventListener('click', () => step(1))
   addEventListener('hashchange', () => show(fromHash()))
-  addEventListener('pagehide', () => { if (cur >= 0) { drafts[cur] = ed.get(); keep() } })
+  addEventListener('pagehide', keep)
   track.steer($('learn-text'), (d) => { const to = d > 0 ? after(cur) : before(cur); if (to >= 0) goto(to) })
 
   show(fromHash())
