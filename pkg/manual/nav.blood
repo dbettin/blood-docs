@@ -144,6 +144,8 @@ pub fn moved() -> Vec<(str, str, str)> {
         ("types", "option-and-result", "types.html#option"),
         ("types", "arrays-slices-and-vec", "types.html#vec-and-slices"),
         ("types", "converting-numbers", "conversions.html#numbers"),
+        ("ownership", "views-of-numbers-and-bools", "views.html#views-of-numbers-and-bools"),
+        ("ownership", "where-views-come-from", "views.html#returning-a-view"),
     ]
 }
 

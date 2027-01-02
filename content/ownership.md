@@ -57,7 +57,7 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 ## Views
 
-When you write `let w = v[0]`, `w` is a view of `v[0]`: a read-only borrow that you keep in a variable. Nothing is copied. Slices such as `s[1..4]` are views too. [Views](views) covers every way to get one and keep one.
+When you write `let w = v[0]`, `w` is a view of `v[0]`: a read-only borrow that you keep in a variable. Nothing is copied. Slices such as `s[1..4]` are views too. [Views](views) covers every way to get one, return one and keep one.
 
 You can't change something while you still need a view of it. Once you've used the view for the last time you can, even if the block hasn't ended:
 
@@ -85,45 +85,6 @@ pub fn first_len(mut v: Vec<str>) -> u64 {
 }
 ```
 
-### Views of numbers and bools
-
-A pattern, or `??` and `?` on an `Option` or other enum, copies a view of `()`, a `bool`, an integer or a float into a plain value. The borrow ends right there, so you can change the map in the next line:
-
-```blood
-pub fn bump(mut counts: Map<str, u64>, word: str) {
-    let n = counts.get_view(word) ?? 0
-    counts.insert(word.clone(), n + 1)
-}
-
-test "scalar views become values" {
-    let counts: Map<str, u64> = Map.new()
-    bump(mut counts, "a")
-    bump(mut counts, "a")
-    assert (counts.get_view("a") ?? 0u64) == 2
-}
-```
-
-The value stays a view when you ask for one: a `let n: view u64` annotation, an expected type of `view u64`, a binding that is lent on as a view, or `for x in mut xs`. Refined types such as `std.text.Char`, `str`, slices and `@derive(Copy)` structs stay views too.
-
-## Where views come from
-
-The values a view may point into are called its origins. A function can return a view of its parameters. The caller's arguments then stay borrowed for as long as it uses the result:
-
-```blood
-pub fn longer(a: str, b: str) -> view str {
-    if a.len() >= b.len() { a } else { b }
-}
-
-test "returned view" {
-    let x = "short"
-    let y = "much longer"
-    let l = longer(x, y)
-    assert l == "much longer"
-}
-```
-
-To limit which parameters a result may borrow from, write `from { a, b }` on the return type. You can never return a view of a local variable; the compiler reports `view_escapes`.
-
 ## Copies are explicit
 
 Blood never copies heap memory unless you ask. `.clone()` makes a deep copy:
@@ -139,7 +100,7 @@ test "clone is visible" {
 }
 ```
 
-To get an owner from a view, use `.to_owned()` for a `view T`, or `.to_vec()` for a slice. A view of a number or `bool` that comes out of a pattern, `??` or `?` is already a plain value ([views of numbers and bools](ownership#views-of-numbers-and-bools)).
+To own something you have a view of, see [Owned copies](views#owned-copies).
 
 Most of the time you borrow: pass a plain parameter, or keep a view with `v[i]` or `get_view`. If the caller is done with a value, move it. You often don't have to write `move`, because the last use of a local moves it automatically. Copy with `.clone()`, `.to_owned()` or `.to_vec()` only when neither works.
 
