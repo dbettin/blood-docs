@@ -316,6 +316,9 @@ pub const TOUR_URL: str = "https://tour.blooddocs.dev/"
 /// The Lab, the `playground` page on its own host name. `/playground.html` on the docs redirects there.
 pub const LAB_URL: str = "https://lab.blooddocs.dev/"
 
+/// The video of the Blood Docs suite, the `video` page on its own host name.
+pub const VIDEO_URL: str = "https://video.blooddocs.dev/"
+
 /// The sidebar's label for a page: short enough for one line, read under its section's title.
 /// Every page of `nav` is listed, since Vials has no titles to fall back on.
 /// Std modules drop `std/` from their title.

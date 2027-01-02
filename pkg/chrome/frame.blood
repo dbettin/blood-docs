@@ -394,7 +394,7 @@ priv fn foot_nav(mut v: web.View<()>, s: Shell) {
                 for (label, links) in s.foot_cols { foot_links(mut v, label, links) }
                 return
             }
-            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), (manual.TOUR_URL, "Tour"), (manual.LAB_URL, "Lab"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Vials")])
+            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), (manual.TOUR_URL, "Tour"), (manual.LAB_URL, "Lab"), (manual.VIDEO_URL, "Video"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Vials")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
             foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub"), ("${d}about.html#community", "Community")])
         }

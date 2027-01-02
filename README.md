@@ -109,6 +109,7 @@ The tour is at `/tour/` on the docs. To serve it as the home page of its own nam
 |---|---|
 | `TOUR_HOSTS` | Names that get the tour at `/`, separated by commas like `DOCS_HOSTS`. |
 | `PLAY_HOSTS` | The same for the Lab. |
+| `VIDEO_HOSTS` | The same for the video of the suite, `video.html`. |
 | `SITES` | Pairs names with docs sites Vials Docs wrote, such as `SITES=mcp.example.com=/opt/sdk-docs`. That name serves the folder, with the docs' own files for any path the folder lacks, and the site's own MCP server at `/docs/mcp`. A name with a path, such as `vials.example.com/docs=/opt/guide`, serves the folder only under that path, which is how the Vials Docs guide sits under Vials. |
 | `PACKAGES_PORT` | The names in `VIALS_HOSTS` get Vials from that local port, except `/api/build`, which the docs serve for the Run buttons on its API pages. On the other names, `/packages/` and everything under it moves to the same path on the first of them. `/packages/mcp` and POSTs under `/packages/` still go to Vials there, because an MCP client doesn't follow a redirect. |
 | `MOVED_HOSTS` | Sends every request on an old name to the same path on a new one, written `old=new`. |
@@ -119,6 +120,7 @@ The live site uses these names:
 
 - tour.blooddocs.dev for the tour.
 - lab.blooddocs.dev for the Lab. play.blooddocs.dev moves there.
+- video.blooddocs.dev for the video of the suite.
 - vials.blooddocs.dev for Vials.
 - vials.blooddocs.dev/docs and mcp.blooddocs.dev for the Vials Docs and the Bloody MCP docs, whose `/mcp` is still the docs MCP server.
 

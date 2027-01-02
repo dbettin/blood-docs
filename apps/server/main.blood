@@ -7,7 +7,7 @@
 /// `$DOCS_HOSTS` lists the host names clients reach a public server by, separated by commas; `/mcp`
 /// refuses any other name except loopback ones. `$TOUR_HOSTS` lists host names, such as
 /// `tour.example.com`, whose home page is the tour instead of the docs; `$PLAY_HOSTS` gets the
-/// playground. `$SITES` pairs host names with docs sites Vials Docs wrote, such as
+/// playground and `$VIDEO_HOSTS` the video. `$SITES` pairs host names with docs sites Vials Docs wrote, such as
 /// `mcp.example.com=/opt/sdk-docs`: that name serves the folder, the docs' files it lacks, and the
 /// site's own MCP server at /docs/mcp. A name with a path, such as `vials.example.com/docs`, serves
 /// the folder only under that path, with the MCP server still at /docs/mcp. `/mcp` stays the same on
@@ -63,11 +63,12 @@ pub fn hosts_of(list: str) -> Vec<str> {
     out
 }
 
-/// The home pages of the host names in `$TOUR_HOSTS` and `$PLAY_HOSTS`.
-pub fn homes_of(tour: str, play: str) -> Vec<(str, str)> {
+/// The home pages of the host names in `$TOUR_HOSTS`, `$PLAY_HOSTS` and `$VIDEO_HOSTS`.
+pub fn homes_of(tour: str, play: str, video: str) -> Vec<(str, str)> {
     let out: Vec<(str, str)> = []
     for h in hosts_of(tour) { out.push((h.clone(), "/tour/index.html")) }
     for h in hosts_of(play) { out.push((h.clone(), site.LAB_PAGE)) }
+    for h in hosts_of(video) { out.push((h.clone(), "/video.html")) }
     out
 }
 
@@ -124,7 +125,7 @@ pub fn run(command: Command) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.S
     let fault: str = if mode == "site" {
         std.sys.Stdio.eprintln("server: serving $dist on :$port (all interfaces), MCP at /mcp with ${docs.pages.len()} pages")
         for s in sites { std.sys.Stdio.eprintln("server: ${s.host} serves ${s.dir}, MCP at $SITE_MCP_PATH with ${s.api.pages.len()} pages") }
-        serve_site(move docs, port, hosts, homes_of(std.sys.Env.var("TOUR_HOSTS") ?? "", std.sys.Env.var("PLAY_HOSTS") ?? ""), move sites, moves_of(std.sys.Env.var("MOVED_HOSTS") ?? ""), dist.clone(), site.play_from_env(), pkgs_port, hosts_of(std.sys.Env.var("VIALS_HOSTS") ?? ""))
+        serve_site(move docs, port, hosts, homes_of(std.sys.Env.var("TOUR_HOSTS") ?? "", std.sys.Env.var("PLAY_HOSTS") ?? "", std.sys.Env.var("VIDEO_HOSTS") ?? ""), move sites, moves_of(std.sys.Env.var("MOVED_HOSTS") ?? ""), dist.clone(), site.play_from_env(), pkgs_port, hosts_of(std.sys.Env.var("VIALS_HOSTS") ?? ""))
     } else {
         try {
             if networked {
