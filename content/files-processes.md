@@ -152,11 +152,19 @@ test "lock a file while you change it" {
 }
 ```
 
-To release the lock yourself, use `Fs.lock_path(path)`, which returns a linear `Fs.Lock`. `try_lock_path` returns `.None` instead of waiting. `lock_path_within` waits, but gives up after a timeout. The in-memory layers never wait for a lock: in a test, asking for one that's already held gets `WouldBlock`.
+To release the lock yourself, use one of these. Each returns a linear `Fs.Lock`:
+
+- `Fs.lock_path(path)` waits for the lock.
+- `try_lock_path` returns `.None` instead of waiting.
+- `lock_path_within` waits, but gives up after a timeout.
+
+The in-memory layers never wait for a lock: in a test, asking for one that's already held gets `WouldBlock`.
 
 ## Walking a directory tree
 
-`std.fs_ops.walk_dir(root)` returns every entry below `root` as a `WalkEntry` with `path`, `is_dir` and `depth` (1 for a direct child). The order is fixed: depth first, a directory before its contents, and each directory's children by name. `root` itself isn't an entry. Symlinks are listed but never followed, so a link back up the tree can't make the walk loop.
+`std.fs_ops.walk_dir(root)` returns every entry below `root` as a `WalkEntry` with `path`, `is_dir` and `depth` (1 for a direct child).
+
+The order is fixed: depth first, a directory before its contents, and each directory's children by name. `root` itself isn't an entry. Symlinks are listed but never followed, so a link back up the tree can't make the walk loop.
 
 ```blood
 test "walk a tree" {
@@ -173,11 +181,15 @@ test "walk a tree" {
 }
 ```
 
-If `root` can't be listed, the walk fails with `IoError`. A directory further down that can't be listed (no permission, or deleted mid-walk) is skipped instead. `walk_dir` drops those silently. `walk_dir_report` returns a `WalkReport` whose `skipped` names them, so you can tell the user which parts of the tree went unread.
+If `root` can't be listed, the walk fails with `IoError`. A directory further down that can't be listed (no permission, or deleted mid-walk) is skipped instead.
+
+`walk_dir` drops those silently. `walk_dir_report` returns a `WalkReport` whose `skipped` names them, so you can tell the user which parts of the tree went unread.
 
 ## Temporary files
 
-`std.fs_ops.TempFile.create(prefix)` creates an empty file in the system's temporary directory (`TMPDIR`, else `/tmp`). It needs `Env` to find that directory. The file is named `.<prefix>.blood-tmp-` plus the process ID and a random number. Only you can read or write it.
+`std.fs_ops.TempFile.create(prefix)` creates an empty file in the system's temporary directory (`TMPDIR`, else `/tmp`). It needs `Env` to find that directory.
+
+The file is named `.<prefix>.blood-tmp-` plus the process ID and a random number. Only you can read or write it.
 
 A `TempFile` is linear, so you end it with one of two calls:
 
@@ -203,7 +215,9 @@ test "a scratch file that cleans up after itself" {
 }
 ```
 
-A `prefix` containing `/`, `\` or NUL fails with `Invalid`. `remove` ignores errors, so it's safe in a `defer`. `std.fs_ops.ensure_parent(path)` creates the missing directories above `path`, but it calls the OS directly: it needs `std.os.Libc` rather than `Fs`, so an in-memory layer doesn't apply to it. Prefer `Fs.make_dir_all` in code you want to test in memory.
+A `prefix` containing `/`, `\` or NUL fails with `Invalid`. `remove` ignores errors, so it's safe in a `defer`.
+
+`std.fs_ops.ensure_parent(path)` creates the missing directories above `path`, but it calls the OS directly: it needs `std.os.Libc` rather than `Fs`, so an in-memory layer doesn't apply to it. Prefer `Fs.make_dir_all` in code you want to test in memory.
 
 ## Walking with .gitignore rules
 
@@ -230,7 +244,9 @@ fn count_files(root: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } {
 }
 ```
 
-`Walk.next` works through `Fs` and leaves out names that aren't valid UTF-8. `Walk.next_raw` reads the directories itself, keeps those names, and also needs `std.os.Libc`. Don't mix the two on one `Walk`. In 0.0.26, `RawWalk` was merged into `Walk`. If you used `RawWalk.next()`, call `next_raw()` now: `next()` still compiles, but it's the `Fs` version.
+`Walk.next` works through `Fs` and leaves out names that aren't valid UTF-8. `Walk.next_raw` reads the directories itself, keeps those names, and also needs `std.os.Libc`. Don't mix the two on one `Walk`.
+
+In 0.0.26, `RawWalk` was merged into `Walk`. If you used `RawWalk.next()`, call `next_raw()` now: `next()` still compiles, but it's the `Fs` version.
 
 ## Watching files for changes
 
@@ -268,7 +284,9 @@ When the operating system drops events, `take_overflow` hands you the affected r
 
 ## Running other programs
 
-`std.sys.command(program)` makes a `std.sys.Command`. By default it captures the program's standard output and standard error. Add arguments one at a time with `std.sys.arg`. Nothing goes through a shell, so spaces in an argument are safe. `Process.run` waits for the program to finish and returns its `Output`:
+`std.sys.command(program)` makes a `std.sys.Command`. By default it captures the program's standard output and standard error.
+
+Add arguments one at a time with `std.sys.arg`. Nothing goes through a shell, so spaces in an argument are safe. `Process.run` waits for the program to finish and returns its `Output`:
 
 ```blood
 test "run a program" {
@@ -378,7 +396,9 @@ fn ask_shell() -> str needs { pty.PtySys, std.os.Libc } fails { std.sys.IoError,
 
 ## Standard input and output
 
-`Stdio.read_in` appends whatever input is available to a buffer and returns how many bytes it read. At the end of the input it returns 0. `write_out` writes text to standard output, while `eprintln` writes a line to standard error. In a test, provide `Stdio.Capture` to feed in input and read back the output:
+`Stdio.read_in` appends whatever input is available to a buffer and returns how many bytes it read. At the end of the input it returns 0.
+
+`write_out` writes text to standard output, while `eprintln` writes a line to standard error. In a test, provide `Stdio.Capture` to feed in input and read back the output:
 
 ```blood
 fn shout() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
@@ -411,14 +431,18 @@ For the program's own path, call `std.sys.Process.self_path()`. For anything mor
 
 ### Reading lines
 
-`std.io.StdinLineReader` reads standard input one line at a time and needs only `Stdio`. `next_line` returns the line without its `\n`, or `.None` at the end of the input. It also drops a `\r` just before the `\n`, so Windows line endings read the same as Unix ones. A last line with no `\n` still comes back as a line.
+`std.io.StdinLineReader` reads standard input one line at a time and needs only `Stdio`. `next_line` returns the line without its `\n`, or `.None` at the end of the input.
+
+It also drops a `\r` just before the `\n`, so Windows line endings read the same as Unix ones. A last line with no `\n` still comes back as a line.
 
 Every reader has a limit on line length, so a huge or broken input can't fill your memory:
 
 - `Options.default()` allows 1 MiB.
 - `Options.bounded(max)` allows `max` bytes, not counting the line ending.
 
-A longer line fails with `std.io.TooLong { max }`. After that the reader stays failed and every later call fails the same way, so stop reading. `line()` gives the number of the line it would read next. After a failure, that's the bad line:
+A longer line fails with `std.io.TooLong { max }`. After that the reader stays failed and every later call fails the same way. Stop reading at the first failure.
+
+`line()` gives the number of the line it would read next. After a failure, that's the bad line:
 
 ```blood
 fn number_lines() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
@@ -503,7 +527,13 @@ test "many lines through one buffer" {
 
 ## Sockets
 
-`std.sys.Net` has TCP and UDP. A server calls `listen` to get a listening socket and `accept` to wait for a client. A client opens a connection with `connect`. Both sides move bytes with `send` and `recv_upto`. Every socket is a linear `std.os.Fd`, so you have to close it with `Net.close` or `close_quiet`.
+`std.sys.Net` has TCP and UDP:
+
+- A server calls `listen` to get a listening socket and `accept` to wait for a client.
+- A client opens a connection with `connect`.
+- Both sides move bytes with `send` and `recv_upto`.
+
+Every socket is a linear `std.os.Fd`, so you have to close it with `Net.close` or `close_quiet`.
 
 In a test, `std.sim.NetEnv` runs the same calls on a simulated network without opening a port:
 
@@ -533,9 +563,13 @@ test "a client and a server on the in-memory network" {
 }
 ```
 
-Listening on port 0 picks any free port, and `local_port` returns its number. `ListenOptions` sets `backlog`, `reuse_addr`, `reuse_port` and `v6_only`. For UDP, make a socket with `Net.socket(family, .Datagram)`, `bind` it, and use `send_to` and `recv_from`. DNS lookups go through a separate service, `std.sys.Dns`.
+Listening on port 0 picks any free port, and `local_port` returns its number. `ListenOptions` sets `backlog`, `reuse_addr`, `reuse_port` and `v6_only`.
 
-To wait on many sockets in one thread, register each one's descriptor with `std.sys.Poll` under a token. `wait` then returns the ones that are ready. It uses epoll on Linux and kqueue on macOS. Most programs don't need this; they're better served by the [`http`](http) package, or by [tasks](structured-concurrency) that each block on one connection.
+For UDP, make a socket with `Net.socket(family, .Datagram)`, `bind` it, and use `send_to` and `recv_from`. DNS lookups go through a separate service, `std.sys.Dns`.
+
+To wait on many sockets in one thread, register each one's descriptor with `std.sys.Poll` under a token. `wait` then returns the ones that are ready. It uses epoll on Linux and kqueue on macOS.
+
+Most programs don't need this. They're better served by the [`http`](http) package, or by [tasks](structured-concurrency) that each block on one connection.
 
 ## Unix-domain sockets
 

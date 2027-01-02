@@ -45,7 +45,9 @@ test "greets" {
 }
 ```
 
-There's no import list. Everything below `namespace hello` is named `hello.something`, and you write anything else by its full path, like `std.sys.Stdio`. On `main`, `needs` lists the standard I/O it uses and `fails` lists the error it can return. The `?` passes that error up.
+There's no import list. Everything below `namespace hello` is named `hello.something`, and you write anything else by its full path, like `std.sys.Stdio`.
+
+On `main`, `needs` lists the standard I/O it uses and `fails` lists the error it can return. The `?` passes that error up.
 
 ## Test, run, build
 
@@ -112,7 +114,9 @@ On macOS and Linux you can put this `#!` line at the top of the script, mark the
 
 A script sees only `std`. `blood run file.blood` doesn't load the packages of the project around it, even when `package.blood` lists them, so a call such as `csv.count_rows` fails with `unbound_name: csv`.
 
-A script inside a package folder is also part of that package. `blood check` and `blood test` load every `.blood` file in the folder and its subfolders, scripts included. Two scripts that each declare `pub fn main()` without a `namespace` line give a `duplicate_definition` error, because both define `main`. You have two ways out:
+A script inside a package folder is also part of that package. `blood check` and `blood test` load every `.blood` file in the folder and its subfolders, scripts included.
+
+Two scripts that each declare `pub fn main()` without a `namespace` line give a `duplicate_definition` error, because both define `main`. You have two ways out:
 
 - Start each script with its own `namespace`, such as `namespace hello.scripts.report`. The package then checks it, and `blood run hello.scripts.report.main` runs it with the package's dependencies.
 - List the scripts in the manifest's `unloaded` field, as in `unloaded: ["scripts/*.blood"]`, so the package skips them.
