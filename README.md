@@ -66,7 +66,7 @@ blood run server.main -- site 4321 dist # serve the site, the Lab and MCP
 | `apps/upgrade` | Looks for a new Blood release and updates the site for it |
 | `apps/server` | The web server, the Lab's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
 
-The API reference pages, the Markdown renderer and the code highlighting come from [Vials Docs](https://vials.blooddocs.dev/docs/), which has [its own repository](https://github.com/dbettin/blood-root).
+The API reference pages, the Markdown renderer, the code highlighting and the View source dialog come from [Vials Docs](https://vials.blooddocs.dev/docs/), which has [its own repository](https://github.com/dbettin/blood-root).
 
 Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `chrome.frame` draws the top bar, sidebar and footer with its views.
 

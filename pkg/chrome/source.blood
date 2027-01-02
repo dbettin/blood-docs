@@ -1,6 +1,6 @@
 namespace chrome
 
-// What the View source dialog (assets/source.js) shows on a page of the docs or of Vials, the
+// What the View source dialog (vials_docs.SOURCE_JS) shows on a page of the docs or of Vials, the
 // package browser: the files of the site's repository that make it. The docs build writes each one's highlighted
 // copy to /source/PATH.html and its text to /source/PATH.txt.
 

@@ -152,6 +152,15 @@ Lock {
       path: "pkg/semver"
     }
     LockedDep {
+      name: "syntax"
+      url: "https://github.com/anomalyco/blood.git"
+      version: "0.1.0"
+      ref: "refs/tags/v0.0.30"
+      commit: "c28f09053cb2fdabfd3bd6ee6aa8222ad3614309"
+      hash: "blake3:f5f94c345e9f548f8c70aa8db73efaa0bb5e1e73b325fb2caafeb405cf139fde"
+      path: "pkg/syntax"
+    }
+    LockedDep {
       name: "tls"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
@@ -175,8 +184,8 @@ Lock {
       name: "vials_docs"
       url: "https://github.com/dbettin/blood-root.git"
       version: "0.1.0"
-      commit: "85c25d543b16e241cc98cf43c6b0ecf75e6d5f8b"
-      hash: "blake3:4ba675fdcb484b4e8020aa4fa7a84fe7a55a72adc55aa93d69e4b77dd202b047"
+      commit: "762164163a7790b3d38c622a5b67051375816a06"
+      hash: "blake3:a726e2c5e7a00cbb1cf50858248a11b3516e9b652e98dc2ee6ce0f345a9dbd01"
       path: "pkg/vials_docs"
       deps: ["html", "vials_docs.text"]
     }
@@ -184,8 +193,8 @@ Lock {
       name: "vials_docs.gen"
       url: "https://github.com/dbettin/blood-root.git"
       version: "0.1.0"
-      commit: "85c25d543b16e241cc98cf43c6b0ecf75e6d5f8b"
-      hash: "blake3:62b59272343318d5fe6a73a8894d450aab0c4e9099cf0fa76e441e03ad14fe15"
+      commit: "762164163a7790b3d38c622a5b67051375816a06"
+      hash: "blake3:272b577838694c2d230575c89629c4eb3b9207f51029b523a570ab7391e7cb56"
       path: "pkg/vials_docs/gen"
       deps: ["html", "vials_docs", "vials_docs.text"]
       caps: [.Env, .Fs, .Process, .Stdio]
@@ -194,7 +203,7 @@ Lock {
       name: "vials_docs.mcp"
       url: "https://github.com/dbettin/blood-root.git"
       version: "0.1.0"
-      commit: "85c25d543b16e241cc98cf43c6b0ecf75e6d5f8b"
+      commit: "762164163a7790b3d38c622a5b67051375816a06"
       hash: "blake3:4c3640b766566d6a93fe409e54664124bb9820be4f2b8d394dbd518991bea4be"
       path: "pkg/vials_docs/mcp"
       deps: ["bloody", "jsonrpc", "vials_docs"]
@@ -204,10 +213,10 @@ Lock {
       name: "vials_docs.text"
       url: "https://github.com/dbettin/blood-root.git"
       version: "0.1.0"
-      commit: "85c25d543b16e241cc98cf43c6b0ecf75e6d5f8b"
-      hash: "blake3:5898d26edcf0ff86c5a90c893cd7cc6c3126842da73d871b17c08f4a9a8a9c8d"
+      commit: "762164163a7790b3d38c622a5b67051375816a06"
+      hash: "blake3:d602d7301826a216cfad3b72bb70399e3665eb7e0e72667a7a31d69cf6a5886b"
       path: "pkg/vials_docs/text"
-      deps: ["html", "md"]
+      deps: ["html", "md", "syntax"]
     }
     LockedDep {
       name: "web"

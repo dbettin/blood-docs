@@ -5,7 +5,7 @@ Package {
     src: "."
     caps: []
     deps: [
-        Dep { name: "vials_docs.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "85c25d543b16e241cc98cf43c6b0ecf75e6d5f8b", path: "pkg/vials_docs/text" }, caps: [] }
+        Dep { name: "vials_docs.text", source: .Git { url: "https://github.com/dbettin/blood-root.git", rev: "762164163a7790b3d38c622a5b67051375816a06", path: "pkg/vials_docs/text" }, caps: [] }
         Dep { name: "ansi", source: .Blood }
     ]
 }

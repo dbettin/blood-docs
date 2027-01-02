@@ -161,6 +161,8 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     copy_tree(assets, std.path.join(dist, "assets"))?
     std.sys.write_text(std.path.join(dist, "assets/vials-docs.css"), vials_docs.CSS)?
     std.sys.write_text(std.path.join(dist, "assets/vials-docs.js"), vials_docs.JS)?
+    // The View source dialog is Vials Docs' too, so every site has the same one.
+    std.sys.write_text(std.path.join(dist, "assets/source.js"), vials_docs.SOURCE_JS)?
     // Vials Docs was called bloodroot, hemopedia and blooddoc; a page cached from then still loads these.
     for old in ["bloodroot", "hemopedia", "blooddoc"] {
         std.sys.write_text(std.path.join(dist, "assets/$old.css"), vials_docs.CSS)?
@@ -177,7 +179,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     // Link previews load it from an address that stays the same, so it keeps its name.
     ws.add_raw_file("assets/social.png", std.path.join(assets, "social.png"))?
     let js: Map<str, str> = Map.new()
-    for name in scripts() { js.insert(name.clone(), ws.add_asset(name, std.path.join(assets, name))?) }
+    for name in scripts() { js.insert(name.clone(), ws.add_asset(name, std.path.join(dist, "assets/$name"))?) }
 
     let bench = read_text(std.path.join(std.path.join(root, "data"), "benchmarks.json"))?
     let bench_data = bench_script(bench)?
