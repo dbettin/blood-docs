@@ -54,11 +54,16 @@ test "read the page size from a file" {
 
 ## Where to go next
 
-To write Blood on your own machine, follow [Getting started](getting-started) and then [Your first project](first-project). To try it first, take the [Tour](tour) or open the [Lab](playground). If you use a coding agent, the [Agents](with-agents) section shows how to give it the Blood skill and these docs.
-
-If you already know another language, the comparisons with [Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) and [Effect-TS](blood-vs-effect) are the fastest way in. The [Compiler](cli) section documents every command and [error](diagnostics). [Batteries included](libraries-overview) covers the standard library and the packages the Blood project keeps. [Missing features](missing-features) lists what isn't built yet.
-
-For programs other people wrote, [awesome-blood](https://github.com/hashgraph-online/awesome-blood) links about 220 Blood libraries, tools, apps and guides, most of them by people outside the Blood project. [Blood by Example](https://bloodbyexample.com) goes from Hello World to HTTP in short annotated programs. Neither is part of these docs, so their code isn't tested here.
+<div class="ed-cards next-cards">
+<a class="ed-card" href="first-project.html"><b>Your first project</b><p>Make a package with <code>blood new</code> and run its test.</p></a>
+<a class="ed-card" href="with-agents.html"><b>Agents</b><p>Give your coding agent the Blood skill and these docs.</p></a>
+<a class="ed-card" href="blood-vs-rust.html"><b>Compare</b><p>Read Blood beside Rust, Zig, Go or Effect-TS.</p></a>
+<a class="ed-card" href="cli.html"><b>Compiler</b><p>Look up a <code>blood</code> command, a flag or an error code.</p></a>
+<a class="ed-card" href="libraries-overview.html"><b>Batteries included</b><p>The standard library and about 90 packages the Blood project keeps.</p></a>
+<a class="ed-card" href="missing-features.html"><b>Missing features</b><p>What Blood doesn't have yet, and what to use instead.</p></a>
+<a class="ed-card off-site" href="https://github.com/hashgraph-online/awesome-blood"><b>awesome-blood</b><p>About 220 libraries, tools and apps by other people.</p><span class="ed-chip">Not tested here</span></a>
+<a class="ed-card off-site" href="https://bloodbyexample.com"><b>Blood by Example</b><p>Short annotated programs, from Hello World to HTTP.</p><span class="ed-chip">Not tested here</span></a>
+</div>
 
 ## Code on this site
 
