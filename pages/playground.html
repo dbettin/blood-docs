@@ -37,16 +37,25 @@
       <div class="play-floor" aria-hidden="true"><div class="lt-mascot" id="play-hemo"></div></div>
     </section>
   </main>
-  <footer class="tour-foot">
-    <ul class="lab-key" aria-label="What the output status means">
-      <li><span class="badge ok">done</span> It ran and exited with 0.</li>
-      <li><span class="badge plain">exited with N</span> It returned N. 124 means it ran past 5 seconds.</li>
-      <li><span class="badge refused">refused</span> The compiler's error is in the output.</li>
-      <li><span class="badge plain">failed</span> The server couldn't build it. Try again.</li>
-      <li><span class="local">run locally</span> Files, the network, threads and C need <a href="getting-started.html">Blood on your computer</a>.</li>
-    </ul>
-    <p>Compiled with Blood {{VERSION}} on the docs server and run in your browser, for up to 5 seconds.</p>
-    <p><b>Unofficial Blood docs</b>, not affiliated with the Blood language project · <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a> · <a href="https://github.com/dbettin/blood-docs/issues/new" data-issue="https://github.com/dbettin/blood-docs/issues/new" target="_blank" rel="noopener">Report an issue</a></p>
+  <footer class="tour-foot lab-foot">
+    <div class="lab-legend">
+      <p>Compiled with Blood {{VERSION}} on the docs server. Runs in your browser for up to 5 seconds.</p>
+      <ul class="lab-key" aria-label="What the output status means">
+        <li><span class="badge ok">done</span> <span>It exited with 0.</span></li>
+        <li><span class="badge plain">exited with N</span> <span>It returned N. 124 means it ran out of time.</span></li>
+        <li><span class="badge refused">refused</span> <span>The compiler's error is in the output.</span></li>
+        <li><span class="badge plain">failed</span> <span>The server couldn't build it. Try again.</span></li>
+        <li><span class="local">run locally</span> <span>Files, the network, threads and C need <a href="getting-started.html">Blood installed</a>.</span></li>
+      </ul>
+    </div>
+    <div class="lab-bar">
+      <p><b>Unofficial Blood docs</b>, not affiliated with the Blood language project.</p>
+      <div class="lab-btns">
+        <a class="lab-src" href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">{{GITHUB_ICON}}Site source</a>
+        <a class="lab-src" href="https://github.com/dbettin/blood-docs/issues/new" data-issue="https://github.com/dbettin/blood-docs/issues/new" target="_blank" rel="noopener">{{ISSUE_ICON}}Report an issue</a>
+        <a class="lab-made" href="https://vials.blooddocs.dev/docs/" target="_blank" rel="noopener">{{VIALS_BADGE}}</a>
+      </div>
+    </div>
   </footer>
   <div class="tour-menu" id="play-menu" hidden>
     <div class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="play-menu-title">
