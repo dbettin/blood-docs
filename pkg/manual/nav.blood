@@ -60,7 +60,7 @@ priv fn section(title: str, pages: [str]) -> Section {
 /// The sidebar sections. The builds use `nav_with`, which adds the std modules and packages.
 pub fn nav() -> Vec<Section> {
     [
-        section("Start", ["introduction", "getting-started", "first-project", "tour", "playground", "embed-lab"]),
+        section("Start", ["introduction", "getting-started", "first-project", "tour", "playground", "embed"]),
         section("Agents", ["with-agents", "mcp", "agent-skill", "blood-guide"]),
         Section {
             title: "Language"
@@ -301,8 +301,9 @@ pub fn std_groups(slugs: [str]) -> Vec<(str, Vec<str>)> {
 }
 
 /// The address of the docs page `slug`, from the top of the site. The tour and the Lab, the
-/// `playground` page, have host names of their own, `TOUR_URL` and `LAB_URL`.
-pub fn page_href(slug: str) -> str { if slug == "tour" { TOUR_URL } else if slug == "playground" { LAB_URL } else { "$slug.html" } }
+/// `playground` page, have host names of their own, `TOUR_URL` and `LAB_URL`. Embed the Lab is
+/// /embed on the Lab's, beside the embedded Lab at /embed.html.
+pub fn page_href(slug: str) -> str { if slug == "tour" { TOUR_URL } else if slug == "playground" { LAB_URL } else if slug == "embed" { "${LAB_URL}embed" } else { "$slug.html" } }
 
 /// Whether `slug` is a generated std module page, such as `std-json`.
 pub fn is_module(slug: str) -> bool { slug.starts_with("std-") }
@@ -414,7 +415,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "introduction" => "Introduction",
         "getting-started" => "Getting started",
         "playground" => "Lab",
-        "embed-lab" => "Embed the Lab",
+        "embed" => "Embed the Lab",
         "glossary" => "Glossary",
         "control-flow" => "Overview",
         "derive" => "Derive",

@@ -31,9 +31,11 @@ priv fn page_head(mut v: web.View<()>, page: Page) {
     }
 }
 
-priv fn pager_link(mut v: web.View<()>, cls: str, label: str, page: Option<view Page>) {
+/// A link to the page before or after, whose address starts with `docs` unless it's on its own host name.
+priv fn pager_link(mut v: web.View<()>, cls: str, label: str, page: Option<view Page>, docs: str) {
     if page is .Some(p) {
-        v.link(manual.page_href(p.slug)) { v => v.class(cls); v.span { v => v.text(label) }; v.text(p.title) }
+        let href = manual.page_href(p.slug)
+        v.link(if href.starts_with("https://") { href } else { "$docs$href" }) { v => v.class(cls); v.span { v => v.text(label) }; v.text(p.title) }
     } else {
         v.span { _v => () }
     }
@@ -51,7 +53,7 @@ priv fn moved_script(mut v: web.View<()>, slug: str) {
 }
 
 /// The `<main>` of a Markdown page: heading, actions, body, pager and footer, then the toc.
-pub fn article(mut v: web.View<()>, page: Page, version: str, r: vials_docs.text.Rendered, prev: Option<view Page>, next: Option<view Page>) {
+pub fn article(mut v: web.View<()>, page: Page, version: str, r: vials_docs.text.Rendered, prev: Option<view Page>, next: Option<view Page>, docs: str) {
     v.el("main") { v =>
         v.attr("id", "main"); v.class("content")
         v.el("article") { v =>
@@ -63,8 +65,8 @@ pub fn article(mut v: web.View<()>, page: Page, version: str, r: vials_docs.text
         }
         v.nav { v =>
             v.class("pager"); v.attr("aria-label", "Next and previous")
-            pager_link(mut v, "prev", "Previous", prev)
-            pager_link(mut v, "next", "Next", next)
+            pager_link(mut v, "prev", "Previous", prev, docs)
+            pager_link(mut v, "next", "Next", next, docs)
         }
         v.footer { v =>
             v.class("foot")
@@ -107,7 +109,7 @@ pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
     intro.push_str(page.description)
     intro.push_byte(' ')
     intro.push_bytes(h[cuts[0]..cuts[1]])
-    out.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: vials_docs.text.slice_units(vials_docs.text.plain(intro.view_of()), 400) })
+    out.push(Entry { t: page.title.clone(), s: page.section.clone(), u: manual.page_href(page.slug), x: vials_docs.text.slice_units(vials_docs.text.plain(intro.view_of()), 400) })
     for k in 1..cuts.len() - 1 {
         let sec = h[cuts[k]..cuts[k + 1]]
         // id="([^"]+)"
@@ -130,7 +132,7 @@ pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
         if t.trim().len() == 1 { continue }
         let rest = std.bytes.Bytes.new()
         rest.push_bytes(sec[std.num.min(close + 5, sec.len())..])
-        out.push(Entry { t, s: page.title.clone(), u: "${page.slug}.html#$id", x: vials_docs.text.slice_units(vials_docs.text.plain(rest.view_of()), 400) })
+        out.push(Entry { t, s: page.title.clone(), u: "${manual.page_href(page.slug)}#$id", x: vials_docs.text.slice_units(vials_docs.text.plain(rest.view_of()), 400) })
     }
 }
 

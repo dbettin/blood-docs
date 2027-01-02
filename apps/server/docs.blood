@@ -238,6 +238,11 @@ pub fn terms_of(query: str) -> Vec<str> {
 /// The slug of the page an entry's URL points into.
 pub fn url_page(u: str) -> str {
     let path = u[0..u.find("#") ?? u.len()].clone()
+    // An entry on another host name, such as Embed the Lab on the Lab's, keeps only its path.
+    if path.starts_with("https://") {
+        let rest = path[8..path.len()].clone()
+        path = rest[std.num.min((rest.find("/") ?? rest.len()) + 1, rest.len())..rest.len()].clone()
+    }
     if path.ends_with(".html") { path[0..path.len() - 5].clone() } else if path.ends_with("/") { path[0..path.len() - 1].clone() } else { path }
 }
 
@@ -326,7 +331,7 @@ pub fn search_all(docs: Docs, query: str, limit: u64) -> (Vec<Hit>, bool) {
         out.push(Hit {
             title: html.decode_entities(e.t.trim()),
             area: e.s.clone(),
-            url: "/${e.u}",
+            url: if e.u.starts_with("https://") { e.u.clone() } else { "/${e.u}" },
             page: url_page(e.u),
             section: if hash < e.u.len() { e.u[hash + 1..e.u.len()].clone() } else { "" },
             excerpt: hit_excerpt(docs, e, terms),

@@ -43,6 +43,14 @@ test "only the embedded Lab may be framed by other sites" {
     assert framing_headers("/assets/embed-1.js").contains(("access-control-allow-origin", "*"))
 }
 
+test "/embed is the Embed the Lab page and /embed.html the embedded Lab" {
+    assert embed_docs("/embed", site_path("/embed", "")?) == EMBED_DOCS
+    assert embed_docs("/embed.html", site_path("/embed.html", "")?) == EMBED_PAGE
+    assert embed_docs("/embed", site_path("/embed", "text/markdown")?) == "/embed.md"
+    let h = framing_headers(EMBED_DOCS)
+    assert h.contains(("x-frame-options", "SAMEORIGIN")) && !h.contains(("content-security-policy", EMBED_POLICY))
+}
+
 test "traversal stays inside the site folder" {
     assert site_path("/../../etc/passwd", "")? == "/etc/passwd.html"
     assert site_path("/%2e%2e/%2e%2e/etc/passwd", "")? == "/etc/passwd.html"

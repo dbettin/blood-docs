@@ -228,7 +228,7 @@ pub fn checked(code: str, deps_header: str, community: [manual.PlayPackage]) -> 
 }
 
 /// What POST /api/build answers a browser that sent it from another site's page.
-pub const CROSS_SITE: str = "the Lab builds programs only for its own pages; put the Lab on yours with https://blooddocs.dev/embed-lab.html"
+pub const CROSS_SITE: str = "the Lab builds programs only for its own pages; put the Lab on yours with https://lab.blooddocs.dev/embed"
 
 /// Whether a build comes from another site's page. A browser can send a program as plain text
 /// from any page without asking first, so a build counts only when its `Sec-Fetch-Site` says the

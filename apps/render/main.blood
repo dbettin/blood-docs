@@ -198,7 +198,8 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     }
     for i in 0..pages.len() {
         let page = pages[i]
-        let route = "/${page.slug}.html"
+        // web.build writes /embed as embed/index.html, beside the embedded Lab's embed.html.
+        let route = if page.slug == "embed" { "/embed" } else { "/${page.slug}.html" }
         let title = "${page.title} · Blood docs"
         let from = manual.copied_from(page.slug)
         let srcs = existing(root, sources_for(from, page.file, page.body, version))
@@ -206,6 +207,8 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         let shell = chrome.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "$from.md", url: public_url(from), version: version.clone(), sources: srcs }
         // vials.blooddocs.dev/docs serves this page, so its issues go to Vials Docs' repository.
         if page.slug == "vials-docs" { shell.issues = "https://github.com/dbettin/blood-root/issues/new" }
+        // Embed the Lab is on the Lab's host name, so its links go back to the docs.
+        if page.slug == "embed" { shell.docs = "$ORIGIN/"; shell.home = "$ORIGIN/"; shell.llms = "$ORIGIN/llms.txt" }
         if page.slug == "tour" || page.slug == "playground" {
             let is_tour = page.slug == "tour"
             let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "search.js", "keys.js", "source.js"] } else { ["runner.js", "stage.js", "play.js", "search.js", "keys.js", "source.js"] }
@@ -236,7 +239,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         // list of items or the glossary links go in.
         if from == page.slug { search_entries(page, rendered.html, mut index) }
         // The std reference's prose is about its API: "origin" there is a URL's.
-        if !page.is_ref { rendered.html = link_terms(rendered.html, terms, page.slug == "glossary") }
+        if !page.is_ref { rendered.html = link_terms(rendered.html, terms, page.slug == "glossary").replace(" href=\"glossary.html#", " href=\"${shell.docs}glossary.html#") }
         let r = with_list(page.slug, move rendered)
         let prev: Option<view Page> = if i > 0 { pages.get_view(i - 1) } else { .None }
         let next = pages.get_view(i + 1)
@@ -245,7 +248,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         shell.body_class = if is_ref { if manual.is_module(page.slug) { "ref-page std-page" } else { "ref-page" } } else { "" }
         // The Reference page stands alone: the top bar leads to it, and it is the list itself.
         if page.slug == "reference" { shell.body_class = "ref-page standalone" }
-        ws.add_html(route, chrome.frame(shell, files(css, js, extra), logo, nav, titles) { v => article(mut v, page, version, r, prev, next) })
+        ws.add_html(route, chrome.frame(shell, files(css, js, extra), logo, nav, titles) { v => article(mut v, page, version, r, prev, next, shell.docs) })
     }
     // The tour used to be two pages and then tour.html, Missing features was called Not yet, and Defaults was a page whose facts now sit with what they are about.
     ws.add_raw("learn.html", redirect(manual.TOUR_URL, "A tour of Blood", []))
